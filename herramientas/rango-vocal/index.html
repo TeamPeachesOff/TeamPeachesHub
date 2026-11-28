@@ -291,6 +291,7 @@ html,body{overflow-x:clip}
       <button class="btn link" id="btnReplay" type="button" hidden>Ver resultado de otra persona</button>
       <button class="btn link" id="btnClear" type="button">Borrar todo</button>
     </div>
+    <div id="demoBox" hidden></div>
     <div id="replayBox" class="replay" hidden>
       <label class="muted small" for="replaySel">Resultados guardados (los más recientes primero)</label>
       <div class="replayrow"><select id="replaySel" disabled><option>Cargando…</option></select>
@@ -1537,7 +1538,7 @@ function refreshAll() { SLOTS.forEach(s => renderSlot(s.id)); updateGroups(); if
 function clearAll() {
   if (rec) cancelRec(); stopAll();
   SLOTS.forEach(sl => { S[sl.id].takes.forEach(t => URL.revokeObjectURL(t.url)); S[sl.id] = { takes: [], cur: -1, open: false }; renderSlot(sl.id); });
-  pgReset(); Object.keys(GU).forEach(k => delete GU[k]); GROUPS.forEach(g => setOpen(g.id, g.n === 1)); updateGroups();
+  pgReset(); Object.keys(GU).forEach(k => delete GU[k]); GROUPS.forEach(g => setOpen(g.id, g.n === 1)); updateGroups(); DEMO = null;
 }
 
 /* ---- Género ----
@@ -1598,10 +1599,89 @@ document.addEventListener('keydown', e => {
 document.addEventListener('change', e => {
   const i = e.target; if (i.dataset && i.dataset.act === 'file' && i.files && i.files[0]) { setBlob(i.dataset.id, i.files[0]); i.value = ''; }
 });
-$('#btnDemo').addEventListener('click', async () => {
-  const sr = 44100, hz = n => midiToHz(n);
-  const demo = { comfHigh: synthNote(hz(67), 3, sr), comfLow: synthNote(hz(50), 3, sr), absHigh: synthNote(hz(72), 2.5, sr), absLow: synthNote(hz(47), 2.5, sr), speech: synthSpeech(128, 14, sr, 7) };
-  for (const id of Object.keys(demo)) { await setBlob(id, encodeWav(demo[id], sr)); const t = curT(id); if (t) t.demo = true; }   // la voz de ejemplo no se registra
+/* ---- Voces de ejemplo (sintéticas; no se registran). Cada una muestra algo distinto del motor.
+   Reglas para que tengan sentido: el habla queda siempre por encima de la nota cómoda más grave, la absoluta rodea a la cómoda
+   y el passaggio cae dentro del rango de la sirena. Notas en MIDI (Do4 = 60). ---- */
+const DEMOS = [
+  { id: 'tenor', sex: 'm', label: 'Tenor ligero', cl: 46, ch: 78, al: 43, ah: 82, sp: 49, pas: 63.5, sir: 'ok', singer: true, desc: 'Cómoda hasta Fa♯5 en falsete: sale «Capacidad de Contratenor (M2)». Sirenas con quiebre claro y formante del cantante.' },
+  { id: 'tenor_frio', sex: 'm', label: 'Tenor sin calentar', cl: 45, ch: 69, al: 42, ah: 72, sp: 46, pas: null, sir: null, singer: true, desc: 'Voz fría: sale «Zona fronteriza» Tenor / Barítono alto y la sugerencia de calentar. Sin sirenas.' },
+  { id: 'baritono', sex: 'm', label: 'Barítono', cl: 40, ch: 72, al: 37, ah: 74, sp: 47, pas: 59, sir: 'ok', singer: true, desc: 'Barítono estándar. Sirenas con quiebre claro y formante del cantante.' },
+  { id: 'bar_m2', sex: 'm', label: 'Barítono con falsete alto', cl: 40, ch: 79, al: 37, ah: 80, sp: 45, pas: 61, sir: 'una', singer: false, desc: 'Cómoda aguda en falsete (Sol5): sale «Extensión M2» y no lo vuelve tenor. Solo una sirena tiene quiebre: el passaggio entra con peso bajo.' },
+  { id: 'bajobar', sex: 'm', label: 'Bajo-barítono', cl: 42, ch: 60, al: 39, ah: 64, sp: 49, pas: 59.5, sir: 'lisa', singer: true, desc: 'Sirenas lisas, sin quiebre (mezcla suave): el passaggio se ignora y se avisa.' },
+  { id: 'bajo', sex: 'm', label: 'Bajo con vocal fry', cl: 38, ch: 52, al: 37, ah: 56, sp: 43, pas: 59, sir: 'ok', singer: true, fry: true, desc: 'La nota más grave baja a vocal fry: sale «Zona M0 / vocal fry» como dato aparte. Sirenas con quiebre claro.' },
+  { id: 'soprano', sex: 'f', label: 'Soprano lírica con silbido', cl: 57, ch: 84, al: 54, ah: 92, sp: 61, pas: 72.5, sir: 'ok', whistle: true, desc: 'La nota más aguda es un silbido (M3). Sirenas con quiebre claro.' },
+  { id: 'sop_frio', sex: 'f', label: 'Soprano sin calentar', cl: 54, ch: 75, al: 54, ah: 92, sp: 58, pas: null, sir: null, whistle: true, desc: 'Se detiene en Re♯5 pero llega al silbido: sale incongruencia y la sugerencia de calentar sobre Fa♯5. Sin sirenas.' },
+  { id: 'mezzo', sex: 'f', label: 'Mezzosoprano', cl: 57, ch: 77, al: 54, ah: 81, sp: 61, pas: 72.5, sir: 'discrepante', desc: 'Las dos sirenas /a/ coinciden y la /u/ cae en otra zona: el passaggio entra con peso reducido y sale el aviso de posible cruce armónico–formante.' },
+  { id: 'contralto', sex: 'f', label: 'Contralto', cl: 51, ch: 70, al: 48, ah: 75, sp: 55, pas: 70.5, sir: 'ok', desc: 'Contralto con sirenas de quiebre claro.' }
+];
+const SIR_DESC = { ok: 'Tres sirenas con quiebre claro y coincidente.', una: 'Solo la primera tiene quiebre: el passaggio entra con peso bajo.', lisa: 'Sirenas sin quiebre (mezcla suave): el passaggio se ignora.', discrepante: 'Las dos /a/ coinciden y la /u/ cae en otra zona.' };
+const SPEECH_FIX = 1.017;   // ajuste del sintetizador de habla (se calibra para que el promedio medido coincida con el pedido)
+const lorentz = (f, fc, bw) => { const u = (f - fc) / (bw / 2); return 1 / (1 + u * u); };
+function vowelAmps(f0, sr, F, singer) {   // amplitud de cada armónico: fuente -6 dB/oct × resonancias de los formantes (+ formante del cantante)
+  const a = [];
+  for (let k = 1; k * f0 < Math.min(sr * 0.45, 8000) && k <= 80; k++) {
+    const f = k * f0; let g = 1 / k;
+    for (const [fc, bw] of F) { const q = fc / bw, r = f / fc; g *= 1 / Math.sqrt((1 - r * r) * (1 - r * r) + (r / q) * (r / q)); }
+    if (singer) g *= 1 + 3.5 * lorentz(f, 2850, 300);
+    a.push(g);
+  }
+  const m = Math.max(...a); return a.map(v => v / m);
+}
+function synthVowel(f0, dur, sr, F, singer) {   // vocal /a/ sintética con formantes (para que el timbre tenga qué medir)
+  const n = Math.floor(dur * sr), y = new Float32Array(n), A = vowelAmps(f0, sr, F, singer); let ph = 0, m = 0;
+  for (let i = 0; i < n; i++) {
+    const t = i / sr, f = f0 * Math.pow(2, (0.22 * Math.sin(2 * Math.PI * 5.5 * t) - (t < 0.15 ? 0.8 * (1 - t / 0.15) : 0)) / 12);
+    ph += 2 * Math.PI * f / sr; let v = 0; for (let k = 0; k < A.length; k++) v += A[k] * Math.sin((k + 1) * ph);
+    y[i] = v; if (Math.abs(v) > m) m = Math.abs(v);
+  }
+  const g = 0.4 / (m || 1), a = Math.floor(0.1 * sr);
+  for (let i = 0; i < n; i++) { let w = g; if (i < a) w *= i / a; if (n - 1 - i < a) w *= (n - 1 - i) / a; y[i] *= w; }
+  return y;
+}
+function synthWhistle(f0, dur, sr) {   // silbido (M3): casi una senoidal pura
+  const n = Math.floor(dur * sr), y = new Float32Array(n), a = Math.floor(0.1 * sr); let ph = 0;
+  for (let i = 0; i < n; i++) {
+    const t = i / sr; ph += 2 * Math.PI * f0 * Math.pow(2, 0.1 * Math.sin(2 * Math.PI * 5 * t) / 12) / sr;
+    y[i] = 0.3 * Math.sin(ph) * Math.min(1, i / a, (n - 1 - i) / a);
+  }
+  return y;
+}
+function synthSiren(m0, m1, dur, sr, breakFrac) {   // sirena de m0 a m1; con quiebre (salto de tono, caída de volumen e inversión espectral) o lisa
+  const N = Math.round(dur * sr), x = new Float32Array(N), tb = breakFrac == null ? 1e9 : breakFrac * dur; let ph = 0;
+  for (let i = 0; i < N; i++) {
+    const t = i / sr, post = t >= tb, f = midiToHz(m0 + (m1 - m0) * (t / dur) + (post ? 2.5 : 0)); ph += 2 * Math.PI * f / sr;
+    const a2 = post ? 0.1 : 0.6, a345 = post ? 0.05 : 0.4, g = post ? Math.pow(10, -5 / 20) : 1;
+    x[i] = g * (Math.sin(ph) + a2 * Math.sin(2 * ph) + a345 * (Math.sin(3 * ph) + Math.sin(4 * ph) + Math.sin(5 * ph)) / 3) * 0.3;
+  }
+  return x;
+}
+let DEMO = null;
+async function loadDemo(d) {
+  clearAll(); const sr = 44100, hz = midiToHz;
+  const F = d.sex === 'm' ? [[700, 90], [1220, 110], [2600, 160]] : [[800, 100], [1350, 120], [2800, 170]], v = (m, sec) => synthVowel(hz(m), sec, sr, F, d.singer);
+  let absLow = v(d.al, 2.5);
+  if (d.fry) {   // nota grave modal y, después, vocal fry bajo ~65 Hz (zona M0)
+    const modal = v(d.al, 2.2), fry = synthNote(hz(31), 1.3, sr), gap = Math.round(0.1 * sr); absLow = new Float32Array(modal.length + gap + fry.length); absLow.set(modal); absLow.set(fry, modal.length + gap);
+  }
+  const parts = { comfHigh: v(d.ch, 3), comfLow: v(d.cl, 3), absHigh: d.whistle ? synthWhistle(hz(d.ah), 2.5, sr) : v(d.ah, 2.5), absLow, speech: synthSpeech(hz(d.sp) * SPEECH_FIX, 14, sr, 7) };
+  for (const id of Object.keys(parts)) { const x = parts[id]; await setBlob(id, encodeWav(x, sr), id.startsWith('comf') ? { x, sr } : null, true); const t = curT(id); if (t) t.demo = true; }   // la voz de ejemplo no se registra
+  DEMO = d;
+}
+async function pgDemo() {   // sirenas sintéticas del ejemplo activo, dentro del rango de la sirena
+  const d = DEMO, lo = pgLo(), hi = pgHi(), sr = 44100; if (!d || !d.sir || lo == null || hi == null || hi - lo < 8) return;
+  const b = Math.max(lo + 3, Math.min(hi - 3, d.pas)), mk = m => synthSiren(lo, hi, 5, sr, m == null ? null : (m - lo) / (hi - lo));
+  const br = { ok: [b, b - 0.4, b + 0.3], una: [b, null, null], lisa: [null, null, null], discrepante: [b, b - 0.3, Math.min(hi - 1.5, b + 5)] }[d.sir];
+  for (let i = 0; i < 3; i++) await pgAnalyze(i, encodeWav(mk(br[i]), sr));
+}
+function demoRender() {
+  const sx = sex && sex.id, list = DEMOS.filter(d => sx === 'masculino' ? d.sex === 'm' : sx === 'femenino' ? d.sex === 'f' : true);
+  $('#demoBox').innerHTML = `<p class="muted small">Elige una voz de ejemplo (sintética; no se registra):</p><div class="tools">${list.map(d => `<button class="btn" type="button" data-demo="${d.id}">${d.label}</button>`).join('')}</div><p class="muted small" id="demoDesc"></p>`;
+}
+$('#btnDemo').addEventListener('click', () => { const b = $('#demoBox'); if (b.hidden) demoRender(); b.hidden = !b.hidden; });
+$('#demoBox').addEventListener('click', async e => {
+  const b = e.target.closest('[data-demo]'); if (!b) return; const d = DEMOS.find(x => x.id === b.dataset.demo), out = $('#demoDesc'); if (!d || !out) return;
+  out.textContent = 'Cargando…'; await loadDemo(d);
+  out.textContent = d.desc + (d.sir ? ' En el paso 4 usa «Cargar sirenas de ejemplo». ' + SIR_DESC[d.sir] : '');
 });
 $('#btnClear').addEventListener('click', clearAll);
 /* «Probar con voz de ejemplo» está oculto: aparece al tocar 5 veces seguidas el título «Prueba de voz». */
@@ -1910,7 +1990,7 @@ function contar(clave) {
 }
 const CLAVES_RV = [   // [selector, clave]: gana el primero que coincide
   ['#nameForm button[type=submit]', 'rv_empezar_prueba'], ['#goSong', 'rv_analizar_cancion'], ['#btnSongDemo', 'rv_cancion_ejemplo'], ['#songHit', 'rv_cancion_posicion'],
-  ['#sexBox button', 'rv_genero'], ['#btnSex', 'rv_cambiar_genero'], ['[data-act="rec"]', 'rv_grabar'], ['[data-pg="rec"]', 'rv_sirena_grabar'], ['[data-pg="debug"]', 'rv_exportar_depuracion'],
+  ['#sexBox button', 'rv_genero'], ['#btnSex', 'rv_cambiar_genero'], ['[data-act="rec"]', 'rv_grabar'], ['[data-pg="rec"]', 'rv_sirena_grabar'], ['[data-pg="debug"]', 'rv_exportar_depuracion'], ['[data-pg="demo"]', 'rv_ejemplo_sirenas'], ...DEMOS.map(d => ['[data-demo="' + d.id + '"]', 'rv_ejemplo_' + d.id]),
   ['[data-warm="start"]', 'rv_calentamiento_empezar'], ['[data-warm="skip"]', 'rv_calentamiento_saltar'], ['[data-warm="stop"]', 'rv_calentamiento_saltar_resto'], ['[data-warm="pause"]', 'rv_calentamiento_pausar'], ['[data-warm="go"]', 'rv_calentamiento_continuar'],
   ['[data-act="cancel"],[data-pg="cancel"]', 'rv_cancelar_grabacion'], ['[data-act="take"]', 'rv_elegir_toma'], ['[data-act="hist"]', 'rv_historial'],
   ['[data-act="newpara"]', 'rv_otro_parrafo'], ['[data-act="done"]', 'rv_listo_paso'], ['[data-act="gtoggle"]', 'rv_abrir_paso'], ['#btnCont', 'rv_continuar'],
@@ -2291,13 +2371,14 @@ function passMount(el, R) {
       <button class="btn" type="button" data-pg="cancel" data-i="${i}" hidden>Cancelar</button></div>
       <canvas class="pg-cv" height="150"></canvas>
       <div class="plh"></div><div class="pg-out" aria-live="polite"></div></div>`).join('')}</div>
-    <div class="pg-res" id="pg-res" hidden></div>`;
+    <div class="pg-res" id="pg-res" hidden></div>${DEMO && DEMO.sir ? `<p class="pg-demo"><button class="btn" type="button" data-pg="demo">Cargar sirenas de ejemplo</button> <span class="muted small">${SIR_DESC[DEMO.sir]}</span></p>` : ''}`;
   box.addEventListener('click', e => {
     const b = e.target.closest('[data-pg]'); if (!b) return;
     const i = +b.dataset.i;
     if (b.dataset.pg === 'rec') { if (rec && rec.id === 'pg' + i) rec.mr.stop(); else pgStart(i); }
     else if (b.dataset.pg === 'cancel') cancelRec();
     else if (b.dataset.pg === 'debug') pgExportDebug();
+    else if (b.dataset.pg === 'demo') pgDemo();
   });
   el.appendChild(box);
   [0, 1, 2].forEach(i => pgDraw(i));
