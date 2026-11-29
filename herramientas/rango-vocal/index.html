@@ -135,7 +135,8 @@ h2{font:700 22px/1.2 var(--f-display);margin:0 0 6px}h3{font:600 15px/1.3 var(--
 .spd{display:flex;flex-wrap:wrap;gap:4px;padding:4px 6px}.spd button{border:1px solid var(--line2);background:none;color:var(--ink);border-radius:99px;font:500 12px var(--f-body);padding:4px 9px;cursor:pointer}.spd button.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 /* ===== 7. Resultado ===== */
 .vname{font:700 clamp(46px,12vw,88px)/1 var(--f-display);letter-spacing:-.03em;margin:6px 0 2px}.vsub{font:500 24px var(--f-display);color:var(--accent)}
-.lead2{font-size:19px;margin-top:14px;max-width:34ch}.lead2 b{color:var(--accent)}.fine{font-size:12px;color:var(--muted);margin-top:4px}
+.lead2{font-size:19px;margin-top:14px;max-width:34ch}.lead2 b{color:var(--accent)}.tscale{display:flex;align-items:center;gap:10px;max-width:340px;margin:10px 0 2px;font-size:12px;color:var(--muted)}.tscale i{position:relative;flex:1;height:6px;border-radius:3px;background:rgba(255,255,255,.14)}.tscale i b{position:absolute;top:50%;width:14px;height:14px;border-radius:50%;background:var(--accent);transform:translate(-50%,-50%)}
+.fine{font-size:12px;color:var(--muted);margin-top:4px}
 .sumt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:30px;gap:8px}
 .sumt>div{padding:12px 0;display:flex;flex-direction:column;gap:4px;min-width:0}
 .sl{font:600 11px var(--f-body);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}.big{font:700 clamp(18px,4.4vw,30px)/1.1 var(--f-display)}.sm{font-size:14px;color:var(--teal)}
@@ -387,7 +388,7 @@ html,body{overflow-x:clip}
 })();
 </script>
 <script src="voz-datos.js?v=6"></script>
-<script src="voz-motor.js?v=5"></script>
+<script src="voz-motor.js?v=6"></script>
 <script src="voz-sirena.js?v=2"></script>
 <script src="voz-timbre.js?v=1"></script>
 <script>
@@ -693,14 +694,12 @@ function speechStats(frames) {
 // ---- Datos y motor de clasificación: ver voz-datos.js y voz-motor.js (el cuadro escolar López–Benayas ya no decide nada) ----
 const REF = VOZ_DATOS.REF, REG_ES = VOZ_DATOS.REG_ES, SPEECH_REF = VOZ_DATOS.SPEECH_REF;
 const regOf = VozMotor.regOf;
-const nivelTxt = p => VozMotor.nivelDe(p);
-const capi = t => t.charAt(0).toUpperCase() + t.slice(1);
-function leadTipo(C) {   // texto del resultado, igual en pantalla e imágenes: tipo más probable + qué tan cerca está el segundo
+const pctTxt = v => v < 0.01 ? '<1%' : Math.round(v * 100) + '%';   // nunca «0%»: un tipo muy lejano sale «<1%»
+function leadTipo(C) {   // «Afinidad con X 51% · Tendencia secundaria: Y 36%» (igual en pantalla e imágenes)
   const sec = C.secundaria;
-  if (C.frontera) return `Estás entre <b>${C.frontera.a.es}</b> y <b>${C.frontera.b.es}</b>, con más tendencia a <b>${C.frontera.a.es}</b>. Tu tesitura queda en el límite de los dos.`;
-  return `Coincidencia <b>${nivelTxt(C.afinidad)}</b> con <b>${C.best.es}</b>${sec && sec.afinidad >= 0.15 ? ` · También cerca: ${sec.T.es}` : ''}`;
+  return `Afinidad con <b>${C.best.es} ${pctTxt(C.afinidad)}</b>${sec ? ` · Tendencia secundaria: ${sec.T.es} ${pctTxt(sec.afinidad)}` : ''}`;
 }
-const leadPlano = C => leadTipo(C).replace(/<[^>]+>/g, '');
+const leadPct = C => pctTxt(C.afinidad) + (C.secundaria ? ` · Tendencia secundaria: ${C.secundaria.T.es} ${pctTxt(C.secundaria.afinidad)}` : '');
 function classify(R, ids) { return VozMotor.classify(R, ids); }
 
 // ---- Voz sintética (solo para el ejemplo y las pruebas) ----
@@ -1470,7 +1469,7 @@ function renderSlot(id) {
   const n = noteInfo(r.midi), c = n.cents;
   let extra = '';
   if (r.octaveFixed) extra += `<p class="warn">Corregí una octava: el espectro mostraba que el tono real es más ${r.octaveFixed > 0 ? 'agudo' : 'grave'} que el detectado al principio. Si no coincide con lo que cantaste, repite el audio.</p>`;
-  if (r.m0) extra += `<p class="muted small">Zona M0 / vocal fry detectada hasta ${nt(r.m0.midi)} (${hzS(r.m0.midi)}): es informativa y no cuenta como tu nota grave.</p>`;
+  if (r.m0) extra += `<p class="muted small">Vocal fry (zona M0) hasta ${nt(r.m0.midi)} (${hzS(r.m0.midi)}). No cuenta como tu nota grave.</p>`;
   if (r.conf < 0.6) extra += `<p class="warn">Señal poco clara. Acércate al micrófono, evita el ruido de fondo y sostén una vocal estable.</p>`;
   out.innerHTML = `<div class="note">${ntBig(r.midi)}</div>
     <div class="q1">${qual('claridad', r.conf)} <i>·</i> ${qual('estabilidad', r.stability)} <i>·</i> <span class="q2"><button type="button" class="tip" data-tip="hz">${hzS(r.midi)}</button> <i>·</i> <button type="button" class="tip" data-tip="cents">${c > 0 ? '+' : c < 0 ? '−' : ''}${Math.abs(c)} cents</button></span></div>
@@ -1675,6 +1674,7 @@ async function loadDemo(d) {
   const parts = { comfHigh: v(d.ch, 3), comfLow: v(d.cl, 3), absHigh: d.whistle ? synthWhistle(hz(d.ah), 2.5, sr) : v(d.ah, 2.5), absLow, speech: synthSpeech(hz(d.sp) * SPEECH_FIX, 14, sr, 7) };
   for (const id of Object.keys(parts)) { const x = parts[id]; await setBlob(id, encodeWav(x, sr), id.startsWith('comf') ? { x, sr } : null, true); const t = curT(id); if (t) t.demo = true; }   // la voz de ejemplo no se registra
   DEMO = d;
+  if (d.sir) { try { GROUPS.forEach(g => { if (g.n > 1) GU[g.id] = true; }); syncLocks(); pgEnter(); await pgDemo(); } catch (err) { console.error('sirenas de ejemplo', err); } }   // la voz de ejemplo ya trae sus sirenas
 }
 async function pgDemo() {   // sirenas sintéticas del ejemplo activo, dentro del rango de la sirena
   const d = DEMO, lo = pgLo(), hi = pgHi(), sr = 44100; if (!d || !d.sir || lo == null || hi == null || hi - lo < 8) return;
@@ -1690,7 +1690,7 @@ $('#btnDemo').addEventListener('click', () => { const b = $('#demoBox'); if (b.h
 $('#demoBox').addEventListener('click', async e => {
   const b = e.target.closest('[data-demo]'); if (!b) return; const d = DEMOS.find(x => x.id === b.dataset.demo), out = $('#demoDesc'); if (!d || !out) return;
   out.textContent = 'Cargando…'; await loadDemo(d);
-  out.textContent = d.desc + (d.sir ? ' En el paso 4 usa «Cargar sirenas de ejemplo». ' + SIR_DESC[d.sir] : '');
+  out.textContent = d.desc + (d.sir ? ' ' + SIR_DESC[d.sir] : '');
 });
 $('#btnClear').addEventListener('click', clearAll);
 /* «Probar con voz de ejemplo» está oculto: aparece al tocar 5 veces seguidas el título «Prueba de voz». */
@@ -1782,18 +1782,29 @@ function wider(R) {   // estimación solo con el rango cómodo (supone un promed
 }
 let mapAll = false, mapSel = null, mapPrevSel = null, lastR = null, lastT = null;
 const TIMBRE_MOTIVO = { 'sin-audio-sin-comprimir': 'no hubo audio sin comprimir', saturado: 'la grabación saturó (muy fuerte)', 'sin-tramo-estable': 'no hubo un tramo estable', 'tramo-corto': 'el tramo estable fue muy corto', 'muy-bajo': 'el volumen fue muy bajo', 'f0-alta-para-lpc': 'la nota es muy aguda para medir formantes', 'pocos-tramos-lpc': 'los formantes no fueron claros', 'formantes-incoherentes': 'los formantes no fueron coherentes' };
-function timbreHtml(R) {   // solo si grabaste con el micrófono de la página; es informativo
+function timbreHtml(R) {   // solo si grabaste con el micrófono de la página; no cambia el tipo de voz
   const T = R.timbre; if (!T || replay) return '';
-  const hzr = v => Math.round(v / 10) * 10 + ' Hz', m = sex && sex.id === 'masculino';
+  const hzr = v => Math.round(v / 10) * 10 + ' Hz', m = sex && sex.id === 'masculino', fan = modoFantasma();
   if (!T.valido) {
     const why = T.motivos.map(k => TIMBRE_MOTIVO[k]).filter(Boolean)[0];
-    return `<div class="sec"><h2>Timbre</h2><p class="muted small">No se pudo medir el timbre${why ? ': ' + why : ''}. No afecta tu resultado.</p></div>`;
+    return `<div class=\"sec\"><h2>Cómo suena tu voz</h2><p class=\"muted small\">No se pudo medir${why ? ': ' + why : ''}. No afecta tu resultado.</p></div>`;
   }
   const L = [];
-  if (T.fiab.formantes > 0) L.push(`<p class="lead2">Formantes de tu «a»: <b>F1 ${hzr(T.f1)}</b> · <b>F2 ${hzr(T.f2)}</b>${T.f3 != null ? ` · <b>F3 ${hzr(T.f3)}</b>` : ''}</p>`);
-  if (m) L.push(T.fiab.sfcf > 0 ? `<p class="lead2">Formante del cantante: <b>cerca de ${hzr(T.sfcf)}</b></p>` : `<p class="muted small">No se distinguió un formante del cantante claro en tu grabación.</p>`);
-  if (T.fiab.alpha > 0) L.push(`<p class="lead2">Brillo (pendiente espectral): <b>${T.alpha.toFixed(1)} dB</b></p><p class="fine">Más alto = voz más brillante; más bajo = más oscura.</p>`);
-  return `<div class="sec"><h2>Timbre</h2>${L.join('')}<p class="muted small">Medido con tu micrófono sobre la nota cómoda. Es informativo.</p></div>`;
+  if (T.fiab.alpha > 0) {   // brillo: escala de 3 zonas (−30 a −5 dB). Nivel C: cortes orientativos, sin calibrar con datos propios
+    const a = T.alpha, pos = Math.max(0, Math.min(1, (a + 30) / 25)), w = a < -22 ? 'más oscura' : a > -13 ? 'más brillante' : 'equilibrada';
+    L.push(`<p class=\"lead2\">Tu voz suena <b>${w}</b>.</p><div class=\"tscale\"><span>Oscura</span><i><b style=\"left:${(pos * 100).toFixed(0)}%\"></b></i><span>Brillante</span></div><p class=\"fine\">Depende también de tu micrófono y de qué tan cerca grabaste.</p>`);
+  }
+  if (m) L.push(T.fiab.sfcf > 0
+    ? `<p class=\"lead2\">Proyección: <b>se nota</b> en tu voz.</p><p class=\"fine\">Es el «formante del cantante»: un refuerzo de agudos que ayuda a que la voz se oiga sobre un piano o una banda.</p>`
+    : `<p class=\"muted small\">No se distinguió el «formante del cantante» (refuerzo de agudos que ayuda a proyectar) en tu grabación.</p>`);
+  if (fan) {   // datos técnicos: solo para ti (modo 👻)
+    const t = [];
+    if (T.fiab.formantes > 0) t.push(`F1 ${hzr(T.f1)} · F2 ${hzr(T.f2)}${T.f3 != null ? ` · F3 ${hzr(T.f3)}` : ''}`);
+    if (T.fiab.sfcf > 0) t.push(`SFcf ${hzr(T.sfcf)}`);
+    if (T.fiab.alpha > 0) t.push(`Alpha ratio ${T.alpha.toFixed(1)} dB`);
+    if (t.length) L.push(`<p class=\"fine\">👻 ${t.join(' · ')}</p>`);
+  }
+  return L.length ? `<div class=\"sec\"><h2>Cómo suena tu voz</h2>${L.join('')}</div>` : '';
 }
 function renderResults() { renderResults0(); }
 function renderResults0() {
@@ -1840,8 +1851,8 @@ function renderResults0() {
     <div class="sec"><h2>Registros de tu voz</h2><p class="muted small">Un registro es una forma distinta de sonar. Arriba van los agudos y abajo los graves; a la derecha, dónde cayó cada nota tuya.</p><div class="stair">${regHtml}</div></div>
     <div class="sec"><div class="maphead"><h2>Tu mapa vocal</h2><button class="btn link" type="button" data-act="maptog" id="mapTog"></button></div><div id="mapBox"></div></div>
     <div class="sec"><h2>Comparación con los ${C.rank.length} tipos</h2>
-      <p class="muted small">«Rango cómodo»: cuánto de tu rango cómodo cabe dentro del rango típico del tipo.<br>«Voz hablada»: qué tan típica de ese tipo es tu voz al hablar.<br>«Coincidencia» es la conclusión: además de lo anterior mira dónde quedan tu nota grave y tu nota aguda (sin dejar que el falsete te arrastre) y tu passaggio si lo hay. Por eso un tipo puede tener buen «cabe» y aun así coincidir poco.</p>
-      <div class="chart-scroll"><table class="rtab"><thead><tr><th>Tipo</th><th>Rango cómodo</th><th>Voz hablada</th><th>Coincidencia</th></tr></thead><tbody>${C.rank.map((r, i) => `<tr class="${i === 0 ? 'best' : ''}"><th>${r.T.es}</th><td>${cell(r.cont)}</td><td>${cell(r.sp)}</td><td><span class=\"bar\"><i style=\"width:${P(r.total)}%\"></i></span>${capi(nivelTxt(r.total))}</td></tr>`).join('')}</tbody></table></div></div>
+      <p class="muted small">«Cómodo» y «Hablado»: cuánto de tu rango y de tu voz hablada cae en lo típico del tipo.<br>«Afinidad» es la conclusión: mira también tus notas extremas y tu passaggio, y se reparte entre los tipos hasta sumar 100%. Por eso un tipo puede caberte y aun así tener poca afinidad.</p>
+      <div class="chart-scroll"><table class="rtab"><thead><tr><th>Tipo</th><th>Cómodo</th><th>Hablado</th><th>Afinidad</th></tr></thead><tbody>${C.rank.map((r, i) => `<tr class="${i === 0 ? 'best' : ''}"><th>${r.T.es}</th><td>${cell(r.cont)}</td><td>${cell(r.sp)}</td><td><span class=\"bar\"><i style=\"width:${P(r.total)}%\"></i></span>${pctTxt(r.total)}</td></tr>`).join('')}</tbody></table></div></div>
     <div class="sec">${subHtml}</div>
     ${timbreHtml(R)}
     ${pgFinalHtml()}
@@ -1987,6 +1998,9 @@ const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwcnPM10DeRLE6R
 
 /* ---- Analíticas de uso (acción pública «trackUI»; claves rv_* en CLAVES_INTERACCION_UI del code.gs) ----
    Dentro del Hub usa su trackUI; solo, respeta el modo fantasma 👻 (tph_notrack). Nunca debe romper el clic que la dispara. */
+function modoFantasma() {   // tu modo 👻 (tph_notrack): muestra herramientas de depuración que los usuarios no ven
+  try { let v = null; try { v = localStorage.getItem('tph_notrack'); } catch (err) {} if (v === null) v = (document.cookie.match(/(?:^|; )tph_notrack=([^;]*)/) || [])[1]; return v === '1'; } catch (err) { return false; }
+}
 function contar(clave) {
   try { if (window.parent !== window && window.parent.trackUI) { window.parent.trackUI(clave); return; } } catch (err) {}
   try {
@@ -1999,7 +2013,7 @@ function contar(clave) {
 }
 const CLAVES_RV = [   // [selector, clave]: gana el primero que coincide
   ['#nameForm button[type=submit]', 'rv_empezar_prueba'], ['#goSong', 'rv_analizar_cancion'], ['#btnSongDemo', 'rv_cancion_ejemplo'], ['#songHit', 'rv_cancion_posicion'],
-  ['#sexBox button', 'rv_genero'], ['#btnSex', 'rv_cambiar_genero'], ['[data-act="rec"]', 'rv_grabar'], ['[data-pg="rec"]', 'rv_sirena_grabar'], ['[data-pg="debug"]', 'rv_exportar_depuracion'], ['[data-pg="demo"]', 'rv_ejemplo_sirenas'], ...DEMOS.map(d => ['[data-demo="' + d.id + '"]', 'rv_ejemplo_' + d.id]),
+  ['#sexBox button', 'rv_genero'], ['#btnSex', 'rv_cambiar_genero'], ['[data-act="rec"]', 'rv_grabar'], ['[data-pg="rec"]', 'rv_sirena_grabar'], ['[data-pg="debug"]', 'rv_exportar_depuracion'], ...DEMOS.map(d => ['[data-demo="' + d.id + '"]', 'rv_ejemplo_' + d.id]),
   ['[data-warm="start"]', 'rv_calentamiento_empezar'], ['[data-warm="skip"]', 'rv_calentamiento_saltar'], ['[data-warm="stop"]', 'rv_calentamiento_saltar_resto'], ['[data-warm="pause"]', 'rv_calentamiento_pausar'], ['[data-warm="go"]', 'rv_calentamiento_continuar'],
   ['[data-act="cancel"],[data-pg="cancel"]', 'rv_cancelar_grabacion'], ['[data-act="take"]', 'rv_elegir_toma'], ['[data-act="hist"]', 'rv_historial'],
   ['[data-act="newpara"]', 'rv_otro_parrafo'], ['[data-act="done"]', 'rv_listo_paso'], ['[data-act="gtoggle"]', 'rv_abrir_paso'], ['#btnCont', 'rv_continuar'],
@@ -2098,10 +2112,10 @@ function pill(g, x, y, w, h, r, color) {
 const rangeTxt = (a, b) => a != null && b != null ? `${lb(a)} – ${lb(b)}` : '—';
 function infoImage(R, C) {
   const [c, g] = mkCanvas(1080, 1350), m = 540;
-  // mismo texto que la pantalla de resultados (leadPlano)
+  // mismo texto que la pantalla de resultados (leadPct)
   txt(g, 'TU TIPO DE VOZ MÁS PROBABLE', m, 190, 32, '#ff8fb1', { body: 1, w: 600 });
   txt(g, C.best.es, m, 340, 150, '#fbeaf2', { max: 960 });
-  txt(g, leadPlano(C), m, 410, 32, '#c9a8bb', { body: 1, w: 500, max: 960 });
+  txt(g, leadPct(C), m, 410, 32, '#c9a8bb', { body: 1, w: 500, max: 960 });
   const block = (label, big, small, y, color) => {
     txt(g, label, m, y, 30, color, { body: 1, w: 600 });
     txt(g, big, m, y + 100, 92, '#fbeaf2', { max: 960 });
@@ -2122,7 +2136,7 @@ function mapImage(R, C) {
   const lo = Math.max(0, Math.floor((Math.min(...vals) - 3) / 12) * 12), hi = Math.min(132, Math.ceil((Math.max(...vals) + 4) / 12) * 12);
   const L = 100, P = (1920 - 2 * L) / (hi - lo), X = m => L + (m - lo) * P, KY = 760;
   txt(g, 'Mi rango vocal', L, 150, 76, '#fbeaf2', { align: 'left' });
-  txt(g, C.frontera ? `${C.frontera.a.es} / ${C.frontera.b.es}` : `${T.es} · coincidencia ${nivelTxt(C.afinidad)}`, 1920 - L, 150, 60, '#ff8fb1', { align: 'right' });
+  txt(g, `${T.es} · ${pctTxt(C.afinidad)}`, 1920 - L, 150, 60, '#ff8fb1', { align: 'right' });
   rows.forEach(([name, a, b, color], i) => {
     const y = 290 + i * 150, x = X(a), w = (b - a + 1) * P;
     pill(g, x, y, w, 56, 18, color);
@@ -2380,7 +2394,7 @@ function passMount(el, R) {
       <button class="btn" type="button" data-pg="cancel" data-i="${i}" hidden>Cancelar</button></div>
       <canvas class="pg-cv" height="150"></canvas>
       <div class="plh"></div><div class="pg-out" aria-live="polite"></div></div>`).join('')}</div>
-    <div class="pg-res" id="pg-res" hidden></div>${DEMO && DEMO.sir ? `<p class="pg-demo"><button class="btn" type="button" data-pg="demo">Cargar sirenas de ejemplo</button> <span class="muted small">${SIR_DESC[DEMO.sir]}</span></p>` : ''}`;
+    <div class="pg-res" id="pg-res" hidden></div>`;
   box.addEventListener('click', e => {
     const b = e.target.closest('[data-pg]'); if (!b) return;
     const i = +b.dataset.i;
@@ -2509,19 +2523,19 @@ function passaggioResult() {   // objeto plano para guardarlo más adelante (Exc
   return { midi: sum.midi, peso: sum.peso, confirmaU: sum.confirmaU, posibleCruce: sum.posibleCruce, en: n.en, es: n.es, hz: Math.round(n.hz * 10) / 10, confianza: sum.conf, validos: sum.valid, usados: sum.used, dispersion: +sum.spread.toFixed(2),
     intentos: PG.takes.map(t => (t && t.res && t.res.ok ? +t.res.midi.toFixed(2) : null)), tipo: chk.type.es, esperado: PASS_EXPECT[chk.type.id][0], estado: chk.status, enRangoComodo: chk.inComf };
 }
+const listaY = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' y ' + a[a.length - 1];
 function pgResultHtml() {   // dentro del Paso 4: tu nota + de qué sirenas salió (el detalle va solo aquí)
   const hay = PG.takes.some(t => t && t.res), sum = hay ? passaggioSummary(PG.takes.map(t => t && t.res)) : null;
   if (!hay) return '';
-  const dbg = `<p><button class="btn link" type="button" data-pg="debug">Descargar datos de depuración (.json)</button></p><p class="fine">Incluye curvas y marcadores, no tu audio.</p>`;
+  const dbg = modoFantasma() ? `<p><button class=\"btn link\" type=\"button\" data-pg=\"debug\">Datos de depuración (.json)</button></p>` : '';   // solo para ti (modo 👻)
   if (!sum) return `<h3>Tu passaggio</h3><p class="warn">No se detectó un quiebre fiable en ninguna sirena. Puede que tengas una mezcla muy suave: en ese caso el passaggio no se usa para clasificar y no pasa nada. Si quieres, repite sin esconder el cambio.</p>${dbg}`;
   let warns = '';
-  if (sum.dropped) warns += `<p class="warn">Descarté ${sum.dropped} sirena${sum.dropped > 1 ? 's' : ''} por quedar muy lejos de las demás.</p>`;
   if (sum.posibleCruce) warns += `<p class="warn">El quiebre se vio en /a/ pero no en la misma zona con /u/: podría ser un cruce entre armónicos y resonancias, no un passaggio real. Lo usé con menos peso.</p>`;
   else if (sum.valid < 2) warns += `<p class="warn">Con una sola sirena válida el resultado es poco fiable y cuenta con poco peso. Graba otra.</p>`;
   else if (sum.conf === 'baja') warns += `<p class="warn">Las sirenas no coinciden entre sí. Repite la que salió distinta.</p>`;
   const ok = sum.confirmaU ? '<p class="muted small">Confirmado también con /u/.</p>' : '';
   return `<h3>Tu passaggio</h3><div class="note">${ntBig(sum.midi)}</div>
-    <p class="muted small">Sale de ${sum.used} sirena${sum.used > 1 ? 's' : ''}: ${sum.usedMidis.map(v => lb(v)).join(' y ')}${sum.dropped ? ` · descartada${sum.dropped > 1 ? 's' : ''}: ${sum.droppedMidis.map(v => lb(v)).join(', ')}` : ''} · peso en la clasificación: ${sum.peso >= 1 ? 'completo' : sum.peso >= 0.7 ? 'reducido' : 'bajo'}</p>${ok}${warns}${dbg}`;
+    <p class="muted small">Sale de ${sum.used} sirena${sum.used > 1 ? 's' : ''}: ${listaY(sum.usedMidis.map(v => lb(v)))}${sum.dropped ? ` · descartada${sum.dropped > 1 ? 's' : ''}: ${listaY(sum.droppedMidis.map(v => lb(v)))}` : ''}${sum.peso < 1 && !sum.posibleCruce ? ' · cuenta menos en tu resultado' : ''}</p>${ok}${warns}${dbg}`;
 }
 async function pgExportDebug() {   // JSON de depuración: curvas, marcadores y eventos de cada sirena (sin audio ni nombre)
   const R = collect(), C = classify(R, sexTypes()), r2 = v => Math.round(v * 100) / 100;
