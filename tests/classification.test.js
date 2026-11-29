@@ -53,4 +53,20 @@ prueba('TEST_CASE_LIGHT_TENOR_B (sin calentar)', () => {
   ok(C.sugerencias.some(s => /Fa♯5/.test(s)), 'debía sugerir calentar sobre Fa♯5');
 }));
 
+// 5) Falsete: sin salto brusco entre pisos vecinos (antes Re2 → Barítono 83 %, Re♯2 → Tenor 73 %)
+prueba('FALSETE_SIN_SALTO: la afinidad de Tenor sube de forma gradual con el piso', () => {
+  const tn = low => classify({ abs: { low: low - 3, high: 84 }, comf: { low, high: 80 }, speech: { avg: 47, med: 47 } }, ['tenor', 'baritono', 'bajobar', 'bajo']).rank.find(r => r.id === 'tenor').total;
+  const v = [42, 42.5, 43, 44].map(tn);
+  ok(v.every((x, i) => i === 0 || x >= v[i - 1] - 1e-9), 'no sube de forma monótona: ' + v.map(x => Math.round(x * 100)));
+  ok(v[2] - v[1] < 0.4 && v[1] - v[0] < 0.4, 'salto brusco entre pisos vecinos: ' + v.map(x => Math.round(x * 100)));
+});
+// 6) Un quiebre dentro de la zona típica del barítono no empuja a Bajo-barítono
+prueba('QUIEBRE_EN_ZONA_BARITONO: 57–59 y 62–64 no favorecen a Bajo-barítono', () => {
+  [57, 58, 59, 62, 63, 64].forEach(p => {
+    const C = classify({ abs: { low: 40, high: 69 }, comf: { low: 43, high: 64 }, speech: { avg: 47, med: 47 }, passaggio: { midi: p, conf: 1 } }, ['tenor', 'baritono', 'bajobar', 'bajo']);
+    const b = C.rank.find(r => r.id === 'baritono').total, bb = C.rank.find(r => r.id === 'bajobar').total;
+    ok(b >= bb - 1e-9, `quiebre ${p}: Barítono ${Math.round(b * 100)}% < Bajo-barítono ${Math.round(bb * 100)}%`);
+  });
+});
+
 console.log(`\n${total - fallos}/${total} pruebas pasan`); process.exit(fallos ? 1 : 0);

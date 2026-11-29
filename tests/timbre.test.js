@@ -59,4 +59,12 @@ t('6 44.1 kHz con ruido', r44.valido && r44.f1 && Math.abs(r44.f1 - 700) < 150, 
 // 7) Determinista y rápido
 const t0 = Date.now(); T.analizar(x, 48000, midiDe(130), { genero: 'M' }); t('7 rápido (< 2 s)', Date.now() - t0 < 2000, Date.now() - t0);
 
+// 8) SFcf: un espectro que solo baja con la frecuencia no tiene pico; un pico real dentro de la banda sí
+{
+  const df = 10, N = 600, mk = f => { const P = new Float64Array(N); for (let k = 0; k < N; k++) { const fr = k * df; P[k] = Math.pow(10, (f(fr)) / 10); } return P; };
+  const caida = T.sfcf({ df, P: mk(fr => -fr / 100) }, 130), pico = T.sfcf({ df, P: mk(fr => -fr / 100 + 14 * Math.exp(-Math.pow((fr - 2700) / 150, 2))) }, 130);
+  t('8a pendiente descendente: sin pico en el borde de la banda', caida === null, caida);
+  t('8b pico real en 2700 Hz: se encuentra', pico && Math.abs(pico.hz - 2700) <= 60, pico);
+}
+
 console.log(`\n${ok}/${ok + fail} pruebas pasan`); process.exit(fail ? 1 : 0);

@@ -62,8 +62,11 @@
     // Techo efectivo. Regla anti-sesgo M2 (perfil masculino): el falsete cómodo no puede arrastrar a un barítono hacia tenor.
     let effHigh = high, reglaM2 = false;
     if (masc && high != null) {
-      if (low != null && low <= 42 && spHz != null && spHz < 135) { effHigh = Math.min(high, 72); reglaM2 = high > 72; }
-      else effHigh = high > 72 ? 72 + 0.25 * (high - 72) : high;
+      const suave = high > 72 ? 72 + 0.25 * (high - 72) : high;
+      if (low != null && spHz != null && spHz < 135 && low < 45) {   // voz grave al hablar: el falsete no la lleva a tenor; la protección se desvanece entre Re2 y Fa♯2 (sin salto brusco)
+        const t = Math.min(1, (45 - low) / 3);
+        effHigh = t * Math.min(high, 72) + (1 - t) * suave; reglaM2 = high > 72 && t >= 1;
+      } else effHigh = suave;
     }
     const m2Ext = masc && comfHigh != null && comfHigh > 74 ? comfHigh : null;   // pasado D5: se informa, no clasifica
     if (m2Ext != null) notas.push({ k: 'm2', texto: 'Extensión M2 / Falsete cómoda hasta {n}: se reporta aparte y no cuenta como tesitura de pecho.', midi: m2Ext });
@@ -90,8 +93,8 @@
       }
       const pas = R.passaggio && nn(R.passaggio.midi) ? R.passaggio : null;
       if (pas) {
-        const c1 = (T.p1[0] + T.p1[1]) / 2, c2 = (T.p2[0] + T.p2[1]) / 2;
-        add('pas', W.pas * (nn(pas.conf) ? pas.conf : 0.6), Math.min(Math.abs(pas.midi - c1), Math.abs(pas.midi - c2)) / SIG.pas);
+        const dz = (z, v) => v < z[0] ? z[0] - v : v > z[1] ? v - z[1] : 0;   // un quiebre dentro de la zona típica del tipo cuenta como acierto pleno
+        add('pas', W.pas * (nn(pas.conf) ? pas.conf : 0.6), Math.min(dz(T.p1, pas.midi), dz(T.p2, pas.midi)) / SIG.pas);
       }
       let ll = w ? s / w : 0;
       if (incongruente && T.id === 'contralto') ll -= 1.2;

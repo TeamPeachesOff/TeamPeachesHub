@@ -145,6 +145,7 @@
     const [a, b] = PARAMS.sfcfBanda; let best = -1;
     for (let k = Math.ceil(a / L.df); k <= Math.floor(b / L.df) && k < N; k++) if (best < 0 || sm[k] > sm[best]) best = k;
     if (best < 0) return null;
+    if (best <= Math.ceil(a / L.df) || best >= Math.floor(b / L.df)) return null;   // el máximo en el borde de la banda es solo la pendiente del espectro, no un pico
     const ref = []; for (let k = Math.ceil(1500 / L.df); k <= Math.floor(2000 / L.df); k++) ref.push(sm[k]);
     for (let k = Math.ceil(3400 / L.df); k <= Math.floor(4000 / L.df) && k < N; k++) ref.push(sm[k]);
     const prom = sm[best] - mediana(ref);
