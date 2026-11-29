@@ -104,12 +104,13 @@
     rows.sort((a, b) => b.total - a.total);
     const best = rows[0].T, af = rows[0].total, sec = rows[1] || null;
 
-    // Evidencia en conflicto: si el segundo lugar gana en variables que suman ≥ 30 % del peso y tiene ≥ 10 % de afinidad, no se da veredicto cerrado.
+    // Zona fronteriza solo en empate real (diferencia < 10 puntos) o evidencia en conflicto (el segundo gana en variables que suman ≥ 30 % del peso y tiene ≥ 10 %: caso «tenor sin calentar» de la especificación).
+    // Ya no basta una afinidad < 50 %: tipos vecinos (p. ej. barítono / bajo-barítono) se reparten la afinidad por diseño. Umbrales nivel C: se calibran con casos reales.
     let conflicto = 0;
     if (sec) for (const k in rows[0].parts) if (sec.parts[k] && sec.parts[k].ll - rows[0].parts[k].ll > 0.2) conflicto += rows[0].parts[k].w;
     const wTot = Object.values(rows[0].parts).reduce((a, p) => a + p.w, 0) || 1;
     let frontera = null;
-    if (sec && (af - sec.total < 0.15 || af < 0.5 || (sec.total >= 0.10 && conflicto / wTot >= 0.30))) {
+    if (sec && (af - sec.total < 0.10 || (sec.total >= 0.10 && conflicto / wTot >= 0.30))) {
       const ids2 = [rows[0].id, sec.id], par = (a, b) => ids2.includes(a) && ids2.includes(b);
       const etiqueta = par('tenor', 'baritono') ? 'Tenor / Barítono alto' : par('soprano', 'mezzo') ? 'Soprano / Mezzosoprano' : `${rows[0].T.es} / ${sec.T.es}`;
       frontera = { a: rows[0].T, b: sec.T, etiqueta };
@@ -128,5 +129,7 @@
       deltaHablaPiso: delta, versionMotor: D.VERSION_MOTOR
     };
   }
-  return { classify, regOf, rangeFit, PASS_EXPECT, hz };
+  // Palabra para una afinidad (reparto entre tipos). Nivel C: umbrales por calibrar.
+  const nivelDe = p => p >= 0.5 ? 'alta' : p >= 0.25 ? 'media' : p >= 0.08 ? 'baja' : 'muy baja';
+  return { classify, regOf, rangeFit, PASS_EXPECT, hz, nivelDe };
 });

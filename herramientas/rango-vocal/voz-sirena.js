@@ -131,7 +131,7 @@
       conf = spread <= 1.5 ? 'alta' : 'media'; peso = 1;
       if (!tieneU && fuera.some(d => d.v === 'u')) { posibleCruce = true; peso = P.pesoCruce; conf = 'media'; }   // /a/ sí, /u/ en otra zona: ¿cruce armónico–formante?
     } else { conf = 'baja'; peso = P.pesoUnico; }
-    return { midi: Math.round(final), exact: final, used: cl.length, valid: dets.length, dropped: dets.length - cl.length, spread, conf, all: dets.map(d => d.midi),
+    return { midi: Math.round(final), exact: final, used: cl.length, valid: dets.length, dropped: dets.length - cl.length, spread, conf, all: dets.map(d => d.midi), usedMidis: cl.map(d => d.midi), droppedMidis: fuera.map(d => d.midi),
       peso, confirmaU: tieneU && tieneA && cl.length >= 2, posibleCruce };
   }
   return { detectar, resumir, PARAMS: P };
