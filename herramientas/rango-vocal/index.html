@@ -91,6 +91,7 @@ h2{font:700 22px/1.2 var(--f-display);margin:0 0 6px}h3{font:600 15px/1.3 var(--
 .replay{margin:0 0 18px}.replayrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
 .replay select{flex:1 1 220px;min-width:0;padding:10px 12px;border-radius:12px;border:1px solid rgba(255,143,177,.35);background:#180e1d;color:inherit;font:inherit}
 .notice{border-left:3px solid var(--accent);background:var(--accent-soft);padding:8px 14px;font-size:14px;margin-bottom:16px}
+#micNotice{scroll-margin:84px 0}#micNotice p{margin-top:4px}#micNotice .btn{margin:10px 0 4px}
 .grp{border-top:1px solid var(--line)}.cont{display:flex;justify-content:center;margin-top:28px}
 .ghead{display:flex;align-items:center;gap:14px;padding:18px 0;cursor:pointer;user-select:none}
 .gno{font:700 28px/1 var(--f-display);color:var(--accent);min-width:22px}.gt{font:700 22px/1.2 var(--f-display)}
@@ -137,9 +138,9 @@ h2{font:700 22px/1.2 var(--f-display);margin:0 0 6px}h3{font:600 15px/1.3 var(--
 .vname{font:700 clamp(46px,12vw,88px)/1 var(--f-display);letter-spacing:-.03em;margin:6px 0 2px}.vsub{font:500 24px var(--f-display);color:var(--accent)}
 .lead2{font-size:19px;margin-top:14px;max-width:34ch}.lead2 b{color:var(--accent)}.tscale{display:flex;align-items:center;gap:10px;max-width:340px;margin:10px 0 2px;font-size:12px;color:var(--muted)}.tscale i{position:relative;flex:1;height:6px;border-radius:3px;background:rgba(255,255,255,.14)}.tscale i b{position:absolute;top:50%;width:14px;height:14px;border-radius:50%;background:var(--accent);transform:translate(-50%,-50%)}
 .fine{font-size:12px;color:var(--muted);margin-top:4px}
-.sumt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:30px;gap:8px}
+.sumt{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:30px;gap:8px 14px}
 .sumt>div{padding:12px 0;display:flex;flex-direction:column;gap:4px;min-width:0}
-.sl{font:600 11px var(--f-body);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}.big{font:700 clamp(18px,4.4vw,30px)/1.1 var(--f-display)}.sm{font-size:14px;color:var(--teal)}
+.sl{font:600 11px var(--f-body);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}.big{font:700 clamp(18px,3.1vw,27px)/1.15 var(--f-display)}.sm{font-size:14px;color:var(--teal)}
 .stair{display:flex;flex-direction:column;gap:6px;margin-top:16px}
 .step{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:center;padding:10px 0 10px 14px;border-left:6px solid var(--c)}
 .step h3{font:700 18px var(--f-display)}.step p{font-size:13px;color:var(--muted);line-height:1.4}.step .rr{font-size:13px;color:var(--c)}
@@ -171,19 +172,20 @@ h2{font:700 22px/1.2 var(--f-display);margin:0 0 6px}h3{font:600 15px/1.3 var(--
 .sel-strohbass .rb-strohbass{opacity:1;fill:var(--b-strohbass);stroke:#fff;stroke-width:1.5}.sel-pecho .rb-pecho{opacity:1;fill:var(--b-pecho);stroke:#fff;stroke-width:1.5}.sel-medio .rb-medio{opacity:1;fill:var(--b-medio);stroke:#fff;stroke-width:1.5}.sel-cabeza .rb-cabeza{opacity:1;fill:var(--b-cabeza);stroke:#fff;stroke-width:1.5}.sel-silbido .rb-silbido{opacity:1;fill:var(--b-silbido);stroke:#fff;stroke-width:1.5}.sel-comf .b-comf{opacity:1;fill:var(--b-comf);stroke:#fff;stroke-width:1.5}.sel-abs .b-abs{opacity:1;fill:var(--b-abs);stroke:#fff;stroke-width:1.5}.sel-speech .b-speech{opacity:1;fill:var(--b-speech);stroke:#fff;stroke-width:1.5}
 .el{font:700 11px var(--f-display);fill:var(--ink)}#mapBox [data-sel]{cursor:pointer}.ekey{stroke:#fff;stroke-width:1}.eline{stroke:#fff;stroke-width:1;opacity:.6}.etxt{font:700 12px var(--f-display);fill:#180e1d;text-anchor:middle}
 .rtop{display:flex;align-items:center;justify-content:space-between;gap:12px}
-/* Ventanitas explicativas */
+/* Términos con explicación (globito junto a la palabra) */
 .ibtn{border:0;background:none;padding:0;margin:0;font:inherit;color:inherit;cursor:pointer;text-align:left}
 .ibtn::before{content:"?";display:inline-grid;place-items:center;width:16px;height:16px;margin-right:7px;border-radius:50%;border:1.5px solid var(--accent);color:var(--accent);font:700 10px/1 var(--f-body);letter-spacing:0;text-transform:none;vertical-align:middle;position:relative;top:-1px}
 .ibtn:hover{color:var(--accent)}.lead2 .ibtn{font-weight:700;color:var(--accent)}
 .vsub .ibtn{display:inline-block;padding:4px 0}
 .step h3 .ibtn{position:relative;padding-left:23px}.step h3 .ibtn::before{position:absolute;left:0;top:50%;margin:-8px 0 0}
-#info{width:min(400px,calc(100vw - 32px));max-height:min(80dvh,620px);overflow:auto;overscroll-behavior:contain;padding:20px 22px 22px;border:1px solid var(--line2);border-radius:18px;background:#23142b;color:var(--ink);box-shadow:0 18px 50px #000a}
-#info::backdrop{background:rgba(12,6,15,.68)}
-#info[open]{animation:abrir-info .28s cubic-bezier(.22,1,.36,1)}@keyframes abrir-info{from{opacity:0;transform:translateY(12px) scale(.97)}}
-@media(prefers-reduced-motion:reduce){#info[open]{animation:none}}
-.ihead{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}.ihead h2{padding-top:5px;outline:none}
-.ix{flex:none;width:36px;height:36px;margin:-4px -8px 0 0;border:0;background:none;color:var(--muted);cursor:pointer;font:400 26px/1 var(--f-body);border-radius:50%}.ix:hover{color:var(--accent)}
-#info p{margin-top:10px;font-size:15px}#info h3{margin-top:18px;color:var(--accent)}#info h3+p{margin-top:4px;font-size:14px;color:var(--muted)}
+#glosa{position:absolute;z-index:40;width:max-content;max-width:min(270px,calc(100vw - 16px));max-height:min(60vh,360px);overflow:auto;padding:10px 13px 12px;border:1px solid var(--line2);border-radius:12px;background:#2a1932;color:var(--ink);box-shadow:0 10px 28px #000a;font:400 13px/1.5 var(--f-body);letter-spacing:normal;text-transform:none;text-align:left}
+#glosa.fija{border-color:var(--accent)}
+#glosa strong{display:block;font:700 15px var(--f-display);margin-bottom:3px}#glosa p+p{margin-top:7px}#glosa em{font-style:normal;font-weight:600;color:var(--accent)}
+@media(prefers-reduced-motion:no-preference){#glosa{animation:glosa .18s ease-out}@keyframes glosa{from{opacity:0;transform:translateY(4px)}}}
+.sl .ibtn{text-transform:inherit;letter-spacing:inherit}.sl .ibtn::before{width:14px;height:14px;margin-right:5px;letter-spacing:0}
+details.refsbox>summary{cursor:pointer;display:flex;align-items:center;gap:10px;list-style:none}details.refsbox>summary::-webkit-details-marker{display:none}
+details.refsbox>summary h2{margin:0}details.refsbox>summary svg{color:var(--muted);transition:transform .35s cubic-bezier(.22,1,.36,1)}details.refsbox[open]>summary svg{transform:rotate(180deg)}details.refsbox>summary:hover h2,details.refsbox>summary:hover svg{color:var(--accent)}
+details.refsbox h3{margin:26px 0 6px;font:700 18px var(--f-display)}
 /* ===== 8. Cuadro de referencia ===== */
 .cband{fill:#fff;opacity:.04}.rtxt{font:600 9.5px var(--f-body);fill:var(--ink);letter-spacing:.06em;text-transform:uppercase;text-anchor:middle}.rname{font:700 13px var(--f-display);fill:var(--ink);text-anchor:end}
 .sbar{fill:#fff;fill-opacity:.1;stroke:var(--line2);stroke-width:1}.stxt{font:500 9.5px var(--f-body);fill:var(--muted);text-anchor:middle}
@@ -199,7 +201,7 @@ details.ex{margin-top:14px}details.ex summary{cursor:pointer;color:var(--muted);
 .mmt{font:700 11px var(--f-body);fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:3px}.dotmm{fill:var(--accent);stroke:var(--bg);stroke-width:2}.ph{stroke:var(--teal);stroke-width:2}#songHit{cursor:pointer;fill:transparent}
 .fit{border-left:3px solid var(--teal);padding:4px 0 4px 12px;font-size:15px;margin:8px 0}.fit.bad{border-left-color:var(--accent)}
 .songs{display:flex;flex-direction:column;gap:14px}
-@media(max-width:560px){.sumt{grid-template-columns:1fr}}
+@media(max-width:760px){.sumt{grid-template-columns:repeat(2,minmax(0,1fr))}.big{font-size:clamp(17px,5vw,26px)}}
 .kn{font:600 8px var(--f-body);fill:#2e2036;text-anchor:middle}
 /* ===== 10. Animaciones ===== */
 html,body{overflow-x:clip}
@@ -400,7 +402,7 @@ html,body{overflow-x:clip}
   });
 })();
 </script>
-<dialog id="info" aria-labelledby="infoT"></dialog>
+<script src="../mic-ayuda.js?v=1"></script>
 <script src="voz-datos.js?v=7"></script>
 <script src="voz-motor.js?v=7"></script>
 <script src="voz-sirena.js?v=2"></script>
@@ -1052,7 +1054,7 @@ let goTok = 0, resFresh = false, replay = null;   // replay: {R, prevSex, prevNa
 function go(v) {
   if (v === 'result' && !todasListas() && !replay) return;   // sin las 5 grabaciones no se pasa al resultado
   if (replay && v !== 'result') { sex = replay.prevSex; userName = replay.prevName; replay = null; }   // al salir se vuelve a lo propio
-  stopAll();
+  stopAll(); cerrarGlosa();
   const prev = view, tok = ++goTok, target = $('#v-' + v);
   view = v;
   document.documentElement.style.setProperty('--dx', ((DEPTH[v] >= DEPTH[prev] ? 1 : -1) * 32) + 'px');
@@ -1230,20 +1232,39 @@ async function getMic() {
   return micStream;
 }
 function releaseMic() { if (micStream) { micStream.getTracks().forEach(t => t.stop()); micStream = null; } }
-function showMicBlocked() {
+const puedeGrabar = () => MicAyuda.disponible() && !!window.MediaRecorder && !MicAyuda.bloqueadoPorPagina();
+let micAviso = 0;   // solo se pinta el aviso más reciente
+async function showMicBlocked(err, reintento) {
   micBlocked = true;
-  const n = $('#micNotice'); n.hidden = false;
-  n.innerHTML = IS_IOS
-    ? `<b>Este visor no permite usar el micrófono.</b> En iPhone graba con <b>Notas de voz</b>, guarda en Archivos y aquí usa <b>«Subir audio»</b>. Haz un audio por cada nota.<br><span class="muted">En computadora puedes grabar directo abriendo la copia descargable en Chrome.</span>`
-    : `<b>Este visor no permite usar el micrófono.</b> Usa <b>«Grabar con el teléfono»</b> o <b>«Subir audio»</b> con un archivo ya grabado (audio o video).<br><span class="muted">En computadora puedes grabar directo abriendo la copia descargable en Chrome.</span>`;
   $$('.phone').forEach(l => { l.hidden = IS_IOS; });
   $$('.upload').forEach(l => { if (IS_IOS) l.classList.add('primary'); });
   $$('[data-act="rec"]').forEach(b => { b.hidden = true; b.disabled = true; });
+  const turno = ++micAviso, d = await MicAyuda.diagnosticar(err);
+  if (turno !== micAviso) return;
+  const n = $('#micNotice');
+  const otra = IS_IOS ? 'Mientras tanto, graba con <b>Notas de voz</b>, guárdalo en Archivos y usa <b>«Subir audio»</b>.' : 'Mientras tanto, puedes usar <b>«Grabar con el teléfono»</b> o <b>«Subir audio»</b>.';
+  n.innerHTML = `${reintento ? '<p class="small muted">Probé otra vez y todavía no funciona.</p>' : ''}<b>${d.titulo}</b><p>${d.pasos}</p><p class="small muted">${otra}</p><button class="btn primary" type="button" id="micRetry">Reintentar</button>`;
+  n.hidden = false;
+  if (view === 'test') n.scrollIntoView({ block: 'nearest', behavior: REDUCED.matches ? 'auto' : 'smooth' });   // puede haber fallado desde un paso de más abajo
 }
-(function () {
-  try { const fp = document.featurePolicy || document.permissionsPolicy; if (fp && fp.allowsFeature && !fp.allowsFeature('microphone')) { showMicBlocked(); return; } } catch (e) { }
-  if (!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder)) showMicBlocked();
-})();
+function micListo() {
+  micBlocked = false; const turno = ++micAviso;
+  $$('.phone').forEach(l => { l.hidden = true; });
+  $$('.upload').forEach(l => l.classList.remove('primary'));
+  $$('[data-act="rec"],[data-pg="rec"]').forEach(b => { b.hidden = false; b.disabled = false; });
+  const n = $('#micNotice'); n.innerHTML = '<b>¡Listo! El micrófono ya funciona.</b> Toca «Grabar».';
+  setTimeout(() => { if (turno === micAviso) n.hidden = true; }, 4000);
+}
+async function reintentarMic(b) {
+  b.disabled = true; b.textContent = 'Probando…';
+  if (!puedeGrabar()) { showMicBlocked(null, true); return; }
+  try {
+    const stream = await getMic(); stream.getAudioTracks().forEach(t => { t.enabled = false; });
+    micListo(); if (view !== 'test') releaseMic();
+  } catch (e) { showMicBlocked(e, true); }
+}
+$('#micNotice').addEventListener('click', e => { const b = e.target.closest('#micRetry'); if (b) reintentarMic(b); });
+if (!puedeGrabar()) showMicBlocked(window.MediaRecorder ? null : { name: 'sin-grabadora' });
 
 /* Detector de tono ligero para mostrar la nota mientras grabas (YIN). El análisis final es el motor completo.
    Cubre de ~27 Hz (La0) a 5000 Hz (pasa de Do8): antes iba de 45 a 2000 Hz, por eso no salían Do1–Fa1
@@ -1276,8 +1297,9 @@ function setRecUI(id, on) {
 }
 async function startRec(id) {
   if (rec || recStarting) return;
-  if (!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder)) { showMicBlocked(); return; }
-  let stream; try { stream = await getMic(); } catch (e) { showMicBlocked(); return; }
+  if (!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder)) { showMicBlocked(window.MediaRecorder ? null : { name: 'sin-grabadora' }); return; }
+  let stream; try { stream = await getMic(); } catch (e) { showMicBlocked(e); return; }
+  if (micBlocked) micListo();
   stream.getAudioTracks().forEach(t => { t.enabled = true; });
   const mime = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg'].find(m => MediaRecorder.isTypeSupported(m));
   const mr = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream);
@@ -1808,45 +1830,83 @@ $('#replayGo').addEventListener('click', () => {
 });
 
 
-/* ---- Ventanitas explicativas: se abren al tocar un registro, vocal fry, falsete o los subtipos ---- */
+/* ---- Términos: globito pequeño junto a la palabra. Con el mouse encima se abre y al quitarlo se cierra; al tocar o hacer clic queda abierto hasta tocar otro lado. ---- */
 const INFO = {
   pecho: ['Voz de pecho', 'Es tu voz con cuerpo, de grave a media: con la que normalmente hablas. Si pones la mano en el pecho, puedes sentir cómo vibra.', 'M1', 'Es su nombre técnico, «mecanismo 1»: las cuerdas vocales vibran gruesas.'],
   medio: ['Voz mixta', 'Es el punto medio entre la voz de pecho y la de cabeza. Sirve para subir o bajar sin que se note un salto.', 'M1–M2', 'M1 es el mecanismo de la voz de pecho y M2 el de la voz de cabeza. La mixta es la zona donde se combinan sus sonidos.'],
   cabeza: ['Cabeza / falsete', 'Es tu voz aguda y ligera. El falsete suele sonar más suave y con aire; la voz de cabeza, más firme y clara.', 'M2', 'Es su nombre técnico, «mecanismo 2»: las cuerdas vocales se estiran y vibran más delgadas.'],
   silbido: ['Silbido', 'Son las notas más agudas que existen en la voz: suenan casi como un silbato. No todas las personas las logran.', 'M3', 'Es su nombre técnico, «mecanismo 3».'],
   strohbass: ['Vocal fry', 'Es ese sonido muy grave y ronco, como un crujido o una puerta que rechina. Está por debajo de tu voz normal.', 'M0', 'Es su nombre técnico, «mecanismo 0»: las cuerdas vocales vibran muy sueltas y lento.', '¿Cuenta como mi nota grave?', 'No. Es un logro aparte: tu nota grave es la que logras con un sonido normal.'],
-  falsete: ['Falsete', 'Es la voz aguda, ligera y suave que sale, por ejemplo, al imitar una voz muy aguda.', 'M2', 'Es su nombre técnico, «mecanismo 2»: las cuerdas vocales se estiran y vibran más delgadas.', '¿Cambia mi tipo de voz?', 'Casi nada. Tu tipo de voz se ve sobre todo en tu voz de pecho. Por eso tus agudos en falsete se anotan aparte: llegar muy alto así no te convierte en una voz más aguda. Si cantaste esa nota sin falsete, repite la prueba con calma o consúltalo con un profesor de canto.']
+  falsete: ['Falsete', 'Es la voz aguda, ligera y suave que sale, por ejemplo, al imitar una voz muy aguda.', 'M2', 'Es su nombre técnico, «mecanismo 2»: las cuerdas vocales se estiran y vibran más delgadas.', '¿Cambia mi tipo de voz?', 'Casi nada: tu tipo se ve sobre todo en tu voz de pecho. Llegar muy alto en falsete no te vuelve una voz más aguda. Si esa nota no fue en falsete, consúltalo con un profesor de canto.']
 };
 const INFO_DE = { fry: 'strohbass' };   // alias
-const infoBtn = (k, label) => `<button type="button" class="ibtn" data-info="${INFO_DE[k] || k}" aria-haspopup="dialog">${label}</button>`;
+const infoBtn = (k, label) => `<button type="button" class="ibtn" data-info="${INFO_DE[k] || k}" aria-expanded="false">${label}</button>`;
 function infoHtml(k) {
-  if (k === 'subtipos') return subtiposHtml();
+  if (k === 'passaggio') return passaggioGlosa();
+  if (k === 'subtipo') {
+    const sub = lastC && lastC.sub; if (!sub) return null;
+    const x = lastC.best.fach.find(f => f[0] === sub[0]);
+    return `<strong>${sub[0]}</strong><p>Es un subtipo de ${lastC.best.es.toLowerCase()}: un estilo dentro de tu tipo de voz.${x ? ' ' + x[1] : ''}</p><p>Los demás están más abajo, en «Subtipos».</p>`;
+  }
   const d = INFO[k]; if (!d) return null;
-  let h = `<p>${d[1]}</p><h3>¿Qué es ${d[2]}?</h3><p>${d[3]}</p>`;
-  if (d[4]) h += `<h3>${d[4]}</h3><p>${d[5]}</p>`;
-  if (k === 'falsete' && lastC && lastC.capacidadContratenor) h += '<h3>Además: puedes cantar como contratenor</h3><p>En falsete llegas cómodo a notas que suele cantar una soprano. Los hombres que cantan así se llaman contratenores.</p>';
-  return [d[0], h];
+  let h = `<strong>${d[0]}</strong><p>${d[1]}</p><p><em>${d[2]}:</em> ${d[3]}</p>`;
+  if (d[4]) h += `<p><em>${d[4]}</em> ${d[5]}</p>`;
+  if (k === 'falsete' && lastC && lastC.capacidadContratenor) h += '<p><em>Además:</em> en falsete llegas cómodo a notas de soprano. A los hombres que cantan así se les llama contratenores.</p>';
+  return h;
 }
-function subtiposHtml() {
-  if (!lastC) return null;
-  const T = lastC.best, sub = lastC.sub, lc = T.es.toLowerCase();
-  const tuyo = sub ? `Por tus notas, el que más se acerca a tu voz es <b>${sub[0]}</b>.`
-    : `<b>No te asigné ninguno, y es normal.</b> Para saberlo hay que escuchar el color y la fuerza de tu voz, y solo con las notas no alcanza. Un profesor de canto sí puede decírtelo.`;
-  return [`Subtipos de ${lc}`, `<p>Dentro de un mismo tipo de voz hay estilos distintos: unas voces son más ligeras y otras más pesadas u oscuras. En canto lírico esto se llama «Fach».</p><p>${tuyo}</p>
-    <ul class="subs">${T.fach.map(x => `<li class="${sub && sub[0] === x[0] ? 'pick' : ''}"><strong>${x[0]}</strong><div class="muted small">${x[1]}</div></li>`).join('')}</ul>`];
+const glosa = document.createElement('div'); glosa.id = 'glosa'; glosa.setAttribute('role', 'tooltip'); glosa.hidden = true; document.body.appendChild(glosa);
+const G = { ancla: null, fija: false, cerrar: 0, contar: 0, contada: false };
+const claveInfo = k => k === 'subtipo' || k === 'passaggio' ? 'rv_info_' + k : 'rv_info_' + ({ medio: 'mixta', strohbass: 'fry' }[k] || k);
+function contarGlosa() { clearTimeout(G.contar); if (!G.contada && G.ancla) { G.contada = true; contar(claveInfo(G.ancla.dataset.info)); } }   // una vez por cada vez que se abre
+function cerrarGlosa() {
+  clearTimeout(G.cerrar); clearTimeout(G.contar);
+  if (G.ancla) { G.ancla.setAttribute('aria-expanded', 'false'); G.ancla.removeAttribute('aria-describedby'); }
+  G.ancla = null; G.fija = false; glosa.hidden = true; glosa.classList.remove('fija');
 }
-function abrirInfo(k) {
-  const d = infoHtml(k), box = $('#info'); if (!d) return;
-  box.innerHTML = `<div class="ihead"><h2 id="infoT" tabindex="-1" autofocus>${d[0]}</h2><button type="button" class="ix" data-info-x aria-label="Cerrar">×</button></div>${d[1]}`;
-  if (!box.open) box.showModal();
-  box.scrollTop = 0;
+function ubicarGlosa() {   // a la derecha de la palabra; si no cabe, debajo (o arriba)
+  const r = G.ancla.getBoundingClientRect(), vw = document.documentElement.clientWidth, vh = window.innerHeight;
+  glosa.style.left = '0px'; glosa.style.top = '0px';
+  const w = glosa.offsetWidth, h = glosa.offsetHeight; let x, y;
+  if (r.right + 10 + w <= vw - 8) { x = r.right + 10; y = Math.max(8, Math.min(r.top - 10, vh - h - 8)); }
+  else { const c = (G.ancla.closest('.sumt > div') || G.ancla).getBoundingClientRect();   // en el resumen va bajo la columna, sin tapar su nota
+    x = Math.max(8, Math.min(r.left, vw - w - 8)); y = c.bottom + 8 + h <= vh - 8 || r.top - 8 - h < 8 ? c.bottom + 8 : r.top - 8 - h; }
+  glosa.style.left = (x + window.scrollX) + 'px'; glosa.style.top = (y + window.scrollY) + 'px';
 }
-document.addEventListener('click', e => {
-  const b = e.target.closest('[data-info]'); if (b) { abrirInfo(b.dataset.info); return; }
-  const box = $('#info'); if (!box.open) return;
-  if (e.target.closest('[data-info-x]')) box.close();
-  else if (e.target === box) { const r = box.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) box.close(); }   // tocar fuera la cierra
+function abrirGlosa(b) {
+  clearTimeout(G.cerrar);
+  if (G.ancla === b) return;
+  const html = infoHtml(b.dataset.info); if (!html) return;
+  cerrarGlosa(); G.ancla = b; G.contada = false;
+  glosa.innerHTML = html; glosa.hidden = false; ubicarGlosa();
+  b.setAttribute('aria-expanded', 'true'); b.setAttribute('aria-describedby', 'glosa');
+}
+const salirLuego = () => { clearTimeout(G.cerrar); if (!G.fija) G.cerrar = setTimeout(cerrarGlosa, 160); };   // margen para pasar el mouse al globito
+document.addEventListener('pointerover', e => {
+  if (e.pointerType !== 'mouse') return;
+  if (glosa.contains(e.target)) { clearTimeout(G.cerrar); return; }
+  const b = e.target.closest('[data-info]'); if (!b || (G.fija && G.ancla !== b)) return;   // una fijada no se reemplaza solo por pasar encima
+  const nueva = G.ancla !== b; abrirGlosa(b);
+  if (nueva) G.contar = setTimeout(contarGlosa, 700);   // cuenta si se quedó leyendo
 });
+document.addEventListener('pointerout', e => {
+  if (e.pointerType !== 'mouse' || !G.ancla) return;
+  const de = e.target.closest('[data-info],#glosa'), a = e.relatedTarget;
+  if (de && !(a && (glosa.contains(a) || G.ancla.contains(a)))) salirLuego();
+});
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-info]'); if (!b) return;
+  e.preventDefault(); e.stopPropagation();   // dentro de un título plegable no lo abre ni lo cierra
+  abrirGlosa(b); if (G.ancla !== b) return;
+  G.fija = true; glosa.classList.add('fija'); contarGlosa();
+}, true);
+let toque = null;   // «tocar otro lado» cierra; deslizar para leer no (así funciona también en iPhone)
+document.addEventListener('pointerdown', e => { toque = [e.clientX, e.clientY]; }, true);
+document.addEventListener('pointerup', e => {
+  if (!G.ancla || !toque || Math.hypot(e.clientX - toque[0], e.clientY - toque[1]) > 10) return;
+  if (!glosa.contains(e.target) && !G.ancla.contains(e.target)) cerrarGlosa();
+}, true);
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && G.ancla) cerrarGlosa(); });
+window.addEventListener('resize', () => { if (G.ancla) ubicarGlosa(); });
 
 /* ---- 10. Resultado ---- */
 const erf = x => { const t = 1 / (1 + 0.3275911 * Math.abs(x)), y = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-x * x); return x >= 0 ? y : -y; };
@@ -1885,6 +1945,7 @@ function timbreHtml(R) {   // se mide solo si grabaste con el micrófono de la p
 }
 function renderResults() { renderResults0(); }
 function renderResults0() {
+  cerrarGlosa();
   const R = collect(), box = $('#res'); if (!R.count) { box.innerHTML = ''; return; }
   const C = classify(R, sexTypes()), T = C.best, P = v => Math.round(v * 100), lc = T.es.toLowerCase();
   lastR = R; lastT = T; lastC = C;
@@ -1907,6 +1968,12 @@ function renderResults0() {
       <ul><li><span>Llegaste hasta</span><b>${nt(R.abs.m0.midi)}</b></li></ul></div>` : '');
   const warns = Object.values(rangeWarns(R)).flat();
   const cell = v => v == null ? '<span class="muted">—</span>' : `<span class="bar"><i style="width:${P(v)}%"></i></span>${P(v)}%`;
+  const subHtml = `<details class="ex fach"><summary>Subtipos de ${lc} (Fach): qué son${C.sub ? ' y cuál se acerca a tu voz' : ' y por qué no te asigno uno'}</summary>
+    <p class="muted small">Dentro de un mismo tipo de voz hay estilos distintos: unas voces son más ligeras y otras más pesadas u oscuras. En canto lírico esto se llama «Fach».</p>
+    <p class="muted small" style="margin-top:8px">${C.sub ? `Por tus notas, el que más se acerca a tu voz es <b>${C.sub[0]}</b>.` : 'No te asigno ninguno, y es normal: hay que escuchar el color y la fuerza de la voz, y con las notas no alcanza. Un profesor de canto sí puede decírtelo.'}</p>
+    <ul class="subs">${T.fach.map(x => `<li class="${C.sub && C.sub[0] === x[0] ? 'pick' : ''}"><strong>${x[0]}</strong><div class="muted small">${x[1]}</div></li>`).join('')}</ul>
+    <p class="muted small" style="margin-top:10px">${infoBtn('passaggio', 'Passaggi')} típicos de ${lc}: primero ${nt(T.p1[0])}${T.p1[1] !== T.p1[0] ? ' – ' + nt(T.p1[1]) : ''}, segundo ${nt(T.p2[0])}${T.p2[1] !== T.p2[0] ? ' – ' + nt(T.p2[1]) : ''}.</p></details>`;
+  const P6 = passaggioDatos();
   const logros = (C.notas || []).filter(n => n.k === 'm2' || n.k === 'm0')   // contratenor va dentro de la ventanita de falsete
     .map(n => `<p class="lead2">${n.k === 'm2' ? infoBtn('falsete', 'Falsete') : infoBtn('fry', 'Vocal fry')}${n.texto.slice(n.texto.indexOf(':')).replace('{n}', nt(n.midi))}</p>`).join('');
   box.innerHTML = `
@@ -1914,7 +1981,7 @@ function renderResults0() {
       <button class="btn" type="button" data-act="share" id="btnShare" aria-label="Compartir: descargar 2 imágenes"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4m0 0L8 8m4-4 4 4M5 12v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg><span>Compartir</span></button></div>
     <p class="muted small" id="shareMsg" role="status" style="text-align:right"></p>
     <div class="vname">${T.es}</div>
-    ${C.sub ? `<div class="vsub">${infoBtn('subtipos', C.sub[0])}</div>` : ''}
+    ${C.sub ? `<div class="vsub">${infoBtn('subtipo', C.sub[0])}</div>` : ''}
     <p class="lead2">${leadTipo(C)}</p>
     ${wd != null ? `<p class="lead2">Tu rango cómodo es más amplio que el de aprox. <b>${Math.round(wd * 100)}%</b> de la gente.</p>` : ''}
     ${REG_ES[spReg] ? `<p class="lead2">Tu voz hablada cae en ${infoBtn(spReg, REG_ES[spReg])}.</p>` : ''}
@@ -1923,21 +1990,24 @@ function renderResults0() {
     ${(C.frontera || C.incongruente) && WARM.result !== 'completo' && !replay ? '<p class="warn">Hiciste la prueba sin el calentamiento completo: es la causa más probable de un resultado dudoso. Haz el calentamiento de 1 minuto (Paso 0) y repite.</p>' : ''}
     ${warns.map(w => `<p class="warn">${w}</p>`).join('')}
     <div class="sumt">
-      ${sumCol('Rango cómodo', cb, cs)}${sumCol('Rango absoluto', ab, as)}${sumCol('Voz hablada', R.speech ? nt(R.speech.avg) : '—', R.speech ? 'En promedio' : 'Falta grabar')}
+      ${sumCol('Rango cómodo', cb, cs)}${sumCol('Rango absoluto', ab, as)}${sumCol('Voz hablada', R.speech ? nt(R.speech.avg) : '—', R.speech ? 'En promedio' : 'Falta grabar')}${sumCol(infoBtn('passaggio', 'Passaggio'), P6.sum ? nt(P6.sum.midi) : '—', P6.sum ? (P6.sum.posibleCruce ? 'Con cautela' : 'Tu cambio de voz') : P6.falta)}
     </div>
-    <div class="sec"><h2>Registros de tu voz</h2><p class="muted small">Un registro es una forma distinta de sonar. Arriba van los agudos y abajo los graves; a la derecha, dónde cayó cada nota tuya.</p><div class="stair">${regHtml}</div></div>
     <div class="sec"><div class="maphead"><h2>Tu mapa vocal</h2><button class="btn link" type="button" data-act="maptog" id="mapTog"></button></div><div id="mapBox"></div></div>
     <div class="sec"><h2>Comparación con los ${C.rank.length} tipos</h2>
       <p class="muted small">«Cómodo» y «Hablado»: cuánto de tu rango y de tu voz hablada cae en lo típico del tipo.<br>«Afinidad» es la conclusión: mira también tus notas extremas y tu passaggio, y se reparte entre los tipos hasta sumar 100%. Por eso un tipo puede caberte y aun así tener poca afinidad.</p>
       <div class="chart-scroll"><table class="rtab"><thead><tr><th>Tipo</th><th>Cómodo</th><th>Hablado</th><th>Afinidad</th></tr></thead><tbody>${C.rank.map((r, i) => `<tr class="${i === 0 ? 'best' : ''}"><th>${r.T.es}</th><td>${cell(r.cont)}</td><td>${cell(r.sp)}</td><td><span class=\"bar\"><i style=\"width:${P(r.total)}%\"></i></span>${pctTxt(r.total)}</td></tr>`).join('')}</tbody></table></div></div>
-    <div class="sec"><h2>${infoBtn('subtipos', 'Subtipos de ' + lc)}</h2><p class="muted small">${C.sub ? 'Toca para conocerlos y ver cuál se acerca a tu voz.' : 'Toca para conocerlos y saber por qué no tienes uno asignado.'}</p></div>
+    <div class="sec"><h2>Subtipos</h2>${subHtml}</div>
     ${timbreHtml(R)}
-    ${pgFinalHtml()}
-    <div class="sec"><h2>Cuadro de referencia</h2>
+    <div class="sec"><h2>Registros de tu voz</h2><p class="muted small">Un registro es una forma distinta de sonar. Arriba van los agudos y abajo los graves; a la derecha, dónde cayó cada nota tuya.</p><div class="stair">${regHtml}</div></div>
+    <div class="sec"><details class="refsbox"><summary><h2>Referencias</h2>${ICON.chev}</summary>
+      <h3>Cuadro de referencia</h3>
+
       <p class="muted small">Taxonomía Fach con los registros de la voz. Cada fila es un tipo de voz: arriba las zonas de sus passaggi (1.º y 2.º) y abajo sus registros, sobre el teclado.</p>
       <div class="chart-scroll">${drawRef()}</div>
-      <details class="ex"><summary>Ver tabla con las notas exactas</summary><div class="chart-scroll"><table class="reft">${refTableHtml()}</table></div></details></div>
-    <div class="sec"><h2>Referencias</h2><p class="muted small">${VOZ_DATOS.AVISO_METODOLOGICO}</p><ol class="refs muted small">${VOZ_DATOS.REFERENCIAS.map(r => `<li>${r[0]} <i>${r[1]}</i> ${r[2]}</li>`).join('')}</ol><p class="fine">Motor ${VOZ_DATOS.VERSION_MOTOR}</p></div>
+      <details class="ex"><summary>Ver tabla con las notas exactas</summary><div class="chart-scroll"><table class="reft">${refTableHtml()}</table></div></details>
+      <h3>Fuentes</h3>
+      <p class="muted small">${VOZ_DATOS.AVISO_METODOLOGICO}</p><ol class="refs muted small">${VOZ_DATOS.REFERENCIAS.map(r => `<li>${r[0]} <i>${r[1]}</i> ${r[2]}</li>`).join('')}</ol><p class="fine">Motor ${VOZ_DATOS.VERSION_MOTOR}</p>
+    </details></div>
     <div class="foot-logo"><img src="../../Logos/PeachesLogo.jpeg" alt="" onerror="this.remove()">Team Peaches</div>`;
   renderMap();
 }
@@ -2090,13 +2160,13 @@ function contar(clave) {
 }
 const CLAVES_RV = [   // [selector, clave]: gana el primero que coincide
   ['#nameForm button[type=submit]', 'rv_empezar_prueba'], ['#goSong', 'rv_analizar_cancion'], ['#btnSongDemo', 'rv_cancion_ejemplo'], ['#songHit', 'rv_cancion_posicion'],
-  ['#sexBox button', 'rv_genero'], ['#btnSex', 'rv_cambiar_genero'], ['[data-act="rec"]', 'rv_grabar'], ['[data-pg="rec"]', 'rv_sirena_grabar'], ['[data-pg="debug"]', 'rv_exportar_depuracion'], ...DEMOS.map(d => ['[data-demo="' + d.id + '"]', 'rv_ejemplo_' + d.id]),
+  ['#micRetry', 'rv_mic_reintentar'], ['#sexBox button', 'rv_genero'], ['#btnSex', 'rv_cambiar_genero'], ['[data-act="rec"]', 'rv_grabar'], ['[data-pg="rec"]', 'rv_sirena_grabar'], ['[data-pg="debug"]', 'rv_exportar_depuracion'], ...DEMOS.map(d => ['[data-demo="' + d.id + '"]', 'rv_ejemplo_' + d.id]),
   ['[data-warm="start"]', 'rv_calentamiento_empezar'], ['[data-warm="skip"]', 'rv_calentamiento_saltar'], ['[data-warm="stop"]', 'rv_calentamiento_saltar_resto'], ['[data-warm="pause"]', 'rv_calentamiento_pausar'], ['[data-warm="go"]', 'rv_calentamiento_continuar'],
   ['[data-act="cancel"],[data-pg="cancel"]', 'rv_cancelar_grabacion'], ['[data-act="take"]', 'rv_elegir_toma'], ['[data-act="hist"]', 'rv_historial'],
   ['[data-act="newpara"]', 'rv_otro_parrafo'], ['[data-act="done"]', 'rv_listo_paso'], ['[data-act="gtoggle"]', 'rv_abrir_paso'], ['#btnCont', 'rv_continuar'],
   ['#btnClear', 'rv_borrar'], ['#btnDemo', 'rv_voz_ejemplo'], ['#btnReplay', 'rv_ver_resultado_ajeno'], ['#replayGo', 'rv_ver_resultado_ajeno'],
   ['[data-nt]', 'rv_notacion'], ['.tip', 'rv_ayuda'], ['[data-act="mapsel"],#mapBox [data-sel]', 'rv_mapa_registro'], ['[data-act="maptog"]', 'rv_mapa_todas'],
-  ['[data-act="share"]', 'rv_compartir'], ['[data-info="subtipos"]', 'rv_ver_fach'], ...['pecho', 'medio', 'cabeza', 'silbido', 'strohbass', 'falsete'].map(k => ['[data-info="' + k + '"]', 'rv_info_' + ({ medio: 'mixta', strohbass: 'fry' }[k] || k)]), ['[data-info-x]', 'rv_info_cerrar'], ['details.ex summary', 'rv_ver_tabla_ref'], ['.pl .pp', 'rv_reproducir'], ['.pl .wf', 'rv_buscar_audio'], ['.pl .vb', 'rv_volumen'],
+  ['[data-act="share"]', 'rv_compartir'], ['details.fach summary', 'rv_ver_fach'], ['details.refsbox > summary', 'rv_ver_referencias'], ['details.ex summary', 'rv_ver_tabla_ref'], ['.pl .pp', 'rv_reproducir'], ['.pl .wf', 'rv_buscar_audio'], ['.pl .vb', 'rv_volumen'],
   ['.pl .dl', 'rv_descargar_mp3'], ['.pl .spd button', 'rv_velocidad'], ['.pl .mb', 'rv_menu_audio'], ['#back', 'rv_volver'], ['#cerrar', 'rv_cerrar']
 ];
 document.addEventListener('click', e => { if (!e.target.closest) return; for (const [sel, k] of CLAVES_RV) if (e.target.closest(sel)) { contar(k); break; } }, true);
@@ -2546,8 +2616,9 @@ function pgSetUI(i, on) {
 
 async function pgStart(i) {
   if (rec) return;
-  if (!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder)) { showMicBlocked(); return; }
-  let stream; try { stream = await getMic(); } catch (e) { showMicBlocked(); return; }
+  if (!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder)) { showMicBlocked(window.MediaRecorder ? null : { name: 'sin-grabadora' }); return; }
+  let stream; try { stream = await getMic(); } catch (e) { showMicBlocked(e); return; }
+  if (micBlocked) micListo();
   stream.getAudioTracks().forEach(t => { t.enabled = true; });
   stopAll();
   const mime = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg'].find(m => MediaRecorder.isTypeSupported(m));
@@ -2648,19 +2719,23 @@ async function pgExportDebug() {   // JSON de depuración: curvas, marcadores y 
   };
   await saveFile(new Blob([JSON.stringify(out)], { type: 'application/json' }), 'rango-vocal_depuracion.json');
 }
-function pgFinalHtml() {   // pantalla de resultados: solo lo importante, sin intentos ni tarjetas
-  const hizo = !replay && PG.takes.some(t => t && t.res);
+function passaggioDatos() {   // el del resultado que se está viendo (propio o guardado); sum = null si no hay
   const sum = replay ? replay.R.pg : passaggioSummary(PG.takes.map(t => t && t.res));
-  if (!sum) return secNota('Tu passaggio', replay ? 'En esta prueba no quedó guardado un passaggio: no se hicieron las sirenas o no se detectó un cambio claro.'
-    : hizo ? 'No se detectó un cambio claro en tus sirenas. Puedes repetir el Paso 4.' : 'No hiciste las sirenas del Paso 4 (es opcional).');
+  const hizo = !replay && PG.takes.some(t => t && t.res);
+  return { sum: sum || null, falta: replay ? 'No quedó guardado' : hizo ? 'No se detectó' : 'No hiciste las sirenas' };
+}
+function passaggioGlosa() {
+  const { sum, falta } = passaggioDatos();
+  let h = '<strong>Passaggio</strong><p>Es la zona donde tu voz cambia al subir: de la voz de pecho hacia la de cabeza. Puede sentirse como un pequeño salto o quiebre.</p>';
+  if (!sum) return h + `<p>${replay ? 'En esta prueba no quedó guardado: no se hicieron las sirenas o no se detectó un cambio claro.' : falta === 'No se detectó' ? 'No se detectó un cambio claro en tus sirenas. Puedes repetir el Paso 4.' : 'Para verlo, haz las sirenas del Paso 4 (es opcional).'}</p>`;
   const chk = passaggioCheck(collect(), sum), E = chk.expected, name = chk.type.es, rng = `${lb(E[1])} – ${lb(E[2])}`;
-  const msg = { coincide: `Es lo normal para tu tipo de voz (${name}): suele estar entre ${rng}.`,
+  const msg = { coincide: `Es lo normal para ${name}: suele estar entre ${rng}.`,
     cercano: `Está un poco más ${chk.diff > 0 ? 'arriba' : 'abajo'} de lo habitual para ${name} (${rng}). Es normal, cambia con la técnica y la vocal.`,
     distinto: `Está más ${chk.diff > 0 ? 'agudo' : 'grave'} de lo habitual para ${name} (${rng}).` }[chk.status];
-  return `<div class="sec"><h2>Tu passaggio</h2><div class="note">${ntBig(sum.midi)}</div>
-    <p class="lead2">${msg}</p>
-    ${sum.posibleCruce ? '<p class="warn">Con /u/ no apareció en la misma zona: podría ser un cruce entre armónicos y resonancias. Tómalo con cautela.</p>' : sum.confirmaU ? '<p class="muted small">Confirmado también con /u/.</p>' : ''}
-    <p class="muted small" style="margin-top:8px">Es la nota donde tu voz cambia de pecho a cabeza. Evita forzar el volumen justo antes de ella y practica pasarla suave, con sirenas.</p></div>`;
+  h += `<p><em>El tuyo:</em> ${msg}</p>`;
+  if (sum.posibleCruce) h += '<p>Con /u/ no apareció en la misma zona, así que tómalo con cautela.</p>';
+  else if (sum.confirmaU) h += '<p>Se confirmó también con /u/.</p>';
+  return h + '<p>No fuerces el volumen justo antes de llegar; practica pasarlo suave, con sirenas.</p>';
 }
 function pgRenderResult() {
   const box = document.getElementById('pg-res'); if (box) { const html = pgResultHtml(); box.hidden = !html; box.innerHTML = html; }
