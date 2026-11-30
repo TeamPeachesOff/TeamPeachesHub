@@ -171,6 +171,22 @@ h2{font:700 22px/1.2 var(--f-display);margin:0 0 6px}h3{font:600 15px/1.3 var(--
 .sel-strohbass .rb-strohbass{opacity:1;fill:var(--b-strohbass);stroke:#fff;stroke-width:1.5}.sel-pecho .rb-pecho{opacity:1;fill:var(--b-pecho);stroke:#fff;stroke-width:1.5}.sel-medio .rb-medio{opacity:1;fill:var(--b-medio);stroke:#fff;stroke-width:1.5}.sel-cabeza .rb-cabeza{opacity:1;fill:var(--b-cabeza);stroke:#fff;stroke-width:1.5}.sel-silbido .rb-silbido{opacity:1;fill:var(--b-silbido);stroke:#fff;stroke-width:1.5}.sel-comf .b-comf{opacity:1;fill:var(--b-comf);stroke:#fff;stroke-width:1.5}.sel-abs .b-abs{opacity:1;fill:var(--b-abs);stroke:#fff;stroke-width:1.5}.sel-speech .b-speech{opacity:1;fill:var(--b-speech);stroke:#fff;stroke-width:1.5}
 .el{font:700 11px var(--f-display);fill:var(--ink)}#mapBox [data-sel]{cursor:pointer}.ekey{stroke:#fff;stroke-width:1}.eline{stroke:#fff;stroke-width:1;opacity:.6}.etxt{font:700 12px var(--f-display);fill:#180e1d;text-anchor:middle}
 .rtop{display:flex;align-items:center;justify-content:space-between;gap:12px}
+/* «Ver más» y ventanitas explicativas */
+.vermas{display:flex;justify-content:center;margin-top:26px}.vermas .btn{color:var(--muted);font-weight:500;gap:6px}.vermas .btn:hover{background:none;color:var(--accent)}
+.vermas svg{transition:transform .35s cubic-bezier(.22,1,.36,1)}.vermas [aria-expanded=true] svg{transform:rotate(180deg)}
+.ibtn{border:0;background:none;padding:0;margin:0;font:inherit;color:inherit;cursor:pointer;text-align:left}
+.ibtn::after{content:"?";display:inline-grid;place-items:center;width:16px;height:16px;margin-left:7px;border-radius:50%;border:1.5px solid var(--accent);color:var(--accent);font:700 10px/1 var(--f-body);letter-spacing:0;text-transform:none;vertical-align:middle;position:relative;top:-1px}
+.ibtn:hover{color:var(--accent)}.lead2 .ibtn{font-weight:700;color:var(--accent)}
+.vsub .ibtn{display:inline-block;padding:4px 0}
+.step h3 .ibtn{position:relative;padding-right:23px}.step h3 .ibtn::after{position:absolute;right:0;top:50%;margin:-8px 0 0}
+.logros{margin-top:6px}.logros .lead2{max-width:none}
+#info{width:min(400px,calc(100vw - 32px));max-height:min(80dvh,620px);overflow:auto;overscroll-behavior:contain;padding:20px 22px 22px;border:1px solid var(--line2);border-radius:18px;background:#23142b;color:var(--ink);box-shadow:0 18px 50px #000a}
+#info::backdrop{background:rgba(12,6,15,.68)}
+#info[open]{animation:abrir-info .28s cubic-bezier(.22,1,.36,1)}@keyframes abrir-info{from{opacity:0;transform:translateY(12px) scale(.97)}}
+@media(prefers-reduced-motion:reduce){#info[open]{animation:none}}
+.ihead{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}.ihead h2{padding-top:5px;outline:none}
+.ix{flex:none;width:36px;height:36px;margin:-4px -8px 0 0;border:0;background:none;color:var(--muted);cursor:pointer;font:400 26px/1 var(--f-body);border-radius:50%}.ix:hover{color:var(--accent)}
+#info p{margin-top:10px;font-size:15px}#info h3{margin-top:18px;color:var(--accent)}#info h3+p{margin-top:4px;font-size:14px;color:var(--muted)}
 /* ===== 8. Cuadro de referencia ===== */
 .cband{fill:#fff;opacity:.04}.rtxt{font:600 9.5px var(--f-body);fill:var(--ink);letter-spacing:.06em;text-transform:uppercase;text-anchor:middle}.rname{font:700 13px var(--f-display);fill:var(--ink);text-anchor:end}
 .sbar{fill:#fff;fill-opacity:.1;stroke:var(--line2);stroke-width:1}.stxt{font:500 9.5px var(--f-body);fill:var(--muted);text-anchor:middle}
@@ -387,8 +403,9 @@ html,body{overflow-x:clip}
   });
 })();
 </script>
-<script src="voz-datos.js?v=6"></script>
-<script src="voz-motor.js?v=6"></script>
+<dialog id="info" aria-labelledby="infoT"></dialog>
+<script src="voz-datos.js?v=7"></script>
+<script src="voz-motor.js?v=7"></script>
 <script src="voz-sirena.js?v=2"></script>
 <script src="voz-timbre.js?v=1"></script>
 <script>
@@ -1051,7 +1068,7 @@ function go(v) {
     if (v === 'home') nameBox(false);
     if (v !== 'test') releaseMic();
     target.hidden = false;
-    if (v === 'result') { resFresh = true; renderResults(); guardarResultado(); setTimeout(() => { resFresh = false; }, 1500); }
+    if (v === 'result') { resFresh = true; verMas = false; renderResults(); guardarResultado(); setTimeout(() => { resFresh = false; }, 1500); }
     window.scrollTo(0, 0);
   };
   if (olds.length && !REDUCED.matches) { olds.forEach(e => e.classList.add('leaving')); setTimeout(swap, 230); } else swap();
@@ -1435,7 +1452,7 @@ async function setBlob(id, blob, pcm, fromMic) {
       if (!take.res) take.err = 'No se detectó voz suficiente. Habla más cerca del micrófono y evita el ruido de fondo.';
     } else {
       take.res = await measureNote(x, sr, sl.kind, { yield: yieldFn });
-      if (take.res && take.res.m0only) { take.err = 'Solo se detectó vocal fry (M0, por debajo de Do2 ≈ 65 Hz). Eso se anota aparte y no cuenta como nota grave: sube un poco y sostén una nota con sonido claro por al menos 1 segundo.'; take.res = null; }
+      if (take.res && take.res.m0only) { take.err = 'Solo se detectó vocal fry (por debajo de Do2 ≈ 65 Hz). Eso se anota aparte y no cuenta como nota grave: sube un poco y sostén una nota con sonido claro por al menos 1 segundo.'; take.res = null; }
       else if (!take.res) take.err = 'No se detectó una nota clara. Sostén una vocal («a») con volumen constante, sin ruido de fondo.';
       else if (pcm && sl.kind === 'comf') { try { take.timbre = VozTimbre.analizar(pcm.x, pcm.sr, take.res.midi, { genero: 'M' }); } catch (e) { take.timbre = null; } }   // el género se aplica al leerlo (timbreOf)
     }
@@ -1469,7 +1486,7 @@ function renderSlot(id) {
   const n = noteInfo(r.midi), c = n.cents;
   let extra = '';
   if (r.octaveFixed) extra += `<p class="warn">Corregí una octava: el espectro mostraba que el tono real es más ${r.octaveFixed > 0 ? 'agudo' : 'grave'} que el detectado al principio. Si no coincide con lo que cantaste, repite el audio.</p>`;
-  if (r.m0) extra += `<p class="muted small">Vocal fry (zona M0) hasta ${nt(r.m0.midi)} (${hzS(r.m0.midi)}). No cuenta como tu nota grave.</p>`;
+  if (r.m0) extra += `<p class="muted small" style="margin-top:6px">${infoBtn('fry', 'Vocal fry')}: ¡llegaste hasta ${nt(r.m0.midi)}!</p>`;
   if (r.conf < 0.6) extra += `<p class="warn">Señal poco clara. Acércate al micrófono, evita el ruido de fondo y sostén una vocal estable.</p>`;
   out.innerHTML = `<div class="note">${ntBig(r.midi)}</div>
     <div class="q1">${qual('claridad', r.conf)} <i>·</i> ${qual('estabilidad', r.stability)} <i>·</i> <span class="q2"><button type="button" class="tip" data-tip="hz">${hzS(r.midi)}</button> <i>·</i> <button type="button" class="tip" data-tip="cents">${c > 0 ? '+' : c < 0 ? '−' : ''}${Math.abs(c)} cents</button></span></div>
@@ -1597,6 +1614,10 @@ document.addEventListener('click', e => {
   else if (act === 'take') { S[id].cur = +b.dataset.i; renderSlot(id); updateGroups(); }
   else if (act === 'gtoggle') { const g = $('#grp-' + b.dataset.g); if (g.classList.contains('locked')) return; setOpen(b.dataset.g, !g.hasAttribute('data-open')); }
   else if (act === 'done') finishGroup(b.dataset.g);
+  else if (act === 'vermas') {
+    verMas = !verMas; const m = $('#resMas'); m.hidden = !verMas;
+    b.setAttribute('aria-expanded', verMas); b.querySelector('span').textContent = verMas ? 'Ver menos' : 'Ver más';
+  }
   else if (act === 'mapsel') { mapSel = mapSel === b.dataset.k ? null : b.dataset.k; renderMap(); }
   else if (act === 'share') shareImages();
   else if (act === 'maptog') toggleMapAll();
@@ -1773,6 +1794,46 @@ $('#replayGo').addEventListener('click', () => {
 });
 
 
+/* ---- Ventanitas explicativas: se abren al tocar un registro, vocal fry, falsete o los subtipos ---- */
+const INFO = {
+  pecho: ['Voz de pecho', 'Es tu voz con cuerpo, de grave a media: con la que normalmente hablas. Si pones la mano en el pecho, puedes sentir cómo vibra.', 'M1', 'Es su nombre técnico, «mecanismo 1»: las cuerdas vocales vibran gruesas.'],
+  medio: ['Voz mixta', 'Es el punto medio entre la voz de pecho y la de cabeza. Sirve para subir o bajar sin que se note un salto.', 'M1–M2', 'M1 es el mecanismo de la voz de pecho y M2 el de la voz de cabeza. La mixta es la zona donde se combinan sus sonidos.'],
+  cabeza: ['Cabeza / falsete', 'Es tu voz aguda y ligera. El falsete suele sonar más suave y con aire; la voz de cabeza, más firme y clara.', 'M2', 'Es su nombre técnico, «mecanismo 2»: las cuerdas vocales se estiran y vibran más delgadas.'],
+  silbido: ['Silbido', 'Son las notas más agudas que existen en la voz: suenan casi como un silbato. No todas las personas las logran.', 'M3', 'Es su nombre técnico, «mecanismo 3».'],
+  strohbass: ['Vocal fry', 'Es ese sonido muy grave y ronco, como un crujido o una puerta que rechina. Está por debajo de tu voz normal.', 'M0', 'Es su nombre técnico, «mecanismo 0»: las cuerdas vocales vibran muy sueltas y lento.', '¿Cuenta como mi nota grave?', 'No. Es un logro aparte: tu nota grave es la que logras con un sonido normal.'],
+  falsete: ['Falsete', 'Es la voz aguda, ligera y suave que sale, por ejemplo, al imitar una voz muy aguda.', 'M2', 'Es su nombre técnico, «mecanismo 2»: las cuerdas vocales se estiran y vibran más delgadas.', '¿Cambia mi tipo de voz?', 'Casi nada. Tu tipo de voz se ve sobre todo en tu voz de pecho. Por eso tus agudos en falsete se anotan aparte: llegar muy alto así no te convierte en una voz más aguda. Si cantaste esa nota sin falsete, repite la prueba con calma o consúltalo con un profesor de canto.']
+};
+const INFO_DE = { fry: 'strohbass' };   // alias
+const infoBtn = (k, label) => `<button type="button" class="ibtn" data-info="${INFO_DE[k] || k}" aria-haspopup="dialog">${label}</button>`;
+function infoHtml(k) {
+  if (k === 'subtipos') return subtiposHtml();
+  const d = INFO[k]; if (!d) return null;
+  let h = `<p>${d[1]}</p><h3>¿Qué es ${d[2]}?</h3><p>${d[3]}</p>`;
+  if (d[4]) h += `<h3>${d[4]}</h3><p>${d[5]}</p>`;
+  if (k === 'falsete' && lastC && lastC.capacidadContratenor) h += '<h3>Además: puedes cantar como contratenor</h3><p>En falsete llegas cómodo a notas que suele cantar una soprano. Los hombres que cantan así se llaman contratenores.</p>';
+  return [d[0], h];
+}
+function subtiposHtml() {
+  if (!lastC) return null;
+  const T = lastC.best, sub = lastC.sub, lc = T.es.toLowerCase();
+  const tuyo = sub ? `Por tus notas, tu voz podría ser <b>${sub[0]}</b>. Es una pista, no algo seguro.`
+    : `<b>No te asigné ninguno, y es normal.</b> Para saberlo hay que escuchar el color y la fuerza de tu voz, y solo con las notas no alcanza. Un profesor de canto sí puede decírtelo.`;
+  return [`Subtipos de ${lc}`, `<p>Dentro de un mismo tipo de voz hay estilos distintos: unas voces son más ligeras y otras más pesadas u oscuras. En canto lírico esto se llama «Fach».</p><p>${tuyo}</p>
+    <ul class="subs">${T.fach.map(x => `<li class="${sub && sub[0] === x[0] ? 'pick' : ''}"><strong>${x[0]}</strong>${sub && sub[0] === x[0] ? '<span class="pill">Posible</span>' : ''}<div class="muted small">${x[1]}</div></li>`).join('')}</ul>`];
+}
+function abrirInfo(k) {
+  const d = infoHtml(k), box = $('#info'); if (!d) return;
+  box.innerHTML = `<div class="ihead"><h2 id="infoT" tabindex="-1" autofocus>${d[0]}</h2><button type="button" class="ix" data-info-x aria-label="Cerrar">×</button></div>${d[1]}`;
+  if (!box.open) box.showModal();
+  box.scrollTop = 0;
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-info]'); if (b) { abrirInfo(b.dataset.info); return; }
+  const box = $('#info'); if (!box.open) return;
+  if (e.target.closest('[data-info-x]')) box.close();
+  else if (e.target === box) { const r = box.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) box.close(); }   // tocar fuera la cierra
+});
+
 /* ---- 10. Resultado ---- */
 const erf = x => { const t = 1 / (1 + 0.3275911 * Math.abs(x)), y = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-x * x); return x >= 0 ? y : -y; };
 const normCdf = (v, m, s) => 0.5 * (1 + erf((v - m) / (s * Math.SQRT2)));
@@ -1780,7 +1841,7 @@ function wider(R) {   // estimación solo con el rango cómodo (supone un promed
   if (R.comf.low == null || R.comf.high == null || R.comf.high <= R.comf.low) return null;
   return Math.max(0.05, Math.min(0.95, normCdf(Math.round(R.comf.high) - Math.round(R.comf.low), 21, 6)));
 }
-let mapAll = false, mapSel = null, mapPrevSel = null, lastR = null, lastT = null;
+let mapAll = false, mapSel = null, mapPrevSel = null, lastR = null, lastT = null, lastC = null, verMas = false;
 const TIMBRE_MOTIVO = { 'sin-audio-sin-comprimir': 'no hubo audio sin comprimir', saturado: 'la grabación saturó (muy fuerte)', 'sin-tramo-estable': 'no hubo un tramo estable', 'tramo-corto': 'el tramo estable fue muy corto', 'muy-bajo': 'el volumen fue muy bajo', 'f0-alta-para-lpc': 'la nota es muy aguda para medir formantes', 'pocos-tramos-lpc': 'los formantes no fueron claros', 'formantes-incoherentes': 'los formantes no fueron coherentes' };
 function timbreHtml(R) {   // solo si grabaste con el micrófono de la página; no cambia el tipo de voz
   const T = R.timbre; if (!T || replay) return '';
@@ -1810,7 +1871,7 @@ function renderResults() { renderResults0(); }
 function renderResults0() {
   const R = collect(), box = $('#res'); if (!R.count) { box.innerHTML = ''; return; }
   const C = classify(R, sexTypes()), T = C.best, P = v => Math.round(v * 100), lc = T.es.toLowerCase();
-  lastR = R; lastT = T;
+  lastR = R; lastT = T; lastC = C;
   const wd = wider(R), spReg = R.speech ? regOf(T, R.speech.avg) : null;
   const sumCol = (label, big, sm) => `<div><span class="sl">${label}</span><b class="big">${big}</b><span class="sm">${sm}</span></div>`;
   const rg = (lo, hi) => lo != null && hi != null ? [`${nt(lo)} – ${nt(hi)}`, octs(lo, hi)] : ['—', 'Falta grabar'];
@@ -1823,28 +1884,30 @@ function renderResults0() {
     const mine = MINE.filter(i => regOf(T, i[1]) === key).sort((a, b) => b[1] - a[1]);
     if (!r && !mine.length) return '';
     return `<div class="step${mine.length ? ' has' : ''}" style="--c:var(--b-${r ? key : 'out'})">
-      <div><h3>${name}</h3><p>${desc}</p>${r ? `<span class="rr">${nt(r[1])} – ${nt(r[2])}</span>` : ''}</div>
+      <div><h3>${r ? infoBtn(key, name) : name}</h3><p>${desc}</p>${r ? `<span class="rr">${nt(r[1])} – ${nt(r[2])}</span>` : ''}</div>
       <ul>${mine.map(([l, v]) => `<li><span>${l}</span><b>${nt(v)}</b></li>`).join('') || '<li class="none">Sin notas tuyas aquí</li>'}</ul></div>`;
-  }).join('');
+  }).join('') + (R.abs.m0 ? `<div class="step has" style="--c:var(--b-strohbass)">
+      <div><h3>${infoBtn('fry', 'Vocal fry')}</h3><p>${DESC.strohbass}</p></div>
+      <ul><li><span>Llegaste hasta</span><b>${nt(R.abs.m0.midi)}</b></li></ul></div>` : '');
   const warns = Object.values(rangeWarns(R)).flat();
   const cell = v => v == null ? '<span class="muted">—</span>' : `<span class="bar"><i style="width:${P(v)}%"></i></span>${P(v)}%`;
-  let subHtml;
-  subHtml = `<details class="ex fach"><summary>Subtipos de ${lc} (Fach): qué son y por qué no te asigno uno</summary><p class="muted small">En el sistema Fach las variantes comparten casi todo el rango central: se distinguen por tesitura cómoda, peso, timbre y passaggi. Con solo notas no se puede afirmar un subtipo, así que aquí van como referencia${C.sub ? ' y la tendencia que marcan tus notas' : ''}.</p>
-    <ul class="subs">${T.fach.map(x => `<li class="${C.sub && C.sub[0] === x[0] ? 'pick' : ''}"><strong>${x[0]}</strong>${C.sub && C.sub[0] === x[0] ? '<span class="pill">Tendencia</span>' : ''}<div class="muted small">${x[1]}</div></li>`).join('')}</ul>
-    <p class="muted small">Passaggi típicos de ${lc}: primo ${nt(T.p1[0])}${T.p1[1] !== T.p1[0] ? ' – ' + nt(T.p1[1]) : ''}, secondo ${nt(T.p2[0])}${T.p2[1] !== T.p2[0] ? ' – ' + nt(T.p2[1]) : ''}. ${T.verificado ? '' : '<span class="fine">(Rangos orientativos.)</span>'}</p></details>`;
+  const logros = (C.notas || []).filter(n => n.k === 'm2' || n.k === 'm0')   // contratenor va dentro de la ventanita de falsete
+    .map(n => `<p class="lead2">${n.k === 'm2' ? infoBtn('falsete', 'Falsete') : infoBtn('fry', 'Vocal fry')}${n.texto.slice(n.texto.indexOf(':')).replace('{n}', nt(n.midi))}</p>`).join('');
   box.innerHTML = `
     <div class="rtop"><div class="kicker">Tu tipo de voz más probable</div>
       <button class="btn" type="button" data-act="share" id="btnShare" aria-label="Compartir: descargar 2 imágenes"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4m0 0L8 8m4-4 4 4M5 12v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg><span>Compartir</span></button></div>
     <p class="muted small" id="shareMsg" role="status" style="text-align:right"></p>
     <div class="vname">${T.es}</div>
-    ${C.sub ? `<div class="vsub">${C.sub[0]} <span class="muted small">(tendencia)</span></div>` : ''}
+    ${C.sub ? `<div class="vsub">${infoBtn('subtipos', 'Posible subtipo: ' + C.sub[0])}</div>` : ''}
     <p class="lead2">${leadTipo(C)}</p>
-    ${(C.notas || []).map(n => `<p class="lead2" style="margin-top:10px">${n.texto.replace('{n}', nt(n.midi))}</p>`).join('')}
+    ${wd != null ? `<p class="lead2">Tu rango cómodo es más amplio que el de aprox. <b>${Math.round(wd * 100)}%</b> de la gente.</p>` : ''}
+    ${REG_ES[spReg] ? `<p class="lead2">Tu voz hablada cae en ${infoBtn(spReg, REG_ES[spReg])}.</p>` : ''}
     ${(C.sugerencias || []).map(t => `<p class="warn">${t}</p>`).join('')}
     ${(C.frontera || C.incongruente) && WARM.result !== 'completo' && !replay ? '<p class="warn">Hiciste la prueba sin el calentamiento completo: es la causa más probable de un resultado dudoso. Haz el calentamiento de 1 minuto (Paso 0) y repite.</p>' : ''}
-    ${wd != null ? `<p class="lead2">Tu rango cómodo es más amplio que el de aprox. <b>${Math.round(wd * 100)}%</b> de la gente.</p><p class="fine">Es una estimación orientativa (promedio supuesto: 1.75 octavas), no un estudio.</p>` : ''}
-    ${REG_ES[spReg] ? `<p class="lead2" style="margin-top:10px">Tu voz hablada cae en <b>${REG_ES[spReg]}</b>.</p>` : ''}
     ${warns.map(w => `<p class="warn">${w}</p>`).join('')}
+    <div class="vermas"><button class="btn link" type="button" data-act="vermas" aria-expanded="${verMas}" aria-controls="resMas"><span>${verMas ? 'Ver menos' : 'Ver más'}</span>${ICON.chev}</button></div>
+    <div id="resMas"${verMas ? '' : ' hidden'}>
+    ${logros ? `<div class="sec logros">${logros}</div>` : ''}
     <div class="sumt">
       ${sumCol('Rango cómodo', cb, cs)}${sumCol('Rango absoluto', ab, as)}${sumCol('Voz hablada', R.speech ? nt(R.speech.avg) : '—', R.speech ? 'En promedio' : 'Falta grabar')}
     </div>
@@ -1853,14 +1916,15 @@ function renderResults0() {
     <div class="sec"><h2>Comparación con los ${C.rank.length} tipos</h2>
       <p class="muted small">«Cómodo» y «Hablado»: cuánto de tu rango y de tu voz hablada cae en lo típico del tipo.<br>«Afinidad» es la conclusión: mira también tus notas extremas y tu passaggio, y se reparte entre los tipos hasta sumar 100%. Por eso un tipo puede caberte y aun así tener poca afinidad.</p>
       <div class="chart-scroll"><table class="rtab"><thead><tr><th>Tipo</th><th>Cómodo</th><th>Hablado</th><th>Afinidad</th></tr></thead><tbody>${C.rank.map((r, i) => `<tr class="${i === 0 ? 'best' : ''}"><th>${r.T.es}</th><td>${cell(r.cont)}</td><td>${cell(r.sp)}</td><td><span class=\"bar\"><i style=\"width:${P(r.total)}%\"></i></span>${pctTxt(r.total)}</td></tr>`).join('')}</tbody></table></div></div>
-    <div class="sec">${subHtml}</div>
+    <div class="sec"><h2>${infoBtn('subtipos', 'Subtipos de ' + lc)}</h2><p class="muted small">${C.sub ? 'Tus notas dan una pista de cuál podría ser el tuyo.' : 'Toca para conocerlos y saber por qué no tienes uno asignado.'}</p></div>
     ${timbreHtml(R)}
     ${pgFinalHtml()}
     <div class="sec"><h2>Cuadro de referencia</h2>
-      <p class="muted small">Taxonomía Fach con los registros por mecanismo laríngeo (M0–M3). Cada fila es un tipo de voz: arriba las zonas de sus passaggi (1.º y 2.º) y abajo sus registros, sobre el teclado.</p>
+      <p class="muted small">Taxonomía Fach con los registros de la voz. Cada fila es un tipo de voz: arriba las zonas de sus passaggi (1.º y 2.º) y abajo sus registros, sobre el teclado.</p>
       <div class="chart-scroll">${drawRef()}</div>
       <details class="ex"><summary>Ver tabla con las notas exactas</summary><div class="chart-scroll"><table class="reft">${refTableHtml()}</table></div></details></div>
     <div class="sec"><h2>Referencias</h2><p class="muted small">${VOZ_DATOS.AVISO_METODOLOGICO}</p><ol class="refs muted small">${VOZ_DATOS.REFERENCIAS.map(r => `<li>${r[0]} <i>${r[1]}</i> ${r[2]}</li>`).join('')}</ol><p class="fine">Motor ${VOZ_DATOS.VERSION_MOTOR}</p></div>
+    </div>
     <div class="foot-logo"><img src="../../Logos/PeachesLogo.jpeg" alt="" onerror="this.remove()">Team Peaches</div>`;
   renderMap();
 }
@@ -2019,7 +2083,7 @@ const CLAVES_RV = [   // [selector, clave]: gana el primero que coincide
   ['[data-act="newpara"]', 'rv_otro_parrafo'], ['[data-act="done"]', 'rv_listo_paso'], ['[data-act="gtoggle"]', 'rv_abrir_paso'], ['#btnCont', 'rv_continuar'],
   ['#btnClear', 'rv_borrar'], ['#btnDemo', 'rv_voz_ejemplo'], ['#btnReplay', 'rv_ver_resultado_ajeno'], ['#replayGo', 'rv_ver_resultado_ajeno'],
   ['[data-nt]', 'rv_notacion'], ['.tip', 'rv_ayuda'], ['[data-act="mapsel"],#mapBox [data-sel]', 'rv_mapa_registro'], ['[data-act="maptog"]', 'rv_mapa_todas'],
-  ['[data-act="share"]', 'rv_compartir'], ['details.fach summary', 'rv_ver_fach'], ['details.ex summary', 'rv_ver_tabla_ref'], ['.pl .pp', 'rv_reproducir'], ['.pl .wf', 'rv_buscar_audio'], ['.pl .vb', 'rv_volumen'],
+  ['[data-act="share"]', 'rv_compartir'], ['[data-info="subtipos"]', 'rv_ver_fach'], ['[data-act="vermas"]', 'rv_ver_mas'], ...['pecho', 'medio', 'cabeza', 'silbido', 'strohbass', 'falsete'].map(k => ['[data-info="' + k + '"]', 'rv_info_' + ({ medio: 'mixta', strohbass: 'fry' }[k] || k)]), ['[data-info-x]', 'rv_info_cerrar'], ['details.ex summary', 'rv_ver_tabla_ref'], ['.pl .pp', 'rv_reproducir'], ['.pl .wf', 'rv_buscar_audio'], ['.pl .vb', 'rv_volumen'],
   ['.pl .dl', 'rv_descargar_mp3'], ['.pl .spd button', 'rv_velocidad'], ['.pl .mb', 'rv_menu_audio'], ['#back', 'rv_volver'], ['#cerrar', 'rv_cerrar']
 ];
 document.addEventListener('click', e => { if (!e.target.closest) return; for (const [sel, k] of CLAVES_RV) if (e.target.closest(sel)) { contar(k); break; } }, true);
@@ -2343,7 +2407,7 @@ function flash(el, ms) {
   renderResults = function () {
     _rr();
     if (!resFresh || REDUCED.matches || !('IntersectionObserver' in window)) return;
-    const box = $('#res'), kids = [...box.children];
+    const box = $('#res'), kids = [...box.children].flatMap(c => c.id === 'resMas' ? [...c.children] : [c]);   // un bloque muy alto no llegaría a «verse»
     ['.sumt>div', '.stair .step', '.subs li', '.rtab tbody tr'].forEach(sel => box.querySelectorAll(sel).forEach((e, i) => e.style.setProperty('--k', i)));
     kids.forEach(c => c.classList.add('rv'));
     let first = true;

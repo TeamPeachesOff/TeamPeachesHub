@@ -52,7 +52,7 @@
   ];
 
   // Registros que ve la persona en pantalla (doble nomenclatura: pedagógica + mecanismo laríngeo).
-  const REG_ES = { strohbass: 'Fry (M0)', pecho: 'Voz de pecho (M1)', medio: 'Mixta (M1–M2)', cabeza: 'Cabeza / falsete (M2)', silbido: 'Silbido (M3)' };
+  const REG_ES = { strohbass: 'Vocal fry', pecho: 'Voz de pecho', medio: 'Voz mixta', cabeza: 'Cabeza / falsete', silbido: 'Silbido' };
 
   // Los tramos se arman con los passaggi: pecho hasta el primo, mixta hasta el secondo, cabeza hasta el final del rango.
   // Silbido (M3) solo en soprano, desde Re6.
