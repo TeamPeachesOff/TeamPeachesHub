@@ -1,0 +1,5 @@
+ENTREGA v4.69 - Actualizaciones sin repetirse + lucecita + imagen única del Test Vocal
+Descomprime en la raíz del repo: index.html, sw.js (VERSION v4.69), herramientas/rango-vocal/index.html
+- Actualización: el aviso solo sale si la versión en espera es más nueva que la que corre; si falla 2 veces o no se activa en 6 s, limpieza completa y arranque limpio. sw.js alinea rango-piano ?v=14.
+- Actividades: la lucecita ya no se corta en el borde de la tarjeta (columna de indicadores 6px más adentro, brillo más contenido).
+- Test Vocal: "Compartir" descarga UNA imagen vertical 1080x1920 (rango-vocal_peaches.png) con tipo de voz, rangos y teclado.

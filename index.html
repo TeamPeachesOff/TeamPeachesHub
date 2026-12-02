@@ -441,8 +441,8 @@
   /* Columna de indicadores (luz de estado + tipo + prioridad): va APARTE, posicionada en absoluto a la derecha,
      así que no mueve nada de lo que hay a la izquierda (título, fechas, botones). */
   .card-info.has-col{position:relative;min-height:122px;} /* alto suficiente para la columna de indicadores (luz + 2 iconos) */
-  #actividadesFeed .card-info.has-col{padding-right:52px;}
-  .card-ind-col{position:absolute;top:8px;right:8px;display:flex;flex-direction:column;align-items:center;gap:0;}
+  #actividadesFeed .card-info.has-col{padding-right:58px;}
+  .card-ind-col{position:absolute;top:14px;right:14px;display:flex;flex-direction:column;align-items:center;gap:0;}
   .luz-estado{flex:none;width:36px;height:34px;padding:0;border-radius:50%;background:none;display:grid;place-items:center;}
   .ti-btn{flex:none;width:36px;height:34px;padding:0;border-radius:9px;background:none;display:grid;place-items:center;color:var(--ti);}
   .ti-btn svg{width:20.6px;height:20.6px;display:block;fill:none;stroke:currentColor;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 3px var(--ti)) drop-shadow(0 0 7px color-mix(in srgb,var(--ti) 55%,transparent));}
@@ -454,7 +454,7 @@
   .luz-ultimos{--lz:#ffc83d;--lzg:rgba(255,200,61,.9);}
   .luz-stream{--lz:#b66cff;--lzg:rgba(182,108,255,.95);}
   .luz-finalizada{--lz:#241a2b;}
-  @keyframes luzPulso{0%,100%{box-shadow:0 0 0 0 var(--lzg),0 0 10px 2px var(--lzg);}50%{box-shadow:0 0 0 7px transparent,0 0 22px 6px var(--lzg);}}
+  @keyframes luzPulso{0%,100%{box-shadow:0 0 0 0 var(--lzg),0 0 9px 2px var(--lzg);}50%{box-shadow:0 0 0 6px transparent,0 0 15px 3px var(--lzg);}}
   .luz-activa .luz,.luz-ultimos .luz,.luz-stream .luz{background:radial-gradient(circle at 35% 30%,#fff 0 18%,var(--lz) 55%);animation:luzPulso 1.6s ease-in-out infinite;}
   .luz-ultimos .luz{animation-duration:.9s;}
   .luz-finalizada .luz{box-shadow:inset 0 0 0 2px #4b3b54;}
@@ -9362,6 +9362,30 @@ document.getElementById("miembrosContarBtn").onclick=()=>{
     // ACTUALIZACIÓN OBLIGATORIA. Cada vez que subas cambios: sube el número de VERSION en sw.js
     // (ej. "v9" -> "v10"). Cuando el navegador detecta un sw.js distinto, la versión nueva queda "en espera"
     // y sale una ventana que no se puede cerrar: al tocar "Actualizar ahora" se activa y se recarga la app.
+    // Reglas para NO repetir el aviso (antes podía salir una y otra vez):
+    //  1) Solo sale si la versión en espera es MÁS NUEVA que la que está corriendo (se comparan los números de sw.js).
+    //     Si el servidor entrega por un momento un sw.js viejo/igual, se ignora en silencio.
+    //  2) Al tocar «Actualizar ahora» se cuentan los intentos; si ya falló 2 veces seguidas (o no se activa en 6 s),
+    //     se hace una limpieza completa (se borra el service worker y su caché) y la app arranca limpia, sin aviso.
+    const INT_KEY = "tph_sw_intentos";
+    const leerJ_ = k=>{ try{ return JSON.parse(localStorage.getItem(k)||"null"); }catch(e){ return null; } };
+    const guardarJ_ = (k,v)=>{ try{ v==null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); }catch(e){} };
+    const partesVer_ = v=>(String(v==null?"":v).match(/\d+/g)||[]).map(Number);
+    function cmpVer_(a,b){ const x=partesVer_(a), y=partesVer_(b); for(let i=0;i<Math.max(x.length,y.length);i++){ const d=(x[i]||0)-(y[i]||0); if(d) return d>0?1:-1; } return 0; }
+    function versionDe_(sw){   // le pregunta su versión a un service worker (null si no responde)
+      return new Promise(res=>{
+        if(!sw) return res(null);
+        let fin=false; const listo=v=>{ if(!fin){ fin=true; res(v); } };
+        try{ const ch=new MessageChannel(); ch.port1.onmessage=e=>listo(e.data ? (e.data.label || e.data.version || null) : null); sw.postMessage({type:"VERSION"},[ch.port2]); }catch(e){ return listo(null); }
+        setTimeout(()=>listo(null), 2000);
+      });
+    }
+    async function reinicioLimpio_(reg){
+      try{ const ks=await caches.keys(); await Promise.all(ks.filter(k=>k.indexOf("tph-shell-")===0).map(k=>caches.delete(k))); }catch(e){}
+      try{ if(reg) await reg.unregister(); }catch(e){}
+      guardarJ_(INT_KEY,null);
+      location.reload();
+    }
     function bloquearParaActualizar(reg){
       if (document.getElementById("tphForzarUpdate")) return;
       const d = document.createElement("div");
@@ -9374,23 +9398,41 @@ document.getElementById("miembrosContarBtn").onclick=()=>{
         + '<button id="tphForzarBtn" type="button" style="width:100%;padding:13px;border:none;border-radius:12px;font-weight:800;font-size:15px;color:#fff;background:linear-gradient(90deg,#EF0870,#ff8fb1);cursor:pointer;">Actualizar ahora</button></div>';
       document.body.appendChild(d);
       document.getElementById("tphForzarBtn").onclick = ()=>{
+        const btn = document.getElementById("tphForzarBtn"); btn.disabled = true; btn.textContent = "Actualizando…";
+        const prev = leerJ_(INT_KEY) || {n:0,t:0};
+        const n = (Date.now()-prev.t < 3*60*1000) ? prev.n+1 : 1;   // intentos seguidos en los últimos 3 min
+        guardarJ_(INT_KEY,{n:n,t:Date.now()});
+        if (n >= 3) { reinicioLimpio_(reg); return; }
         const w = reg && reg.waiting;
-        if (w) {
-          navigator.serviceWorker.addEventListener("controllerchange", ()=>location.reload(), {once:true});
-          w.postMessage({type:"SKIP_WAITING"});
-          setTimeout(()=>location.reload(), 4000);   // por si el navegador no avisa el cambio
-        } else { location.reload(); }
+        if (!w) { reinicioLimpio_(reg); return; }
+        let recargado = false;
+        navigator.serviceWorker.addEventListener("controllerchange", ()=>{ if(recargado) return; recargado = true; guardarJ_(INT_KEY,null); location.reload(); }, {once:true});
+        w.postMessage({type:"SKIP_WAITING"});
+        setTimeout(()=>{ if(!recargado){ recargado = true; reinicioLimpio_(reg); } }, 6000);   // no se activó: limpieza completa
       };
+    }
+    let evaluando_ = false;
+    async function evaluarEspera_(reg){   // decide si de verdad hace falta avisar
+      if (evaluando_ || document.getElementById("tphForzarUpdate")) return;
+      const w = reg.waiting, c = navigator.serviceWorker.controller;
+      if (!w || !c) return;   // sin control = primera instalación: no se avisa
+      evaluando_ = true;
+      try {
+        const [nueva, actual] = await Promise.all([versionDe_(w), versionDe_(c)]);
+        if (nueva && actual && cmpVer_(nueva, actual) <= 0) return;   // no es más nueva: no molestar
+        if (!reg.waiting) return;
+        bloquearParaActualizar(reg);
+      } finally { evaluando_ = false; }
     }
     window.addEventListener("load", ()=>{
       navigator.serviceWorker.register("sw.js").then(reg=>{
-        const hayControl = ()=>!!navigator.serviceWorker.controller;   // false = primera instalación: no se avisa
-        if (reg.waiting && hayControl()) bloquearParaActualizar(reg);
+        evaluarEspera_(reg);
         reg.addEventListener("updatefound", ()=>{
           const nuevo = reg.installing; if (!nuevo) return;
-          nuevo.addEventListener("statechange", ()=>{ if (nuevo.state==="installed" && hayControl()) bloquearParaActualizar(reg); });
+          nuevo.addEventListener("statechange", ()=>{ if (nuevo.state==="installed") evaluarEspera_(reg); });
         });
-        const buscar = ()=>{ if (navigator.onLine) reg.update().catch(()=>{}); };
+        let ultimaBusqueda = 0;
+        const buscar = ()=>{ if (navigator.onLine && Date.now()-ultimaBusqueda > 60*1000) { ultimaBusqueda = Date.now(); reg.update().catch(()=>{}); } };
         document.addEventListener("visibilitychange", ()=>{ if (document.visibilityState==="visible") buscar(); });
         setInterval(buscar, 5*60*1000);
       }).catch(e=>console.warn("[TPH] SW no registrado:", e));

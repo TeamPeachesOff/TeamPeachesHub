@@ -1978,7 +1978,7 @@ function renderResults0() {
     .map(n => `<p class="lead2">${n.k === 'm2' ? infoBtn('falsete', 'Falsete') : infoBtn('fry', 'Vocal fry')}${n.texto.slice(n.texto.indexOf(':')).replace('{n}', nt(n.midi))}</p>`).join('');
   box.innerHTML = `
     <div class="rtop"><div class="kicker">Tu tipo de voz más probable</div>
-      <button class="btn" type="button" data-act="share" id="btnShare" aria-label="Compartir: descargar 2 imágenes"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4m0 0L8 8m4-4 4 4M5 12v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg><span>Compartir</span></button></div>
+      <button class="btn" type="button" data-act="share" id="btnShare" aria-label="Compartir: descargar imagen"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4m0 0L8 8m4-4 4 4M5 12v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg><span>Compartir</span></button></div>
     <p class="muted small" id="shareMsg" role="status" style="text-align:right"></p>
     <div class="vname">${T.es}</div>
     ${C.sub ? `<div class="vsub">${infoBtn('subtipo', C.sub[0])}</div>` : ''}
@@ -2246,7 +2246,7 @@ function guardarResultado() {
   enviarResultado(registro);
 }
 
-/* ---- Imágenes para compartir: 1) la info, 2) el rango en horizontal sobre el teclado ---- */
+/* ---- Imagen para compartir: una sola (info + rango sobre el teclado), estilo PEACHES ---- */
 const FD = '"Space Grotesk", Inter, sans-serif', FB = 'Inter, system-ui, sans-serif';
 const LOGO_IMG = new Image(); LOGO_IMG.src = '../../Logos/PeachesLogo.jpeg';   // logo de Peaches para las imágenes
 function logoPeaches(g, cx, cy, d) {
@@ -2272,48 +2272,82 @@ function pill(g, x, y, w, h, r, color) {
   g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.fill();
 }
 const rangeTxt = (a, b) => a != null && b != null ? `${lb(a)} – ${lb(b)}` : '—';
-function infoImage(R, C) {
-  const [c, g] = mkCanvas(1080, 1350), m = 540;
-  // mismo texto que la pantalla de resultados (leadPct)
-  txt(g, 'TU TIPO DE VOZ MÁS PROBABLE', m, 190, 32, '#ff8fb1', { body: 1, w: 600 });
-  txt(g, C.best.es, m, 340, 150, '#fbeaf2', { max: 960 });
-  txt(g, leadPct(C), m, 410, 32, '#c9a8bb', { body: 1, w: 500, max: 960 });
-  const block = (label, big, small, y, color) => {
-    txt(g, label, m, y, 30, color, { body: 1, w: 600 });
-    txt(g, big, m, y + 100, 92, '#fbeaf2', { max: 960 });
-    if (small) txt(g, small, m, y + 150, 32, '#c9a8bb', { body: 1, w: 500 });
-  };
-  const oc = o => o.low != null && o.high != null ? octs(o.low, o.high) : '';
-  block('RANGO CÓMODO', rangeTxt(R.comf.low, R.comf.high), oc(R.comf), 500, '#ff8fb1');
-  block('RANGO ABSOLUTO', rangeTxt(R.abs.low, R.abs.high), oc(R.abs), 750, '#c9a3f5');
-  block('VOZ HABLADA', R.speech ? lb(R.speech.avg) : '—', R.speech ? 'en promedio' : '', 1000, '#FFF27A');
-  logoPeaches(g, m, 1262, 96);
-  return c;
-}
-function mapImage(R, C) {
-  const [c, g] = mkCanvas(1920, 1080), T = C.best;
+/* ---- Imagen para compartir: UNA sola, vertical (1080×1920), con todo: tipo de voz, rangos y teclado ---- */
+function resultImage(R, C) {
+  const W = 1080, H = 1920, m = W / 2, T = C.best;
+  const [c, g] = mkCanvas(W, H);
+  const spaced = (px) => { try { g.letterSpacing = px + 'px'; } catch (e) { } };
+  // — fondo PEACHES: resplandores rosa (arriba) y morado (abajo) + aros suaves
+  const glow = (x, y, r, col) => { const gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, col); gr.addColorStop(1, 'rgba(24,14,29,0)'); g.fillStyle = gr; g.fillRect(0, 0, W, H); };
+  glow(m, 120, 760, 'rgba(239,8,112,.30)'); glow(W + 60, 1250, 700, 'rgba(164,95,199,.20)'); glow(-60, 1750, 640, 'rgba(255,143,177,.14)');
+  g.lineWidth = 2; [[m, 105, 135], [m, 105, 200], [m, 105, 275]].forEach(([x, y, r], i) => { g.strokeStyle = `rgba(255,143,177,${0.20 - i * 0.06})`; g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.stroke(); });
+  // borde fino con degradado alrededor de toda la imagen
+  const bd = g.createLinearGradient(0, 0, W, H); bd.addColorStop(0, 'rgba(239,8,112,.75)'); bd.addColorStop(.5, 'rgba(255,143,177,.12)'); bd.addColorStop(1, 'rgba(164,95,199,.75)');
+  g.strokeStyle = bd; g.lineWidth = 4; g.strokeRect(24, 24, W - 48, H - 48);
+  const rule = (y, x0 = 100, x1 = W - 100) => { const lg = g.createLinearGradient(x0, 0, x1, 0); lg.addColorStop(0, 'rgba(255,143,177,0)'); lg.addColorStop(.5, 'rgba(255,143,177,.65)'); lg.addColorStop(1, 'rgba(255,143,177,0)'); g.fillStyle = lg; g.fillRect(x0, y, x1 - x0, 3); };
+
+  // — cabecera: logo + marca
+  logoPeaches(g, m, 105, 130);
+  spaced(10); txt(g, 'TEAM PEACHES', m, 250, 34, '#ff8fb1', { w: 700 });
+  spaced(6); txt(g, 'TEST VOCAL', m, 292, 26, '#c9a8bb', { body: 1, w: 600 }); spaced(0);
+  if (userName) txt(g, userName, m, 338, 30, '#fbeaf2', { body: 1, w: 500, max: 800 });
+
+  // — tipo de voz (protagonista)
+  const y0 = userName ? 410 : 372;
+  spaced(4); txt(g, 'TU TIPO DE VOZ MÁS PROBABLE', m, y0, 28, '#ff8fb1', { body: 1, w: 600, max: 960 }); spaced(0);
+  g.font = `700 150px ${FD}`; let fs = 150; while (g.measureText(T.es).width > 940 && fs > 40) g.font = `700 ${--fs}px ${FD}`;
+  const tg = g.createLinearGradient(m - 400, 0, m + 400, 0); tg.addColorStop(0, '#ff8fb1'); tg.addColorStop(.5, '#fff1f6'); tg.addColorStop(1, '#c9a3f5');
+  g.save(); g.shadowColor = 'rgba(239,8,112,.55)'; g.shadowBlur = 40; g.fillStyle = tg; g.textAlign = 'center'; g.fillText(T.es, m, y0 + 150); g.restore();
+  txt(g, leadPct(C), m, y0 + 205, 32, '#c9a8bb', { body: 1, w: 500, max: 940 });
+  rule(y0 + 245);
+
+  // — rangos: tres filas con barra de color a la izquierda (sin tarjetas)
+  const oc = o => o && o.low != null && o.high != null ? octs(o.low, o.high) : '';
+  const stats = [
+    ['RANGO CÓMODO', rangeTxt(R.comf.low, R.comf.high), oc(R.comf), '#ff8fb1'],
+    ['RANGO ABSOLUTO', rangeTxt(R.abs.low, R.abs.high), oc(R.abs), '#c9a3f5'],
+    ['VOZ HABLADA', R.speech ? lb(R.speech.avg) : '—', R.speech ? 'en promedio' : '', '#FFF27A']
+  ];
+  const s0 = y0 + 290;
+  stats.forEach(([label, big, small, col], i) => {
+    const y = s0 + i * 145;
+    pill(g, 100, y - 6, 8, 112, 4, col);
+    spaced(3); txt(g, label, 140, y + 20, 25, col, { body: 1, w: 600, align: 'left' }); spaced(0);
+    txt(g, big, 140, y + 98, 78, '#fbeaf2', { align: 'left', max: small ? 640 : 800 });
+    if (small) txt(g, small, W - 100, y + 98, 30, '#c9a8bb', { body: 1, w: 500, align: 'right', max: 260 });
+  });
+
+  // — mapa del rango sobre el teclado
+  const mapTop = s0 + 3 * 145 + 10;
+  rule(mapTop - 10);
+  spaced(4); txt(g, 'MI RANGO SOBRE EL TECLADO', m, mapTop + 52, 28, '#ff8fb1', { body: 1, w: 600 }); spaced(0);
   const rows = [['Hablado', R.speech ? R.speech.p10 : null, R.speech ? R.speech.p90 : null, '#fbeaf2'], ['Cómodo', R.comf.low, R.comf.high, '#ff8fb1'], ['Absoluto', R.abs.low, R.abs.high, '#c9a3f5']]
     .filter(r => r[1] != null && r[2] != null).map(r => [r[0], Math.round(Math.min(r[1], r[2])), Math.round(Math.max(r[1], r[2])), r[3]]);
   const vals = rows.flatMap(r => [r[1], r[2]]); if (!vals.length) vals.push(T.lo, T.hi);
   const lo = Math.max(0, Math.floor((Math.min(...vals) - 3) / 12) * 12), hi = Math.min(132, Math.ceil((Math.max(...vals) + 4) / 12) * 12);
-  const L = 100, P = (1920 - 2 * L) / (hi - lo), X = m => L + (m - lo) * P, KY = 760;
-  txt(g, 'Mi rango vocal', L, 150, 76, '#fbeaf2', { align: 'left' });
-  txt(g, `${T.es} · ${pctTxt(C.afinidad)}`, 1920 - L, 150, 60, '#ff8fb1', { align: 'right' });
+  const L = 70, P = (W - 2 * L) / (hi - lo), X = n => L + (n - lo) * P;
+  const KY = mapTop + 111 + rows.length * 92 + 25;
   rows.forEach(([name, a, b, color], i) => {
-    const y = 290 + i * 150, x = X(a), w = (b - a + 1) * P;
-    pill(g, x, y, w, 56, 18, color);
-    txt(g, name, x + w / 2, y - 18, 30, color, { body: 1, w: 600 });
-    txt(g, lb(a), x - 14, y + 40, 34, '#fbeaf2', { align: 'right' });
-    txt(g, lb(b), x + w + 14, y + 40, 34, '#fbeaf2', { align: 'left' });
+    const y = mapTop + 116 + i * 92, x = X(a), w = (b - a + 1) * P;
+    pill(g, x, y, w, 44, 16, color);
+    txt(g, name, x + w / 2, y - 14, 26, color, { body: 1, w: 600, max: Math.max(w, 120) });
+    txt(g, lb(a), x - 12, y + 33, 30, '#fbeaf2', { align: 'right' });
+    txt(g, lb(b), x + w + 12, y + 33, 30, '#fbeaf2', { align: 'left' });
   });
-  const black = m => [1, 3, 6, 8, 10].includes(m % 12);
-  for (let m = lo; m < hi; m++) if (!black(m)) {       // teclas blancas continuas
-    const x0 = black(m - 1) && m > lo ? X(m) - P / 2 : X(m), x1 = black(m + 1) && m + 1 < hi ? X(m + 1) + P / 2 : X(m + 1);
-    g.fillStyle = '#f1e4ec'; g.fillRect(x0 + 1, KY, x1 - x0 - 2, 170);
+  const black = n => [1, 3, 6, 8, 10].includes(n % 12);
+  for (let n = lo; n < hi; n++) if (!black(n)) {          // teclas blancas continuas
+    const x0 = black(n - 1) && n > lo ? X(n) - P / 2 : X(n), x1 = black(n + 1) && n + 1 < hi ? X(n + 1) + P / 2 : X(n + 1);
+    g.fillStyle = '#f1e4ec'; g.fillRect(x0 + 1, KY, x1 - x0 - 2, 150);
   }
-  for (let m = lo; m < hi; m++) if (black(m)) { g.fillStyle = '#140a18'; g.fillRect(X(m) + P * 0.08, KY, P * 0.84, 105); }
-  for (let m = lo; m < hi; m += 12) txt(g, cLab(m), X(m) + P / 2, KY + 215, 28, '#c9a8bb', { body: 1, w: 500 });
-  logoPeaches(g, 960, 1022, 64);
+  for (let n = lo; n < hi; n++) if (black(n)) { g.fillStyle = '#140a18'; g.fillRect(X(n) + P * 0.08, KY, P * 0.84, 92); }
+  // franja de cada rango sobre el teclado (tenue) para ligar barras y teclas
+  rows.forEach(([, a, b, color]) => { g.fillStyle = color; g.globalAlpha = .12; g.fillRect(X(a), KY - 6, (b - a + 1) * P, 162); g.globalAlpha = 1; });
+  for (let n = lo; n < hi; n += 12) txt(g, cLab(n), X(n) + P / 2, KY + 195, 26, '#c9a8bb', { body: 1, w: 500 });
+
+  // — pie
+  rule(H - 150);
+  spaced(6); txt(g, 'PEACHES HUB', m, H - 88, 28, '#ff8fb1', { w: 700 }); spaced(0);
+  txt(g, 'Hecho con el Test Vocal de Team Peaches', m, H - 48, 22, '#8d7a92', { body: 1, w: 500 });
   return c;
 }
 let sharing = false;
@@ -2321,19 +2355,19 @@ async function shareImages() {
   if (sharing || !lastR) return; sharing = true;
   const msg = t => { const m = $('#shareMsg'); if (m) m.textContent = t; };
   try {
-    msg('Creando imágenes…');
+    msg('Creando imagen…');
     try { await LOGO_IMG.decode(); } catch (e) { }
     try { await Promise.all([document.fonts.load('700 40px "Space Grotesk"'), document.fonts.load('600 30px Inter')]); } catch (e) { }
     const R = collect(), C = classify(R, sexTypes());
-    const files = [[infoImage(R, C), 'rango-vocal_resumen.png'], [mapImage(R, C), 'rango-vocal_mapa.png']];
+    const files = [[resultImage(R, C), 'rango-vocal_peaches.png']];
     const blobs = await Promise.all(files.map(([c, n]) => new Promise((ok, no) => c.toBlob(b => b ? ok([b, n]) : no(new Error('png')), 'image/png'))));
     if (window.claude && window.claude.use && DL === undefined) { try { DL = await window.claude.use('downloads'); } catch (e) { DL = null; } }
     for (const [b, n] of blobs) {
       if (DL) await DL.save({ filename: n, data: b });
       else { await saveFile(b, n); await new Promise(r => setTimeout(r, 500)); }
     }
-    msg('Listo: 2 imágenes descargadas.');
-  } catch (e) { msg(e && e.code === 'declined' ? 'Descarga cancelada.' : 'No se pudieron descargar las imágenes. Intenta de nuevo.'); }
+    msg('Listo: imagen descargada.');
+  } catch (e) { msg(e && e.code === 'declined' ? 'Descarga cancelada.' : 'No se pudo descargar la imagen. Intenta de nuevo.'); }
   sharing = false;
 }
 
