@@ -9359,17 +9359,15 @@ document.getElementById("miembrosContarBtn").onclick=()=>{
 (function(){
   // 1) Service worker (solo con https o localhost; en file:// no existe)
   if ("serviceWorker" in navigator && (location.protocol==="https:" || location.hostname==="localhost")) {
-    // ACTUALIZACIÓN OBLIGATORIA. Cada vez que subas cambios: sube el número de VERSION en sw.js
-    // (ej. "v9" -> "v10"). Cuando el navegador detecta un sw.js distinto, la versión nueva queda "en espera"
-    // y sale una ventana que no se puede cerrar: al tocar "Actualizar ahora" se activa y se recarga la app.
-    // Reglas para NO repetir el aviso (antes podía salir una y otra vez):
-    //  1) Solo sale si la versión en espera es MÁS NUEVA que la que está corriendo (se comparan los números de sw.js).
-    //     Si el servidor entrega por un momento un sw.js viejo/igual, se ignora en silencio.
-    //  2) Al tocar «Actualizar ahora» se cuentan los intentos; si ya falló 2 veces seguidas (o no se activa en 6 s),
-    //     se hace una limpieza completa (se borra el service worker y su caché) y la app arranca limpia, sin aviso.
-    const INT_KEY = "tph_sw_intentos";
-    const leerJ_ = k=>{ try{ return JSON.parse(localStorage.getItem(k)||"null"); }catch(e){ return null; } };
-    const guardarJ_ = (k,v)=>{ try{ v==null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); }catch(e){} };
+    // AVISO DE ACTUALIZACIÓN (no obligatorio, no bloquea nada). Cada vez que subas cambios: sube VERSION en sw.js.
+    // Reglas para que NO se repita ni se quede pegado:
+    //  1) Solo avisa si la versión en espera es MÁS NUEVA que la que corre (se comparan los números de sw.js).
+    //     Si no se puede saber alguna de las dos, NO avisa.
+    //  2) Avisa UNA sola vez por versión en cada dispositivo (se recuerda en localStorage).
+    //  3) Es una barrita abajo: se quita sola a los 20 s, y también si la app se actualiza desde otra pestaña.
+    //  4) «Actualizar» solo activa la versión nueva y recarga. Si no se activa en 6 s, solo se esconde la barra:
+    //     sin reintentos ni limpiezas en bucle. Si no la tocan, la versión nueva se activa sola al cerrar la app.
+    const AVISADA_KEY = "tph_sw_avisada";
     const partesVer_ = v=>(String(v==null?"":v).match(/\d+/g)||[]).map(Number);
     function cmpVer_(a,b){ const x=partesVer_(a), y=partesVer_(b); for(let i=0;i<Math.max(x.length,y.length);i++){ const d=(x[i]||0)-(y[i]||0); if(d) return d>0?1:-1; } return 0; }
     function versionDe_(sw){   // le pregunta su versión a un service worker (null si no responde)
@@ -9380,60 +9378,56 @@ document.getElementById("miembrosContarBtn").onclick=()=>{
         setTimeout(()=>listo(null), 2000);
       });
     }
-    async function reinicioLimpio_(reg){
-      try{ const ks=await caches.keys(); await Promise.all(ks.filter(k=>k.indexOf("tph-shell-")===0).map(k=>caches.delete(k))); }catch(e){}
-      try{ if(reg) await reg.unregister(); }catch(e){}
-      guardarJ_(INT_KEY,null);
-      location.reload();
-    }
-    function bloquearParaActualizar(reg){
-      if (document.getElementById("tphForzarUpdate")) return;
+    function quitarAviso_(){ const d=document.getElementById("tphAvisoUpdate"); if(d) d.remove(); }
+    function mostrarAviso_(reg, etiqueta){
+      if (document.getElementById("tphAvisoUpdate")) return;
+      try{ localStorage.setItem(AVISADA_KEY, String(etiqueta)); }catch(e){}   // ya se avisó de esta versión
       const d = document.createElement("div");
-      d.id = "tphForzarUpdate";
-      d.style.cssText = "position:fixed;inset:0;z-index:2147483000;background:rgba(10,4,14,.94);display:flex;align-items:center;justify-content:center;padding:24px;";
-      d.innerHTML = '<div style="max-width:320px;width:100%;text-align:center;background:linear-gradient(170deg,#2f1a38,#1f1127);border:1px solid rgba(239,8,112,.4);border-radius:18px;padding:26px 22px;box-shadow:0 18px 50px rgba(0,0,0,.6);color:#fbeaf2;">'
-        + '<div style="font-size:38px;margin-bottom:8px;">🍑</div>'
-        + '<div style="font-size:18px;font-weight:800;margin-bottom:8px;">Hay una versión nueva</div>'
-        + '<div style="font-size:13.5px;color:#c9a8bb;margin-bottom:18px;line-height:1.5;">Estás usando una versión vieja de Peaches Hub. Actualiza para seguir usando la app.</div>'
-        + '<button id="tphForzarBtn" type="button" style="width:100%;padding:13px;border:none;border-radius:12px;font-weight:800;font-size:15px;color:#fff;background:linear-gradient(90deg,#EF0870,#ff8fb1);cursor:pointer;">Actualizar ahora</button></div>';
+      d.id = "tphAvisoUpdate";
+      d.setAttribute("role","status");
+      d.style.cssText = "position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:2147483000;max-width:calc(100vw - 24px);display:flex;align-items:center;gap:12px;padding:9px 9px 9px 16px;border-radius:999px;background:linear-gradient(170deg,#2f1a38,#1f1127);border:1px solid rgba(239,8,112,.45);box-shadow:0 8px 28px rgba(0,0,0,.55);color:#fbeaf2;font-size:13.5px;font-weight:600;";
+      d.innerHTML = '<span>🍑 Hay una versión nueva</span><button id="tphAvisoBtn" type="button" style="border:none;border-radius:999px;padding:8px 16px;font-weight:800;font-size:13.5px;color:#fff;background:linear-gradient(90deg,#EF0870,#ff8fb1);cursor:pointer;white-space:nowrap;">Actualizar</button>';
       document.body.appendChild(d);
-      document.getElementById("tphForzarBtn").onclick = ()=>{
-        const btn = document.getElementById("tphForzarBtn"); btn.disabled = true; btn.textContent = "Actualizando…";
-        const prev = leerJ_(INT_KEY) || {n:0,t:0};
-        const n = (Date.now()-prev.t < 3*60*1000) ? prev.n+1 : 1;   // intentos seguidos en los últimos 3 min
-        guardarJ_(INT_KEY,{n:n,t:Date.now()});
-        if (n >= 3) { reinicioLimpio_(reg); return; }
+      const autoQuitar = setTimeout(quitarAviso_, 20000);
+      document.getElementById("tphAvisoBtn").onclick = ()=>{
+        clearTimeout(autoQuitar);
+        const btn = document.getElementById("tphAvisoBtn"); btn.disabled = true; btn.textContent = "Actualizando…";
         const w = reg && reg.waiting;
-        if (!w) { reinicioLimpio_(reg); return; }
-        let recargado = false;
-        navigator.serviceWorker.addEventListener("controllerchange", ()=>{ if(recargado) return; recargado = true; guardarJ_(INT_KEY,null); location.reload(); }, {once:true});
+        if (!w) { quitarAviso_(); return; }
+        let hecho = false;
+        navigator.serviceWorker.addEventListener("controllerchange", ()=>{ if(hecho) return; hecho = true; location.reload(); }, {once:true});
         w.postMessage({type:"SKIP_WAITING"});
-        setTimeout(()=>{ if(!recargado){ recargado = true; reinicioLimpio_(reg); } }, 6000);   // no se activó: limpieza completa
+        setTimeout(()=>{ if(!hecho){ hecho = true; quitarAviso_(); } }, 6000);   // no se activó: solo se esconde
       };
     }
     let evaluando_ = false;
     async function evaluarEspera_(reg){   // decide si de verdad hace falta avisar
-      if (evaluando_ || document.getElementById("tphForzarUpdate")) return;
+      if (evaluando_ || document.getElementById("tphAvisoUpdate")) return;
+      if (document.visibilityState !== "visible") return;   // solo en la pestaña que se está viendo
       const w = reg.waiting, c = navigator.serviceWorker.controller;
       if (!w || !c) return;   // sin control = primera instalación: no se avisa
       evaluando_ = true;
       try {
         const [nueva, actual] = await Promise.all([versionDe_(w), versionDe_(c)]);
-        if (nueva && actual && cmpVer_(nueva, actual) <= 0) return;   // no es más nueva: no molestar
+        if (!nueva || !actual) return;                       // no se pudo saber: no molestar
+        if (cmpVer_(nueva, actual) <= 0) return;             // no es más nueva: no molestar
+        let vista = null; try{ vista = localStorage.getItem(AVISADA_KEY); }catch(e){}
+        if (vista && cmpVer_(nueva, vista) <= 0) return;     // ya se avisó de esta versión
         if (!reg.waiting) return;
-        bloquearParaActualizar(reg);
+        mostrarAviso_(reg, nueva);
       } finally { evaluando_ = false; }
     }
     window.addEventListener("load", ()=>{
       navigator.serviceWorker.register("sw.js").then(reg=>{
         evaluarEspera_(reg);
+        navigator.serviceWorker.addEventListener("controllerchange", quitarAviso_);   // otra pestaña ya actualizó
         reg.addEventListener("updatefound", ()=>{
           const nuevo = reg.installing; if (!nuevo) return;
           nuevo.addEventListener("statechange", ()=>{ if (nuevo.state==="installed") evaluarEspera_(reg); });
         });
         let ultimaBusqueda = 0;
         const buscar = ()=>{ if (navigator.onLine && Date.now()-ultimaBusqueda > 60*1000) { ultimaBusqueda = Date.now(); reg.update().catch(()=>{}); } };
-        document.addEventListener("visibilitychange", ()=>{ if (document.visibilityState==="visible") buscar(); });
+        document.addEventListener("visibilitychange", ()=>{ if (document.visibilityState==="visible") { buscar(); evaluarEspera_(reg); } });
         setInterval(buscar, 5*60*1000);
       }).catch(e=>console.warn("[TPH] SW no registrado:", e));
     });
