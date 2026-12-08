@@ -1,0 +1,7 @@
+ENTREGA v4.74 - Test Vocal: guardado replicable y «Tu tesitura real» centrada
+Descomprime en la raíz del repo: sw.js (VERSION v4.74), herramientas/rango-vocal/{index.html, voz-copia.js (nuevo)}, tests/copia.test.js (nuevo), este archivo.
+- «Datos completos» ahora es una copia v2: agrega el género (id), nombre y el resultado que se vio al guardar (tipo, afinidad, subtipo, versión del motor).
+- «Ver resultado de otra persona» restaura el género exacto y avisa si el motor actual da otro tipo que el guardado.
+- Si la copia no cabe en la celda, se quitan primero grabaciones y sirenas (no se usan al mostrar); nunca el resultado.
+- Copias v1 se siguen leyendo. «Tu tesitura real» centrada.
+- code.gs: SIN cambios (sigue siendo v19).

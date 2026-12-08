@@ -147,6 +147,7 @@ h2{font:700 22px/1.2 var(--f-display);margin:0 0 6px}h3{font:600 15px/1.3 var(--
 .tr-b i.nd{height:2px;background:var(--line)}
 .tr-x{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:6px}
 .tr-d{margin-top:16px}
+.sec.tr{text-align:center}.sec.tr .tr-g{margin:18px auto 8px}.sec.tr .spk{justify-content:center}.sec.tr .spk>div{align-items:center}
 .sumt{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:30px;gap:8px 14px}
 .sumt>div{padding:12px 0;display:flex;flex-direction:column;gap:4px;min-width:0}
 .sl{font:600 11px var(--f-body);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}.big{font:700 clamp(18px,3.1vw,27px)/1.15 var(--f-display)}.sm{font-size:14px;color:var(--teal)}
@@ -417,6 +418,7 @@ html,body{overflow-x:clip}
 <script src="voz-sirena.js?v=2"></script>
 <script src="voz-timbre.js?v=1"></script>
 <script src="voz-fino.js?v=1"></script>
+<script src="voz-copia.js?v=1"></script>
 <script>
 /*CORE-START*/
 const NOTE_ES = ['Do','Do♯','Re','Re♯','Mi','Fa','Fa♯','Sol','Sol♯','La','La♯','Si'];
@@ -1798,12 +1800,9 @@ function filaAResultado(row) {
   R.count = 5;
   return { R, ...info };
 }
-function leerCompleto(txt) {
-  try {
-    const c = JSON.parse(txt), R = c && c.R;
-    if (!R || !R.comf || !R.abs || !R.speech || [R.comf.low, R.comf.high, R.speech.avg].some(v => typeof v !== 'number')) return null;
-    return Object.assign({}, R, { fino: c.fino || null, pg: c.pg || null, timbre: R.timbre || null, count: 5 });
-  } catch (e) { return null; }
+function leerCompleto(txt) {   // copia exacta guardada en «Datos completos» (ver voz-copia.js)
+  const c = VozCopia.leer(txt); if (!c) return null;
+  return Object.assign({}, c.R, { fino: c.fino, pg: c.pg, timbre: c.R.timbre || null, count: 5, guardado: c.resultado, sexoId: c.sexo, calentamiento: c.calentamiento });
 }
 function timbreDeFila(pick, nota) {   // filas sin copia completa: el timbre se arma con sus columnas
   const valido = String(pick([/^timbrevalido/]) || '').toLowerCase(); if (!valido) return null;
@@ -1840,7 +1839,7 @@ $('#replayGo').addEventListener('click', () => {
   if (rec) cancelRec();
   const prevSex = replay ? replay.prevSex : sex, prevName = replay ? replay.prevName : userName;
   replay = { R: f.R, prevSex, prevName };
-  sex = SEXES.find(x => x.label === f.genero) || { id: 'replay', label: f.genero };   // sin tipos propios = los 6 tipos, como en la prueba
+  sex = SEXES.find(x => x.id === f.R.sexoId) || SEXES.find(x => x.label === f.genero) || { id: 'replay', label: f.genero };   // sin tipos propios = los 6 tipos, como en la prueba
   userName = f.nombre;
   go('result');
 });
@@ -2025,6 +2024,7 @@ function renderResults0() {
     ${(C.sugerencias || []).map(t => `<p class="warn">${t}</p>`).join('')}
     ${(C.frontera || C.incongruente) && WARM.result !== 'completo' && !replay ? '<p class="warn">Hiciste la prueba sin el calentamiento completo: es la causa más probable de un resultado dudoso. Haz el calentamiento de 1 minuto (Paso 0) y repite.</p>' : ''}
     ${warns.map(w => `<p class="warn">${w}</p>`).join('')}
+    ${replay && R.guardado && R.guardado.tipo && R.guardado.tipo !== T.es ? `<p class="warn">Esta prueba se guardó como <b>${esc(R.guardado.tipo)}</b> (motor ${esc(R.guardado.versionMotor || 'anterior')}). Con el motor actual sale ${esc(T.es)}.</p>` : ''}
     <div class="sumt">
       ${sumCol('Rango cómodo', cb, cs)}${sumCol('Rango absoluto', ab, as)}${sumCol('Voz hablada', R.speech ? nt(R.speech.avg) : '—', R.speech ? 'En promedio' : 'Falta grabar')}${sumCol(infoBtn('passaggio', 'Passaggio'), P6.sum ? nt(P6.sum.midi) : '—', P6.sum ? (P6.sum.posibleCruce ? 'Con cautela' : 'Tu cambio de voz') : P6.falta)}
     </div>
@@ -2249,15 +2249,16 @@ function calidadCampos() {   // datos para filtrar y calibrar sin guardar audio:
   return { claridadMedia: avg('conf'), estabilidadMedia: avg('stability'), tomas: SLOTS.reduce((a, sl) => a + S[sl.id].takes.length, 0),
     origenAudio: !all.length ? '' : mic === all.length ? 'micrófono' : mic ? 'mixto' : 'archivo' };
 }
-function copiaCompleta(R, pas, fino) {   // TODO lo que usa la pantalla de resultados (sin audio), para volver a mostrarlo igual
+function copiaCompleta(R, pas, fino, C0) {   // TODO lo que usa la pantalla de resultados (sin audio), para volver a mostrarlo igual
   const sum = passaggioSummary(PG.takes.map(t => t && t.res));
-  const pgDatos = sum ? Object.assign({}, sum, { detalle: pas }) : null;
-  return {
-    formato: 1, fino: fino || null, R: { abs: R.abs, comf: R.comf, speech: R.speech, passaggio: R.passaggio || null, timbre: R.timbre || null }, pg: pgDatos,
-    calentamiento: WARM.result || '',
+  return VozCopia.construir({
+    R, fino: fino || null, pg: sum ? Object.assign({}, sum, { detalle: pas }) : null, calentamiento: WARM.result || '',
+    nombre: userName, genero: sex ? sex.label : '', sexo: sex ? sex.id : null,
+    resultado: { tipo: C0.best.es, afinidad: Math.round(C0.afinidad * 100), secundaria: C0.secundaria ? C0.secundaria.T.es : null, frontera: C0.frontera ? C0.frontera.etiqueta : null,
+      subtipo: fino && fino.sub ? fino.sub.nombre : (C0.sub ? C0.sub[0] : null), versionMotor: VOZ_DATOS.VERSION_MOTOR },
     grabaciones: Object.fromEntries(SLOTS.map(sl => { const t = curT(sl.id), r = t && t.res; return [sl.id, r ? { midi: r.midi != null ? r.midi : r.avg, claridad: r.conf != null ? r.conf : null, estabilidad: r.stability != null ? r.stability : null, octavaCorregida: r.octaveFixed || 0, segundos: t.dur || null, microfono: !!t.fromMic, tomas: S[sl.id].takes.length } : null]; })),
     sirenas: PG.takes.map(t => t && t.res ? { ok: !!t.res.ok, midi: t.res.ok ? t.res.midi : null, motivo: t.res.reason || null, confianza: t.res.conf || null, marcadores: t.res.markers || null } : null)
-  };
+  });
 }
 function finoCampos(F) {   // columnas nuevas; las notas van en MIDI y el servidor las convierte. Vacío si no se pudo medir.
   const r2 = v => v == null || !isFinite(v) ? null : Math.round(v * 100) / 100;
@@ -2283,7 +2284,7 @@ function guardarResultado() {
     versionMotor: VOZ_DATOS.VERSION_MOTOR, afinidad: Math.round(C0.afinidad * 100), secundaria: C0.secundaria ? C0.secundaria.T.es : '',
     frontera: C0.frontera ? C0.frontera.etiqueta : '', extM2: C0.extM2 != null ? n(C0.extM2) : null, zonaM0: R.abs.m0 ? n(R.abs.m0.midi) : null, medianaHablada: n(sp.med != null ? sp.med : sp.avg), ...timbreCampos(R.timbre), ...calidadCampos(),
     ...finoCampos(F),
-    completo: copiaCompleta(R, pas, F),
+    completo: copiaCompleta(R, pas, F, C0),
     pasSirena1: pas && pas.intentos ? pas.intentos[0] : null, pasSirena2: pas && pas.intentos ? pas.intentos[1] : null, pasSirena3: pas && pas.intentos ? pas.intentos[2] : null
   };   // las notas van como número MIDI (60 = Do4); el servidor las convierte a nombre de nota
   const firma = JSON.stringify(datos);
