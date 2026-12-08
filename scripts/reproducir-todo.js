@@ -122,9 +122,22 @@
   /* Smule: portada de la actividad arriba y, debajo, solo la barra de controles de su reproductor */
   /* reproductores de solo sonido (Smule y BandLab): misma caja 16:9 que el video; portada arriba y reproductor pegado abajo.
      En teléfono, BandLab necesita un mínimo de alto para que quepa su reproductor. */
-  .pa-player.smu,.pa-player.ble{margin:0;background:#1a0f24;box-shadow:0 0 0 1px rgba(255,143,177,.4),0 14px 40px rgba(0,0,0,.5),0 0 34px rgba(239,8,112,.22);}
+  .pa-player.smu,.pa-player.ble,.pa-player.drva{margin:0;background:#1a0f24;box-shadow:0 0 0 1px rgba(255,143,177,.4),0 14px 40px rgba(0,0,0,.5),0 0 34px rgba(239,8,112,.22);}
   .pa-player.smu{min-height:170px;}
   .pa-player.ble{min-height:350px;}
+  .pa-player.drva{min-height:370px;}
+  .pa-player.drva .pa-media{display:flex;flex-direction:column;}
+  /* Drive (solo sonido): su reproductor es un panel gris centrado; se muestra solo ese panel, teñido de rosa, bajo la portada */
+  .pa-media .pa-sbar.pa-dbar{height:230px;background:#222;border-top:1px solid rgba(255,143,177,.28);}
+  .pa-media .pa-sbar.pa-dbar iframe{top:50%;bottom:auto;height:400px;margin-top:-200px;max-height:none;filter:hue-rotate(115deg);}
+  .pa-ib.pa-amode.on{color:#ff8fb1;}
+  .pa-ib.pa-amode[hidden]{display:none;}
+  .pa-player.drva:fullscreen,.pa-root.fakefs .pa-player.drva{width:100vw;height:100vh;max-width:none;margin:0;}
+  @supports (height:100dvh){ .pa-player.drva:fullscreen,.pa-root.fakefs .pa-player.drva{height:100dvh;} }
+  .pa-root.fakefs.rot .pa-player.drva{width:100vh;height:100vw;}
+  .pa-root.mini:has(.pa-player.drva){width:min(320px,80vw);}
+  .pa-root.mini .pa-player.drva{width:100%;height:340px;}
+  .pa-root.mini .pa-player.drva .pa-shield,.pa-root.mini .pa-player.drva .pa-miniov{bottom:230px;}
   .pa-player.smu .pa-media{display:flex;flex-direction:column;}
   .pa-scover{position:relative;flex:1;min-height:0;overflow:hidden;background:#1a0f24;}
   .pa-scover i{position:absolute;inset:0;background:center/cover no-repeat;filter:blur(24px) brightness(.55);transform:scale(1.2);}
@@ -133,7 +146,7 @@
   .pa-schip img{width:22px;height:22px;border-radius:50%;object-fit:cover;}
   .pa-sbar{position:relative;flex:none;height:50px;overflow:hidden;background:#222;}
   /* el recuadro es alto y solo asoma su parte de abajo; el giro de tono vuelve rosa el verde de Smule */
-  .pa-media .pa-sbar iframe{top:auto;bottom:0;height:360px;max-height:none;filter:hue-rotate(180deg);}
+  .pa-media .pa-sbar iframe{top:auto;bottom:-5px;height:360px;max-height:none;filter:hue-rotate(180deg);}
   .pa-player.smu:fullscreen,.pa-root.fakefs .pa-player.smu{width:100vw;height:100vh;max-width:none;margin:0;}
   @supports (height:100dvh){ .pa-player.smu:fullscreen,.pa-root.fakefs .pa-player.smu{height:100dvh;} }
   .pa-root.fakefs.rot .pa-player.smu{width:100vh;height:100vw;}
@@ -147,6 +160,8 @@
   .pa-media .pa-sbar.pa-ebar iframe{top:10px;left:10px;bottom:auto;width:calc(100% - 20px);height:202px;border-radius:14px;filter:none;box-shadow:0 6px 22px rgba(0,0,0,.45);}
   /* BandLab privado: no se puede incrustar, botón directo */
   .pa-media .pa-sbar.pa-ebar.pa-lock{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:12px;text-align:center;background:radial-gradient(120% 140% at 50% 0%,rgba(241,44,24,.34),#190e22 72%);}
+  /* tinte rosa suave sobre la tarjeta beige de BandLab (no se puede cambiar por dentro) */
+  .pa-media .pa-sbar.pa-ebar:not(.pa-lock)::after{content:"";position:absolute;top:10px;left:10px;right:10px;height:202px;border-radius:14px;background:#ffc3da;mix-blend-mode:multiply;pointer-events:none;}
   .pa-lock b{font-size:14px;font-weight:800;color:#fff;}
   .pa-lock small{font-size:12px;font-weight:600;color:rgba(255,255,255,.62);}
   .pa-lock a{display:inline-flex;align-items:center;gap:8px;margin-top:4px;padding:12px 26px;border-radius:999px;font-weight:900;font-size:14.5px;color:#fff;text-decoration:none;background:#f12c18;box-shadow:0 8px 22px rgba(241,44,24,.45);transition:transform .15s,box-shadow .15s;}
@@ -369,6 +384,7 @@
     vhi:'<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.6L12 18.6V5.4L7.6 9.5z" fill="currentColor"/><path d="M15.5 8.8a4.6 4.6 0 0 1 0 6.4M18.2 6.2a8.4 8.4 0 0 1 0 11.6"/></svg>',
     vlo:'<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.6L12 18.6V5.4L7.6 9.5z" fill="currentColor"/><path d="M15.5 8.8a4.6 4.6 0 0 1 0 6.4"/></svg>',
     vmu:'<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.6L12 18.6V5.4L7.6 9.5z" fill="currentColor"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg>',
+    note:'<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></svg>',
     warn:'<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.8L2.8 19.5h18.4z"/><path d="M12 10v4.4M12 17.2v.1"/></svg>',
     warnS:'<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.8L2.8 19.5h18.4z"/><path d="M12 10v4.4M12 17.2v.1"/></svg>',
     qplay:'<svg viewBox="0 0 24 24" width="11" height="11" fill="currentColor"><path d="M7 4.6v14.8a1 1 0 0 0 1.5.86l12-7.4a1 1 0 0 0 0-1.72l-12-7.4A1 1 0 0 0 7 4.6z"/></svg>',
@@ -454,7 +470,7 @@
         <div class="pa-ctl">
           <div class="pa-l"><div class="pa-vol"><button type="button" class="pa-vb" aria-label="Silenciar"></button><input type="range" class="pa-vr" min="0" max="100" step="1" aria-label="Volumen"></div></div>
           <div class="pa-center"><button type="button" class="pa-ico pa-prev" aria-label="Anterior">${IC.prev}</button><button type="button" class="pa-ico big pa-pause" aria-label="Pausa"></button><button type="button" class="pa-ico pa-next" aria-label="Siguiente">${IC.next}</button></div>
-          <div class="pa-r"><button type="button" class="pa-ib pa-dl" title="Descargar" aria-label="Descargar" hidden>${IC.dl}</button><a class="pa-ib pa-open" target="_blank" rel="noopener noreferrer" title="Abrir enlace" aria-label="Abrir enlace">${IC.open}</a><button type="button" class="pa-ib pa-fs" title="Pantalla completa" aria-label="Pantalla completa">${IC.fs}</button><button type="button" class="pa-ib pa-min" title="Minimizar" aria-label="Minimizar">${IC.min}</button></div>
+          <div class="pa-r"><button type="button" class="pa-ib pa-amode" title="Vista de solo audio (Drive)" aria-label="Vista de solo audio" hidden>${IC.note}</button><button type="button" class="pa-ib pa-dl" title="Descargar" aria-label="Descargar" hidden>${IC.dl}</button><a class="pa-ib pa-open" target="_blank" rel="noopener noreferrer" title="Abrir enlace" aria-label="Abrir enlace">${IC.open}</a><button type="button" class="pa-ib pa-fs" title="Pantalla completa" aria-label="Pantalla completa">${IC.fs}</button><button type="button" class="pa-ib pa-min" title="Minimizar" aria-label="Minimizar">${IC.min}</button></div>
         </div>
         <div class="pa-info"><div class="pa-name"></div><div class="pa-song"></div><div class="pa-note"></div></div>
       </div></div>
@@ -468,6 +484,7 @@
     q(".pa-min").onclick=()=>minimizar(true);
     q(".pa-fs").onclick=q(".pa-fsx").onclick=pantallaCompleta; q(".pa-rotb").onclick=rotar;
     q(".pa-dl").onclick=descargar;
+    q(".pa-amode").onclick=()=>{ const it=cola[idx]; if(it&&it.k.t==="drive"){ setDriveAudio(it.k.id,!driveAudio(it.k.id)); ir(idx,dir); } };
     q(".pa-vr").oninput=e=>{ vol=+e.target.value; muted=false; try{ localStorage.setItem("pa-vol",String(vol)); }catch(_){} aplicarVol(); };
     q(".pa-vb").onclick=()=>{ if(muted||vol===0){ muted=false; if(vol===0) vol=50; } else muted=true; aplicarVol(); };
     q(".pa-mmax").onclick=()=>minimizar(false);
@@ -711,6 +728,10 @@
     tst(k.t==="drive"?"Si Drive pide confirmación, acéptala en la pestaña que se abrió.":"Si se abrió el archivo en vez de bajarse, usa «Guardar como» en esa pestaña.");
   }
 
+  /* Drive: el Hub no sabe si el archivo es audio o video; la persona activa la vista de audio y se recuerda por archivo */
+  function driveAudio(id){ try{ return JSON.parse(localStorage.getItem("paDriveAudio")||"[]").includes(id); }catch(_){ return false; } }
+  function setDriveAudio(id,v){ try{ let a=JSON.parse(localStorage.getItem("paDriveAudio")||"[]").filter(x=>x!==id); if(v) a.push(id); localStorage.setItem("paDriveAudio",JSON.stringify(a.slice(-300))); }catch(_){} }
+
   /* ---------- reproducir el elemento i ---------- */
   function ir(i,d){
     if(!root) return;
@@ -742,8 +763,11 @@
     q(".pa-player").classList.toggle("drv",k.t==="drive");
     q(".pa-player").classList.toggle("smu",k.t==="smule"&&!!k.id);
     const priv=k.t==="bandlab"&&/[?&]sharedKey=/i.test(url);   /* BandLab privado (con clave): no se incrusta */
+    const dAud=k.t==="drive"&&driveAudio(k.id);
     q(".pa-player").classList.toggle("ble",k.t==="ble"||priv);
-    root.classList.toggle("smu-on",(k.t==="smule"&&!!k.id)||k.t==="ble"||priv);
+    q(".pa-player").classList.toggle("drva",dAud);
+    { const ab=q(".pa-amode"); ab.hidden=k.t!=="drive"; ab.classList.toggle("on",dAud); ab.title=dAud?"Volver a la vista normal":"Vista de solo audio (Drive)"; }
+    root.classList.toggle("smu-on",(k.t==="smule"&&!!k.id)||k.t==="ble"||priv||dAud);
     if(root.classList.contains("fakefs")&&!root.classList.contains("rot")){ /* se mantiene la pantalla completa entre pistas */ }
     sesion(it);
 
@@ -792,7 +816,7 @@
       const act=((typeof DB!=="undefined"&&DB.actividades)||[]).find(a=>String(a.id)===String(e.idActividad));
       const src=String((act&&act.imagenUrl)||POSTER_DEF());
       const cv=document.createElement("div"); cv.className="pa-scover";
-      cv.innerHTML=`<i></i><img alt="Portada de la actividad" src="${esc(src)}"><a class="pa-schip" href="${esc(it.url)}" target="_blank" rel="noopener noreferrer"><img alt="" src="${logo}">${nombre}</a>`;
+      cv.innerHTML=`<i></i><img alt="Portada de la actividad" src="${esc(src)}"><a class="pa-schip" href="${esc(it.url)}" target="_blank" rel="noopener noreferrer">${logo?`<img alt="" src="${logo}">`:""}${nombre}</a>`;
       cv.querySelector("i").style.backgroundImage=`url("${src.replace(/"/g,"%22")}")`;
       cv.querySelector("img").onerror=function(){ this.onerror=null; this.src=POSTER_DEF(); };
       return cv;
@@ -825,7 +849,11 @@
       f.onload=()=>{ reg(); aplicarVol(); };
       onMsg=(ev,d)=>{ if(ev.source!==f.contentWindow||!d) return; if(d.method==="ready"){ reg(); aplicarVol(); } else if(d.method==="finish") sig(); else if(d.method==="play") setPlaying(true); else if(d.method==="pause") setPlaying(false); };
     }else if(k.t==="drive"){
-      frame(`https://drive.google.com/file/d/${k.id}/preview`);
+      if(dAud){
+        const bar=document.createElement("div"); bar.className="pa-sbar pa-dbar";
+        const f=document.createElement("iframe"); f.allow="autoplay; encrypted-media; clipboard-write"; f.setAttribute("scrolling","no"); f.title="Reproductor de Drive";
+        bar.appendChild(f); media.append(portada("Google Drive",""),bar); f.src=`https://drive.google.com/file/d/${k.id}/preview`;
+      }else frame(`https://drive.google.com/file/d/${k.id}/preview`);
     }else if(k.t==="smule"){
       if(k.id){
         const cv=portada("Smule","Logos/SmuleLogo.png");

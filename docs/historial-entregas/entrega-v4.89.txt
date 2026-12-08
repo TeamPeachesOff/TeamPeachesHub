@@ -1,0 +1,6 @@
+ENTREGA v4.89 - Reproductor: tinte en BandLab, franja de Smule y vista de audio para Drive (incluye v4.87 y v4.88)
+Descomprime en la raíz del repo: sw.js (VERSION v4.89), scripts/reproducir-todo.js, docs/historial-entregas/entrega-v4.87.txt, entrega-v4.88.txt y entrega-v4.89.txt
+No cambia code.gs.
+- Smule: se esconde la franja de color que asomaba sobre su barra de controles.
+- BandLab: tinte rosa suave sobre su tarjeta para que combine con el Hub.
+- Drive: botón de nota musical (junto a descargar). Activa la vista de solo audio: portada de la actividad arriba y solo el panel del reproductor de Drive abajo, teñido de rosa. Se recuerda por archivo en ese navegador. Los videos de Drive siguen igual.
