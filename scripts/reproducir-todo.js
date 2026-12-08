@@ -3,7 +3,7 @@
  * Para quitarlo por completo: borra la línea <script src="scripts/reproducir-todo.js..."> de index.html (y esta entrada en sw.js).
  * No modifica nada de lo existente: inyecta su botón junto a «Ver Actividades Entregadas» solo cuando esa sección está abierta.
  * Reproduce en orden las entregas con enlace. Avanza solo cuando la plataforma avisa que terminó (audio/video directo, YouTube, SoundCloud);
- * con BandLab, Drive, Smule y otros hay un botón «Siguiente» (Smule y otros se abren en su pestaña, porque no permiten incrustarse). */
+ * con BandLab, Drive, Smule y otros hay un botón «Siguiente» (Smule y BandLab usan su propio reproductor incrustado; los demás se abren en su pestaña). */
 (function(){
   "use strict";
   if(window.__paTodo) return; window.__paTodo=true;
@@ -110,6 +110,15 @@
   .pa-root.fakefs{overflow:hidden;}
   /* Drive necesita más alto que 16:9 para mostrar sus controles sin recortarse (sobre todo en teléfono) */
   .pa-player.drv{min-height:min(300px,70vh);}
+  /* Smule: su reproductor lleva 59px arriba y 45px abajo; con alto = ancho + 104 la portada queda cuadrada y completa */
+  .pa-player.smu{--sw:min(460px,calc(100vw - 38px),max(250px,calc(100vh - 330px)));width:var(--sw);max-width:100%;height:calc(var(--sw) + 104px);aspect-ratio:auto;margin:0 auto;background:#111;box-shadow:0 0 0 1px rgba(255,143,177,.45),0 14px 40px rgba(0,0,0,.5),0 0 34px rgba(239,8,112,.22);}
+  /* en pantalla completa se mantiene la misma forma, centrada */
+  .pa-player.smu:fullscreen,.pa-root.fakefs .pa-player.smu{container-type:size;max-width:none;margin:0;}
+  .pa-player.smu:fullscreen{width:100vw;height:100vh;}
+  .pa-root.fakefs .pa-player.smu{width:100vw;height:100vh;}
+  @supports (height:100dvh){ .pa-player.smu:fullscreen,.pa-root.fakefs .pa-player.smu{height:100dvh;} }
+  .pa-root.fakefs.rot .pa-player.smu{width:100vh;height:100vw;}
+  .pa-player.smu:fullscreen .pa-media,.pa-root.fakefs .pa-player.smu .pa-media{margin:auto;width:min(100cqw,calc(100cqh - 104px));height:calc(min(100cqw,calc(100cqh - 104px)) + 104px);}
   /* panel de cola (derecha) */
   .pa-queue{grid-column:2;grid-row:2;display:flex;flex-direction:column;min-height:0;border-left:1px solid rgba(255,255,255,.1);background:rgba(0,0,0,.18);}
   .pa-qh{padding:12px 16px;font-weight:900;font-size:14px;display:flex;justify-content:space-between;gap:8px;}
@@ -183,6 +192,8 @@
   .pa-dlb{display:flex;gap:8px;justify-content:center;}
   .pa-dlb a,.pa-dlb button{flex:1;display:flex;align-items:center;justify-content:center;border:0;font-family:inherit;line-height:1.1;padding:12px;border-radius:999px;font-weight:900;font-size:13.5px;color:#fff;text-decoration:none;cursor:pointer;background:rgba(255,255,255,.1);}
   .pa-dlb a{background:var(--pk);}
+  .pa-root.mini:has(.pa-player.smu){width:min(220px,56vw);}
+  .pa-root.mini .pa-player.smu{--sw:min(220px,56vw);width:var(--sw);height:calc(var(--sw) + 104px);}
   `;
   document.head.appendChild(st);
 
@@ -298,8 +309,9 @@
     }catch(_){}
     if(/soundcloud\.com/i.test(u)) return {t:"sc",src:u,auto:true};
     if(/drive\.google\.com/i.test(u) && (m=u.match(/\/file\/d\/([\w-]+)/)||u.match(/[?&]id=([\w-]+)/))) return {t:"drive",id:m[1],auto:false};
-    if(/bandlab\.com/i.test(u) && (m=u.match(/bandlab\.com\/(?:post|track|revisions?)\/([\w-]+)/))) return {t:"bandlab",id:m[1],auto:false};
-    if(/smule\.com/i.test(u)) return {t:"smule",auto:false};
+    if(/bandlab\.com/i.test(u) && (m=u.match(/bandlab\.com\/(?:post|track|revisions?)\/([\w-]+)/))) return {t:"bandlab",id:m[1],rev:(u.match(/[?&]revId=([\w-]+)/)||[])[1],auto:false};
+    /* invitaciones /c/ID, /recording/nombre/ID y /sing-recording/ID: todas terminan en el mismo código */
+    if(/smule\.com/i.test(u)) return {t:"smule",id:(u.match(/smule\.com\/(?:c|sing-recording|recording\/[^\/?#]+)\/(\d+_\d+)/i)||[])[1],auto:false};
     return {t:"otro",auto:false};
   }
   const IC={
@@ -361,6 +373,7 @@
         else if(it.k.t==="sc") hosts.add("https://w.soundcloud.com");
         else if(it.k.t==="drive"){ hosts.add("https://drive.google.com"); hosts.add("https://www.gstatic.com"); }
         else if(it.k.t==="bandlab") hosts.add("https://www.bandlab.com");
+        else if(it.k.t==="smule") hosts.add("https://www.smule.com");
         else if(it.k.src){ try{ hosts.add(new URL(it.k.src).origin); }catch(_){} }
       });
       hosts.forEach(h=>{ if(document.head.querySelector('link[data-pa-pc="'+h+'"]')) return; const l=document.createElement("link"); l.rel="preconnect"; l.href=h; l.setAttribute("data-pa-pc",h); document.head.appendChild(l); });
@@ -675,6 +688,7 @@
     if(curRO){ try{ curRO.disconnect(); }catch(_){} curRO=null; }
     media.innerHTML=""; note.textContent=""; prog.hidden=true; time.hidden=true; cur=null; onMsg=null; setPlaying(false);
     q(".pa-player").classList.toggle("drv",k.t==="drive");
+    q(".pa-player").classList.toggle("smu",k.t==="smule"&&!!k.id);
     if(root.classList.contains("fakefs")&&!root.classList.contains("rot")){ /* se mantiene la pantalla completa entre pistas */ }
     sesion(it);
 
@@ -688,7 +702,7 @@
       /* Drive NO recibe permiso de pantalla completa propia: su botón se quedaba atrapado en vertical y sin forma de salir. Se usa la del Hub (con rotar y cerrar). */
       if(cur_k_drive) f.allow="autoplay; encrypted-media; clipboard-write"; else { f.allow="autoplay; encrypted-media; clipboard-write; fullscreen"; f.setAttribute("allowfullscreen",""); }
       f.setAttribute("scrolling","no");
-      const pl=q(".pa-player"), aj=()=>{ if(!pl||!f.isConnected||pl.classList.contains("fx")) return; const w=pl.clientWidth, h=pl.clientHeight; if(w&&h){ f.style.width=w+"px"; f.style.height=h+"px"; } };
+      const pl=q(".pa-player"), aj=()=>{ if(!pl||!f.isConnected||pl.classList.contains("fx")) return; const w=media.clientWidth, h=media.clientHeight; if(w&&h){ f.style.width=w+"px"; f.style.height=h+"px"; } };
       media.appendChild(f); aj(); f.src=src;
       if(window.ResizeObserver&&pl){ const ro=new ResizeObserver(aj); ro.observe(pl); f._ro=ro; curRO=ro; }
       return f;
@@ -706,12 +720,12 @@
       aplicarVol();
 
     };
-    /* Smule: no se puede incrustar ni sacar el archivo → botón «Abrir» al instante (sin esperar).
-       BandLab: se comprueba el enlace; si carga se reproduce (archivo propio, o su reproductor si el servidor confirma que existe); si no, botón «Abrir». */
+    /* Smule: su reproductor incrustado (sin cuenta). No avisa cuando termina: se pasa con «Siguiente».
+       BandLab: se comprueba el enlace; si carga se reproduce (archivo propio o su reproductor); si el servidor dice que no existe, botón «Abrir». */
     const sinArchivo=()=>{
       media.innerHTML=""; prog.hidden=true; time.hidden=true; cur=null; setPlaying(false);
-      if(k.t==="bandlab"&&it.existe===true){
-        frame(`https://www.bandlab.com/embed/?id=${k.id}&blur=false`);
+      if(k.t==="bandlab"&&it.existe!==false){
+        frame(`https://www.bandlab.com/embed/?id=${k.rev||k.id}&blur=false`);
       }else{
         poster(); falla(mi,"manual");
       }
@@ -739,7 +753,8 @@
     }else if(k.t==="drive"){
       frame(`https://drive.google.com/file/d/${k.id}/preview`);
     }else if(k.t==="smule"){
-      poster(); falla(mi,"manual");
+      if(k.id) frame(`https://www.smule.com/sing-recording/${k.id}/frame/box`);
+      else{ poster(); falla(mi,"manual"); }
     }else if(k.t==="bandlab"){
       const ld=document.createElement("div"); ld.className="pa-msg"; ld.innerHTML='<span class="pa-spin"></span><div>Revisando el enlace…</div>'; media.appendChild(ld);
       resolverMedia(it).then(r=>{

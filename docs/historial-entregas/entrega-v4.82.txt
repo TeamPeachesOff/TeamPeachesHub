@@ -1,0 +1,5 @@
+ENTREGA v4.82 - Reproductor: Smule suena dentro del Hub
+Descomprime en la raíz del repo: index.html, sw.js (VERSION v4.82), scripts/reproducir-todo.js, docs/historial-entregas/entrega-v4.82.txt
+- Smule usa su reproductor incrustado, con la portada completa. Se pasa a la siguiente con el botón.
+- BandLab usa el código revId del enlace y muestra su reproductor salvo que el servidor diga que no existe.
+- Sin cambios en code.gs (v19).
