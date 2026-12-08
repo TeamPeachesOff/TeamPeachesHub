@@ -1,0 +1,5 @@
+ENTREGA v4.79 - Android: los enlaces de Smule abren directo la app de Smule
+Descomprime en la raíz del repo: index.html, sw.js (VERSION v4.79), docs/historial-entregas/entrega-v4.79.txt
+- Unirse, Escuchar y los demás enlaces a smule.com piden abrir la app; si no se puede, abren la web como antes.
+- En PC y iPhone no cambia nada. Sin cambios en analíticas ni en code.gs (v19).
+- Las v4.77 y v4.78 se descartaron, no hay que subirlas.
