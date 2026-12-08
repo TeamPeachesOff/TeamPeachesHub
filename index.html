@@ -9571,8 +9571,11 @@ document.getElementById("miembrosContarBtn").onclick=()=>{
     if (!a || a.dataset.dblCopy !== undefined) return; // los botones de perfil tienen su propio manejo
     let u; try { u = new URL(a.href); } catch(e){ return; }
     if (u.protocol !== "https:" || !/^(www\.)?smule\.com$/.test(u.hostname) || u.hash) return;
+    // La app de Smule solo abre el formato /sing-recording/ID: las invitaciones /c/ID y los /recording/nombre/ID se convierten.
+    const m = u.pathname.match(/^\/(?:c|recording\/[^\/]+)\/(\d+_\d+)\/?$/);
+    const ruta = m ? "/sing-recording/" + m[1] : u.pathname;
     const href = a.getAttribute("href"), target = a.getAttribute("target");
-    a.setAttribute("href", "intent://www.smule.com" + u.pathname + u.search +
+    a.setAttribute("href", "intent://www.smule.com" + ruta + u.search +
       "#Intent;scheme=https;package=com.smule.singandroid;S.browser_fallback_url=" + encodeURIComponent(u.href) + ";end");
     a.removeAttribute("target");
     setTimeout(()=>{ a.setAttribute("href", href); if (target !== null) a.setAttribute("target", target); }, 400);

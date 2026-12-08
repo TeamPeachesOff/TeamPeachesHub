@@ -1,0 +1,4 @@
+ENTREGA v4.81 - Invitaciones y grabaciones de Smule abren en la app (incluye v4.80)
+Descomprime en la raíz del repo: index.html, sw.js (VERSION v4.81), docs/historial-entregas/{entrega-v4.80.txt, entrega-v4.81.txt}
+- /c/ID y /recording/nombre/ID se convierten a /sing-recording/ID al tocarlos en Android o DeX. Los enlaces guardados no cambian.
+- Sin cambios en analíticas ni en code.gs (v19).
