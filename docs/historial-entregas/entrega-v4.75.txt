@@ -1,0 +1,5 @@
+ENTREGA v4.75 - Test Vocal: imagen de compartir rediseñada (incluye v4.74)
+Descomprime en la raíz del repo: sw.js (VERSION v4.75), herramientas/rango-vocal/{index.html, voz-copia.js}, tests/copia.test.js, docs/historial-entregas/{entrega-v4.74.txt, entrega-v4.75.txt}
+- Imagen de compartir: sin logo; cabecera solo con texto; subtipo bajo el tipo de voz; datos en 2 columnas (cómodo, absoluto, hablada, passaggio, tesitura real, centro de gravedad); mapa sobre el teclado; pie discreto.
+- Los datos que no se midieron (passaggio, tesitura real, centro) simplemente no aparecen; el espacio se reparte.
+- Misma analítica (rv_compartir). code.gs: SIN cambios (v19).

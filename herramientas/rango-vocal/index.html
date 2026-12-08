@@ -139,15 +139,15 @@ h2{font:700 22px/1.2 var(--f-display);margin:0 0 6px}h3{font:600 15px/1.3 var(--
 .lead2{font-size:19px;margin-top:14px;max-width:34ch}.lead2 b{color:var(--accent)}.tscale{display:flex;align-items:center;gap:10px;max-width:340px;margin:10px 0 2px;font-size:12px;color:var(--muted)}.tscale i{position:relative;flex:1;height:6px;border-radius:3px;background:rgba(255,255,255,.14)}.tscale i b{position:absolute;top:50%;width:14px;height:14px;border-radius:50%;background:var(--accent);transform:translate(-50%,-50%)}
 .fine{font-size:12px;color:var(--muted);margin-top:4px}
 /* Tesitura real: barras de eficiencia por semitono */
-.tr-g{max-width:560px;margin:18px 0 8px}
-.tr-b{position:relative;display:flex;align-items:flex-end;gap:2px;height:96px;border-bottom:1px solid var(--line2)}
+.tr-g{margin:20px 0 4px}
+.tr-b{position:relative;display:flex;align-items:flex-end;gap:2px;height:120px;border-bottom:1px solid var(--line2)}
 .tr-b::after{content:"";position:absolute;left:0;right:0;bottom:75%;border-top:1px dashed var(--line2);pointer-events:none}
 .tr-b i{flex:1;min-width:0;height:var(--h);border-radius:3px 3px 0 0;background:var(--line2);transform-origin:bottom}
 .tr-b i.on{background:linear-gradient(var(--accent),var(--b-comf))}
 .tr-b i.nd{height:2px;background:var(--line)}
 .tr-x{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:6px}
 .tr-d{margin-top:16px}
-.sec.tr{text-align:center}.sec.tr .tr-g{margin:18px auto 8px}.sec.tr .spk{justify-content:center}.sec.tr .spk>div{align-items:center}
+.tr-leg{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--muted);margin:10px 0 0}.tr-leg span{display:inline-flex;align-items:center;gap:7px}.tr-leg i{width:12px;height:12px;border-radius:3px;background:var(--line2)}.tr-leg i.on{background:linear-gradient(var(--accent),var(--b-comf))}.tr-leg i.dash{height:0;width:18px;border-radius:0;background:none;border-top:2px dashed var(--line2)}.tr-sub{margin-top:26px}.tr-sub h3{margin:0 0 6px}.tr-sub p{max-width:62ch}
 .sumt{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:30px;gap:8px 14px}
 .sumt>div{padding:12px 0;display:flex;flex-direction:column;gap:4px;min-width:0}
 .sl{font:600 11px var(--f-body);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}.big{font:700 clamp(18px,3.1vw,27px)/1.15 var(--f-display)}.sm{font-size:14px;color:var(--teal)}
@@ -1969,13 +1969,14 @@ function finoHtml(F, R) {   // tesitura real: barras de eficiencia por semitono 
   const ejes = [F.semis[0][0], F.semis[Math.floor((n - 1) / 2)][0], F.semis[n - 1][0]].map(m => `<span>${nt(m)}</span>`).join('');
   const dato = (l, v) => `<div><span class="sl">${l}</span><b>${v}</b></div>`;
   const fan = modoFantasma() && F.reg ? `<p class="fine">👻 ${Object.entries(F.reg).map(([k, v]) => `${REG_ES[k] || k}: efic. ${v.efic}% · HNR ${v.hnr} dB · jitter ${v.jitter}% · shimmer ${v.shimmer}%`).join(' | ')}${F.alphaCal != null ? ` | Alpha calibrado ${F.alphaCal} dB` : ''}</p>` : '';
+  const col = (l, v, sm) => `<div><span class="sl">${l}</span><b class="big">${v}</b><span class="sm">${sm}</span></div>`;
   return titulo + `
-    ${F.tes ? `<p class="lead2">Tu voz responde mejor entre <b>${nt(F.tes[0])} – ${nt(F.tes[1])}</b>.</p>` : `<p class="muted small">No salió una franja clara: ${FINO_MOTIVO['sin-bloque']}.</p>`}
-    <div class="tr-g" role="img" aria-label="Eficiencia de tu voz nota por nota"><div class="tr-b">${barras}</div><div class="tr-x">${ejes}</div></div>
-    <p class="fine">Cada barra es una nota de tu rango cómodo; las rosadas forman tu tesitura real. La línea punteada marca el 75%.</p>
-    <div class="spk tr-d">${dato('Centro de gravedad', F.cg ? nt(F.cg.midi) : '—')}${dato('1.º passaggio', F.p1 ? nt(F.p1.midi) : '—')}${dato('2.º passaggio', F.p2 ? nt(F.p2.midi) : '—')}${dato('Eficiencia', F.eff + '%')}</div>
-    ${F.sub ? `<h3 style="margin-top:22px">Subtipo estimado: ${F.sub.nombre} (${F.sub.afinidad}%)</h3><p class="muted small">Con tu timbre y tus sirenas${F.sub.segundo ? `; le sigue ${F.sub.segundo}` : ''}. Sale así porque ${listaY(F.sub.razones)}. Es una tendencia, no un diagnóstico.</p>` : ''}
-    <p class="fine">Es orientativa: depende del micrófono, del ruido y de cómo hiciste las sirenas. Un «—» en passaggio significa que no se oyó un cambio claro.</p>${fan}</div>`;
+    ${F.tes ? `<p class="lead2">Tu voz responde mejor entre <b>${nt(F.tes[0])} – ${nt(F.tes[1])}</b>.</p><p class="muted small" style="margin-top:6px">Es la franja de tu rango cómodo donde tu voz sonó más pareja y estable en las sirenas.</p>` : `<p class="muted small">No salió una franja clara: ${FINO_MOTIVO['sin-bloque']}.</p>`}
+    <div class="tr-g" role="img" aria-label="Qué tan pareja sonó tu voz, nota por nota"><div class="tr-b">${barras}</div><div class="tr-x">${ejes}</div></div>
+    <div class="tr-leg"><span><i class="on"></i>Tu tesitura real</span><span><i></i>Resto de tu rango cómodo</span><span><i class="dash"></i>75 %: el nivel para entrar</span></div>
+    <div class="sumt tr-d">${col('Centro de gravedad', F.cg ? nt(F.cg.midi) : '—', 'Tu nota más central')}${col('1.º passaggio', F.p1 ? nt(F.p1.midi) : '—', F.p1 ? 'Primer cambio de voz' : 'No se oyó claro')}${col('2.º passaggio', F.p2 ? nt(F.p2.midi) : '—', F.p2 ? 'Segundo cambio de voz' : 'No se oyó claro')}${col('Eficiencia', F.eff + '%', 'Qué tan pareja sonó')}</div>
+    ${F.sub ? `<div class="tr-sub"><h3>Subtipo estimado: ${F.sub.nombre} (${F.sub.afinidad}%)</h3><p class="muted small">Con tu timbre y tus sirenas${F.sub.segundo ? `; le sigue ${F.sub.segundo}` : ''}. Sale así porque ${listaY(F.sub.razones)}. Es una tendencia, no un diagnóstico.</p></div>` : ''}
+    <p class="fine" style="margin-top:14px">Es orientativa: depende del micrófono, del ruido y de cómo hiciste las sirenas.</p>${fan}</div>`;
 }
 function renderResults() { renderResults0(); }
 function renderResults0() {
@@ -2294,14 +2295,8 @@ function guardarResultado() {
   enviarResultado(registro);
 }
 
-/* ---- Imagen para compartir: una sola (info + rango sobre el teclado), estilo PEACHES ---- */
+/* ---- Imagen para compartir: una sola (info + rango sobre el teclado) ---- */
 const FD = '"Space Grotesk", Inter, sans-serif', FB = 'Inter, system-ui, sans-serif';
-const LOGO_IMG = new Image(); LOGO_IMG.src = '../../Logos/PeachesLogo.jpeg';   // logo de Peaches para las imágenes
-function logoPeaches(g, cx, cy, d) {
-  if (!LOGO_IMG.complete || !LOGO_IMG.naturalWidth) return;
-  g.save(); g.beginPath(); g.arc(cx, cy, d / 2, 0, Math.PI * 2); g.clip(); g.drawImage(LOGO_IMG, cx - d / 2, cy - d / 2, d, d); g.restore();
-  g.lineWidth = 3; g.strokeStyle = 'rgba(255,143,177,.45)'; g.beginPath(); g.arc(cx, cy, d / 2, 0, Math.PI * 2); g.stroke();
-}
 function mkCanvas(w, h) {
   const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d');
   g.fillStyle = '#180e1d'; g.fillRect(0, 0, w, h);
@@ -2321,66 +2316,71 @@ function pill(g, x, y, w, h, r, color) {
 }
 const rangeTxt = (a, b) => a != null && b != null ? `${lb(a)} – ${lb(b)}` : '—';
 /* ---- Imagen para compartir: UNA sola, vertical (1080×1920), con todo: tipo de voz, rangos y teclado ---- */
-function resultImage(R, C) {
+function resultImage(R, C, F) {
   const W = 1080, H = 1920, m = W / 2, T = C.best;
   const [c, g] = mkCanvas(W, H);
   const spaced = (px) => { try { g.letterSpacing = px + 'px'; } catch (e) { } };
-  // — fondo PEACHES: resplandores rosa (arriba) y morado (abajo) + aros suaves
+  // — fondo: resplandores suaves (rosa arriba, lila abajo) y un borde fino
   const glow = (x, y, r, col) => { const gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, col); gr.addColorStop(1, 'rgba(24,14,29,0)'); g.fillStyle = gr; g.fillRect(0, 0, W, H); };
-  glow(m, 120, 760, 'rgba(239,8,112,.30)'); glow(W + 60, 1250, 700, 'rgba(164,95,199,.20)'); glow(-60, 1750, 640, 'rgba(255,143,177,.14)');
-  g.lineWidth = 2; [[m, 105, 135], [m, 105, 200], [m, 105, 275]].forEach(([x, y, r], i) => { g.strokeStyle = `rgba(255,143,177,${0.20 - i * 0.06})`; g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.stroke(); });
-  // borde fino con degradado alrededor de toda la imagen
-  const bd = g.createLinearGradient(0, 0, W, H); bd.addColorStop(0, 'rgba(239,8,112,.75)'); bd.addColorStop(.5, 'rgba(255,143,177,.12)'); bd.addColorStop(1, 'rgba(164,95,199,.75)');
-  g.strokeStyle = bd; g.lineWidth = 4; g.strokeRect(24, 24, W - 48, H - 48);
-  const rule = (y, x0 = 100, x1 = W - 100) => { const lg = g.createLinearGradient(x0, 0, x1, 0); lg.addColorStop(0, 'rgba(255,143,177,0)'); lg.addColorStop(.5, 'rgba(255,143,177,.65)'); lg.addColorStop(1, 'rgba(255,143,177,0)'); g.fillStyle = lg; g.fillRect(x0, y, x1 - x0, 3); };
+  glow(m, 260, 820, 'rgba(239,8,112,.24)'); glow(W + 80, 1300, 720, 'rgba(164,95,199,.18)'); glow(-80, 1780, 640, 'rgba(255,143,177,.10)');
+  const bd = g.createLinearGradient(0, 0, W, H); bd.addColorStop(0, 'rgba(239,8,112,.55)'); bd.addColorStop(.5, 'rgba(255,143,177,.08)'); bd.addColorStop(1, 'rgba(164,95,199,.55)');
+  g.strokeStyle = bd; g.lineWidth = 3; g.strokeRect(28, 28, W - 56, H - 56);
+  const rule = (y, x0 = 100, x1 = W - 100) => { const lg = g.createLinearGradient(x0, 0, x1, 0); lg.addColorStop(0, 'rgba(255,143,177,0)'); lg.addColorStop(.5, 'rgba(255,143,177,.55)'); lg.addColorStop(1, 'rgba(255,143,177,0)'); g.fillStyle = lg; g.fillRect(x0, y, x1 - x0, 2); };
 
-  // — cabecera: logo + marca
-  logoPeaches(g, m, 105, 130);
-  spaced(10); txt(g, 'TEAM PEACHES', m, 250, 34, '#ff8fb1', { w: 700 });
-  spaced(6); txt(g, 'TEST VOCAL', m, 292, 26, '#c9a8bb', { body: 1, w: 600 }); spaced(0);
-  if (userName) txt(g, userName, m, 338, 30, '#fbeaf2', { body: 1, w: 500, max: 800 });
+  // — cabecera: solo texto, sin logo
+  spaced(12); txt(g, 'TEST VOCAL', m, 118, 28, '#ff8fb1', { body: 1, w: 600 }); spaced(0);
+  if (userName) txt(g, userName, m, 186, 50, '#fbeaf2', { w: 600, max: 800 });
+  rule(userName ? 224 : 160);
 
-  // — tipo de voz (protagonista)
-  const y0 = userName ? 410 : 372;
-  spaced(4); txt(g, 'TU TIPO DE VOZ MÁS PROBABLE', m, y0, 28, '#ff8fb1', { body: 1, w: 600, max: 960 }); spaced(0);
-  g.font = `700 150px ${FD}`; let fs = 150; while (g.measureText(T.es).width > 940 && fs > 40) g.font = `700 ${--fs}px ${FD}`;
+  // — tipo de voz (protagonista) + subtipo
+  const y0 = userName ? 322 : 258, subN = F && F.sub ? F.sub.nombre : (C.sub ? C.sub[0] : null);
+  spaced(5); txt(g, 'TU TIPO DE VOZ MÁS PROBABLE', m, y0, 26, '#c9a8bb', { body: 1, w: 600, max: 960 }); spaced(0);
+  g.font = `700 172px ${FD}`; let fs = 172; while (g.measureText(T.es).width > 940 && fs > 40) g.font = `700 ${--fs}px ${FD}`;
   const tg = g.createLinearGradient(m - 400, 0, m + 400, 0); tg.addColorStop(0, '#ff8fb1'); tg.addColorStop(.5, '#fff1f6'); tg.addColorStop(1, '#c9a3f5');
-  g.save(); g.shadowColor = 'rgba(239,8,112,.55)'; g.shadowBlur = 40; g.fillStyle = tg; g.textAlign = 'center'; g.fillText(T.es, m, y0 + 150); g.restore();
-  txt(g, leadPct(C), m, y0 + 205, 32, '#c9a8bb', { body: 1, w: 500, max: 940 });
-  rule(y0 + 245);
+  g.save(); g.shadowColor = 'rgba(239,8,112,.5)'; g.shadowBlur = 44; g.fillStyle = tg; g.textAlign = 'center'; g.fillText(T.es, m, y0 + 160); g.restore();
+  let yy = y0 + 160;
+  if (subN) { yy += 62; txt(g, subN, m, yy, 44, '#c9a3f5', { w: 600, max: 900 }); }
+  yy += 56; txt(g, leadPct(C), m, yy, 30, '#c9a8bb', { body: 1, w: 500, max: 940 });
+  yy += 44; rule(yy);
 
-  // — rangos: tres filas con barra de color a la izquierda (sin tarjetas)
+  // — datos importantes: 2 columnas, sin tarjetas (barra de color a la izquierda)
   const oc = o => o && o.low != null && o.high != null ? octs(o.low, o.high) : '';
-  const stats = [
+  const pg = (passaggioDatos() || {}).sum;
+  const items = [
     ['RANGO CÓMODO', rangeTxt(R.comf.low, R.comf.high), oc(R.comf), '#ff8fb1'],
     ['RANGO ABSOLUTO', rangeTxt(R.abs.low, R.abs.high), oc(R.abs), '#c9a3f5'],
     ['VOZ HABLADA', R.speech ? lb(R.speech.avg) : '—', R.speech ? 'en promedio' : '', '#FFF27A']
   ];
-  const s0 = y0 + 290;
-  stats.forEach(([label, big, small, col], i) => {
-    const y = s0 + i * 145;
-    pill(g, 100, y - 6, 8, 112, 4, col);
-    spaced(3); txt(g, label, 140, y + 20, 25, col, { body: 1, w: 600, align: 'left' }); spaced(0);
-    txt(g, big, 140, y + 98, 78, '#fbeaf2', { align: 'left', max: small ? 640 : 800 });
-    if (small) txt(g, small, W - 100, y + 98, 30, '#c9a8bb', { body: 1, w: 500, align: 'right', max: 260 });
+  if (pg) items.push(['PASSAGGIO', lb(pg.midi), pg.posibleCruce ? 'con cautela' : 'tu cambio de voz', '#6ee7a8']);
+  if (F && F.tes) items.push(['TESITURA REAL', `${lb(F.tes[0])} – ${lb(F.tes[1])}`, 'tu franja más pareja', '#ffb38a']);
+  if (F && F.cg) items.push(['CENTRO DE GRAVEDAD', lb(F.cg.midi), 'centro de tu voz', '#fbeaf2']);
+  const rows = [['Hablado', R.speech ? R.speech.p10 : null, R.speech ? R.speech.p90 : null, '#FFF27A'], ['Cómodo', R.comf.low, R.comf.high, '#ff8fb1'], ['Absoluto', R.abs.low, R.abs.high, '#c9a3f5']]
+    .filter(r => r[1] != null && r[2] != null).map(r => [r[0], Math.round(Math.min(r[1], r[2])), Math.round(Math.max(r[1], r[2])), r[3]]);
+  const rowsN = Math.ceil(items.length / 2), pitch = rowsN <= 2 ? 172 : 150, colW = 420, xs = [100, 580];
+  const est = yy + 44 + rowsN * pitch + 10 + 111 + rows.length * 84 + 22 + 190, extra = Math.max(0, Math.min(240, (H - 112 - 40) - est)) * 0.45;   // con pocos datos, el espacio sobrante se reparte para que no quede vacío abajo
+  const s0 = yy + 44 + extra;
+  items.forEach(([label, big, small, col], i) => {
+    const solo = i === items.length - 1 && items.length % 2 === 1, x = solo ? m - (colW + 26) / 2 : xs[i % 2], y = s0 + Math.floor(i / 2) * pitch;
+    pill(g, x, y - 4, 6, 108, 3, col);
+    spaced(3); txt(g, label, x + 26, y + 20, 22, col, { body: 1, w: 600, align: 'left', max: colW }); spaced(0);
+    txt(g, big, x + 26, y + 80, 62, '#fbeaf2', { align: 'left', max: colW });
+    if (small) txt(g, small, x + 26, y + 112, 25, '#c9a8bb', { body: 1, w: 500, align: 'left', max: colW });
   });
 
   // — mapa del rango sobre el teclado
-  const mapTop = s0 + 3 * 145 + 10;
+  const mapTop = s0 + rowsN * pitch + 10 + extra;
   rule(mapTop - 10);
-  spaced(4); txt(g, 'MI RANGO SOBRE EL TECLADO', m, mapTop + 52, 28, '#ff8fb1', { body: 1, w: 600 }); spaced(0);
-  const rows = [['Hablado', R.speech ? R.speech.p10 : null, R.speech ? R.speech.p90 : null, '#fbeaf2'], ['Cómodo', R.comf.low, R.comf.high, '#ff8fb1'], ['Absoluto', R.abs.low, R.abs.high, '#c9a3f5']]
-    .filter(r => r[1] != null && r[2] != null).map(r => [r[0], Math.round(Math.min(r[1], r[2])), Math.round(Math.max(r[1], r[2])), r[3]]);
+  spaced(5); txt(g, 'MI RANGO SOBRE EL TECLADO', m, mapTop + 50, 26, '#c9a8bb', { body: 1, w: 600 }); spaced(0);
   const vals = rows.flatMap(r => [r[1], r[2]]); if (!vals.length) vals.push(T.lo, T.hi);
   const lo = Math.max(0, Math.floor((Math.min(...vals) - 3) / 12) * 12), hi = Math.min(132, Math.ceil((Math.max(...vals) + 4) / 12) * 12);
   const L = 70, P = (W - 2 * L) / (hi - lo), X = n => L + (n - lo) * P;
-  const KY = mapTop + 111 + rows.length * 92 + 25;
+  const KY = mapTop + 111 + rows.length * 84 + 22;
   rows.forEach(([name, a, b, color], i) => {
-    const y = mapTop + 116 + i * 92, x = X(a), w = (b - a + 1) * P;
-    pill(g, x, y, w, 44, 16, color);
-    txt(g, name, x + w / 2, y - 14, 26, color, { body: 1, w: 600, max: Math.max(w, 120) });
-    txt(g, lb(a), x - 12, y + 33, 30, '#fbeaf2', { align: 'right' });
-    txt(g, lb(b), x + w + 12, y + 33, 30, '#fbeaf2', { align: 'left' });
+    const y = mapTop + 112 + i * 84, x = X(a), w = (b - a + 1) * P;
+    pill(g, x, y, w, 40, 15, color);
+    txt(g, name, x + w / 2, y - 12, 24, color, { body: 1, w: 600, max: Math.max(w, 120) });
+    txt(g, lb(a), x - 12, y + 30, 28, '#fbeaf2', { align: 'right' });
+    txt(g, lb(b), x + w + 12, y + 30, 28, '#fbeaf2', { align: 'left' });
   });
   const black = n => [1, 3, 6, 8, 10].includes(n % 12);
   for (let n = lo; n < hi; n++) if (!black(n)) {          // teclas blancas continuas
@@ -2390,12 +2390,12 @@ function resultImage(R, C) {
   for (let n = lo; n < hi; n++) if (black(n)) { g.fillStyle = '#140a18'; g.fillRect(X(n) + P * 0.08, KY, P * 0.84, 92); }
   // franja de cada rango sobre el teclado (tenue) para ligar barras y teclas
   rows.forEach(([, a, b, color]) => { g.fillStyle = color; g.globalAlpha = .12; g.fillRect(X(a), KY - 6, (b - a + 1) * P, 162); g.globalAlpha = 1; });
-  for (let n = lo; n < hi; n += 12) txt(g, cLab(n), X(n) + P / 2, KY + 195, 26, '#c9a8bb', { body: 1, w: 500 });
+  for (let n = lo; n < hi; n += 12) txt(g, cLab(n), X(n) + P / 2, KY + 190, 24, '#c9a8bb', { body: 1, w: 500 });
 
   // — pie
-  rule(H - 150);
-  spaced(6); txt(g, 'PEACHES HUB', m, H - 88, 28, '#ff8fb1', { w: 700 }); spaced(0);
-  txt(g, 'Hecho con el Test Vocal de Team Peaches', m, H - 48, 22, '#8d7a92', { body: 1, w: 500 });
+  rule(H - 112);
+  spaced(6); txt(g, 'TEAM PEACHES', m, H - 66, 24, '#ff8fb1', { w: 700 }); spaced(0);
+  txt(g, 'Resultado orientativo · Test Vocal', m, H - 34, 20, '#8d7a92', { body: 1, w: 500 });
   return c;
 }
 let sharing = false;
@@ -2404,10 +2404,9 @@ async function shareImages() {
   const msg = t => { const m = $('#shareMsg'); if (m) m.textContent = t; };
   try {
     msg('Creando imagen…');
-    try { await LOGO_IMG.decode(); } catch (e) { }
     try { await Promise.all([document.fonts.load('700 40px "Space Grotesk"'), document.fonts.load('600 30px Inter')]); } catch (e) { }
     const R = collect(), C = classify(R, sexTypes());
-    const files = [[resultImage(R, C), 'rango-vocal_peaches.png']];
+    const files = [[resultImage(R, C, lastF), 'rango-vocal_peaches.png']];
     const blobs = await Promise.all(files.map(([c, n]) => new Promise((ok, no) => c.toBlob(b => b ? ok([b, n]) : no(new Error('png')), 'image/png'))));
     if (window.claude && window.claude.use && DL === undefined) { try { DL = await window.claude.use('downloads'); } catch (e) { DL = null; } }
     for (const [b, n] of blobs) {

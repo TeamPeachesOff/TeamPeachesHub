@@ -1,0 +1,4 @@
+ENTREGA v4.76 - Test Vocal: «Tu tesitura real» alineada a la izquierda (incluye v4.74 y v4.75)
+Descomprime en la raíz del repo: sw.js (VERSION v4.76), herramientas/rango-vocal/{index.html, voz-copia.js}, tests/copia.test.js, docs/historial-entregas/{entrega-v4.74.txt, entrega-v4.75.txt, entrega-v4.76.txt}
+- «Tu tesitura real»: título y textos a la izquierda como el resto; gráfica a todo el ancho con leyenda; datos en el mismo formato del resumen de arriba (etiqueta, nota, explicación corta); subtipo debajo.
+- Sin cambios en el guardado ni en code.gs (v19).
