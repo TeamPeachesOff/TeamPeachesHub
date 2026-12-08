@@ -84,7 +84,11 @@
     ['Cantor-Cutiva, L. C., et al. (2024).', 'Association between bilingualism, vocal effort and background noise on voice acoustic parameters.', 'Journal of Voice.'],
     ['Sydney Voice Lab (2025).', 'Acoustic Analysis Normative Data Reference Sheet (normas de F0 conversacional).', ''],
     ['De Cheveigné, A., & Kawahara, H. (2002).', 'YIN, a fundamental frequency estimator for speech and music.', 'JASA, 111(4), 1917–1930.'],
-    ['Kim, J. W., Salamon, J., Li, P., & Bello, J. P. (2018).', 'CREPE: A Convolutional Representation for Pitch Estimation.', 'ICASSP.']
+    ['Kim, J. W., Salamon, J., Li, P., & Bello, J. P. (2018).', 'CREPE: A Convolutional Representation for Pitch Estimation.', 'ICASSP.'],
+    ['Boersma, P. (1993).', 'Accurate short-term analysis of the fundamental frequency and the harmonics-to-noise ratio of a sampled sound.', 'Proceedings of the Institute of Phonetic Sciences, 17, 97–110.'],
+    ['Boersma, P., & Weenink, D.', 'Praat manual — Voice 2. Jitter (definición de RAP).', 'Universidad de Ámsterdam.'],
+    ['Müller, M., Wang, Z., Caffier, F., & Caffier, P. P. (2022).', 'New objective timbre parameters for classification of voice type and fach in professional opera singers.', 'Scientific Reports, 12.'],
+    ['Cardoso, N. S. V., et al. (2023).', 'Passaggio on chorists\u2019 voice range profile: preliminary study of frequency and intensity.', 'CoDAS, 35(4), e20200266.']
   ];
 
   const AVISO_METODOLOGICO = 'Aviso metodológico: el sistema Fach describe el canto lírico sin amplificación; el canto contemporáneo es más flexible y una misma persona puede cantar en varias categorías. ' +

@@ -1,0 +1,6 @@
+ENTREGA v4.73 - Test Vocal: tesitura real y subtipo (incluye v4.71 y v4.72)
+Descomprime en la raíz del repo: sw.js (VERSION v4.73), herramientas/rango-vocal/{index.html, voz-datos.js, voz-fino.js (nuevo)}, tests/fino.test.js (nuevo)
+- Arriba, bajo el tipo de voz, solo el nombre del subtipo. Los detalles van en «Tu tesitura real», antes de «Subtipos».
+- «Subtipos» ya no contradice la estimación.
+- 4 fuentes nuevas en Referencias. Motor de tipo de voz sin cambios.
+- Requiere code.gs v19. Umbrales sin calibrar con voces reales.
