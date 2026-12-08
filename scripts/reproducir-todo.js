@@ -610,7 +610,9 @@
     let med=null;
     try{
       if(typeof apiPost==="function"){
-        const r=await Promise.race([apiPost({action:"resolverMedia",url:it.url,clave:(typeof memberPin!=="undefined"&&memberPin)?memberPin:""},"",true),new Promise(res=>setTimeout(()=>res(null),7000))]);
+        const r=await Promise.race([apiPost({action:"resolverMedia",url:it.url,clave:(typeof memberPin!=="undefined"&&memberPin)?memberPin:""},"",true),new Promise(res=>setTimeout(()=>res(null),14000))]);
+        /* BandLab: el servidor encontró el código de la CANCIÓN (el del /post/ es otro); se usa con su reproductor oficial */
+        if(r&&typeof r.embedId==="string"&&/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(r.embedId)) it.embedId=r.embedId.toLowerCase();
         if(r&&r.ok&&r.url) med={url:r.url,tipo:r.tipo==="video"?"video":"audio"};
         else if(r&&typeof r.existe==="boolean") it.existe=r.existe;   // BandLab: el servidor sabe si la pista existe
       }
@@ -703,6 +705,13 @@
     if(!root) return;
     if(i>=cola.length){ const rotos=cola.filter(it=>estado.get(String(it.e.id))==="roto").length; tst(rotos?`Terminó la lista 🎉 (${rotos} enlace(s) no funcionaban)`:"Terminó la lista 🎉"); cerrar(); return; }
     if(i<0) return;
+    /* BandLab: /track/…?revId=CODIGO ya trae el código de la canción → se usa su reproductor oficial (sin consultar al servidor).
+       Las canciones compartidas con clave (sharedKey) no se tocan: BandLab pide iniciar sesión. */
+    { const c0=cola[i], k0=c0.k, UU=/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+      if(k0&&k0.t==="bandlab"&&!/[?&]sharedKey=/i.test(c0.url)){
+        const cod=(k0.rev&&UU.test(k0.rev))?k0.rev:(c0.embedId&&UU.test(c0.embedId)?c0.embedId:"");
+        if(cod) c0.k={t:"ble",id:cod.toLowerCase(),auto:false};
+      } }
     idx=i; dir=d||dir; const mi=++tok, it=cola[i], e=it.e, url=it.url, k=it.k;
     document.querySelectorAll("tr.pa-now").forEach(r=>r.classList.remove("pa-now"));
     if(it.row&&it.row.isConnected){ it.row.classList.add("pa-now"); }
@@ -813,6 +822,7 @@
       const ld=document.createElement("div"); ld.className="pa-msg"; ld.innerHTML='<span class="pa-spin"></span><div>Revisando el enlace…</div>'; media.appendChild(ld);
       resolverMedia(it).then(r=>{
         if(mi!==tok||!root) return;
+        if(it.embedId&&!/[?&]sharedKey=/i.test(it.url)){ ir(idx,dir); return; }   /* ahora ir() lo trata como reproductor de BandLab */
         q(".pa-dl").hidden=!puedeDescargar(it);
         media.innerHTML="";
         if(r) nativo(r.tipo,r.url,"Avanza solo al terminar.",sinArchivo); else sinArchivo();

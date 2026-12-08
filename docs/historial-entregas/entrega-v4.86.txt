@@ -1,0 +1,8 @@
+ENTREGA v4.86 - Reproductor: los enlaces /post/ de BandLab se convierten solos al reproductor oficial
+Descomprime en la raíz del repo: index.html, sw.js (VERSION v4.86), scripts/reproducir-todo.js, docs/historial-entregas/entrega-v4.86.txt
+IMPORTANTE: también hay que pegar el nuevo code.gs en Apps Script y publicar una Nueva versión de la implementación.
+- El código de un /post/ no es el de la canción. code.gs ahora busca el código de la canción en la página pública de BandLab y el Hub la reproduce con el reproductor oficial.
+- /track/...?revId=CODIGO funciona directo, sin consultar al servidor.
+- Las canciones privadas compartidas (sharedKey) siguen mostrando «Abrir en BandLab».
+- Si no se encuentra el código, se muestra «Abrir en BandLab» como antes.
+- Nueva función de diagnóstico en code.gs: probarBandlab().
