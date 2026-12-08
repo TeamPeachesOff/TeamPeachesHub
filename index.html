@@ -9563,14 +9563,16 @@ document.getElementById("miembrosContarBtn").onclick=()=>{
 // Si el teléfono no puede abrirlos en la app, cae a la misma página web de siempre. En PC y iPhone no cambia nada.
 (function(){
   const ua = navigator.userAgent;
-  if (!/Android/i.test(ua) || !/Chrome\//.test(ua)) return;
+  // En Samsung DeX (y en "sitio para computadora") el navegador dice ser un PC con Linux: se reconoce por el procesador o la pantalla táctil.
+  const android = /Android/i.test(ua) || /Linux (arm|aarch)/i.test(navigator.platform) || (/X11; Linux/.test(ua) && navigator.maxTouchPoints > 1);
+  if (!android || !/Chrome\//.test(ua)) return;
   document.addEventListener("click", ev=>{
     const a = ev.target.closest && ev.target.closest("a[href]");
     if (!a || a.dataset.dblCopy !== undefined) return; // los botones de perfil tienen su propio manejo
     let u; try { u = new URL(a.href); } catch(e){ return; }
     if (u.protocol !== "https:" || !/^(www\.)?smule\.com$/.test(u.hostname) || u.hash) return;
     const href = a.getAttribute("href"), target = a.getAttribute("target");
-    a.setAttribute("href", "intent://" + u.host + u.pathname + u.search +
+    a.setAttribute("href", "intent://www.smule.com" + u.pathname + u.search +
       "#Intent;scheme=https;package=com.smule.singandroid;S.browser_fallback_url=" + encodeURIComponent(u.href) + ";end");
     a.removeAttribute("target");
     setTimeout(()=>{ a.setAttribute("href", href); if (target !== null) a.setAttribute("target", target); }, 400);

@@ -1,0 +1,4 @@
+ENTREGA v4.80 - Samsung DeX: los enlaces de Smule también abren la app
+Descomprime en la raíz del repo: index.html, sw.js (VERSION v4.80), docs/historial-entregas/entrega-v4.80.txt
+- DeX se presenta como PC con Linux y por eso la v4.79 no hacía nada ahí. Ahora se reconoce.
+- Sin cambios en analíticas ni en code.gs (v19).
