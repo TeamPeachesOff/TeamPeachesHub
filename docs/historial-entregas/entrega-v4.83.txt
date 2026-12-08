@@ -1,0 +1,5 @@
+ENTREGA v4.83 - Reproductor: tarjeta «Abrir en BandLab» con su logo
+Descomprime en la raíz del repo: index.html, sw.js (VERSION v4.83), scripts/reproducir-todo.js, docs/historial-entregas/entrega-v4.83.txt
+- Cuando BandLab no se puede reproducir en el Hub, sale una tarjeta con el logo y el botón (conserva el sharedKey del enlace).
+- Ya no sale el cuadro «No podemos encontrar esa pista» en publicaciones ni enlaces compartidos.
+- Sin cambios en code.gs (v19).

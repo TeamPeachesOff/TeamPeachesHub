@@ -54,6 +54,7 @@
   .pa-poster::before{content:"";position:absolute;inset:0;background:inherit;filter:blur(26px) brightness(.55);transform:scale(1.2);}
   .pa-poster img{position:relative;height:72%;aspect-ratio:1;border-radius:50%;object-fit:cover;box-shadow:0 10px 40px rgba(0,0,0,.6);}
   .pa-prog{touch-action:none;position:absolute;left:0;right:0;bottom:0;height:26px;display:flex;align-items:flex-end;cursor:pointer;z-index:1;background:linear-gradient(0deg,rgba(0,0,0,.55),transparent);}
+  .pa-prog[hidden]{display:none;}
   .pa-prog i{display:block;height:4px;width:0;background:linear-gradient(90deg,var(--peach-2,#ef0870),var(--peach-1,#ff8fb1));}
   .pa-time{position:absolute;right:10px;bottom:9px;font-size:11px;font-weight:800;color:rgba(255,255,255,.85);z-index:1;pointer-events:none;}
   .pa-msg{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:16px;text-align:center;background:rgba(18,10,25,.88);font-size:14px;font-weight:700;}
@@ -63,6 +64,14 @@
   .pa-msg a:hover{transform:translateY(-1px) scale(1.04);filter:brightness(1.08);box-shadow:0 10px 26px rgba(239,8,112,.58);}
   .pa-msg a svg{display:block;}
   .pa-root.mini .pa-msg a{padding:7px 16px;font-size:12px;margin-top:2px;}
+  /* tarjeta «Abrir en BandLab» */
+  .pa-msg.pa-bl{gap:8px;background:radial-gradient(120% 100% at 50% 0%,rgba(241,44,24,.42),rgba(18,10,25,.93) 70%);}
+  .pa-bl img{width:clamp(48px,18%,92px);aspect-ratio:1;flex:none;filter:drop-shadow(0 8px 20px rgba(241,44,24,.55));}
+  .pa-msg.pa-bl a{margin-top:2px;background:#f12c18;box-shadow:0 8px 22px rgba(241,44,24,.45);}
+  .pa-msg.pa-bl a:hover{box-shadow:0 10px 26px rgba(241,44,24,.65);}
+  .pa-root.mini .pa-msg.pa-bl{gap:4px;padding:6px;}
+  .pa-root.mini .pa-bl img{width:34px;}
+  .pa-root.mini .pa-bl small{display:none;}
   .pa-ctl{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:10px;margin-top:12px;}
   .pa-ctl .pa-l{justify-self:start;min-width:0;width:100%;}.pa-ctl .pa-r{justify-self:end;display:flex;align-items:center;gap:2px;}
   .pa-vol{display:flex;align-items:center;gap:4px;min-width:0;transition:opacity .2s;}
@@ -110,15 +119,23 @@
   .pa-root.fakefs{overflow:hidden;}
   /* Drive necesita más alto que 16:9 para mostrar sus controles sin recortarse (sobre todo en teléfono) */
   .pa-player.drv{min-height:min(300px,70vh);}
-  /* Smule: su reproductor lleva 59px arriba y 45px abajo; con alto = ancho + 104 la portada queda cuadrada y completa */
-  .pa-player.smu{--sw:min(460px,calc(100vw - 38px),max(250px,calc(100vh - 330px)));width:var(--sw);max-width:100%;height:calc(var(--sw) + 104px);aspect-ratio:auto;margin:0 auto;background:#111;box-shadow:0 0 0 1px rgba(255,143,177,.45),0 14px 40px rgba(0,0,0,.5),0 0 34px rgba(239,8,112,.22);}
-  /* en pantalla completa se mantiene la misma forma, centrada */
-  .pa-player.smu:fullscreen,.pa-root.fakefs .pa-player.smu{container-type:size;max-width:none;margin:0;}
-  .pa-player.smu:fullscreen{width:100vw;height:100vh;}
-  .pa-root.fakefs .pa-player.smu{width:100vw;height:100vh;}
+  /* Smule: portada de la actividad arriba y, debajo, solo la barra de controles de su reproductor */
+  .pa-player.smu{--sw:min(480px,calc(100vw - 38px),max(240px,calc(100vh - 290px)));width:var(--sw);max-width:100%;height:calc(var(--sw) + 50px);aspect-ratio:auto;margin:0 auto;background:#222;box-shadow:0 0 0 1px rgba(255,143,177,.4),0 14px 40px rgba(0,0,0,.5),0 0 34px rgba(239,8,112,.22);}
+  .pa-player.smu .pa-media{display:flex;flex-direction:column;}
+  .pa-scover{position:relative;flex:1;min-height:0;overflow:hidden;background:#1a0f24;}
+  .pa-scover i{position:absolute;inset:0;background:center/cover no-repeat;filter:blur(24px) brightness(.55);transform:scale(1.2);}
+  .pa-scover>img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;}
+  .pa-schip{position:absolute;left:10px;top:10px;display:flex;align-items:center;gap:6px;padding:4px 11px 4px 4px;border-radius:999px;background:rgba(18,10,25,.78);color:#fff;font-size:11.5px;font-weight:800;text-decoration:none;}
+  .pa-schip img{width:22px;height:22px;border-radius:50%;object-fit:cover;}
+  .pa-sbar{position:relative;flex:none;height:50px;overflow:hidden;background:#222;}
+  /* el recuadro es alto y solo asoma su parte de abajo; el giro de tono vuelve rosa el verde de Smule */
+  .pa-media .pa-sbar iframe{top:auto;bottom:0;height:360px;max-height:none;filter:hue-rotate(180deg);}
+  .pa-player.smu:fullscreen,.pa-root.fakefs .pa-player.smu{width:100vw;height:100vh;max-width:none;margin:0;}
   @supports (height:100dvh){ .pa-player.smu:fullscreen,.pa-root.fakefs .pa-player.smu{height:100dvh;} }
   .pa-root.fakefs.rot .pa-player.smu{width:100vh;height:100vw;}
-  .pa-player.smu:fullscreen .pa-media,.pa-root.fakefs .pa-player.smu .pa-media{margin:auto;width:min(100cqw,calc(100cqh - 104px));height:calc(min(100cqw,calc(100cqh - 104px)) + 104px);}
+  /* el play y el volumen del Hub no mandan sobre Smule: se ocultan para no confundir */
+  .pa-root.smu-on .pa-pause,.pa-root.smu-on .pa-mpause{display:none;}
+  .pa-root.smu-on .pa-vol{visibility:hidden;}
   /* panel de cola (derecha) */
   .pa-queue{grid-column:2;grid-row:2;display:flex;flex-direction:column;min-height:0;border-left:1px solid rgba(255,255,255,.1);background:rgba(0,0,0,.18);}
   .pa-qh{padding:12px 16px;font-weight:900;font-size:14px;display:flex;justify-content:space-between;gap:8px;}
@@ -192,8 +209,10 @@
   .pa-dlb{display:flex;gap:8px;justify-content:center;}
   .pa-dlb a,.pa-dlb button{flex:1;display:flex;align-items:center;justify-content:center;border:0;font-family:inherit;line-height:1.1;padding:12px;border-radius:999px;font-weight:900;font-size:13.5px;color:#fff;text-decoration:none;cursor:pointer;background:rgba(255,255,255,.1);}
   .pa-dlb a{background:var(--pk);}
-  .pa-root.mini:has(.pa-player.smu){width:min(220px,56vw);}
-  .pa-root.mini .pa-player.smu{--sw:min(220px,56vw);width:var(--sw);height:calc(var(--sw) + 104px);}
+  .pa-root.mini:has(.pa-player.smu){width:min(250px,60vw);}
+  .pa-root.mini .pa-player.smu{--sw:min(250px,60vw);width:var(--sw);height:calc(var(--sw) + 50px);}
+  .pa-root.mini .pa-player.smu .pa-shield,.pa-root.mini .pa-player.smu .pa-miniov{bottom:50px;}
+  .pa-root.mini .pa-schip{display:none;}
   `;
   document.head.appendChild(st);
 
@@ -689,6 +708,7 @@
     media.innerHTML=""; note.textContent=""; prog.hidden=true; time.hidden=true; cur=null; onMsg=null; setPlaying(false);
     q(".pa-player").classList.toggle("drv",k.t==="drive");
     q(".pa-player").classList.toggle("smu",k.t==="smule"&&!!k.id);
+    root.classList.toggle("smu-on",k.t==="smule"&&!!k.id);
     if(root.classList.contains("fakefs")&&!root.classList.contains("rot")){ /* se mantiene la pantalla completa entre pistas */ }
     sesion(it);
 
@@ -720,11 +740,11 @@
       aplicarVol();
 
     };
-    /* Smule: su reproductor incrustado (sin cuenta). No avisa cuando termina: se pasa con «Siguiente».
-       BandLab: se comprueba el enlace; si carga se reproduce (archivo propio o su reproductor); si el servidor dice que no existe, botón «Abrir». */
+    /* Smule: portada de la actividad + los controles de su reproductor incrustado (sin cuenta). No avisa cuando termina: se pasa con «Siguiente».
+       BandLab: se comprueba el enlace; si carga se reproduce (archivo propio, o su reproductor en canciones sin clave confirmadas); si no, tarjeta «Abrir en BandLab». */
     const sinArchivo=()=>{
       media.innerHTML=""; prog.hidden=true; time.hidden=true; cur=null; setPlaying(false);
-      if(k.t==="bandlab"&&it.existe!==false){
+      if(k.t==="bandlab"&&it.existe===true&&!/\/post\/|[?&]sharedKey=/i.test(it.url)){
         frame(`https://www.bandlab.com/embed/?id=${k.rev||k.id}&blur=false`);
       }else{
         poster(); falla(mi,"manual");
@@ -753,7 +773,17 @@
     }else if(k.t==="drive"){
       frame(`https://drive.google.com/file/d/${k.id}/preview`);
     }else if(k.t==="smule"){
-      if(k.id) frame(`https://www.smule.com/sing-recording/${k.id}/frame/box`);
+      if(k.id){
+        const act=((typeof DB!=="undefined"&&DB.actividades)||[]).find(a=>String(a.id)===String(e.idActividad));
+        const src=String((act&&act.imagenUrl)||POSTER_DEF());
+        const cv=document.createElement("div"); cv.className="pa-scover";
+        cv.innerHTML=`<i></i><img alt="Portada de la actividad" src="${esc(src)}"><a class="pa-schip" href="${esc(it.url)}" target="_blank" rel="noopener noreferrer"><img alt="" src="Logos/SmuleLogo.png">Smule</a>`;
+        cv.querySelector("i").style.backgroundImage=`url("${src.replace(/"/g,"%22")}")`;
+        cv.querySelector("img").onerror=function(){ this.onerror=null; this.src=POSTER_DEF(); };
+        const bar=document.createElement("div"); bar.className="pa-sbar";
+        const f=document.createElement("iframe"); f.allow="autoplay; encrypted-media"; f.setAttribute("scrolling","no"); f.title="Controles de Smule";
+        bar.appendChild(f); media.append(cv,bar); f.src=`https://www.smule.com/sing-recording/${k.id}/frame/box`;
+      }
       else{ poster(); falla(mi,"manual"); }
     }else if(k.t==="bandlab"){
       const ld=document.createElement("div"); ld.className="pa-msg"; ld.innerHTML='<span class="pa-spin"></span><div>Revisando el enlace…</div>'; media.appendChild(ld);
@@ -781,6 +811,10 @@
       setTimeout(()=>{ if(root&&mi===tok){ if(dir<0){ if(idx>0) ir(idx-1,-1); else { m.querySelector("small").textContent="Es la primera de la lista."; } } else ir(idx+1,1); } },2600);
     }else if(tipo==="noinc"){
       m.innerHTML=`<div>Este video no se deja reproducir dentro del Hub</div><small>Existe, pero su dueño bloqueó la reproducción externa.</small>${ab}`; media.appendChild(m);
+    }else if(ab&&/^https?:\/\/([\w-]+\.)*bandlab\.com\//i.test(url)){
+      m.className="pa-msg pa-bl";
+      m.innerHTML=`<img src="Logos/BandLabLogo.png" alt="BandLab" onerror="this.remove()"><div>Esta canción se escucha en BandLab</div><small>Puede que te pida iniciar sesión.</small><a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${IC.open} Abrir en BandLab</a>`;
+      media.appendChild(m);
     }else{
       m.innerHTML=`<div>Este enlace no se puede reproducir dentro del Hub</div>${ab}`; media.appendChild(m);
     }

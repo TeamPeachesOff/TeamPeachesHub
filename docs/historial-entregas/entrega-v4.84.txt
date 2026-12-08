@@ -1,0 +1,5 @@
+ENTREGA v4.84 - Reproductor: portada de la actividad + controles de Smule (incluye v4.83)
+Descomprime en la raíz del repo: index.html, sw.js (VERSION v4.84), scripts/reproducir-todo.js, docs/historial-entregas/{entrega-v4.83.txt, entrega-v4.84.txt}
+- Smule muestra la portada de la actividad y solo su barra de controles, en tono rosa.
+- Incluye la tarjeta «Abrir en BandLab» de la v4.83.
+- Sin cambios en code.gs (v19).
