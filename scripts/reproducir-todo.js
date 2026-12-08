@@ -136,6 +136,18 @@
   /* el play y el volumen del Hub no mandan sobre Smule: se ocultan para no confundir */
   .pa-root.smu-on .pa-pause,.pa-root.smu-on .pa-mpause{display:none;}
   .pa-root.smu-on .pa-vol{visibility:hidden;}
+  /* BandLab con su enlace para incrustar: portada de la actividad arriba y su reproductor completo (202px) abajo */
+  .pa-player.ble{width:min(100%,560px);height:min(640px,max(400px,calc(100vh - 290px)));aspect-ratio:auto;margin:0 auto;background:#1a0f24;box-shadow:0 0 0 1px rgba(255,143,177,.4),0 14px 40px rgba(0,0,0,.5),0 0 34px rgba(239,8,112,.22);}
+  .pa-player.ble .pa-media{display:flex;flex-direction:column;}
+  .pa-media .pa-sbar.pa-ebar{height:202px;background:#fff;}
+  .pa-media .pa-sbar.pa-ebar iframe{top:0;bottom:auto;height:202px;filter:none;}
+  .pa-player.ble:fullscreen,.pa-root.fakefs .pa-player.ble{width:100vw;height:100vh;max-width:none;margin:0;}
+  @supports (height:100dvh){ .pa-player.ble:fullscreen,.pa-root.fakefs .pa-player.ble{height:100dvh;} }
+  .pa-root.fakefs.rot .pa-player.ble{width:100vh;height:100vw;}
+  .pa-root.mini:has(.pa-player.ble){width:min(320px,80vw);}
+  .pa-root.mini .pa-player.ble{width:100%;height:340px;}
+  .pa-root.mini .pa-player.ble .pa-shield,.pa-root.mini .pa-player.ble .pa-miniov{bottom:202px;}
+  .pa-root.smu-on .pa-pause,.pa-root.smu-on .pa-mpause{display:none;}
   /* panel de cola (derecha) */
   .pa-queue{grid-column:2;grid-row:2;display:flex;flex-direction:column;min-height:0;border-left:1px solid rgba(255,255,255,.1);background:rgba(0,0,0,.18);}
   .pa-qh{padding:12px 16px;font-weight:900;font-size:14px;display:flex;justify-content:space-between;gap:8px;}
@@ -328,6 +340,7 @@
     }catch(_){}
     if(/soundcloud\.com/i.test(u)) return {t:"sc",src:u,auto:true};
     if(/drive\.google\.com/i.test(u) && (m=u.match(/\/file\/d\/([\w-]+)/)||u.match(/[?&]id=([\w-]+)/))) return {t:"drive",id:m[1],auto:false};
+    if((m=u.match(/bandlab\.com\/embed\/?\?(?:[^"'\s]*&)?id=([\w-]+)/i))) return {t:"ble",id:m[1],auto:false};
     if(/bandlab\.com/i.test(u) && (m=u.match(/bandlab\.com\/(?:post|track|revisions?)\/([\w-]+)/))) return {t:"bandlab",id:m[1],rev:(u.match(/[?&]revId=([\w-]+)/)||[])[1],auto:false};
     /* invitaciones /c/ID, /recording/nombre/ID y /sing-recording/ID: todas terminan en el mismo código */
     if(/smule\.com/i.test(u)) return {t:"smule",id:(u.match(/smule\.com\/(?:c|sing-recording|recording\/[^\/?#]+)\/(\d+_\d+)/i)||[])[1],auto:false};
@@ -391,7 +404,7 @@
         if(it.k.t==="yt"){ hosts.add("https://www.youtube.com"); hosts.add("https://i.ytimg.com"); }
         else if(it.k.t==="sc") hosts.add("https://w.soundcloud.com");
         else if(it.k.t==="drive"){ hosts.add("https://drive.google.com"); hosts.add("https://www.gstatic.com"); }
-        else if(it.k.t==="bandlab") hosts.add("https://www.bandlab.com");
+        else if(it.k.t==="bandlab"||it.k.t==="ble") hosts.add("https://www.bandlab.com");
         else if(it.k.t==="smule") hosts.add("https://www.smule.com");
         else if(it.k.src){ try{ hosts.add(new URL(it.k.src).origin); }catch(_){} }
       });
@@ -708,7 +721,8 @@
     media.innerHTML=""; note.textContent=""; prog.hidden=true; time.hidden=true; cur=null; onMsg=null; setPlaying(false);
     q(".pa-player").classList.toggle("drv",k.t==="drive");
     q(".pa-player").classList.toggle("smu",k.t==="smule"&&!!k.id);
-    root.classList.toggle("smu-on",k.t==="smule"&&!!k.id);
+    q(".pa-player").classList.toggle("ble",k.t==="ble");
+    root.classList.toggle("smu-on",(k.t==="smule"&&!!k.id)||k.t==="ble");
     if(root.classList.contains("fakefs")&&!root.classList.contains("rot")){ /* se mantiene la pantalla completa entre pistas */ }
     sesion(it);
 
@@ -752,7 +766,22 @@
       pintarPausa(); aplicarVol();
     };
 
-    if(k.t==="audio"||k.t==="video"){
+    /* portada de la actividad con la etiqueta de la plataforma (enlaza a la canción) */
+    const portada=(nombre,logo)=>{
+      const act=((typeof DB!=="undefined"&&DB.actividades)||[]).find(a=>String(a.id)===String(e.idActividad));
+      const src=String((act&&act.imagenUrl)||POSTER_DEF());
+      const cv=document.createElement("div"); cv.className="pa-scover";
+      cv.innerHTML=`<i></i><img alt="Portada de la actividad" src="${esc(src)}"><a class="pa-schip" href="${esc(it.url)}" target="_blank" rel="noopener noreferrer"><img alt="" src="${logo}">${nombre}</a>`;
+      cv.querySelector("i").style.backgroundImage=`url("${src.replace(/"/g,"%22")}")`;
+      cv.querySelector("img").onerror=function(){ this.onerror=null; this.src=POSTER_DEF(); };
+      return cv;
+    };
+
+    if(k.t==="ble"){
+      const bar=document.createElement("div"); bar.className="pa-sbar pa-ebar";
+      const f=document.createElement("iframe"); f.allow="autoplay; encrypted-media; fullscreen"; f.title="Reproductor de BandLab";
+      bar.appendChild(f); media.append(portada("BandLab","Logos/BandLabLogo.png"),bar); f.src=`https://www.bandlab.com/embed/?id=${k.id}`;
+    }else if(k.t==="audio"||k.t==="video"){
       nativo(k.t,k.src,"Avanza solo al terminar.");
     }else if(k.t==="yt"){
       const f=frame(`https://www.youtube.com/embed/${k.id}?enablejsapi=1&autoplay=1&playsinline=1&rel=0&origin=${encodeURIComponent(location.origin)}`);
@@ -774,12 +803,7 @@
       frame(`https://drive.google.com/file/d/${k.id}/preview`);
     }else if(k.t==="smule"){
       if(k.id){
-        const act=((typeof DB!=="undefined"&&DB.actividades)||[]).find(a=>String(a.id)===String(e.idActividad));
-        const src=String((act&&act.imagenUrl)||POSTER_DEF());
-        const cv=document.createElement("div"); cv.className="pa-scover";
-        cv.innerHTML=`<i></i><img alt="Portada de la actividad" src="${esc(src)}"><a class="pa-schip" href="${esc(it.url)}" target="_blank" rel="noopener noreferrer"><img alt="" src="Logos/SmuleLogo.png">Smule</a>`;
-        cv.querySelector("i").style.backgroundImage=`url("${src.replace(/"/g,"%22")}")`;
-        cv.querySelector("img").onerror=function(){ this.onerror=null; this.src=POSTER_DEF(); };
+        const cv=portada("Smule","Logos/SmuleLogo.png");
         const bar=document.createElement("div"); bar.className="pa-sbar";
         const f=document.createElement("iframe"); f.allow="autoplay; encrypted-media"; f.setAttribute("scrolling","no"); f.title="Controles de Smule";
         bar.appendChild(f); media.append(cv,bar); f.src=`https://www.smule.com/sing-recording/${k.id}/frame/box`;

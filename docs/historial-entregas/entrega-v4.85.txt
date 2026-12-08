@@ -1,0 +1,5 @@
+ENTREGA v4.85 - Reproductor: BandLab con su enlace para incrustar (incluye v4.83 y v4.84)
+Descomprime en la raíz del repo: index.html, sw.js (VERSION v4.85), scripts/reproducir-todo.js, docs/historial-entregas/{entrega-v4.83.txt, entrega-v4.84.txt, entrega-v4.85.txt}
+- Si el enlace de la entrega es https://www.bandlab.com/embed/?id=..., suena dentro del Hub con la portada de la actividad.
+- Los enlaces /post/ y compartidos siguen mostrando «Abrir en BandLab».
+- Sin cambios en code.gs (v19).
