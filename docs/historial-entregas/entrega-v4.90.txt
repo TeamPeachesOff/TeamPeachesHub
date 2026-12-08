@@ -1,0 +1,4 @@
+ENTREGA v4.90 - Reproductor: Smule sin la franja sobre su barra (incluye v4.87 a v4.89)
+Descomprime en la raíz del repo: sw.js (VERSION v4.90), scripts/reproducir-todo.js, docs/historial-entregas/entrega-v4.87.txt a entrega-v4.90.txt
+No cambia code.gs.
+- Smule: la barra de controles se recorta 4 px más arriba para quitar la franja de imagen que asomaba (en la v4.89 se había movido en el sentido contrario y se veía más).

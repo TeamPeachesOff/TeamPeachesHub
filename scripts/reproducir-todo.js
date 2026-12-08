@@ -144,9 +144,9 @@
   .pa-scover>img{position:absolute;inset:14px;width:calc(100% - 28px);height:calc(100% - 28px);object-fit:contain;border-radius:12px;filter:drop-shadow(0 8px 22px rgba(0,0,0,.55));}
   .pa-schip{position:absolute;left:10px;top:10px;display:flex;align-items:center;gap:6px;padding:4px 11px 4px 4px;border-radius:999px;background:rgba(18,10,25,.78);color:#fff;font-size:11.5px;font-weight:800;text-decoration:none;}
   .pa-schip img{width:22px;height:22px;border-radius:50%;object-fit:cover;}
-  .pa-sbar{position:relative;flex:none;height:50px;overflow:hidden;background:#222;}
+  .pa-sbar{position:relative;flex:none;height:46px;overflow:hidden;background:#222;}
   /* el recuadro es alto y solo asoma su parte de abajo; el giro de tono vuelve rosa el verde de Smule */
-  .pa-media .pa-sbar iframe{top:auto;bottom:-5px;height:360px;max-height:none;filter:hue-rotate(180deg);}
+  .pa-media .pa-sbar iframe{top:auto;bottom:0;height:360px;max-height:none;filter:hue-rotate(180deg);}
   .pa-player.smu:fullscreen,.pa-root.fakefs .pa-player.smu{width:100vw;height:100vh;max-width:none;margin:0;}
   @supports (height:100dvh){ .pa-player.smu:fullscreen,.pa-root.fakefs .pa-player.smu{height:100dvh;} }
   .pa-root.fakefs.rot .pa-player.smu{width:100vh;height:100vw;}
@@ -249,7 +249,7 @@
   .pa-dlb a{background:var(--pk);}
   .pa-root.mini:has(.pa-player.smu){width:min(250px,60vw);}
   .pa-root.mini .pa-player.smu{--sw:min(250px,60vw);width:var(--sw);height:calc(var(--sw) + 50px);}
-  .pa-root.mini .pa-player.smu .pa-shield,.pa-root.mini .pa-player.smu .pa-miniov{bottom:50px;}
+  .pa-root.mini .pa-player.smu .pa-shield,.pa-root.mini .pa-player.smu .pa-miniov{bottom:46px;}
   .pa-root.mini .pa-schip{display:none;}
   `;
   document.head.appendChild(st);
