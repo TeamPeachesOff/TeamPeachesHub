@@ -120,11 +120,15 @@
   /* Drive necesita más alto que 16:9 para mostrar sus controles sin recortarse (sobre todo en teléfono) */
   .pa-player.drv{min-height:min(300px,70vh);}
   /* Smule: portada de la actividad arriba y, debajo, solo la barra de controles de su reproductor */
-  .pa-player.smu{--sw:min(480px,calc(100vw - 38px),max(240px,calc(100vh - 290px)));width:var(--sw);max-width:100%;height:calc(var(--sw) + 50px);aspect-ratio:auto;margin:0 auto;background:#222;box-shadow:0 0 0 1px rgba(255,143,177,.4),0 14px 40px rgba(0,0,0,.5),0 0 34px rgba(239,8,112,.22);}
+  /* reproductores de solo sonido (Smule y BandLab): misma caja 16:9 que el video; portada arriba y reproductor pegado abajo.
+     En teléfono, BandLab necesita un mínimo de alto para que quepa su reproductor. */
+  .pa-player.smu,.pa-player.ble{margin:0;background:#1a0f24;box-shadow:0 0 0 1px rgba(255,143,177,.4),0 14px 40px rgba(0,0,0,.5),0 0 34px rgba(239,8,112,.22);}
+  .pa-player.smu{min-height:170px;}
+  .pa-player.ble{min-height:350px;}
   .pa-player.smu .pa-media{display:flex;flex-direction:column;}
   .pa-scover{position:relative;flex:1;min-height:0;overflow:hidden;background:#1a0f24;}
   .pa-scover i{position:absolute;inset:0;background:center/cover no-repeat;filter:blur(24px) brightness(.55);transform:scale(1.2);}
-  .pa-scover>img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;}
+  .pa-scover>img{position:absolute;inset:14px;width:calc(100% - 28px);height:calc(100% - 28px);object-fit:contain;border-radius:12px;filter:drop-shadow(0 8px 22px rgba(0,0,0,.55));}
   .pa-schip{position:absolute;left:10px;top:10px;display:flex;align-items:center;gap:6px;padding:4px 11px 4px 4px;border-radius:999px;background:rgba(18,10,25,.78);color:#fff;font-size:11.5px;font-weight:800;text-decoration:none;}
   .pa-schip img{width:22px;height:22px;border-radius:50%;object-fit:cover;}
   .pa-sbar{position:relative;flex:none;height:50px;overflow:hidden;background:#222;}
@@ -137,16 +141,23 @@
   .pa-root.smu-on .pa-pause,.pa-root.smu-on .pa-mpause{display:none;}
   .pa-root.smu-on .pa-vol{visibility:hidden;}
   /* BandLab con su enlace para incrustar: portada de la actividad arriba y su reproductor completo (202px) abajo */
-  .pa-player.ble{width:min(100%,560px);height:min(640px,max(400px,calc(100vh - 290px)));aspect-ratio:auto;margin:0 auto;background:#1a0f24;box-shadow:0 0 0 1px rgba(255,143,177,.4),0 14px 40px rgba(0,0,0,.5),0 0 34px rgba(239,8,112,.22);}
+  
   .pa-player.ble .pa-media{display:flex;flex-direction:column;}
-  .pa-media .pa-sbar.pa-ebar{height:202px;background:#fff;}
-  .pa-media .pa-sbar.pa-ebar iframe{top:0;bottom:auto;height:202px;filter:none;}
+  .pa-media .pa-sbar.pa-ebar{height:222px;background:linear-gradient(180deg,#2b1536,#190e22);border-top:1px solid rgba(255,143,177,.28);}
+  .pa-media .pa-sbar.pa-ebar iframe{top:10px;left:10px;bottom:auto;width:calc(100% - 20px);height:202px;border-radius:14px;filter:none;box-shadow:0 6px 22px rgba(0,0,0,.45);}
+  /* BandLab privado: no se puede incrustar, botón directo */
+  .pa-media .pa-sbar.pa-ebar.pa-lock{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:12px;text-align:center;background:radial-gradient(120% 140% at 50% 0%,rgba(241,44,24,.34),#190e22 72%);}
+  .pa-lock b{font-size:14px;font-weight:800;color:#fff;}
+  .pa-lock small{font-size:12px;font-weight:600;color:rgba(255,255,255,.62);}
+  .pa-lock a{display:inline-flex;align-items:center;gap:8px;margin-top:4px;padding:12px 26px;border-radius:999px;font-weight:900;font-size:14.5px;color:#fff;text-decoration:none;background:#f12c18;box-shadow:0 8px 22px rgba(241,44,24,.45);transition:transform .15s,box-shadow .15s;}
+  .pa-lock a:hover{transform:translateY(-1px) scale(1.04);box-shadow:0 10px 26px rgba(241,44,24,.65);}
+  .pa-lock a svg{display:block;}
   .pa-player.ble:fullscreen,.pa-root.fakefs .pa-player.ble{width:100vw;height:100vh;max-width:none;margin:0;}
   @supports (height:100dvh){ .pa-player.ble:fullscreen,.pa-root.fakefs .pa-player.ble{height:100dvh;} }
   .pa-root.fakefs.rot .pa-player.ble{width:100vh;height:100vw;}
   .pa-root.mini:has(.pa-player.ble){width:min(320px,80vw);}
   .pa-root.mini .pa-player.ble{width:100%;height:340px;}
-  .pa-root.mini .pa-player.ble .pa-shield,.pa-root.mini .pa-player.ble .pa-miniov{bottom:202px;}
+  .pa-root.mini .pa-player.ble .pa-shield,.pa-root.mini .pa-player.ble .pa-miniov{bottom:222px;}
   .pa-root.smu-on .pa-pause,.pa-root.smu-on .pa-mpause{display:none;}
   /* panel de cola (derecha) */
   .pa-queue{grid-column:2;grid-row:2;display:flex;flex-direction:column;min-height:0;border-left:1px solid rgba(255,255,255,.1);background:rgba(0,0,0,.18);}
@@ -730,8 +741,9 @@
     media.innerHTML=""; note.textContent=""; prog.hidden=true; time.hidden=true; cur=null; onMsg=null; setPlaying(false);
     q(".pa-player").classList.toggle("drv",k.t==="drive");
     q(".pa-player").classList.toggle("smu",k.t==="smule"&&!!k.id);
-    q(".pa-player").classList.toggle("ble",k.t==="ble");
-    root.classList.toggle("smu-on",(k.t==="smule"&&!!k.id)||k.t==="ble");
+    const priv=k.t==="bandlab"&&/[?&]sharedKey=/i.test(url);   /* BandLab privado (con clave): no se incrusta */
+    q(".pa-player").classList.toggle("ble",k.t==="ble"||priv);
+    root.classList.toggle("smu-on",(k.t==="smule"&&!!k.id)||k.t==="ble"||priv);
     if(root.classList.contains("fakefs")&&!root.classList.contains("rot")){ /* se mantiene la pantalla completa entre pistas */ }
     sesion(it);
 
@@ -786,7 +798,11 @@
       return cv;
     };
 
-    if(k.t==="ble"){
+    if(priv){
+      const bar=document.createElement("div"); bar.className="pa-sbar pa-ebar pa-lock";
+      bar.innerHTML=`<b>Esta canción es privada</b><small>BandLab puede pedirte iniciar sesión.</small><a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${IC.open} Reproducir en BandLab</a>`;
+      media.append(portada("BandLab","Logos/BandLabLogo.png"),bar);
+    }else if(k.t==="ble"){
       const bar=document.createElement("div"); bar.className="pa-sbar pa-ebar";
       const f=document.createElement("iframe"); f.allow="autoplay; encrypted-media; fullscreen"; f.title="Reproductor de BandLab";
       bar.appendChild(f); media.append(portada("BandLab","Logos/BandLabLogo.png"),bar); f.src=`https://www.bandlab.com/embed/?id=${k.id}`;

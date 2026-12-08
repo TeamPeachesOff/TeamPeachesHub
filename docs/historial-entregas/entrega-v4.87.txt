@@ -1,0 +1,5 @@
+ENTREGA v4.87 - Reproductor: BandLab privado con botón directo y marco oscuro para el reproductor
+Descomprime en la raíz del repo: sw.js (VERSION v4.87), scripts/reproducir-todo.js, docs/historial-entregas/entrega-v4.87.txt
+No cambia code.gs.
+- Canciones privadas de BandLab (enlaces con sharedKey): ya no sale «Revisando el enlace…»; se muestra la portada de la actividad y el botón «Reproducir en BandLab».
+- Reproductor de BandLab (públicas): va dentro de un marco oscuro con borde rosa y esquinas redondeadas para combinar con el Hub. Los colores internos de BandLab no se pueden cambiar.

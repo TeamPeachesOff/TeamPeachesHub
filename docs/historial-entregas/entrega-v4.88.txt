@@ -1,0 +1,7 @@
+ENTREGA v4.88 - Reproductor: Smule y BandLab con la misma caja 16:9 que el video (incluye la v4.87)
+Descomprime en la raíz del repo: sw.js (VERSION v4.88), scripts/reproducir-todo.js, docs/historial-entregas/entrega-v4.87.txt y entrega-v4.88.txt
+No cambia code.gs.
+- Smule y BandLab (públicos y privados) usan la misma caja 16:9 que YouTube y los demás: el alto ya no cambia al pasar de uno a otro.
+- Diseño unificado de solo sonido: portada de la actividad arriba, con esquinas redondeadas y sombra, y el reproductor pegado abajo.
+- En teléfono, BandLab tiene un alto mínimo para que quepa su reproductor.
+- Incluye lo de la v4.87 (BandLab privado con botón directo y marco oscuro).
