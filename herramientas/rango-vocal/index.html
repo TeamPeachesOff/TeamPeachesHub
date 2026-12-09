@@ -356,6 +356,7 @@ h2,h3{break-after:avoid}
     <div id="micNotice" class="notice" hidden></div>
     <p class="fine" id="recTip">Para grabar mejor: ambiente silencioso, micrófono cerca y auriculares si hay tonos guía. Los micrófonos de celular atenúan los graves extremos.</p>
     <div id="groups"></div>
+    <p class="hint" id="contHint" hidden style="text-align:center;margin:18px 0 0">Para ver tu resultado falta el Paso 4: haz las 3 sirenas (deslizar la voz de tu nota más grave a la más aguda). Todo el test es obligatorio, menos el calentamiento.</p>
     <div class="cont" id="contRow" hidden><button class="btn primary big" id="btnCont" type="button">Continuar</button></div>
     </div>
   </section>
@@ -1113,7 +1114,7 @@ window.addEventListener('scroll', actualizarBajar, { passive: true });
 window.addEventListener('resize', actualizarBajar);
 if (window.ResizeObserver) new ResizeObserver(actualizarBajar).observe($('#res'));
 function go(v) {
-  if (v === 'result' && !todasListas() && !replay) return;   // sin las 5 grabaciones no se pasa al resultado
+  if (v === 'result' && !replay && (!todasListas() || !puedeVerResultado())) return;   // sin las 5 grabaciones y las 3 sirenas no se pasa al resultado
   if (replay && v !== 'result') { sex = replay.prevSex; userName = replay.prevName; replay = null; }   // al salir se vuelve a lo propio
   stopAll(); cerrarGlosa();
   const prev = view, tok = ++goTok, target = $('#v-' + v);
@@ -1602,8 +1603,11 @@ function finoDe(R, C) {   // capa extra (voz-fino.js): tesitura real, passaggi 1
 const todasListas = () => SLOTS.every(sl => resOf(sl.id));   // las 5: cómoda alta/baja, absoluta alta/baja y voz hablada
 const groupUnlocked = g => g.n === 1 || (!!GU[g.id] && GROUPS.filter(x => x.n < g.n && !x.special).every(x => x.ids.every(id => resOf(id))));   // cada paso se abre al pulsar «Listo» en el anterior
 const pgUnlocked = () => groupUnlocked(GROUPS[3]);
-function updateCont() {   // «Continuar»: aparece cuando el Paso 4 está desbloqueado
-  $('#contRow').hidden = !pgUnlocked();
+const sirenasListas = () => PG.takes.every(t => t && t.res);   // Paso 4 obligatorio: las 3 sirenas ya analizadas (si una sale «sin quiebre» cuenta: se puede repetir, pero no bloquea)
+const puedeVerResultado = () => pgUnlocked() && (sirenasListas() || !!(DEMO && !DEMO.sir));   // la voz de ejemplo «sin sirenas» es la única excepción
+function updateCont() {   // «Continuar»: aparece cuando el Paso 4 está desbloqueado Y hecho; mientras tanto, un aviso de qué falta
+  const libre = pgUnlocked(), ok = puedeVerResultado();
+  $('#contRow').hidden = !ok; $('#contHint').hidden = !(libre && !ok);
 }
 function setOpen(gid, open) {
   const el = $('#grp-' + gid); if (open) el.setAttribute('data-open', ''); else el.removeAttribute('data-open');
@@ -1804,7 +1808,7 @@ $('#btnDemo').hidden = true; $('#btnReplay').hidden = true;
   const now = Date.now(); n = now - t < 1500 ? n + 1 : 1; t = now;
   if (n >= 5) { n = 0; $('#btnDemo').hidden = false; $('#btnReplay').hidden = false; }
 }); })();
-$('#btnCont').addEventListener('click', () => { if (rec) cancelRec(); if (pgUnlocked()) go('result'); });
+$('#btnCont').addEventListener('click', () => { if (rec) cancelRec(); if (puedeVerResultado()) go('result'); });
 
 /* ---- «Ver resultado de otra persona» (oculto, junto a la voz de ejemplo) ----
    Pide a la hoja la lista de quienes hicieron la prueba (acción «listarRangosVocales» del code.gs) y recrea su resultado con
@@ -2337,7 +2341,7 @@ function guardarResultado() {
   const R = collect(), n = v => Math.round(v * 100) / 100, C0 = classify(R, sexTypes());
   const sp = R.speech;
   if ([R.comf.low, R.comf.high, R.abs.low, R.abs.high, sp && sp.avg, sp && sp.p10, sp && sp.p90].some(v => v == null || !isFinite(v))) return;
-  const pas = passaggioResult();   // Paso 4: opcional (null si no se hizo o no se detectó); el servidor lo deja en blanco
+  const pas = passaggioResult();   // Paso 4: obligatorio para llegar al resultado (null solo si no se detectó el quiebre o en resultados antiguos); el servidor lo deja en blanco
   const F = finoDe(R, C0);
   const datos = {
     nombre: userName, genero: sex ? sex.label : '', tesitura: C0.best.es,   // el resultado final (Soprano, Tenor…)
@@ -2702,7 +2706,7 @@ const PG_TEXT = {
 const pgLo = () => PG.R && PG.R.comf.low != null ? PG.R.comf.low : null;
 const pgHi = () => PG.R && PG.R.comf.high != null ? PG.R.comf.high : null;
 
-const pgLead = () => `Haz una <b>sirena continua</b> desde <b>${nt(pgLo())}</b> hasta <b>${nt(pgHi())}</b>, deslizando la voz sin pausas (glissando). Las dos primeras con la vocal <b>«A»</b> y la tercera con <b>«U»</b>. <b>No intentes ocultar ni suavizar el quiebre</b>: queremos oírlo.`;
+const pgLead = () => `Una <b>sirena</b> es deslizar la voz sin parar, como la de una ambulancia («uiiiu»): empiezas en tu nota más grave, <b>${nt(pgLo())}</b>, subes despacio hasta la más aguda, <b>${nt(pgHi())}</b>, y puedes volver a bajar.`;
 function passMount(el, R) {
   PG.R = R || collect(); PG.el = el; PG.takes = [null, null, null]; PG.busy = [false, false, false];
   const lo = pgLo(), hi = pgHi(), box = document.createElement('section'); box.className = 'pg'; box.id = 'pg-root';
@@ -2711,7 +2715,9 @@ function passMount(el, R) {
     el.appendChild(box); return box;
   }
   box.innerHTML = `<p class="hint pg-lead">${pgLead()}</p>
-    <p class="muted small">Haz las 3 sirenas (/a/, /a/ y /u/). Comparar las vocales ayuda a distinguir un quiebre real de un cruce entre armónicos y resonancias. Si una sale con ruido o te equivocas, repítela sola.</p>
+    <p class="muted small"><b>Cómo hacerla</b><br>1. Respira hondo y empieza suave, en tu nota más grave.<br>2. Sube poco a poco, sin pausas ni cortes, hasta tu nota más aguda.<br>3. Si quieres, baja de vuelta. No hace falta cantar notas exactas: solo deslizar la voz.</p>
+    <p class="muted small" style="margin-top:6px">Haz 3 sirenas: las dos primeras con la vocal «A» (como en «aaaa») y la tercera con la «U» (como en «uuuu»). Si tu voz da un saltito o se quiebra en algún punto, déjalo tal cual: ese cambio es justo lo que queremos oír. Si una sale con ruido o te equivocas, repítela sola.</p>
+    <p class="muted small" style="margin-top:6px">Este paso es obligatorio para ver tu resultado.</p>
     <div class="pg-list">${[0, 1, 2].map(i => `<div class="pg-att" id="pg-c${i}">
       <div class="pg-h"><h3>Sirena ${i + 1} · /${PG_VOWELS[i]}/</h3><span class="pg-st muted small"></span></div>
       <div class="acts"><button class="btn primary rec" type="button" data-pg="rec" data-i="${i}"><span class="dot"></span><span class="lbl">Grabar</span></button>
@@ -2823,7 +2829,7 @@ async function pgStart(i) {
 async function pgAnalyze(i, blob, pcm) {
   const c = document.getElementById('pg-c' + i), out = c.querySelector('.pg-out'), st = c.querySelector('.pg-st');
   if (PG.takes[i]) URL.revokeObjectURL(PG.takes[i].url);
-  const tk = PG.takes[i] = { blob, url: URL.createObjectURL(blob), res: null };
+  const tk = PG.takes[i] = { blob, url: URL.createObjectURL(blob), res: null }; updateCont();
   PG.busy[i] = true; out.innerHTML = '<span class="muted">Analizando…</span>'; st.textContent = '';
   try {
     const { x, sr } = await decode(blob, PASS.maxSec);
@@ -2835,7 +2841,7 @@ async function pgAnalyze(i, blob, pcm) {
   } catch (e) { tk.res = { ok: false, reason: 'error', series: [], flags: [] }; }
   PG.busy[i] = false;
   const plh = c.querySelector('.plh'); plh.innerHTML = ''; if (tk.peaks) plh.appendChild(mkPlayer(tk, () => 'rango-vocal_passaggio_intento' + (i + 1)));
-  pgSetUI(i, false); pgDraw(i); pgRenderAttempt(i); pgRenderResult();
+  pgSetUI(i, false); pgDraw(i); pgRenderAttempt(i); pgRenderResult(); updateCont();
 }
 
 function pgRenderAttempt(i) {
@@ -2918,7 +2924,7 @@ function pgReset() {
   PG.takes.forEach(t => { if (t && t.url) URL.revokeObjectURL(t.url); });
   PG.takes = [null, null, null]; PG.key = null; PG.R = null;
   const host = document.getElementById('pgHost'); if (host) host.innerHTML = '';
-  pgHeadNote();
+  pgHeadNote(); updateCont();
 }
 function pgHeadNote() {   // texto a la derecha del título cuando el 4 está cerrado
   const el = document.getElementById('grp-pg'); if (!el) return;

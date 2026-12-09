@@ -7,3 +7,5 @@ No cambia code.gs ni el motor: el tipo de voz y el subtipo salen igual.
 - Flecha «baja»: ahora se ve como la X (blanca, sin círculo de fondo, con brillo rosa).
 - Globitos un poco más altos para que se lean completos sin deslizar.
 - Etiquetas de uso nuevas en el Hub: rv_documento.
+- Paso 4 (las 3 sirenas) ahora es OBLIGATORIO: sin hacerlas no aparece «Continuar» y no se abre el resultado (solo el calentamiento sigue siendo opcional). Mientras faltan, sale un aviso que dice qué falta. Una sirena que sale «sin quiebre» cuenta como hecha (se puede repetir, pero no bloquea). Los resultados guardados de antes se siguen abriendo igual.
+- Paso 4: explicación más clara de qué es una sirena (deslizar la voz sin parar, como una ambulancia), con 3 pasos cortos, cuál vocal usar en cada una («A», «A», «U») y qué hacer si la voz se quiebra. El aviso de «falta el Paso 4» también lo explica.
