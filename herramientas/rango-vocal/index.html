@@ -41,6 +41,12 @@ h2{font:700 22px/1.2 var(--f-display);margin:0 0 6px}h3{font:600 15px/1.3 var(--
 .foot-logo{display:flex;align-items:center;justify-content:center;gap:10px;margin:54px 0 10px;color:var(--muted);font:600 11px var(--f-body);letter-spacing:.2em;text-transform:uppercase}
 .foot-logo img{width:30px;height:30px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 1.5px rgba(255,143,177,.35)}
 /* ===== 2. Navegación entre páginas ===== */
+#bajar{position:fixed;z-index:30;right:max(8px,env(safe-area-inset-right,0px));bottom:calc(env(safe-area-inset-bottom,0px) + 14px);width:44px;height:44px;border:0;background:none;padding:0;display:grid;place-items:center;color:#fff;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#bajar[hidden]{display:none}
+#bajar svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:4.2;stroke-linecap:round;stroke-linejoin:round;display:block;filter:drop-shadow(0 0 5px rgba(239,8,112,.9)) drop-shadow(0 0 12px rgba(239,8,112,.45));transition:color .2s}
+#bajar:hover svg,#bajar:focus-visible svg{color:#ff8fb1}
+#bajar:focus-visible{outline:none}
+@media(prefers-reduced-motion:no-preference){#bajar{animation:bajaIn .5s ease-out backwards}#bajar svg{animation:baja 1.5s ease-in-out infinite}@keyframes baja{0%,100%{transform:translateY(-3px)}50%{transform:translateY(5px)}}@keyframes bajaIn{from{opacity:0;transform:translateY(10px)}}}
 #back{position:fixed;z-index:30;top:calc(env(safe-area-inset-top,0px) + 8px);left:max(8px,env(safe-area-inset-left,0px));width:44px;height:44px;border:0;background:none;padding:0;display:grid;place-items:center;color:#fff;cursor:pointer;-webkit-tap-highlight-color:transparent}
 #back svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:4.2;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 5px rgba(239,8,112,.9)) drop-shadow(0 0 12px rgba(239,8,112,.45));transition:transform .28s cubic-bezier(.3,1.5,.5,1),color .2s}
 #back:hover svg,#back:focus-visible svg{transform:translateX(-3px);color:#ff8fb1}
@@ -188,7 +194,7 @@ h2{font:700 22px/1.2 var(--f-display);margin:0 0 6px}h3{font:600 15px/1.3 var(--
 .ibtn:hover{color:var(--accent)}.lead2 .ibtn{font-weight:700;color:var(--accent)}
 .vsub .ibtn{display:inline-block;padding:4px 0}
 .step h3 .ibtn{position:relative;padding-left:23px}.step h3 .ibtn::before{position:absolute;left:0;top:50%;margin:-8px 0 0}
-#glosa{position:absolute;z-index:40;width:max-content;max-width:min(270px,calc(100vw - 16px));max-height:min(60vh,360px);overflow:auto;padding:10px 13px 12px;border:1px solid var(--line2);border-radius:12px;background:#2a1932;color:var(--ink);box-shadow:0 10px 28px #000a;font:400 13px/1.5 var(--f-body);letter-spacing:normal;text-transform:none;text-align:left}
+#glosa{position:absolute;z-index:40;width:max-content;max-width:min(270px,calc(100vw - 16px));max-height:min(75vh,520px);overflow:auto;padding:10px 13px 12px;border:1px solid var(--line2);border-radius:12px;background:#2a1932;color:var(--ink);box-shadow:0 10px 28px #000a;font:400 13px/1.5 var(--f-body);letter-spacing:normal;text-transform:none;text-align:left}
 #glosa.fija{border-color:var(--accent)}
 #glosa strong{display:block;font:700 15px var(--f-display);margin-bottom:3px}#glosa p+p{margin-top:7px}#glosa em{font-style:normal;font-weight:600;color:var(--accent)}
 @media(prefers-reduced-motion:no-preference){#glosa{animation:glosa .18s ease-out}@keyframes glosa{from{opacity:0;transform:translateY(4px)}}}
@@ -266,6 +272,29 @@ html,body{overflow-x:clip}
 #mapBox.grow .b-speech{animation-delay:.1s}#mapBox.grow .b-comf{animation-delay:.25s}#mapBox.grow .b-abs{animation-delay:.4s}
 }
 </style>
+<style id="v492">
+/* v4.92: menú «Guardar» y documento PDF */
+.svw{position:relative}
+#svMenu{position:absolute;right:0;top:calc(100% + 8px);z-index:35;width:max-content;max-width:min(280px,calc(100vw - 24px));padding:6px;border:1px solid var(--line2);border-radius:12px;background:#2a1932;box-shadow:0 10px 28px #000a}
+#svMenu button{display:block;width:100%;text-align:left;border:0;background:none;color:var(--ink);padding:10px 12px;border-radius:8px;cursor:pointer;font:600 14px/1.3 var(--f-body)}
+#svMenu button small{display:block;margin-top:2px;font:400 12px/1.4 var(--f-body);color:var(--muted)}
+#svMenu button:hover,#svMenu button:focus-visible{background:var(--accent-soft);outline:0}
+@media(prefers-reduced-motion:no-preference){#svMenu{animation:glosa .18s ease-out}}
+.solo-pdf{display:none}
+@page{size:A4;margin:12mm}
+@media print{
+html,body{overflow:visible!important;height:auto!important;min-height:0!important;background:var(--bg)!important}
+body{padding:0!important;background-attachment:scroll!important;-webkit-user-select:auto;user-select:auto}
+*,*::before,*::after{animation:none!important;transition:none!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+#back,#cerrar,#bajar,#svMenu,.svw,#shareMsg,#glosa,#mapTog{display:none!important}
+.wrap{max-width:none!important;padding-top:0!important}
+.rv,.rv.in,.rv .sumt>div,.rv .step,.rv .subs li,.rv .rtab tbody tr{opacity:1!important;transform:none!important}
+.chart-scroll{overflow:visible!important}.chart-scroll svg{min-width:0!important}
+.solo-pdf{display:block}
+.sec,.step,.subs li,.tr-sub,.sumt>div,.rtab tr,.stair>div{break-inside:avoid}
+h2,h3{break-after:avoid}
+}
+</style>
 <style id="pg-css">
 /* ===== Paso 4 · Passaggio (sin tarjetas: mismo estilo que los pasos 1–3) ===== */
 .pg{display:flex;flex-direction:column;gap:6px}.pg-lead{max-width:62ch;color:var(--ink)}
@@ -281,7 +310,7 @@ html,body{overflow-x:clip}
 </style>
 </head>
 <body>
-<button id="back" type="button" aria-label="Volver a Herramientas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button id="cerrar" type="button" aria-label="Cerrar"></button>
+<button id="bajar" type="button" aria-label="Bajar a la siguiente sección" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><button id="back" type="button" aria-label="Volver a Herramientas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button id="cerrar" type="button" aria-label="Cerrar"></button>
 <div class="wrap">
 
   <!-- Página 1: Portada -->
@@ -413,7 +442,7 @@ html,body{overflow-x:clip}
 })();
 </script>
 <script src="../mic-ayuda.js?v=1"></script>
-<script src="voz-datos.js?v=8"></script>
+<script src="voz-datos.js?v=9"></script>
 <script src="voz-motor.js?v=7"></script>
 <script src="voz-sirena.js?v=2"></script>
 <script src="voz-timbre.js?v=1"></script>
@@ -1063,12 +1092,32 @@ let view = 'home';
 const REDUCED = matchMedia('(prefers-reduced-motion: reduce)');
 const DEPTH = { home: 0, test: 1, song: 1, result: 2 };
 let goTok = 0, resFresh = false, replay = null;   // replay: {R, prevSex, prevName} mientras se ve el resultado de otra persona
+/* Flecha «baja»: solo en el resultado. Lleva a la siguiente sección, dejándola arriba para leerla completa. */
+const bajarBtn = $('#bajar');
+const seccionesRes = () => $$('#res .sec').filter(e => e.offsetParent !== null);
+const sigSeccion = () => seccionesRes().find(e => e.getBoundingClientRect().top > 70) || null;   // la primera que aún no está arriba
+let bajarRaf = 0;
+function actualizarBajar() {
+  cancelAnimationFrame(bajarRaf);
+  bajarRaf = requestAnimationFrame(() => {
+    const el = document.documentElement, alFinal = window.innerHeight + window.scrollY >= el.scrollHeight - 40;
+    bajarBtn.hidden = !(view === 'result' && !$('#v-result').hidden && $('#res').children.length && !alFinal && sigSeccion());
+  });
+}
+bajarBtn.onclick = () => {
+  const s = sigSeccion(); if (!s) return;
+  const top = s.getBoundingClientRect().top + window.scrollY - 56;   // 56 px: deja libres los botones de arriba
+  window.scrollTo({ top: Math.max(0, top), behavior: REDUCED.matches ? 'auto' : 'smooth' });
+};
+window.addEventListener('scroll', actualizarBajar, { passive: true });
+window.addEventListener('resize', actualizarBajar);
+if (window.ResizeObserver) new ResizeObserver(actualizarBajar).observe($('#res'));
 function go(v) {
   if (v === 'result' && !todasListas() && !replay) return;   // sin las 5 grabaciones no se pasa al resultado
   if (replay && v !== 'result') { sex = replay.prevSex; userName = replay.prevName; replay = null; }   // al salir se vuelve a lo propio
   stopAll(); cerrarGlosa();
   const prev = view, tok = ++goTok, target = $('#v-' + v);
-  view = v;
+  view = v; if (v !== 'result') bajarBtn.hidden = true;
   document.documentElement.style.setProperty('--dx', ((DEPTH[v] >= DEPTH[prev] ? 1 : -1) * 32) + 'px');
   target.classList.remove('leaving');
   $('#back').hidden = false;   // en la portada vuelve a Herramientas
@@ -1080,7 +1129,7 @@ function go(v) {
     if (v !== 'test') releaseMic();
     target.hidden = false;
     if (v === 'result') { resFresh = true; renderResults(); guardarResultado(); setTimeout(() => { resFresh = false; }, 1500); }
-    window.scrollTo(0, 0);
+    window.scrollTo(0, 0); actualizarBajar();
   };
   if (olds.length && !REDUCED.matches) { olds.forEach(e => e.classList.add('leaving')); setTimeout(swap, 230); } else swap();
 }
@@ -1652,7 +1701,9 @@ document.addEventListener('click', e => {
   else if (act === 'gtoggle') { const g = $('#grp-' + b.dataset.g); if (g.classList.contains('locked')) return; setOpen(b.dataset.g, !g.hasAttribute('data-open')); }
   else if (act === 'done') finishGroup(b.dataset.g);
   else if (act === 'mapsel') { mapSel = mapSel === b.dataset.k ? null : b.dataset.k; renderMap(); }
-  else if (act === 'share') shareImages();
+  else if (act === 'share') toggleSvMenu();
+  else if (act === 'save-img') { cerrarSvMenu(); shareImages(); }
+  else if (act === 'save-doc') { cerrarSvMenu(); documentoCompleto(); }
   else if (act === 'maptog') toggleMapAll();
 });
 document.addEventListener('keydown', e => {
@@ -1856,14 +1907,23 @@ const INFO = {
 };
 const INFO_DE = { fry: 'strohbass' };   // alias
 const infoBtn = (k, label) => `<button type="button" class="ibtn" data-info="${INFO_DE[k] || k}" aria-expanded="false">${label}</button>`;
+function cercaDe(n, o, dO) {   // «estuviste cerca de…»: en qué se diferencia el subtipo vecino del tuyo (peso: claro↔oscuro; altura: grave↔agudo)
+  const P = VozFino.PERFILES[lastC.best.id] || {}, a = P[n], b = P[o]; let dif = '';
+  if (a && b) {
+    const dp = a[0] - b[0], da = a[1] - b[1];
+    if (Math.abs(dp) >= Math.abs(da) * 0.7 && Math.abs(dp) > 0.15) dif = dp > 0 ? `${o} tiene un sonido más ligero y claro; ${n}, uno con más peso y un color más oscuro.` : `${o} tiene un sonido con más peso y un color más oscuro; ${n}, uno más ligero y claro.`;
+    else if (Math.abs(da) > 0.15) dif = da > 0 ? `${o} se mueve más cómoda en lo grave y con más cuerpo; ${n}, en lo agudo y con más agilidad.` : `${o} se mueve más cómoda en lo agudo y con más agilidad; ${n}, en lo grave y con más cuerpo.`;
+  }
+  return `<p><em>Estuviste cerca de ${o}.</em> ${dif ? dif + ' ' : ''}Tu voz quedó entre los dos.${dO ? ' ' + dO : ''}</p>`;
+}
 function infoHtml(k) {
   if (k === 'passaggio') return passaggioGlosa();
-  if (k === 'tesitura') return '<strong>Tesitura real</strong><p>Es la franja seguida de notas donde tu voz salió más pareja en las sirenas: sin temblores ni saltos, sin golpes ni caídas de volumen y con poco aire.</p><p><em>¿En qué se diferencia?</em> El rango cómodo son las notas que tú elegiste; la tesitura real es la parte de ese rango que mejor te respondió.</p>';
+  if (k === 'tesitura') return '<strong>Tesitura real</strong><p>Es la zona donde tu voz se siente más cómoda y estable al cantar: suena pareja, sin temblar, sin apretarse y sin que se te vaya el aire. No es tu nota más grave ni la más aguda, sino donde mejor funciona tu voz.</p><p><em>¿En qué se diferencia del rango cómodo?</em> El rango cómodo son las notas que tú elegiste; la tesitura real es la parte de ese rango donde mejor te respondió en las sirenas (los deslizamientos del Paso 4).</p>';
   if (k === 'subtipo') {
-    if (lastF && lastF.sub) { const n = lastF.sub.nombre, d = lastC.best.fach.find(f => f[0] === n); return `<strong>${n}</strong><p>Es un subtipo de ${lastC.best.es.toLowerCase()}: un estilo dentro de tu tipo de voz.${d ? ' ' + d[1] : ''}</p><p>Los detalles están más abajo.</p>`; }
+    if (lastF && lastF.sub) { const n = lastF.sub.nombre, o = lastF.sub.segundo, d = lastC.best.fach.find(f => f[0] === n), dO = o && lastC.best.fach.find(f => f[0] === o); return `<strong>${n}</strong><p>Es un subtipo de ${lastC.best.es.toLowerCase()}: un estilo dentro de tu tipo de voz, según qué tan ligera o pesada, clara u oscura suena. («Fach» es la palabra alemana para estas categorías.)</p>${d ? `<p>${d[1]}</p>` : ''}${o ? cercaDe(n, o, dO ? dO[1] : '') : ''}<p>Más abajo ves por qué te salió, en «Tu tesitura real», y los demás en «Subtipos». Es una tendencia: un profesor de canto puede confirmarla.</p>`; }
     const sub = lastC && lastC.sub; if (!sub) return null;
     const x = lastC.best.fach.find(f => f[0] === sub[0]);
-    return `<strong>${sub[0]}</strong><p>Es un subtipo de ${lastC.best.es.toLowerCase()}: un estilo dentro de tu tipo de voz.${x ? ' ' + x[1] : ''}</p><p>Los demás están más abajo, en «Subtipos».</p>`;
+    return `<strong>${sub[0]}</strong><p>Es un subtipo de ${lastC.best.es.toLowerCase()}: un estilo dentro de tu tipo de voz, según qué tan ligera o pesada, clara u oscura suena. («Fach» es la palabra alemana para estas categorías.)</p>${x ? `<p>${x[1]}</p>` : ''}<p>Más abajo, en «Subtipos», ves todos los de tu tipo. Es una tendencia: un profesor de canto puede confirmarla.</p>`;
   }
   const d = INFO[k]; if (!d) return null;
   let h = `<strong>${d[0]}</strong><p>${d[1]}</p><p><em>${d[2]}:</em> ${d[3]}</p>`;
@@ -2005,7 +2065,8 @@ function renderResults0() {
   const warns = Object.values(rangeWarns(R)).flat();
   const cell = v => v == null ? '<span class="muted">—</span>' : `<span class="bar"><i style="width:${P(v)}%"></i></span>${P(v)}%`;
   const subHtml = `<details class="ex fach"><summary>Subtipos de ${lc} (Fach): qué son${subElegido ? ' y cuál se acerca a tu voz' : ' y por qué no te asigno uno'}</summary>
-    <p class="muted small">Dentro de un mismo tipo de voz hay estilos distintos: unas voces son más ligeras y otras más pesadas u oscuras. En canto lírico esto se llama «Fach».</p>
+    <p class="muted small">Dentro de un mismo tipo de voz hay estilos distintos: unas voces son más ligeras y otras más pesadas u oscuras. En canto lírico esto se llama «Fach» (palabra alemana para «categoría»).</p>
+    <p class="muted small" style="margin-top:8px"><b>Ligera</b> es una voz más clara y ágil; <b>lírica</b>, de sonido suave y melodioso; <b>dramática</b>, con más fuerza y peso; <b>spinto</b>, una lírica con empuje extra.</p>
     <p class="muted small" style="margin-top:8px">${FS ? `El que más se acerca a tu voz es <b>${FS.nombre}</b>. El porqué está arriba, en «Tu tesitura real».` : C.sub ? `Por tus notas, el que más se acerca a tu voz es <b>${C.sub[0]}</b>.` : 'No te asigno ninguno, y es normal: hay que escuchar el color y la fuerza de la voz, y con las notas no alcanza. Un profesor de canto sí puede decírtelo.'}</p>
     <ul class="subs">${T.fach.map(x => `<li class="${subElegido === x[0] ? 'pick' : ''}"><strong>${x[0]}</strong><div class="muted small">${x[1]}</div></li>`).join('')}</ul>
     <p class="muted small" style="margin-top:10px">${infoBtn('passaggio', 'Passaggi')} típicos de ${lc}: primero ${nt(T.p1[0])}${T.p1[1] !== T.p1[0] ? ' – ' + nt(T.p1[1]) : ''}, segundo ${nt(T.p2[0])}${T.p2[1] !== T.p2[0] ? ' – ' + nt(T.p2[1]) : ''}.</p></details>`;
@@ -2014,10 +2075,11 @@ function renderResults0() {
     .map(n => `<p class="lead2">${n.k === 'm2' ? infoBtn('falsete', 'Falsete') : infoBtn('fry', 'Vocal fry')}${n.texto.slice(n.texto.indexOf(':')).replace('{n}', nt(n.midi))}</p>`).join('');
   box.innerHTML = `
     <div class="rtop"><div class="kicker">Tu tipo de voz más probable</div>
-      <button class="btn" type="button" data-act="share" id="btnShare" aria-label="Compartir: descargar imagen"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4m0 0L8 8m4-4 4 4M5 12v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg><span>Compartir</span></button></div>
+      <div class="svw"><button class="btn" type="button" data-act="share" id="btnShare" aria-haspopup="menu" aria-expanded="false" aria-controls="svMenu" aria-label="Guardar: elegir imagen resumen o documento completo"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4m0 0L8 8m4-4 4 4M5 12v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg><span>Guardar</span></button>
+        <div id="svMenu" role="menu" hidden><button type="button" role="menuitem" data-act="save-img">Descargar imagen resumen<small>Una imagen lista para compartir.</small></button><button type="button" role="menuitem" data-act="save-doc">Documento completo<small>Todo tu resultado, con todo el texto, en un PDF.</small></button></div></div></div>
     <p class="muted small" id="shareMsg" role="status" style="text-align:right"></p>
     <div class="vname">${T.es}</div>
-    ${subElegido ? `<div class="vsub">${infoBtn('subtipo', subElegido)}</div>` : ''}
+    ${subElegido ? `<div class="vsub">${infoBtn('subtipo', subElegido)}</div><div class="solo-pdf muted small" style="margin-top:6px">${infoHtml('subtipo') || ''}</div>` : ''}
     <p class="lead2">${leadTipo(C)}</p>
     ${wd != null ? `<p class="lead2">Tu rango cómodo es más amplio que el de aprox. <b>${Math.round(wd * 100)}%</b> de la gente.</p>` : ''}
     ${REG_ES[spReg] ? `<p class="lead2">Tu voz hablada cae en ${infoBtn(spReg, REG_ES[spReg])}.</p>` : ''}
@@ -2204,7 +2266,7 @@ const CLAVES_RV = [   // [selector, clave]: gana el primero que coincide
   ['[data-act="newpara"]', 'rv_otro_parrafo'], ['[data-act="done"]', 'rv_listo_paso'], ['[data-act="gtoggle"]', 'rv_abrir_paso'], ['#btnCont', 'rv_continuar'],
   ['#btnClear', 'rv_borrar'], ['#btnDemo', 'rv_voz_ejemplo'], ['#btnReplay', 'rv_ver_resultado_ajeno'], ['#replayGo', 'rv_ver_resultado_ajeno'],
   ['[data-nt]', 'rv_notacion'], ['.tip', 'rv_ayuda'], ['[data-act="mapsel"],#mapBox [data-sel]', 'rv_mapa_registro'], ['[data-act="maptog"]', 'rv_mapa_todas'],
-  ['[data-act="share"]', 'rv_compartir'], ['details.fach summary', 'rv_ver_fach'], ['details.refsbox > summary', 'rv_ver_referencias'], ['details.ex summary', 'rv_ver_tabla_ref'], ['.pl .pp', 'rv_reproducir'], ['.pl .wf', 'rv_buscar_audio'], ['.pl .vb', 'rv_volumen'],
+  ['[data-act="save-img"]', 'rv_compartir'], ['[data-act="save-doc"]', 'rv_documento'], ['details.fach summary', 'rv_ver_fach'], ['details.refsbox > summary', 'rv_ver_referencias'], ['details.ex summary', 'rv_ver_tabla_ref'], ['.pl .pp', 'rv_reproducir'], ['.pl .wf', 'rv_buscar_audio'], ['.pl .vb', 'rv_volumen'],
   ['.pl .dl', 'rv_descargar_mp3'], ['.pl .spd button', 'rv_velocidad'], ['.pl .mb', 'rv_menu_audio'], ['#back', 'rv_volver'], ['#cerrar', 'rv_cerrar']
 ];
 document.addEventListener('click', e => { if (!e.target.closest) return; for (const [sel, k] of CLAVES_RV) if (e.target.closest(sel)) { contar(k); break; } }, true);
@@ -2416,6 +2478,25 @@ async function shareImages() {
     msg('Listo: imagen descargada.');
   } catch (e) { msg(e && e.code === 'declined' ? 'Descarga cancelada.' : 'No se pudo descargar la imagen. Intenta de nuevo.'); }
   sharing = false;
+}
+
+/* ---- v4.92: menú «Guardar» (sin fondo oscuro; tocar fuera lo cierra) ---- */
+function cerrarSvMenu() { const m = $('#svMenu'), b = $('#btnShare'); if (m) m.hidden = true; if (b) b.setAttribute('aria-expanded', 'false'); }
+function toggleSvMenu() { const m = $('#svMenu'), b = $('#btnShare'); if (!m) return; const abrir = m.hidden; cerrarSvMenu(); if (abrir) { m.hidden = false; b.setAttribute('aria-expanded', 'true'); } }
+document.addEventListener('pointerdown', e => { const m = $('#svMenu'); if (m && !m.hidden && !e.target.closest('.svw')) cerrarSvMenu(); }, true);
+document.addEventListener('keydown', e => { if (e.key === 'Escape') cerrarSvMenu(); });
+/* Documento completo: abre todo el texto plegado, imprime (en «Guardar como PDF» queda el PDF) y deja la pantalla como estaba */
+function documentoCompleto() {
+  if (!lastR) return;
+  const msg = t => { const m = $('#shareMsg'); if (m) m.textContent = t; };
+  cerrarGlosa();
+  const cerrados = [...document.querySelectorAll('#res details')].filter(d => !d.open), titulo = document.title;
+  cerrados.forEach(d => { d.open = true; });
+  document.title = 'Rango vocal - Team Peaches';
+  const fin = () => { window.removeEventListener('afterprint', fin); cerrados.forEach(d => { d.open = false; }); document.title = titulo; msg('Listo. Si no se guardó, vuelve a tocar «Guardar» y elige «Guardar como PDF» en la ventana de impresión.'); };
+  window.addEventListener('afterprint', fin);
+  msg('Abriendo el documento… elige «Guardar como PDF» en la ventana de impresión.');
+  setTimeout(() => { try { window.print(); } catch (e) { fin(); msg('No se pudo abrir la impresión en este navegador.'); } }, 150);
 }
 
 /* ---- 11. Cuadro de referencia recreado: filas por tipo, subtipos arriba, registros abajo y teclado con frecuencias ---- */

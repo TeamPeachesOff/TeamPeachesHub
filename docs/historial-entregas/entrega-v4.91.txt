@@ -1,0 +1,8 @@
+ENTREGA v4.91 - Test vocal: explicaciones en la misma pantalla + flecha «baja» (incluye v4.87 a v4.90)
+Descomprime en la raíz del repo: sw.js (VERSION v4.91), scripts/reproducir-todo.js, herramientas/rango-vocal/index.html, herramientas/rango-vocal/voz-datos.js, docs/historial-entregas/entrega-v4.87.txt a entrega-v4.91.txt
+No cambia code.gs ni el motor (el tipo de voz y el subtipo salen igual; solo cambian textos).
+- Globito del subtipo (ej. Spinto): ahora explica qué es un subtipo, qué significa «Fach» y qué es ese subtipo, sin tener que buscarlo fuera. Dice dónde ver el resto.
+- Todas las descripciones de subtipos (Soubrette, Spinto, Falcon, Zwischenfach, Heldentenor, Kavalierbariton, etc.) reescritas en lenguaje claro, con el origen del nombre cuando ayuda.
+- Sección «Subtipos»: una línea que define ligera / lírica / dramática / spinto.
+- Globito de «Tu tesitura real»: reescrito con palabras más simples.
+- Resultado: flecha animada abajo a la derecha que baja a la siguiente sección y la deja arriba para leerla completa; se oculta al llegar al final.

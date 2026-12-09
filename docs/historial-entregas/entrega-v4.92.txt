@@ -1,0 +1,9 @@
+ENTREGA v4.92 - Test vocal: botón «Guardar» con PDF completo + «estuviste cerca de…»
+Descomprime en la raíz del repo: sw.js (VERSION v4.92), index.html (raíz: solo etiquetas de uso), herramientas/rango-vocal/index.html, docs/historial-entregas/entrega-v4.92.txt
+No cambia code.gs ni el motor: el tipo de voz y el subtipo salen igual.
+- «Compartir» ahora es «Guardar»: abre una ventanita pequeña (sin fondo oscuro; tocar fuera la cierra) con «Descargar imagen resumen» y «Documento completo».
+- Documento completo: PDF con todo el resultado y todo el texto (secciones plegadas abiertas). Se arregló que saliera con páginas en blanco (las secciones nacían invisibles hasta hacer scroll).
+- Globito del subtipo: ahora dice «Estuviste cerca de …», en qué se diferencia del subtipo vecino y su descripción. También sale en el PDF.
+- Flecha «baja»: ahora se ve como la X (blanca, sin círculo de fondo, con brillo rosa).
+- Globitos un poco más altos para que se lean completos sin deslizar.
+- Etiquetas de uso nuevas en el Hub: rv_documento.
