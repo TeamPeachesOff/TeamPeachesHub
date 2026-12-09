@@ -356,7 +356,7 @@ h2,h3{break-after:avoid}
     <div id="micNotice" class="notice" hidden></div>
     <p class="fine" id="recTip">Para grabar mejor: ambiente silencioso, micrófono cerca y auriculares si hay tonos guía. Los micrófonos de celular atenúan los graves extremos.</p>
     <div id="groups"></div>
-    <p class="hint" id="contHint" hidden style="text-align:center;margin:18px 0 0">Para ver tu resultado falta el Paso 4: haz las 3 sirenas (deslizar la voz de tu nota más grave a la más aguda). Todo el test es obligatorio, menos el calentamiento.</p>
+    <p class="hint" id="contHint" hidden style="text-align:center;margin:18px 0 0">Para ver tu resultado falta el Paso 4: haz las 3 sirenas (deslizar la voz de tu nota más grave a la más aguda).</p>
     <div class="cont" id="contRow" hidden><button class="btn primary big" id="btnCont" type="button">Continuar</button></div>
     </div>
   </section>
@@ -449,6 +449,7 @@ h2,h3{break-after:avoid}
 <script src="voz-timbre.js?v=1"></script>
 <script src="voz-fino.js?v=1"></script>
 <script src="voz-copia.js?v=1"></script>
+<script src="voz-pdf.js?v=1"></script>
 <script>
 /*CORE-START*/
 const NOTE_ES = ['Do','Do♯','Re','Re♯','Mi','Fa','Fa♯','Sol','Sol♯','La','La♯','Si'];
@@ -2080,7 +2081,7 @@ function renderResults0() {
   box.innerHTML = `
     <div class="rtop"><div class="kicker">Tu tipo de voz más probable</div>
       <div class="svw"><button class="btn" type="button" data-act="share" id="btnShare" aria-haspopup="menu" aria-expanded="false" aria-controls="svMenu" aria-label="Guardar: elegir imagen resumen o documento completo"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4m0 0L8 8m4-4 4 4M5 12v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg><span>Guardar</span></button>
-        <div id="svMenu" role="menu" hidden><button type="button" role="menuitem" data-act="save-img">Descargar imagen resumen<small>Una imagen lista para compartir.</small></button><button type="button" role="menuitem" data-act="save-doc">Documento completo<small>Todo tu resultado, con todo el texto, en un PDF.</small></button></div></div></div>
+        <div id="svMenu" role="menu" hidden><button type="button" role="menuitem" data-act="save-img">Descargar imagen resumen<small>Una imagen lista para compartir.</small></button><button type="button" role="menuitem" data-act="save-doc">Documento completo<small>Un informe en PDF con todo tu resultado.</small></button></div></div></div>
     <p class="muted small" id="shareMsg" role="status" style="text-align:right"></p>
     <div class="vname">${T.es}</div>
     ${subElegido ? `<div class="vsub">${infoBtn('subtipo', subElegido)}</div><div class="solo-pdf muted small" style="margin-top:6px">${infoHtml('subtipo') || ''}</div>` : ''}
@@ -2489,18 +2490,20 @@ function cerrarSvMenu() { const m = $('#svMenu'), b = $('#btnShare'); if (m) m.h
 function toggleSvMenu() { const m = $('#svMenu'), b = $('#btnShare'); if (!m) return; const abrir = m.hidden; cerrarSvMenu(); if (abrir) { m.hidden = false; b.setAttribute('aria-expanded', 'true'); } }
 document.addEventListener('pointerdown', e => { const m = $('#svMenu'); if (m && !m.hidden && !e.target.closest('.svw')) cerrarSvMenu(); }, true);
 document.addEventListener('keydown', e => { if (e.key === 'Escape') cerrarSvMenu(); });
-/* Documento completo: abre todo el texto plegado, imprime (en «Guardar como PDF» queda el PDF) y deja la pantalla como estaba */
-function documentoCompleto() {
-  if (!lastR) return;
+/* Documento completo: PDF A4 que se descarga directo (sin ventana de impresión ni márgenes del navegador).
+   Lo arma voz-pdf.js: las páginas se cortan solo entre bloques, así que ningún texto queda a medias. */
+let pdfBusy = false;
+async function documentoCompleto() {
+  if (!lastR || pdfBusy) return; pdfBusy = true;
   const msg = t => { const m = $('#shareMsg'); if (m) m.textContent = t; };
   cerrarGlosa();
-  const cerrados = [...document.querySelectorAll('#res details')].filter(d => !d.open), titulo = document.title;
-  cerrados.forEach(d => { d.open = true; });
-  document.title = 'Rango vocal - Team Peaches';
-  const fin = () => { window.removeEventListener('afterprint', fin); cerrados.forEach(d => { d.open = false; }); document.title = titulo; msg('Listo. Si no se guardó, vuelve a tocar «Guardar» y elige «Guardar como PDF» en la ventana de impresión.'); };
-  window.addEventListener('afterprint', fin);
-  msg('Abriendo el documento… elige «Guardar como PDF» en la ventana de impresión.');
-  setTimeout(() => { try { window.print(); } catch (e) { fin(); msg('No se pudo abrir la impresión en este navegador.'); } }, 150);
+  try {
+    const blob = await VOZ_PDF.crear({ res: $('#res'), nombre: userName, onProgreso: msg });
+    const nom = 'rango-vocal_' + ((userName || 'resultado').replace(/[^\w\-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'resultado') + '.pdf';
+    await saveFile(blob, nom);
+    msg('Listo: PDF descargado.');
+  } catch (e) { console.error('pdf', e); msg(e && e.code === 'declined' ? 'Descarga cancelada.' : 'No se pudo crear el PDF. Revisa tu conexión e intenta de nuevo.'); }
+  pdfBusy = false;
 }
 
 /* ---- 11. Cuadro de referencia recreado: filas por tipo, subtipos arriba, registros abajo y teclado con frecuencias ---- */
@@ -2717,7 +2720,6 @@ function passMount(el, R) {
   box.innerHTML = `<p class="hint pg-lead">${pgLead()}</p>
     <p class="muted small"><b>Cómo hacerla</b><br>1. Respira hondo y empieza suave, en tu nota más grave.<br>2. Sube poco a poco, sin pausas ni cortes, hasta tu nota más aguda.<br>3. Si quieres, baja de vuelta. No hace falta cantar notas exactas: solo deslizar la voz.</p>
     <p class="muted small" style="margin-top:6px">Haz 3 sirenas: las dos primeras con la vocal «A» (como en «aaaa») y la tercera con la «U» (como en «uuuu»). Si tu voz da un saltito o se quiebra en algún punto, déjalo tal cual: ese cambio es justo lo que queremos oír. Si una sale con ruido o te equivocas, repítela sola.</p>
-    <p class="muted small" style="margin-top:6px">Este paso es obligatorio para ver tu resultado.</p>
     <div class="pg-list">${[0, 1, 2].map(i => `<div class="pg-att" id="pg-c${i}">
       <div class="pg-h"><h3>Sirena ${i + 1} · /${PG_VOWELS[i]}/</h3><span class="pg-st muted small"></span></div>
       <div class="acts"><button class="btn primary rec" type="button" data-pg="rec" data-i="${i}"><span class="dot"></span><span class="lbl">Grabar</span></button>
