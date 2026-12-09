@@ -78,7 +78,7 @@
         const r = k.getBoundingClientRect(); if (!r.height) continue;
         const corta = k.classList.contains('sec') && r.height <= 480;   // una sección corta se queda entera en una página
         const atom = ((k.matches(ATOM) || corta) && r.height <= CAP_N) || !k.children.length || r.height <= 60;
-        if (atom) out.push({ el: k, top: r.top - f0, bottom: r.bottom - f0, head: k.matches(HEAD), p: k.tagName === 'P' });
+        if (atom) out.push({ el: k, top: r.top - f0, bottom: r.bottom - f0, head: k.matches(HEAD), p: k.tagName === 'P', nueva: k.tagName === 'H3' && k.textContent.trim() === 'Fuentes' });
         else walk(k);
       }
     })(flow);
@@ -102,6 +102,7 @@
       if (bottom - cur.start <= cap()) cur.end = bottom; else { pages.push(cur); cur = { start: top, end: bottom }; }
     };
     for (const g of grupos(us)) {
+      if (g[0].nueva && cur) { pages.push(cur); cur = null; }   // «Fuentes» siempre empieza página nueva y queda junta
       const top = g[0].top, bottom = g[g.length - 1].bottom;
       if (bottom - top > CAP_N) g.forEach(u => push(u.top, u.bottom));   // grupo enorme: se deja partir entre bloques
       else push(top, bottom);
