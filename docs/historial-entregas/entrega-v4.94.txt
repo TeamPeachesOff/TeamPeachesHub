@@ -1,0 +1,28 @@
+ENTREGA v4.94 - Test vocal: validación estricta, calibración y «Guardar resultado actualizado» (staff)
+Descomprime en la raíz del repo (conserva las rutas). Archivos: sw.js (VERSION v4.94), herramientas/rango-vocal/{index.html, voz-datos.js, voz-motor.js, voz-sirena.js, voz-copia.js, voz-validar.js (NUEVO)}, tests/{validar.test.js (NUEVO), siren.test.js, copia.test.js}, docs/historial-entregas/entrega-v4.94.txt
+No cambia code.gs: «Guardar resultado actualizado» usa la misma acción pública registrarRangoVocal con un id nuevo (otra fila). Motor: m1.6-v4.94.
+
+QUÉ ESTABA FALLANDO (revisado con las 16 pruebas reales de la hoja)
+- Passaggio: con 3 sirenas que no coincidían ganaba la PRIMERA, aunque fuera la más débil (Ragna: se usó La5 en vez de Mi4; Kat: igual). Ahora se agrupan los quiebres que coinciden (±2.5 st), gana el grupo con más sirenas y, si empatan, el de mejor calidad.
+- Quiebres falsos: el arranque de la sirena (pegado a la voz hablada) se tomaba como passaggio (Myse, aeris, Cazador). Ahora un quiebre tiene que quedar ≥ 3.5 st sobre la voz hablada y no sobre la nota cómoda más aguda.
+- Contralto demasiado fácil: ahora lleva un prior de rareza y un exceso agudo (cómoda sobre su techo) pesa el doble. Krystel pasa de Contralto 69 % a Mezzosoprano 92 %. Las tablas de las fuentes NO se tocaron.
+- Subtipo: ya no se muestra un subtipo de otro tipo de voz.
+
+NUEVO: EL TEST NO TERMINA HASTA QUE TODO SEA VÁLIDO (voz-validar.js)
+Bloquean «Listo» y «Continuar»; cada aviso dice qué repetir:
+- Nota con claridad < 60 % o estabilidad < 55 % (absolutas: < 35 %).
+- Rango cómodo < 1 octava (agudo cortado) / absoluta dentro de la cómoda / habla fuera de la cómoda.
+- Voz hablada fuera de lo plausible para el género (p. ej. 115 Hz en femenino = octava abajo o fry) o con < 4 s de voz.
+- Nota cómoda más grave > 12.5 st bajo la voz hablada (fry/ruido).
+- Nota aguda extrema (sobre Mi6 hombre / Mi7 mujer) sin una toma que la confirme.
+- Sirenas: faltan / grabación inservible (repetir ESA) / quiebres que no coinciden (repetir las que no encajan) / nota cómoda aguda por debajo del quiebre.
+- «Sin passaggio» (≥ 2 sirenas sin quiebre creíble, mezcla pareja) es un resultado VÁLIDO: el passaggio simplemente no se usa.
+- Una prueba que no pasa la validación tampoco se registra en la hoja.
+
+NUEVO (solo staff): «Guardar resultado actualizado»
+- Solo aparece en el menú «Guardar» al ver «Resultado de otra persona». En una prueba propia no existe.
+- Recalcula con las reglas actuales a partir de lo guardado (notas + sirenas, sin audio) y crea OTRA fila; el original no se toca. La copia marca recalculado:true, tipoAnterior y motorAnterior.
+- Al abrir un resultado ajeno se avisa si el passaggio cambió, si el subtipo se recalculó y qué se habría pedido repetir con las reglas actuales.
+- Las copias nuevas ahora guardan también las sirenas con todos sus quiebres (campo «eventos»).
+
+PRUEBAS: node tests/validar.test.js (19) · siren (14) · copia (10) · classification (49) · fino (19) · timbre (20).

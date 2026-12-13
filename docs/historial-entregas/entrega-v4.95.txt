@@ -1,0 +1,9 @@
+Entrega v4.95 — Paso 4 (sirenas) en una sola tarjeta
+- Una tarjeta a la vez: "Di «Aaa» desde tu nota más baja hasta tu nota más alta, solo 1 vez". Orden: Aaa, Aaa, Uuu.
+- Cada sirena solo se acepta si se pudo interpretar (no "poca voz", "sin recorrido" ni error). Si no, no se guarda y se repite la misma.
+- Si al terminar las 3 los quiebres no coinciden (evaluar = inconsistente), se piden 2 sirenas más (Aaa, Uuu): 5 en total.
+- Al terminar se muestran seguidas, como antes, con su curva y quiebre; cada una se puede repetir.
+- El test no termina hasta que las sirenas den passaggio confiable o "sin passaggio" claro.
+- Registro: no cambian columnas. La copia "completo" puede traer hasta 5 sirenas.
+- sw.js -> v4.95.
+Archivos: sw.js, herramientas/rango-vocal/index.html (+ los de v4.94).

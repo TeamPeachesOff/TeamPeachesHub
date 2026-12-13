@@ -37,7 +37,7 @@
     const R = c && c.R;
     if (!R || !R.comf || !R.abs || !R.speech) return null;
     if (![R.comf.low, R.comf.high, R.abs.low, R.abs.high, R.speech.avg, R.speech.p10, R.speech.p90].every(num)) return null;
-    return { R, fino: c.fino || null, pg: c.pg || null, sexo: c.sexo || null, resultado: c.resultado || null, nombre: c.nombre || '', genero: c.genero || '', calentamiento: c.calentamiento || '', formato: c.formato || 1 };
+    return { R, fino: c.fino || null, pg: c.pg || null, sexo: c.sexo || null, resultado: c.resultado || null, nombre: c.nombre || '', genero: c.genero || '', calentamiento: c.calentamiento || '', formato: c.formato || 1, grabaciones: c.grabaciones || null, sirenas: c.sirenas || null };
   }
   return { FORMATO, MAX, construir, ajustar, cabe, leer };
 });

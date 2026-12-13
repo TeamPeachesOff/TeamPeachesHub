@@ -15,6 +15,8 @@
   const K = 7;                                         // nitidez del softmax (nivel C: se calibra con casos reales)
   const SIG = { centro: 4, piso: 3.5, techo: 4, habla: 4, delta: 2.5, pas: 2.5, ext: 5 };
   const W = { centro: 0.25, piso: 0.15, techo: 0.10, habla: 0.10, delta: 0.08, ext: 0.15, pas: 0.30 };
+  // v4.94 · prior de rareza: el contralto es muy poco frecuente (ver «tracto» en voz-datos), así que a evidencia parecida gana mezzo/soprano. Se mide en unidades de ll (× K en el softmax).
+  const PRIOR = { contralto: -0.12 };
   const EXT = { soprano: 88, mezzo: 83, contralto: 79 };           // techo absoluto típico femenino (Mi6, Si5, Sol5)
   const DELTA = { tenor: 3, baritono: 7, bajobar: 7, bajo: 7, soprano: 3, mezzo: 3, contralto: 3 };   // habla − piso cómodo (semitonos)
   const nn = v => v != null && isFinite(v);
@@ -84,7 +86,7 @@
       const add = (k, wt, z) => { parts[k] = { w: wt, z, ll: gl(z) }; s += wt * gl(z); w += wt; };
       if (low != null && effHigh != null) add('centro', W.centro, ((low + effHigh) / 2 - T.centro) / SIG.centro);
       if (low != null) { let z = (low - T.piso) / SIG.piso; if (T.rama === 'f' && z < 0) z *= 0.4; add('piso', W.piso, z); }   // exceso grave femenino: penalización suave
-      if (effHigh != null) add('techo', W.techo, (effHigh - T.techo) / SIG.techo);
+      if (effHigh != null) { let z = (effHigh - T.techo) / SIG.techo; if (T.id === 'contralto' && z > 0.5) z *= 2; add('techo', W.techo, z); }   // v4.94: una contralto no tiene cómoda sobre Fa5–Sol5 (el exceso agudo pesa el doble)
       if (spMed != null) add('habla', W.habla, (spMed - T.habla) / SIG.habla);
       if (delta != null) add('delta', W.delta, (delta - DELTA[T.id]) / SIG.delta);
       if (T.rama === 'f' && top != null && EXT[T.id] != null) {
@@ -98,6 +100,7 @@
       }
       let ll = w ? s / w : 0;
       if (incongruente && T.id === 'contralto') ll -= 1.2;
+      ll += PRIOR[T.id] || 0;
       const f = low != null && high != null ? rangeFit(T, Math.min(low, high), Math.max(low, high)) : null;
       const spf = spMed != null ? Math.exp(gl((spMed - T.habla) / SIG.habla)) : null;
       return { T, id: T.id, ll, parts, cont: f ? f.cont : null, sp: spf, total: 0 };

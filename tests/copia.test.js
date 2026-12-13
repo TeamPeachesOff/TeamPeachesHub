@@ -50,4 +50,9 @@ t('copias dañadas o incompletas se rechazan (no se muestra algo a medias)', () 
   const e = base(); e.R.abs.low = null; assert.strictEqual(C.leer(JSON.stringify(C.construir(e))), null);
 });
 t('el id que agrega el servidor no estorba', () => { const o = Object.assign({}, C.construir(base()), { id: 'k3j2' }); assert(C.leer(JSON.stringify(o))); });
+t('leer conserva las notas y sirenas guardadas (sirven para recalcular un resultado ajeno)', () => {
+  const R = { abs: { low: 40, high: 80 }, comf: { low: 45, high: 70 }, speech: { avg: 50, p10: 48, p90: 53 }, passaggio: null };
+  const txt = JSON.stringify(C.construir({ R, nombre: 'x', sexo: 'masculino', grabaciones: { comfLow: { midi: 45, claridad: 0.9, estabilidad: 0.8 } }, sirenas: [{ ok: true, midi: 61, confianza: 'alta', marcadores: { salto: true }, eventos: [{ midi: 61, hits: 3, conf: 'alta' }] }, null, null] }));
+  const l = C.leer(txt); assert.ok(l && l.grabaciones.comfLow.midi === 45 && l.sirenas[0].eventos[0].midi === 61 && l.sirenas[1] === null, 'no conservó grabaciones/sirenas');
+});
 console.log(`\n${ok}/${total} pruebas pasan`);

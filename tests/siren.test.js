@@ -36,6 +36,14 @@ prueba('sirena lisa (mezcla suave): sin quiebre', () => { const r = run({}); ok(
 prueba('sirena que casi no sube: sin recorrido', () => { const r = run({ m0: 60, m1: 62 }); ok(!r.ok && r.reason === 'sin-recorrido', r.reason); });
 prueba('debug: devuelve series y eventos', () => { const r = run({ jump: 2.5, dropDb: 5, espectro: true }); ok(r.debug && r.debug.events.length && r.debug.s1.length === r.debug.frames, 'faltan datos de depuración'); });
 
+prueba('v4.94: quiebre pegado a la voz hablada (arranque de la sirena) → fuera de zona, no se usa', () => {
+  const s = sirena({ breakAt: 0.04, jump: 2.5, dropDb: 5, espectro: true, gap: 0.03 }), r = detectar(s.x, sr, s.frames, { ctx: { speech: 52 } });
+  ok(!r.ok && r.reason === 'quiebre-fuera-de-zona', 'esperaba quiebre-fuera-de-zona: ' + JSON.stringify([r.ok, r.reason]));
+});
+prueba('v4.94: con voz hablada más grave, el mismo quiebre sí cuenta y se reportan todos los quiebres creíbles', () => {
+  const s = sirena({ jump: 2.5, dropDb: 5, espectro: true, gap: 0.03 }), r = detectar(s.x, sr, s.frames, { ctx: { speech: 50 } });
+  ok(r.ok && Array.isArray(r.eventos) && r.eventos.length >= 1, 'debía detectar y listar eventos');
+});
 const A = (m, v) => ({ ok: true, midi: m });
 prueba('resumen: 2 sirenas coinciden (±2.5 st) → peso completo', () => { const s = resumir([A(65), A(66), null], ['a', 'a', 'u']); ok(s.peso === 1 && s.used === 2, JSON.stringify(s)); });
 prueba('resumen: /a/, /a/ y /u/ coinciden → confirmado por /u/', () => { const s = resumir([A(65), A(65.5), A(66)], ['a', 'a', 'u']); ok(s.confirmaU && s.peso === 1 && s.conf === 'alta', JSON.stringify(s)); });

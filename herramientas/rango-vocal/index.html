@@ -302,7 +302,7 @@ h2,h3{break-after:avoid}
 .pg-att{display:flex;flex-direction:column;gap:12px;padding:22px 0;border-top:1px solid var(--line)}.pg-att:first-child{border-top:0;padding-top:12px}
 .pg-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
 .pg-cv{width:100%;height:150px;display:block;background:transparent;border-bottom:1px solid var(--line)}
-.pg-res{padding:22px 0 0;border-top:1px solid var(--line)}.pg-line{font-size:14px}
+.pg-say{font-size:17px;margin:0;max-width:40ch}.pg-ok{margin:0;color:var(--teal);font-size:14px}.pg-res{padding:22px 0 0;border-top:1px solid var(--line)}.pg-line{font-size:14px}
 .grp.locked .ghead{cursor:not-allowed;opacity:.45}.grp.locked .ghead:hover .gt,.grp.locked .ghead:hover .car{color:inherit}
 .grp.locked .car{display:none}
 .glock{display:inline-flex;margin-left:auto;color:var(--muted)}.glock svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -356,7 +356,7 @@ h2,h3{break-after:avoid}
     <div id="micNotice" class="notice" hidden></div>
     <p class="fine" id="recTip">Para grabar mejor: ambiente silencioso, micrófono cerca y auriculares si hay tonos guía. Los micrófonos de celular atenúan los graves extremos.</p>
     <div id="groups"></div>
-    <p class="hint" id="contHint" hidden style="text-align:center;margin:18px 0 0">Para ver tu resultado falta el Paso 4: haz las 3 sirenas (deslizar la voz de tu nota más grave a la más aguda).</p>
+    <div class="hint" id="contHint" hidden style="text-align:center;margin:18px 0 0">Para ver tu resultado falta el Paso 4: haz las 3 sirenas (deslizar la voz de tu nota más grave a la más aguda).</div>
     <div class="cont" id="contRow" hidden><button class="btn primary big" id="btnCont" type="button">Continuar</button></div>
     </div>
   </section>
@@ -443,12 +443,13 @@ h2,h3{break-after:avoid}
 })();
 </script>
 <script src="../mic-ayuda.js?v=1"></script>
-<script src="voz-datos.js?v=9"></script>
-<script src="voz-motor.js?v=7"></script>
-<script src="voz-sirena.js?v=2"></script>
+<script src="voz-datos.js?v=10"></script>
+<script src="voz-motor.js?v=8"></script>
+<script src="voz-sirena.js?v=3"></script>
+<script src="voz-validar.js?v=1"></script>
 <script src="voz-timbre.js?v=1"></script>
 <script src="voz-fino.js?v=1"></script>
-<script src="voz-copia.js?v=1"></script>
+<script src="voz-copia.js?v=2"></script>
 <script src="voz-pdf.js?v=1"></script>
 <script>
 /*CORE-START*/
@@ -1018,8 +1019,14 @@ function detectPassaggio(frames, x, sr) {
 }
 
 /* Resume las 3 sirenas (/a/, /a/, /u/): ver VozSirena.resumir. Peso completo si ≥ 2 coinciden (±2.5 st); 0.35 si solo una; null si ninguna. */
-const PG_VOWELS = ['a', 'a', 'u'];
-function passaggioSummary(attempts) { return VozSirena.resumir(attempts, PG_VOWELS); }
+const PG_VOWELS = ['a', 'a', 'u', 'a', 'u'];   // las 3 primeras son obligatorias; la 4 y la 5 solo se piden si las 3 no coinciden
+const PG_BASE = 3;
+/* v4.94: el passaggio solo vale si ≥ 2 sirenas coinciden en un quiebre creíble (sobre la voz hablada y bajo la nota cómoda más aguda). Si no, no se usa: nunca se promedia ni se elige «la primera». */
+function pgCtx() {
+  const sp = typeof resOf === 'function' ? resOf('speech') : null, ch = typeof resOf === 'function' ? resOf('comfHigh') : null;
+  return { speech: sp ? (sp.med != null ? sp.med : sp.avg) : null, comfHigh: ch ? ch.midi : null };
+}
+function passaggioSummary(attempts) { const ev = VozSirena.evaluar(attempts, PG_VOWELS, pgCtx()); return ev.estado === 'ok' ? ev.resumen : null; }
 
 /* Zona esperada del quiebre pecho→cabeza/falsete en una sirena (aprox., ajustable): [centro, mín, máx] en midi. */
 const PASS_EXPECT = VozMotor.PASS_EXPECT;   // se arma con los passaggi de voz-datos.js
@@ -1180,7 +1187,10 @@ let micBlocked = false, rec = null, recStarting = false, paraIdx = -1;
 const ALL = new Set();
 const stopAll = () => ALL.forEach(a => a.pause());
 
-const PG = { R: null, el: null, takes: [null, null, null], busy: [false, false, false], key: null };
+const PG = { R: null, el: null, takes: [null, null, null, null, null], busy: [false, false, false, false, false], key: null, n: 3, cur: 0, redo: null, msg: '' };
+const pgRes = () => PG.takes.slice(0, PG.n).map(t => (t && t.res) || null);   // solo las sirenas que cuentan (3, o 5 si se pidieron 2 más)
+const PG_BAD = ['poca-voz', 'sin-recorrido', 'error'];
+const pgValida = r => !!r && (r.ok || PG_BAD.indexOf(r.reason) < 0);   // una sirena se acepta solo si se pudo interpretar
 const GU = {};   // grupo -> true cuando se pulsó «Listo» en el anterior (el 1 siempre está disponible)   // estado del Paso 4 (passaggio)
 GROUPS.forEach(g => {
   const sec = document.createElement('div');
@@ -1591,24 +1601,51 @@ function collect() {
   const R = { abs: { low: g('absLow'), high: g('absHigh'), m0: (resOf('absLow') || {}).m0 || null }, comf: { low: g('comfLow'), high: g('comfHigh') }, speech: resOf('speech') };
   R.count = [R.abs.low, R.abs.high, R.comf.low, R.comf.high, R.speech].filter(v => v != null).length;
   R.timbre = timbreOf();   // informativo: el clasificador no lo usa todavía (w_timbre = 0)
-  const ps = PG.takes.some(t => t && t.res) ? passaggioSummary(PG.takes.map(t => t && t.res)) : null;   // sirenas del Paso 4: entran al clasificador con su peso
+  const ps = pgRes().some(Boolean) ? passaggioSummary(pgRes()) : null;   // sirenas del Paso 4: entran al clasificador con su peso
   if (ps) R.passaggio = { midi: ps.exact, conf: ps.peso };
   return R;
 }
 function finoDe(R, C) {   // capa extra (voz-fino.js): tesitura real, passaggi 1.º/2.º y subtipo. No cambia el tipo de voz.
   if (replay) return replay.R.fino || null;
   try {
-    return VozFino.analizar({ T: C.best, comf: R.comf, sirenas: PG.takes.map(t => (t && t.fino) || null), resultados: PG.takes.map(t => (t && t.res) || null), vocales: PG_VOWELS, timbre: R.timbre, regOf });
+    return VozFino.analizar({ T: C.best, comf: R.comf, sirenas: PG.takes.slice(0, PG.n).map(t => (t && t.fino) || null), resultados: pgRes(), vocales: PG_VOWELS.slice(0, PG.n), timbre: R.timbre, regOf });
   } catch (e) { console.error('análisis fino', e); return null; }
 }
 const todasListas = () => SLOTS.every(sl => resOf(sl.id));   // las 5: cómoda alta/baja, absoluta alta/baja y voz hablada
 const groupUnlocked = g => g.n === 1 || (!!GU[g.id] && GROUPS.filter(x => x.n < g.n && !x.special).every(x => x.ids.every(id => resOf(id))));   // cada paso se abre al pulsar «Listo» en el anterior
 const pgUnlocked = () => groupUnlocked(GROUPS[3]);
-const sirenasListas = () => PG.takes.every(t => t && t.res);   // Paso 4 obligatorio: las 3 sirenas ya analizadas (si una sale «sin quiebre» cuenta: se puede repetir, pero no bloquea)
-const puedeVerResultado = () => pgUnlocked() && (sirenasListas() || !!(DEMO && !DEMO.sir));   // la voz de ejemplo «sin sirenas» es la única excepción
-function updateCont() {   // «Continuar»: aparece cuando el Paso 4 está desbloqueado Y hecho; mientras tanto, un aviso de qué falta
-  const libre = pgUnlocked(), ok = puedeVerResultado();
-  $('#contRow').hidden = !ok; $('#contHint').hidden = !(libre && !ok);
+const sirenasListas = () => PG.takes.slice(0, PG.n).every(t => t && t.res && pgValida(t.res)) && (!!DEMO || ['ok', 'sin-passaggio'].includes(VozSirena.evaluar(pgRes(), PG_VOWELS, pgCtx()).estado));   // Paso 4 obligatorio: las 3 sirenas ya analizadas (si una sale «sin quiebre» cuenta: se puede repetir, pero no bloquea)
+/* v4.94 · Validación: el resultado NO se abre mientras haya una medición dudosa (voz-validar.js). Cada problema dice qué repetir.
+   Los resultados ajenos (modo staff) y las voces de ejemplo no se bloquean: son datos ya guardados. */
+function escV(t) { return String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }   // hoisted: updateCont puede correr antes de que exista «esc»
+function notasParaValidar() {
+  const o = {};
+  ['comfLow', 'comfHigh', 'absLow', 'absHigh'].forEach(id => {
+    const t = curT(id), r = t && t.res; if (!r) return;
+    o[id] = { midi: r.midi, claridad: r.conf, estabilidad: r.stability, tomas: S[id].takes.filter(x => x !== t && x.res).map(x => ({ midi: x.res.midi, claridad: x.res.conf, estabilidad: x.res.stability })) };
+  });
+  return o;
+}
+function validar() {
+  if (replay || DEMO) return { ok: true, problemas: [], porGrupo: { comf: [], abs: [], speech: [], pg: [] }, completo: true };
+  const R = collect(), d = { R, sexo: sex ? sex.id : null, notas: notasParaValidar(), verificable: true };
+  if (PG.takes.some(t => t && t.res)) { d.sirenas = pgRes(); d.vocales = PG_VOWELS.slice(0, PG.n); }
+  const v = VozValidar.todo(d);
+  v.completo = todasListas() && sirenasListas() && !(v.sirenas && ['faltan', 'repetir', 'inconsistente'].includes(v.sirenas.estado));
+  v.ok = v.ok && v.completo;
+  return v;
+}
+const puedeVerResultado = () => {
+  if (!pgUnlocked()) return false;
+  if (DEMO) return !DEMO.sir || sirenasListas();   // la voz de ejemplo «sin sirenas» es la única excepción
+  return validar().ok;
+};
+function updateCont() {   // «Continuar»: aparece cuando el Paso 4 está desbloqueado Y todo es válido; mientras tanto, un aviso de qué falta o qué repetir
+  const libre = pgUnlocked(), V = libre ? validar() : null, ok = libre && (DEMO ? puedeVerResultado() : V.ok), hint = $('#contHint');
+  $('#contRow').hidden = !ok;
+  if (libre && !ok && V && V.problemas.length) hint.innerHTML = '<b>Antes de ver tu resultado hay que repetir:</b><ul style="text-align:left;margin:8px auto 0;max-width:560px;padding-left:20px">' + V.problemas.map(p => `<li>${escV(p.texto)}</li>`).join('') + '</ul>';
+  else hint.textContent = 'Para ver tu resultado falta el Paso 4: haz las 3 sirenas (deslizar la voz de tu nota más grave a la más aguda).';
+  hint.hidden = !(libre && !ok);
 }
 function setOpen(gid, open) {
   const el = $('#grp-' + gid); if (open) el.setAttribute('data-open', ''); else el.removeAttribute('data-open');
@@ -1627,12 +1664,14 @@ function rangeWarns(R) {
   return w;
 }
 function updateGroups() {
-  const R = collect(), W = rangeWarns(R);
-  GROUPS.forEach(g => { $('#grp-' + g.id + ' .gwarn').innerHTML = (W[g.id] || []).map(t => `<p class="warn">${t}</p>`).join(''); });
+  const R = collect(), V = validar(), W = (replay || DEMO) ? rangeWarns(R) : null;
+  const avisos = g => W ? (W[g.id] || []) : (V.porGrupo[g.id] || []).map(p => p.texto);
+  GROUPS.forEach(g => { $('#grp-' + g.id + ' .gwarn').innerHTML = avisos(g).map(t => `<p class="warn">${escV(t)}</p>`).join(''); });
   GROUPS.forEach(g => {
     if (g.special) return;
     const el = $('#grp-' + g.id), done = g.ids.every(id => resOf(id)), row = el.querySelector('.gsum');
     row.hidden = !done; let html = '', plain = '';
+    const bd = row.querySelector('[data-act="done"]'); if (bd) { const hay = avisos(g).length > 0; bd.disabled = hay; bd.title = hay ? 'Corrige o repite lo marcado en rojo para continuar' : ''; }
     if (done) {
       if (g.id === 'speech') { const r = R.speech; html = ''; plain = `${lb(r.p10)} – ${lb(r.p90)}`; }
       else { const o = g.id === 'comf' ? R.comf : R.abs; html = `<b>${g.label}</b>${nt(o.low)} – ${nt(o.high)} <small>· ${octs(o.low, o.high)}</small>`; plain = rngPlain(o.low, o.high); }
@@ -1704,11 +1743,12 @@ document.addEventListener('click', e => {
   else if (act === 'hist') { S[id].open = !S[id].open; renderHist(id); }
   else if (act === 'take') { S[id].cur = +b.dataset.i; renderSlot(id); updateGroups(); }
   else if (act === 'gtoggle') { const g = $('#grp-' + b.dataset.g); if (g.classList.contains('locked')) return; setOpen(b.dataset.g, !g.hasAttribute('data-open')); }
-  else if (act === 'done') finishGroup(b.dataset.g);
+  else if (act === 'done') { const gg = GROUPS.find(x => x.id === b.dataset.g); if (gg && !replay && !DEMO && (validar().porGrupo[gg.id] || []).length) return; finishGroup(b.dataset.g); }
   else if (act === 'mapsel') { mapSel = mapSel === b.dataset.k ? null : b.dataset.k; renderMap(); }
   else if (act === 'share') toggleSvMenu();
   else if (act === 'save-img') { cerrarSvMenu(); shareImages(); }
   else if (act === 'save-doc') { cerrarSvMenu(); documentoCompleto(); }
+  else if (act === 'save-actual') { cerrarSvMenu(); guardarActualizado(); }
   else if (act === 'maptog') toggleMapAll();
 });
 document.addEventListener('keydown', e => {
@@ -1790,7 +1830,7 @@ async function pgDemo() {   // sirenas sintéticas del ejemplo activo, dentro de
   const d = DEMO, lo = pgLo(), hi = pgHi(), sr = 44100; if (!d || !d.sir || lo == null || hi == null || hi - lo < 8) return;
   const b = Math.max(lo + 3, Math.min(hi - 3, d.pas)), mk = m => synthSiren(lo, hi, 5, sr, m == null ? null : (m - lo) / (hi - lo));
   const br = { ok: [b, b - 0.4, b + 0.3], una: [b, null, null], lisa: [null, null, null], discrepante: [b, b - 0.3, Math.min(hi - 1.5, b + 5)] }[d.sir];
-  for (let i = 0; i < 3; i++) await pgAnalyze(i, encodeWav(mk(br[i]), sr));
+  for (let i = 0; i < 3; i++) { PG.redo = null; await pgAnalyze(i, encodeWav(mk(br[i]), sr)); }
 }
 function demoRender() {
   const sx = sex && sex.id, list = DEMOS.filter(d => sx === 'masculino' ? d.sex === 'm' : sx === 'femenino' ? d.sex === 'f' : true);
@@ -1858,7 +1898,7 @@ function filaAResultado(row) {
 }
 function leerCompleto(txt) {   // copia exacta guardada en «Datos completos» (ver voz-copia.js)
   const c = VozCopia.leer(txt); if (!c) return null;
-  return Object.assign({}, c.R, { fino: c.fino, pg: c.pg, timbre: c.R.timbre || null, count: 5, guardado: c.resultado, sexoId: c.sexo, calentamiento: c.calentamiento });
+  return Object.assign({}, c.R, { fino: c.fino, pg: c.pg, timbre: c.R.timbre || null, count: 5, guardado: c.resultado, sexoId: c.sexo, calentamiento: c.calentamiento, grabaciones: c.grabaciones, sirenasCopia: c.sirenas });
 }
 function timbreDeFila(pick, nota) {   // filas sin copia completa: el timbre se arma con sus columnas
   const valido = String(pick([/^timbrevalido/]) || '').toLowerCase(); if (!valido) return null;
@@ -1890,15 +1930,86 @@ $('#btnReplay').addEventListener('click', () => {
   const box = $('#replayBox'); box.hidden = !box.hidden;
   if (!box.hidden && !replayFilas) cargarReplay();
 });
+/* Resultado ajeno (staff): se recalcula con las reglas ACTUALES a partir de lo guardado (notas y sirenas), sin audio.
+   - el passaggio se vuelve a elegir (≥ 2 sirenas que coincidan, dentro de la zona creíble);
+   - se corre la misma validación que bloquea el test, solo para avisar qué se habría pedido repetir. */
+function reevaluarReplay(R0, sexo) {
+  const R = Object.assign({}, R0), avisos = [], notas = {}, sp = R.speech, gr = R0.grabaciones;
+  if (gr) ['comfLow', 'comfHigh', 'absLow', 'absHigh'].forEach(k => { const g = gr[k]; if (g && typeof g.midi === 'number') notas[k] = { midi: g.midi, claridad: g.claridad, estabilidad: g.estabilidad }; });
+  const copia = R0.sirenasCopia;
+  if (Array.isArray(copia) && copia.some(Boolean)) {
+    const ctx = { speech: sp ? (sp.med != null ? sp.med : sp.avg) : null, comfHigh: R.comf ? R.comf.high : null };
+    const ev = VozSirena.evaluar(copia, PG_VOWELS, ctx), antes = R0.passaggio && typeof R0.passaggio.midi === 'number' ? R0.passaggio.midi : null;
+    if (ev.estado === 'ok') {
+      R.passaggio = { midi: ev.resumen.exact, conf: ev.resumen.peso };
+      R.pg = Object.assign({}, R0.pg || {}, ev.resumen);
+      if (antes != null && Math.abs(antes - ev.resumen.exact) > 1.5) avisos.push(`El passaggio cambió de ${lb(antes)} a ${lb(ev.resumen.exact)}: el motor actual solo usa el quiebre en el que coinciden al menos 2 sirenas.`);
+    } else {
+      R.passaggio = null; R.pg = null;
+      if (antes != null) avisos.push(`El passaggio guardado (${lb(antes)}) ya no se usa: ${ev.estado === 'sin-passaggio' ? 'ninguna sirena tiene un quiebre creíble' : 'las sirenas no coinciden entre sí'}.`);
+    }
+  }
+  // El subtipo depende del tipo de voz: si el tipo cambió, el guardado quedó desfasado. VozFino.subtipo es puro y la copia trae lo que necesita (sin audio).
+  try {
+    const C = classify(R, sexo.types || null), F = R.fino;
+    if (F && F.tes && C && C.best) {
+      const semis = (F.semis || []).filter(q => q && q[1] != null), mitad = (R.comf.low + R.comf.high) / 2, med = l => l.length ? l.reduce((a, q) => a + q[1], 0) / l.length : null;
+      const sub = VozFino.subtipo({ T: C.best, tes: F.tes, p1: F.p1, p2: F.p2, alpha: F.alphaCal, timbre: R.timbre || null, effGrave: med(semis.filter(q => q[0] < mitad)), effAgudo: med(semis.filter(q => q[0] > mitad)) });
+      if ((F.sub && F.sub.nombre) !== (sub && sub.nombre)) avisos.push(`El subtipo se recalculó para ${C.best.es} con los datos guardados (${sub ? sub.nombre : 'sin subtipo'}). Los passaggi 1.º y 2.º quedan como se midieron.`);
+      R.fino = Object.assign({}, F, { sub });
+    }
+  } catch (e) { console.error('subtipo actualizado', e); }
+  const val = VozValidar.todo({ R, sexo: sexo.id, notas, sirenas: Array.isArray(copia) ? copia : null, vocales: PG_VOWELS, verificable: false });
+  return { R, val, avisos };
+}
 $('#replayGo').addEventListener('click', () => {
   const f = replayFilas && replayFilas[+$('#replaySel').value]; if (!f) return;
   if (rec) cancelRec();
   const prevSex = replay ? replay.prevSex : sex, prevName = replay ? replay.prevName : userName;
-  replay = { R: f.R, prevSex, prevName };
-  sex = SEXES.find(x => x.id === f.R.sexoId) || SEXES.find(x => x.label === f.genero) || { id: 'replay', label: f.genero };   // sin tipos propios = los 6 tipos, como en la prueba
+  const sexo = SEXES.find(x => x.id === f.R.sexoId) || SEXES.find(x => x.label === f.genero) || { id: 'replay', label: f.genero };   // sin tipos propios = los 6 tipos, como en la prueba
+  const rv = reevaluarReplay(f.R, sexo);
+  replay = { R: rv.R, val: rv.val, avisos: rv.avisos, prevSex, prevName, genero: f.genero, guardado: false, guardando: false };
+  sex = sexo;
   userName = f.nombre;
   go('result');
 });
+/* «Guardar resultado actualizado» (solo al ver un resultado ajeno): crea OTRO registro en la hoja con el resultado recalculado; el original no se toca. */
+async function guardarActualizado() {
+  if (!replay || replay.guardado || replay.guardando) return;
+  const msg = t => { const m = $('#shareMsg'); if (m) m.textContent = t; };
+  const R = replay.R, sp = R.speech, n = v => Math.round(v * 100) / 100, mal = v => v == null || !isFinite(v);
+  if ([R.comf.low, R.comf.high, R.abs.low, R.abs.high, sp && sp.avg, sp && sp.p10, sp && sp.p90].some(mal)) { msg('Esta prueba no tiene todas las notas: no se puede guardar.'); return; }
+  replay.guardando = true; msg('Guardando…');
+  try {
+    const C0 = classify(R, sexTypes()), F = R.fino || null, gr = R.grabaciones || null, sir = Array.isArray(R.sirenasCopia) ? R.sirenasCopia : null, pg = R.pg || null;
+    const grs = gr ? Object.values(gr).filter(g => g && g.midi != null) : [], prom = k => { const v = grs.map(g => g[k]).filter(x => x != null); return v.length ? Math.round(100 * v.reduce((a, b) => a + b, 0) / v.length) : null; };
+    const mic = grs.filter(g => g.microfono).length;
+    const datos = {
+      nombre: userName, genero: sex ? sex.label : '', tesitura: C0.best.es,
+      passaggio: pg ? pg.midi : null, confPassaggio: pg ? pg.conf : '', calentamiento: R.calentamiento || '',
+      bajaComoda: n(R.comf.low), altaComoda: n(R.comf.high), bajaAbsoluta: n(R.abs.low), altaAbsoluta: n(R.abs.high),
+      bajoHablado: n(sp.p10), promedioHablado: n(sp.avg), altoHablado: n(sp.p90),
+      versionMotor: VOZ_DATOS.VERSION_MOTOR, afinidad: Math.round(C0.afinidad * 100), secundaria: C0.secundaria ? C0.secundaria.T.es : '',
+      frontera: C0.frontera ? C0.frontera.etiqueta : '', extM2: C0.extM2 != null ? n(C0.extM2) : null, zonaM0: R.abs.m0 ? n(R.abs.m0.midi) : null, medianaHablada: n(sp.med != null ? sp.med : sp.avg), ...timbreCampos(R.timbre || null),
+      claridadMedia: prom('claridad'), estabilidadMedia: prom('estabilidad'), tomas: grs.reduce((a, g) => a + (g.tomas || 0), 0) || null, origenAudio: !grs.length ? '' : mic === grs.length ? 'micrófono' : mic ? 'mixto' : 'archivo',
+      ...finoCampos(F),
+      completo: VozCopia.construir({
+        R: { abs: R.abs, comf: R.comf, speech: R.speech, passaggio: R.passaggio || null, timbre: R.timbre || null }, fino: F, pg, calentamiento: R.calentamiento || '',
+        nombre: userName, genero: sex ? sex.label : '', sexo: sex ? sex.id : null,
+        resultado: { tipo: C0.best.es, afinidad: Math.round(C0.afinidad * 100), secundaria: C0.secundaria ? C0.secundaria.T.es : null, frontera: C0.frontera ? C0.frontera.etiqueta : null,
+          subtipo: F && F.sub ? F.sub.nombre : (C0.sub ? C0.sub[0] : null), versionMotor: VOZ_DATOS.VERSION_MOTOR, recalculado: true, tipoAnterior: R.guardado ? R.guardado.tipo || null : null, motorAnterior: R.guardado ? R.guardado.versionMotor || null : null },
+        grabaciones: gr, sirenas: sir
+      }),
+      pasSirena1: sir && sir[0] && sir[0].ok ? n(sir[0].midi) : null, pasSirena2: sir && sir[1] && sir[1].ok ? n(sir[1].midi) : null, pasSirena3: sir && sir[2] && sir[2].ok ? n(sir[2].midi) : null
+    };
+    const registro = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), ...datos };
+    const enviado = await enviarResultado(registro);
+    replay.guardado = true;
+    msg(enviado ? `Listo: se guardó un registro nuevo con el resultado actualizado (${C0.best.es}).` : 'Sin conexión: el registro actualizado quedó pendiente y se enviará solo cuando haya internet.');
+  } catch (e) { console.error('guardar actualizado', e); msg('No se pudo guardar. Intenta de nuevo.'); }
+  replay.guardando = false;
+  const it = $('#svMenu [data-act="save-actual"]'); if (it && replay.guardado) { it.disabled = true; it.firstChild.textContent = 'Resultado actualizado guardado'; }
+}
 
 
 /* ---- Términos: globito pequeño junto a la palabra. Con el mouse encima se abre y al quitarlo se cierra; al tocar o hacer clic queda abierto hasta tocar otro lado. ---- */
@@ -2081,7 +2192,7 @@ function renderResults0() {
   box.innerHTML = `
     <div class="rtop"><div class="kicker">Tu tipo de voz más probable</div>
       <div class="svw"><button class="btn" type="button" data-act="share" id="btnShare" aria-haspopup="menu" aria-expanded="false" aria-controls="svMenu" aria-label="Guardar: elegir imagen resumen o documento completo"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4m0 0L8 8m4-4 4 4M5 12v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg><span>Guardar</span></button>
-        <div id="svMenu" role="menu" hidden><button type="button" role="menuitem" data-act="save-img">Descargar imagen resumen<small>Una imagen lista para compartir.</small></button><button type="button" role="menuitem" data-act="save-doc">Documento completo<small>Un informe en PDF con todo tu resultado.</small></button></div></div></div>
+        <div id="svMenu" role="menu" hidden><button type="button" role="menuitem" data-act="save-img">Descargar imagen resumen<small>Una imagen lista para compartir.</small></button><button type="button" role="menuitem" data-act="save-doc">Documento completo<small>Un informe en PDF con todo tu resultado.</small></button>${replay ? `<button type="button" role="menuitem" data-act="save-actual"${replay.guardado ? ' disabled' : ''}>${replay.guardado ? 'Resultado actualizado guardado' : 'Guardar resultado actualizado'}<small>Crea un registro nuevo en la hoja con el motor actual. El original no se toca.</small></button>` : ''}</div></div></div>
     <p class="muted small" id="shareMsg" role="status" style="text-align:right"></p>
     <div class="vname">${T.es}</div>
     ${subElegido ? `<div class="vsub">${infoBtn('subtipo', subElegido)}</div><div class="solo-pdf muted small" style="margin-top:6px">${infoHtml('subtipo') || ''}</div>` : ''}
@@ -2092,6 +2203,8 @@ function renderResults0() {
     ${(C.sugerencias || []).map(t => `<p class="warn">${t}</p>`).join('')}
     ${(C.frontera || C.incongruente) && WARM.result !== 'completo' && !replay ? '<p class="warn">Hiciste la prueba sin el calentamiento completo: es la causa más probable de un resultado dudoso. Haz el calentamiento de 1 minuto (Paso 0) y repite.</p>' : ''}
     ${warns.map(w => `<p class="warn">${w}</p>`).join('')}
+    ${replay && replay.avisos ? replay.avisos.map(a => `<p class="warn">${esc(a)}</p>`).join('') : ''}
+    ${replay && replay.val && !replay.val.ok ? `<div class="warn"><b>Con las reglas de validación actuales esta prueba se habría pedido repetir:</b><ul style="margin:6px 0 0;padding-left:20px">${replay.val.problemas.map(p => `<li>${esc(p.texto)}</li>`).join('')}</ul></div>` : ''}
     ${replay && R.guardado && R.guardado.tipo && R.guardado.tipo !== T.es ? `<p class="warn">Esta prueba se guardó como <b>${esc(R.guardado.tipo)}</b> (motor ${esc(R.guardado.versionMotor || 'anterior')}). Con el motor actual sale ${esc(T.es)}.</p>` : ''}
     <div class="sumt">
       ${sumCol('Rango cómodo', cb, cs)}${sumCol('Rango absoluto', ab, as)}${sumCol('Voz hablada', R.speech ? nt(R.speech.avg) : '—', R.speech ? 'En promedio' : 'Falta grabar')}${sumCol(infoBtn('passaggio', 'Passaggio'), P6.sum ? nt(P6.sum.midi) : '—', P6.sum ? (P6.sum.posibleCruce ? 'Con cautela' : 'Tu cambio de voz') : P6.falta)}
@@ -2300,7 +2413,9 @@ async function intentarEnvio(registro) {
 async function enviarPendientes() { for (const reg of pendLeer()) await intentarEnvio(reg); }
 async function enviarResultado(registro) {
   pendGuardar(pendLeer().concat([registro]));
-  if (await intentarEnvio(registro)) enviarPendientes();
+  const ok = await intentarEnvio(registro);
+  if (ok) enviarPendientes();
+  return ok;   // true = el servidor lo confirmó; false = quedó pendiente en el teléfono
 }
 window.addEventListener('online', enviarPendientes);
 function timbreCampos(T) {   // columnas de timbre: vacías si no se midió o no es fiable
@@ -2318,14 +2433,14 @@ function calidadCampos() {   // datos para filtrar y calibrar sin guardar audio:
     origenAudio: !all.length ? '' : mic === all.length ? 'micrófono' : mic ? 'mixto' : 'archivo' };
 }
 function copiaCompleta(R, pas, fino, C0) {   // TODO lo que usa la pantalla de resultados (sin audio), para volver a mostrarlo igual
-  const sum = passaggioSummary(PG.takes.map(t => t && t.res));
+  const sum = passaggioSummary(pgRes());
   return VozCopia.construir({
     R, fino: fino || null, pg: sum ? Object.assign({}, sum, { detalle: pas }) : null, calentamiento: WARM.result || '',
     nombre: userName, genero: sex ? sex.label : '', sexo: sex ? sex.id : null,
     resultado: { tipo: C0.best.es, afinidad: Math.round(C0.afinidad * 100), secundaria: C0.secundaria ? C0.secundaria.T.es : null, frontera: C0.frontera ? C0.frontera.etiqueta : null,
       subtipo: fino && fino.sub ? fino.sub.nombre : (C0.sub ? C0.sub[0] : null), versionMotor: VOZ_DATOS.VERSION_MOTOR },
     grabaciones: Object.fromEntries(SLOTS.map(sl => { const t = curT(sl.id), r = t && t.res; return [sl.id, r ? { midi: r.midi != null ? r.midi : r.avg, claridad: r.conf != null ? r.conf : null, estabilidad: r.stability != null ? r.stability : null, octavaCorregida: r.octaveFixed || 0, segundos: t.dur || null, microfono: !!t.fromMic, tomas: S[sl.id].takes.length } : null]; })),
-    sirenas: PG.takes.map(t => t && t.res ? { ok: !!t.res.ok, midi: t.res.ok ? t.res.midi : null, motivo: t.res.reason || null, confianza: t.res.conf || null, marcadores: t.res.markers || null } : null)
+    sirenas: PG.takes.slice(0, PG.n).map(t => t && t.res ? { ok: !!t.res.ok, midi: t.res.ok ? t.res.midi : null, motivo: t.res.reason || null, confianza: t.res.conf || null, marcadores: t.res.markers || null, eventos: t.res.eventos || null } : null)
   });
 }
 function finoCampos(F) {   // columnas nuevas; las notas van en MIDI y el servidor las convierte. Vacío si no se pudo medir.
@@ -2337,7 +2452,7 @@ function finoCampos(F) {   // columnas nuevas; las notas van en MIDI y el servid
     metricas_detalle_json: F.eff == null ? null : { v: F.v, cg: F.cg, registros: F.reg } };
 }
 function guardarResultado() {
-  if (replay || !todasListas()) return;   // ver el resultado de otra persona nunca se registra
+  if (replay || !todasListas() || !validar().ok) return;   // ver el resultado de otra persona nunca se registra; una prueba con mediciones dudosas tampoco
   if (SLOTS.some(sl => (curT(sl.id) || {}).demo)) return;   // la voz de ejemplo no se registra
   const R = collect(), n = v => Math.round(v * 100) / 100, C0 = classify(R, sexTypes());
   const sp = R.speech;
@@ -2704,41 +2819,64 @@ if (new URLSearchParams(location.search).get('v') === 'cancion') go('song');   /
 const PG_TEXT = {
   'poca-voz': 'Casi no se oyó voz. Acércate al micrófono y haz la sirena con volumen constante.',
   'sin-recorrido': 'La sirena casi no subió. Desliza la voz de forma continua de la nota grave a la aguda.',
-  'sin-quiebre': 'No se notó un quiebre claro. Puede que lo hayas suavizado, o que fuera muy sutil. Repite sin esconderlo.'
+  'sin-quiebre': 'No se notó un quiebre claro. Puede que lo hayas suavizado, o que fuera muy sutil. Repite sin esconderlo.',
+  'quiebre-fuera-de-zona': 'El único quiebre que se vio quedó pegado a tu voz hablada: parece el arranque de la sirena, no un passaggio. Empieza más grave y desliza hasta tu nota aguda sin parar.',
+  'error': 'No se pudo leer el audio. Repite el intento.'
 };
 const pgLo = () => PG.R && PG.R.comf.low != null ? PG.R.comf.low : null;
 const pgHi = () => PG.R && PG.R.comf.high != null ? PG.R.comf.high : null;
 
-const pgLead = () => `Una <b>sirena</b> es deslizar la voz sin parar, como la de una ambulancia («uiiiu»): empiezas en tu nota más grave, <b>${nt(pgLo())}</b>, subes despacio hasta la más aguda, <b>${nt(pgHi())}</b>, y puedes volver a bajar.`;
+const pgLead = () => `Desliza la voz sin parar, como una sirena, entre <b>${nt(pgLo())}</b> y <b>${nt(pgHi())}</b>.`;
+const PG_SAY = { a: 'Aaa', u: 'Uuu' };
+const pgNext = () => { for (let i = 0; i < PG.n; i++) if (!(PG.takes[i] && PG.takes[i].res)) return i; return -1; };
+const pgComplete = () => pgNext() < 0;
 function passMount(el, R) {
-  PG.R = R || collect(); PG.el = el; PG.takes = [null, null, null]; PG.busy = [false, false, false];
+  PG.R = R || collect(); PG.el = el; PG.takes = [null, null, null, null, null]; PG.busy = [false, false, false, false, false]; PG.n = PG_BASE; PG.cur = 0; PG.redo = null; PG.msg = '';
   const lo = pgLo(), hi = pgHi(), box = document.createElement('section'); box.className = 'pg'; box.id = 'pg-root';
   if (lo == null || hi == null || lo >= hi) {
     box.innerHTML = `<p class="warn">Primero completa «Cómodas» (paso 1): necesito tu nota más grave y más aguda para saber desde dónde hasta dónde deslizar.</p>`;
     el.appendChild(box); return box;
   }
-  box.innerHTML = `<p class="hint pg-lead">${pgLead()}</p>
-    <p class="muted small"><b>Cómo hacerla</b><br>1. Respira hondo y empieza suave, en tu nota más grave.<br>2. Sube poco a poco, sin pausas ni cortes, hasta tu nota más aguda.<br>3. Si quieres, baja de vuelta. No hace falta cantar notas exactas: solo deslizar la voz.</p>
-    <p class="muted small" style="margin-top:6px">Haz 3 sirenas: las dos primeras con la vocal «A» (como en «aaaa») y la tercera con la «U» (como en «uuuu»). Si tu voz da un saltito o se quiebra en algún punto, déjalo tal cual: ese cambio es justo lo que queremos oír. Si una sale con ruido o te equivocas, repítela sola.</p>
-    <div class="pg-list">${[0, 1, 2].map(i => `<div class="pg-att" id="pg-c${i}">
-      <div class="pg-h"><h3>Sirena ${i + 1} · /${PG_VOWELS[i]}/</h3><span class="pg-st muted small"></span></div>
-      <div class="acts"><button class="btn primary rec" type="button" data-pg="rec" data-i="${i}"><span class="dot"></span><span class="lbl">Grabar</span></button>
-      <button class="btn" type="button" data-pg="cancel" data-i="${i}" hidden>Cancelar</button></div>
-      <canvas class="pg-cv" height="150"></canvas>
-      <div class="plh"></div><div class="pg-out" aria-live="polite"></div></div>`).join('')}</div>
-    <div class="pg-res" id="pg-res" hidden></div>`;
+  box.innerHTML = `<p class="hint pg-lead">${pgLead()}</p><div class="pg-list" id="pg-stage"></div><div class="pg-res" id="pg-res" hidden></div>`;
   box.addEventListener('click', e => {
     const b = e.target.closest('[data-pg]'); if (!b) return;
     const i = +b.dataset.i;
     if (b.dataset.pg === 'rec') { if (rec && rec.id === 'pg' + i) rec.mr.stop(); else pgStart(i); }
     else if (b.dataset.pg === 'cancel') cancelRec();
+    else if (b.dataset.pg === 'redo') { PG.redo = i; PG.msg = ''; pgView(); pgRenderResult(); }
+    else if (b.dataset.pg === 'back') { PG.redo = null; PG.msg = ''; pgView(); pgRenderResult(); }
     else if (b.dataset.pg === 'debug') pgExportDebug();
     else if (b.dataset.pg === 'demo') pgDemo();
   });
   el.appendChild(box);
-  [0, 1, 2].forEach(i => pgDraw(i));
+  pgView();
   return box;
 }
+function pgCardHtml(i) {   // UNA sola tarjeta: qué decir, grabar y listo
+  const k = i + 1, vw = PG_SAY[PG_VOWELS[i]] || 'Aaa', msg = PG.msg ? `<p class="pg-ok">${PG.msg}</p>` : '';
+  return `<div class="pg-att" id="pg-c${i}">
+    <div class="pg-h"><h3>Sirena ${k} de ${PG.n}</h3><span class="pg-st muted small"></span></div>${msg}
+    <p class="pg-say">Di <b>«${vw}»</b> desde tu nota más baja hasta tu nota más alta, <b>solo 1 vez</b>.</p>
+    <div class="acts"><button class="btn primary rec" type="button" data-pg="rec" data-i="${i}"><span class="dot"></span><span class="lbl">Grabar</span></button>
+    <button class="btn" type="button" data-pg="cancel" data-i="${i}" hidden>Cancelar</button>${PG.redo != null ? `<button class="btn quiet" type="button" data-pg="back">Volver</button>` : ''}</div>
+    <canvas class="pg-cv" height="150"></canvas><div class="plh"></div><div class="pg-out" aria-live="polite"></div></div>`;
+}
+function pgReviewHtml(i) {   // ya aceptadas: se ven seguidas, cada una con su curva y su quiebre
+  return `<div class="pg-att" id="pg-c${i}">
+    <div class="pg-h"><h3>Sirena ${i + 1} · «${PG_SAY[PG_VOWELS[i]] || 'Aaa'}»</h3><span class="pg-st muted small"></span></div>
+    <canvas class="pg-cv" height="150"></canvas><div class="plh"></div><div class="pg-out"></div>
+    <div class="acts"><button class="btn quiet" type="button" data-pg="redo" data-i="${i}">Repetir esta sirena</button></div></div>`;
+}
+function pgView() {   // decide qué se ve: la tarjeta de la siguiente sirena, la que se está repitiendo, o las ya hechas
+  const st = document.getElementById('pg-stage'); if (!st) return;
+  if (PG.redo == null && pgComplete()) {
+    const idx = Array.from({ length: PG.n }, (_, i) => i); st.innerHTML = idx.map(pgReviewHtml).join('');
+    idx.forEach(i => { pgDraw(i); pgRenderAttempt(i); pgPlayer(i); });
+  } else {
+    const i = PG.redo != null ? PG.redo : pgNext(); PG.cur = i; st.innerHTML = pgCardHtml(i); pgDraw(i);
+  }
+}
+function pgPlayer(i) { const c = document.getElementById('pg-c' + i), tk = PG.takes[i]; if (!c || !tk || !tk.peaks) return; const plh = c.querySelector('.plh'); plh.innerHTML = ''; plh.appendChild(mkPlayer(tk, () => 'rango-vocal_passaggio_intento' + (i + 1))); }
 
 // Gráfica: curva de tono contra el tiempo, con las líneas de tu rango cómodo y (si ya hay análisis) el quiebre.
 function pgDraw(i, liveSeries, tNow) {
@@ -2829,21 +2967,31 @@ async function pgStart(i) {
 }
 
 async function pgAnalyze(i, blob, pcm) {
-  const c = document.getElementById('pg-c' + i), out = c.querySelector('.pg-out'), st = c.querySelector('.pg-st');
-  if (PG.takes[i]) URL.revokeObjectURL(PG.takes[i].url);
-  const tk = PG.takes[i] = { blob, url: URL.createObjectURL(blob), res: null }; updateCont();
-  PG.busy[i] = true; out.innerHTML = '<span class="muted">Analizando…</span>'; st.textContent = '';
+  const c = document.getElementById('pg-c' + i); if (!c) return;
+  const out = c.querySelector('.pg-out'), st = c.querySelector('.pg-st');
+  const tk = { blob, url: URL.createObjectURL(blob), res: null };
+  PG.busy[i] = true; PG.msg = ''; const ok0 = c.querySelector('.pg-ok'); if (ok0) ok0.remove(); out.innerHTML = '<span class="muted">Analizando…</span>'; st.textContent = '';
   try {
     const { x, sr } = await decode(blob, PASS.maxSec);
     tk.x = x; tk.sr = sr; tk.dur = x.length / sr; tk.peaks = peaksOf(x);
     const fr = await analyzePitch(x, sr, { hop: PASS.hop, raw: true, fmin: Math.max(30, midiToHz(pgLo() - 7)), fmax: midiToHz(pgHi() + 14),
       yield: async p => { out.innerHTML = `<span class="muted">Analizando… ${Math.round(p * 100)}%</span>`; await new Promise(r => setTimeout(r, 0)); } });
-    tk.res = VozSirena.detectar(x, sr, fr);
+    tk.res = VozSirena.detectar(x, sr, fr, { ctx: pgCtx() });
     try { tk.fino = VozFino.ventanas(pcm ? pcm.x : x, pcm ? pcm.sr : sr, fr); } catch (e) { tk.fino = null; }
   } catch (e) { tk.res = { ok: false, reason: 'error', series: [], flags: [] }; }
-  PG.busy[i] = false;
-  const plh = c.querySelector('.plh'); plh.innerHTML = ''; if (tk.peaks) plh.appendChild(mkPlayer(tk, () => 'rango-vocal_passaggio_intento' + (i + 1)));
-  pgSetUI(i, false); pgDraw(i); pgRenderAttempt(i); pgRenderResult(); updateCont();
+  PG.busy[i] = false; pgSetUI(i, false);
+  if (!pgValida(tk.res)) {   // mal hecha: NO se guarda; se repite esta misma
+    URL.revokeObjectURL(tk.url); st.textContent = 'Repite';
+    out.innerHTML = `<p class="err">${PG_TEXT[tk.res.reason] || 'No se pudo leer este audio.'} Vuelve a grabar esta sirena.</p>`;
+    pgDraw(i); updateGroups(); updateCont(); return;
+  }
+  if (PG.takes[i] && PG.takes[i].url) URL.revokeObjectURL(PG.takes[i].url);
+  PG.takes[i] = tk; PG.redo = null; PG.msg = '✓ Sirena ' + (i + 1) + ' guardada';
+  if (pgComplete() && PG.n === PG_BASE && !DEMO && VozSirena.evaluar(pgRes(), PG_VOWELS, pgCtx()).estado === 'inconsistente') {
+    PG.n = PG_BASE + 2; PG.msg = '✓ Sirena ' + (i + 1) + ' guardada · tus sirenas marcan el quiebre en notas distintas: haz 2 más para confirmar';
+  }
+  if (pgComplete()) PG.msg = '';
+  pgView(); pgRenderResult(); updateGroups(); updateCont();
 }
 
 function pgRenderAttempt(i) {
@@ -2854,24 +3002,28 @@ function pgRenderAttempt(i) {
 }
 
 function passaggioResult() {   // objeto plano para guardarlo más adelante (Excel); null si aún no hay datos
-  const sum = passaggioSummary(PG.takes.map(t => t && t.res)); if (!sum) return null;
+  const sum = passaggioSummary(pgRes()); if (!sum) return null;
   const chk = passaggioCheck(collect(), sum), n = noteInfo(sum.midi);
   return { midi: sum.midi, peso: sum.peso, confirmaU: sum.confirmaU, posibleCruce: sum.posibleCruce, en: n.en, es: n.es, hz: Math.round(n.hz * 10) / 10, confianza: sum.conf, validos: sum.valid, usados: sum.used, dispersion: +sum.spread.toFixed(2),
-    intentos: PG.takes.map(t => (t && t.res && t.res.ok ? +t.res.midi.toFixed(2) : null)), tipo: chk.type.es, esperado: PASS_EXPECT[chk.type.id][0], estado: chk.status, enRangoComodo: chk.inComf };
+    intentos: PG.takes.slice(0, PG.n).map(t => (t && t.res && t.res.ok ? +t.res.midi.toFixed(2) : null)), tipo: chk.type.es, esperado: PASS_EXPECT[chk.type.id][0], estado: chk.status, enRangoComodo: chk.inComf };
 }
 const listaY = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' y ' + a[a.length - 1];
 function pgResultHtml() {   // dentro del Paso 4: tu nota + de qué sirenas salió (el detalle va solo aquí)
-  const hay = PG.takes.some(t => t && t.res), sum = hay ? passaggioSummary(PG.takes.map(t => t && t.res)) : null;
-  if (!hay) return '';
+  if (PG.redo != null || !pgComplete()) return '';
   const dbg = modoFantasma() ? `<p><button class=\"btn link\" type=\"button\" data-pg=\"debug\">Datos de depuración (.json)</button></p>` : '';   // solo para ti (modo 👻)
-  if (!sum) return `<h3>Tu passaggio</h3><p class="warn">No se detectó un quiebre fiable en ninguna sirena. Puede que tengas una mezcla muy suave: en ese caso el passaggio no se usa para clasificar y no pasa nada. Si quieres, repite sin esconder el cambio.</p>${dbg}`;
+  const ev = VozSirena.evaluar(pgRes(), PG_VOWELS, pgCtx()), sum = ev.estado === 'ok' ? ev.resumen : null;
+  if (ev.estado === 'sin-passaggio') return `<h3>Tu passaggio</h3><p class="muted small">Ninguna de las sirenas mostró un quiebre claro: tienes una mezcla muy pareja. Es un resultado válido: en ese caso el passaggio no se usa para clasificar y no pasa nada.</p>${dbg}`;
+  if (!sum) {
+    const pr = VozValidar.sirenas(pgRes(), PG_VOWELS, collect()).problemas;
+    return `<h3>Tu passaggio</h3>${pr.map(p => `<p class="warn">${escV(p.texto)}</p>`).join('') || '<p class="warn">Falta repetir alguna sirena.</p>'}${dbg}`;
+  }
   let warns = '';
   if (sum.posibleCruce) warns += `<p class="warn">El quiebre se vio en /a/ pero no en la misma zona con /u/: podría ser un cruce entre armónicos y resonancias, no un passaggio real. Lo usé con menos peso.</p>`;
-  else if (sum.valid < 2) warns += `<p class="warn">Con una sola sirena válida el resultado es poco fiable y cuenta con poco peso. Graba otra.</p>`;
-  else if (sum.conf === 'baja') warns += `<p class="warn">Las sirenas no coinciden entre sí. Repite la que salió distinta.</p>`;
+  if (ev.comoda === 'corta') warns += `<p class="warn">Tu nota cómoda más aguda quedó por debajo de este quiebre. Repite «Nota más alta» (Cómodas) pasando el quiebre.</p>`;
   const ok = sum.confirmaU ? '<p class="muted small">Confirmado también con /u/.</p>' : '';
+  const aviso = ev.aviso && ev.aviso.length ? ` · sirena${ev.aviso.length > 1 ? 's' : ''} ${ev.aviso.map(k => k + 1).join(' y ')} sin coincidir (no cuenta${ev.aviso.length > 1 ? 'n' : ''})` : '';
   return `<h3>Tu passaggio</h3><div class="note">${ntBig(sum.midi)}</div>
-    <p class="muted small">Sale de ${sum.used} sirena${sum.used > 1 ? 's' : ''}: ${listaY(sum.usedMidis.map(v => lb(v)))}${sum.dropped ? ` · descartada${sum.dropped > 1 ? 's' : ''}: ${listaY(sum.droppedMidis.map(v => lb(v)))}` : ''}${sum.peso < 1 && !sum.posibleCruce ? ' · cuenta menos en tu resultado' : ''}</p>${ok}${warns}${dbg}`;
+    <p class="muted small">Sale de ${sum.used} sirena${sum.used > 1 ? 's' : ''}: ${listaY(sum.usedMidis.map(v => lb(v)))}${sum.dropped ? ` · descartada${sum.dropped > 1 ? 's' : ''}: ${listaY(sum.droppedMidis.map(v => lb(v)))}` : ''}${aviso}${sum.peso < 1 && !sum.posibleCruce ? ' · cuenta menos en tu resultado' : ''}</p>${ok}${warns}${dbg}`;
 }
 async function pgExportDebug() {   // JSON de depuración: curvas, marcadores y eventos de cada sirena (sin audio ni nombre)
   const R = collect(), C = classify(R, sexTypes()), r2 = v => Math.round(v * 100) / 100;
@@ -2881,8 +3033,8 @@ async function pgExportDebug() {   // JSON de depuración: curvas, marcadores y 
     clasificacion: { tipo: C.best.es, afinidad: r2(C.afinidad), secundaria: C.secundaria ? { tipo: C.secundaria.T.es, afinidad: r2(C.secundaria.afinidad) } : null, frontera: C.frontera ? C.frontera.etiqueta : null, rama: C.rama,
       partes: C.rank.slice(0, 3).map(x => ({ tipo: x.id, afinidad: r2(x.total), ll: r2(x.ll), partes: Object.fromEntries(Object.entries(x.parts).map(([k, v]) => [k, { peso: r2(v.w), z: r2(v.z) }])) })) },
     timbre: R.timbre ? { valido: R.timbre.valido, motivos: R.timbre.motivos, f0: r2(R.timbre.f0), f1: R.timbre.f1, f2: R.timbre.f2, f3: R.timbre.f3, sfcf: R.timbre.sfcf, sfcfProm: R.timbre.sfcfProm != null ? r2(R.timbre.sfcfProm) : null, alpha: R.timbre.alpha != null ? r2(R.timbre.alpha) : null, segundos: R.timbre.segundos, tramos: R.timbre.tramos, fiab: R.timbre.fiab, parametros: VozTimbre.PARAMS } : null,
-    resumenPassaggio: passaggioSummary(PG.takes.map(t => t && t.res)),
-    sirenas: PG.takes.map((t, i) => {
+    resumenPassaggio: passaggioSummary(pgRes()),
+    sirenas: PG.takes.slice(0, PG.n).map((t, i) => {
       if (!t || !t.res) return null; const r = t.res, d = r.debug;
       return { vocal: PG_VOWELS[i], duracion: t.dur ? r2(t.dur) : null, ok: r.ok, motivo: r.reason || null, midi: r.ok ? r2(r.midi) : null, t: r.ok ? r2(r.t) : null, marcadores: r.markers || null, confianza: r.conf || null,
         serie: (r.series || []).filter(Boolean).map(p => [r2(p.t), r2(p.m)]),
@@ -2893,8 +3045,8 @@ async function pgExportDebug() {   // JSON de depuración: curvas, marcadores y 
   await saveFile(new Blob([JSON.stringify(out)], { type: 'application/json' }), 'rango-vocal_depuracion.json');
 }
 function passaggioDatos() {   // el del resultado que se está viendo (propio o guardado); sum = null si no hay
-  const sum = replay ? replay.R.pg : passaggioSummary(PG.takes.map(t => t && t.res));
-  const hizo = !replay && PG.takes.some(t => t && t.res);
+  const sum = replay ? replay.R.pg : passaggioSummary(pgRes());
+  const hizo = !replay && pgRes().some(Boolean);
   return { sum: sum || null, falta: replay ? 'No quedó guardado' : hizo ? 'No se detectó' : 'No hiciste las sirenas' };
 }
 function passaggioGlosa() {
@@ -2924,13 +3076,13 @@ function pgEnter() {   // al abrir el paso: monta, o conserva los intentos si el
 function pgReset() {
   if (rec && rec.id && rec.id.startsWith('pg')) cancelRec();
   PG.takes.forEach(t => { if (t && t.url) URL.revokeObjectURL(t.url); });
-  PG.takes = [null, null, null]; PG.key = null; PG.R = null;
+  PG.takes = [null, null, null, null, null]; PG.n = PG_BASE; PG.cur = 0; PG.redo = null; PG.msg = ''; PG.key = null; PG.R = null;
   const host = document.getElementById('pgHost'); if (host) host.innerHTML = '';
   pgHeadNote(); updateCont();
 }
 function pgHeadNote() {   // texto a la derecha del título cuando el 4 está cerrado
   const el = document.getElementById('grp-pg'); if (!el) return;
-  const sum = PG.takes.some(t => t && t.res) ? passaggioSummary(PG.takes.map(t => t && t.res)) : null;
+  const sum = pgRes().some(Boolean) ? passaggioSummary(pgRes()) : null;
   el.querySelector('.hs').textContent = el.classList.contains('locked') ? '' : (sum ? lb(sum.midi) : '');
 }
 function syncLocks() {   // bloquea/desbloquea los pasos 2, 3 y 4 según el avance
@@ -2946,7 +3098,7 @@ function syncLocks() {   // bloquea/desbloquea los pasos 2, 3 y 4 según el avan
 function pgRefresh() {   // cambio de notación C D E ↔ Do Re Mi
   if (!PG.R || !document.getElementById('pg-root')) return;
   const lead = document.querySelector('#pg-root .pg-lead'); if (lead && pgLo() != null) lead.innerHTML = pgLead();
-  [0, 1, 2].forEach(i => { pgDraw(i); if (PG.takes[i] && PG.takes[i].res) pgRenderAttempt(i); });
+  if (!rec) pgView();
   pgRenderResult();
 }
 /*PASSAGGIO-UI-END*/
