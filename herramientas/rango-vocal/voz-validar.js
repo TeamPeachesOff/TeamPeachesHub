@@ -37,12 +37,12 @@
     const out = [];
     if (!n || !num(n.midi)) { out.push(P(slot, 'Falta esta nota.')); return out; }
     const nom = NOMBRES[slot];
-    if (num(n.claridad) && n.claridad < LIM.claridadMin) out.push(P(slot, `${nom}: la señal salió poco clara (${pct(n.claridad)}). Acércate al micrófono, evita el ruido de fondo y repite la nota.`));
-    if (num(n.estabilidad) && n.estabilidad < (/^abs/.test(slot) ? LIM.estabilidadAbsMin : LIM.estabilidadMin)) out.push(P(slot, `${nom}: la nota se movió demasiado (estabilidad ${pct(n.estabilidad)}). Sostén una vocal «a» con volumen parejo, sin deslizar, y repite.`));
+    if (num(n.claridad) && n.claridad < LIM.claridadMin) out.push(P(slot, `Repite ${nom}: salió poco clara (${pct(n.claridad)}). Acércate al micrófono y busca un lugar más silencioso.`));
+    if (num(n.estabilidad) && n.estabilidad < (/^abs/.test(slot) ? LIM.estabilidadAbsMin : LIM.estabilidadMin)) out.push(P(slot, `Repite ${nom}: la nota se movió (estabilidad ${pct(n.estabilidad)}). Sostén una «a» con volumen parejo, sin deslizar.`));
     const techo = LIM.techoAgudo[sexoDe(sexo)];
     if (/High$/.test(slot) && n.midi > techo) {
       const conf = (n.tomas || []).some(t => t && num(t.midi) && Math.abs(t.midi - n.midi) <= LIM.confirmaSt && (!num(t.claridad) || t.claridad >= LIM.claridadMin) && (!num(t.estabilidad) || t.estabilidad >= LIM.estabilidadMin));
-      if (!conf && verificable !== false) out.push(P(slot, `${nom}: es una nota extremadamente aguda para este tipo de voz. Para darla por buena hace falta una segunda toma que caiga en la misma nota (±1.5 semitonos). Repite la nota.`));
+      if (!conf && verificable !== false) out.push(P(slot, `Repite ${nom}: es una nota muy aguda para este tipo de voz. Hace falta una segunda toma en la misma nota (±1.5 semitonos) para confirmarla.`));
     }
     return out;
   }
@@ -52,10 +52,10 @@
     const out = [];
     if (!sp || !num(sp.avg)) { out.push(P('speech', 'Falta la lectura en voz alta.')); return out; }
     const med = num(sp.med) ? sp.med : sp.avg, f = hz(med), lim = LIM.hablaHz[sexoDe(sexo)];
-    if (num(sp.seconds) && sp.seconds < LIM.hablaSegundosMin) out.push(P('speech', `Leer en voz alta: se oyeron solo ${sp.seconds.toFixed(1)} s de voz. Lee al menos unos 10 segundos, cerca del micrófono.`));
+    if (num(sp.seconds) && sp.seconds < LIM.hablaSegundosMin) out.push(P('speech', `Repite la lectura: se oyeron solo ${sp.seconds.toFixed(1)} s de voz. Lee unos 10 segundos, cerca del micrófono.`));
     if (f < lim[0] || f > lim[1]) {
       const baja = f < lim[0];
-      out.push(P('speech', `Leer en voz alta: tu voz hablada salió en ${Math.round(f)} Hz, ${baja ? 'muy grave' : 'muy aguda'} para el género elegido (lo normal es ${lim[0]}–${lim[1]} Hz). ${baja ? 'Suele ser vocal fry o que el micrófono captó una octava más abajo.' : 'Suele ser que el micrófono captó un armónico.'} Repite hablando con tu tono natural, sin fry y más cerca del micrófono.`));
+      out.push(P('speech', `Repite la lectura con tu tono natural: salió en ${Math.round(f)} Hz, ${baja ? 'muy grave' : 'muy aguda'} para el género elegido (lo normal es ${lim[0]}–${lim[1]} Hz). ${baja ? 'Suele ser vocal fry o una octava captada de menos.' : 'Suele ser un armónico captado por el micrófono.'}`));
     }
     return out;
   }
@@ -64,16 +64,16 @@
   function rango(R) {
     const out = [], c = R && R.comf, a = R && R.abs, sp = R && R.speech;
     if (c && num(c.low) && num(c.high)) {
-      if (c.low >= c.high) out.push(P('comfHigh', 'La nota cómoda más alta debe ser más aguda que la más baja. Revisa «Cómodas».'));
-      else if (c.high - c.low < LIM.comfSpanMin) out.push(P('comfHigh', `Tu rango cómodo mide solo ${(c.high - c.low).toFixed(1)} semitonos: una persona canta cómoda al menos una octava. Es probable que «Nota más alta» se cortó antes de tu agudo cómodo real. Repítela y sube hasta donde aún suena suelto (con voz de cabeza suave si hace falta).`));
+      if (c.low >= c.high) out.push(P('comfHigh', 'Revisa «Cómodas»: la nota alta debe ser más aguda que la baja.'));
+      else if (c.high - c.low < LIM.comfSpanMin) out.push(P('comfHigh', `Repite «Nota más alta» en Cómodas: tu rango mide solo ${(c.high - c.low).toFixed(1)} semitonos (lo normal es una octava o más). Sube hasta donde aún suena suelto, con voz de cabeza suave si hace falta.`));
     }
-    if (a && num(a.low) && num(a.high) && a.low >= a.high) out.push(P('absHigh', 'La nota absoluta más alta debe ser más aguda que la más baja. Revisa «Absolutas».'));
-    if (a && c && num(a.high) && num(c.high) && a.high < c.high - 0.5) out.push(P('absHigh', 'Tu nota más alta absoluta suena más grave que la cómoda. Repite la absoluta aguda (o la cómoda): la absoluta nunca puede quedar debajo.'));
-    if (a && c && num(a.low) && num(c.low) && a.low > c.low + 0.5) out.push(P('absLow', 'Tu nota más baja absoluta suena más aguda que la cómoda. Repite la absoluta grave (o la cómoda): la absoluta nunca puede quedar encima.'));
-    if (sp && c && num(c.low) && (num(sp.med) || num(sp.avg)) && (num(sp.med) ? sp.med : sp.avg) - c.low > LIM.deltaMax) out.push(P('comfLow', `Tu nota cómoda más grave (${c.low.toFixed(0)}) queda ${((num(sp.med) ? sp.med : sp.avg) - c.low).toFixed(0)} semitonos bajo tu voz hablada: es demasiado para una nota cómoda y suele ser vocal fry o ruido. Repite «Nota más baja» con una «a» sonora, sin fry, a volumen normal.`));
+    if (a && num(a.low) && num(a.high) && a.low >= a.high) out.push(P('absHigh', 'Revisa «Absolutas»: la nota alta debe ser más aguda que la baja.'));
+    if (a && c && num(a.high) && num(c.high) && a.high < c.high - 0.5) out.push(P('absHigh', 'Repite la absoluta aguda: no puede quedar más grave que la cómoda.'));
+    if (a && c && num(a.low) && num(c.low) && a.low > c.low + 0.5) out.push(P('absLow', 'Repite la absoluta grave: no puede quedar más aguda que la cómoda.'));
+    if (sp && c && num(c.low) && (num(sp.med) || num(sp.avg)) && (num(sp.med) ? sp.med : sp.avg) - c.low > LIM.deltaMax) out.push(P('comfLow', `Repite «Nota más baja» en Cómodas: quedó ${((num(sp.med) ? sp.med : sp.avg) - c.low).toFixed(0)} semitonos bajo tu voz hablada, lo que suele ser vocal fry o ruido. Usa una «a» sonora, a volumen normal.`));
     if (sp && c && num(c.low) && num(c.high) && (num(sp.med) || num(sp.avg))) {
       const m = num(sp.med) ? sp.med : sp.avg;
-      if (m < c.low - 2 || m > c.high) out.push(P('speech', 'Tu voz hablada cae fuera de tu rango cómodo: alguna de las grabaciones salió una octava distinta. Repite la lectura y, si sigue igual, las notas cómodas.'));
+      if (m < c.low - 2 || m > c.high) out.push(P('speech', 'Repite la lectura: tu voz hablada cae fuera de tu rango cómodo (alguna grabación salió una octava distinta). Si sigue igual, repite las cómodas.'));
     }
     return out;
   }
@@ -90,8 +90,8 @@
     const lista = is => is.map(i => i + 1).join(' y ');
     if (v.estado === 'faltan') out.push({ grupo: 'pg', slot: 'pg', texto: `Faltan sirenas: graba la ${lista(v.repetir)}.` });
     else if (v.estado === 'repetir') v.repetir.forEach(i => out.push({ grupo: 'pg', slot: 'pg' + i, texto: `${n(i)}: ${TXT_SIRENA[v.detalle[i].motivo] || 'no se pudo interpretar'}. Repítela.` }));
-    else if (v.estado === 'inconsistente') out.push({ grupo: 'pg', slot: 'pg', texto: `Tus sirenas marcan el quiebre en notas distintas, así que no puedo fiarme de ninguna. Repite la ${lista(v.repetir)}: desliza parejo, sin parar, y deja que la voz se quiebre si quiere. Con dos sirenas que coincidan basta.` });
-    else if (v.estado === 'ok' && v.comoda === 'corta') out.push({ grupo: 'comf', slot: 'comfHigh', texto: `Tu nota cómoda más aguda queda por debajo del quiebre que marcaron tus sirenas: la tomaste antes de llegar a tu agudo cómodo real. Repite «Nota más alta» en Cómodas, sube pasando el quiebre con voz suave y luego repite las sirenas.` });
+    else if (v.estado === 'inconsistente') out.push({ grupo: 'pg', slot: 'pg', texto: `Tus sirenas marcan el quiebre en notas distintas. Repite la ${lista(v.repetir)}: desliza parejo, sin parar. Con dos que coincidan basta.` });
+    else if (v.estado === 'ok' && v.comoda === 'corta') out.push({ grupo: 'comf', slot: 'comfHigh', texto: `Repite «Nota más alta» en Cómodas: quedó por debajo del quiebre de tus sirenas. Sube pasando el quiebre con voz suave y luego repite las sirenas.` });
     return { estado: v.estado, resumen: v.resumen, problemas: out, evaluacion: v };
   }
 

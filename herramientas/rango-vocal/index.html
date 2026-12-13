@@ -286,7 +286,7 @@ html,body{overflow-x:clip}
 html,body{overflow:visible!important;height:auto!important;min-height:0!important;background:var(--bg)!important}
 body{padding:0!important;background-attachment:scroll!important;-webkit-user-select:auto;user-select:auto}
 *,*::before,*::after{animation:none!important;transition:none!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-#back,#cerrar,#bajar,#svMenu,.svw,#shareMsg,#glosa,#mapTog{display:none!important}
+#back,#cerrar,#bajar,#svMenu,.svw,#shareMsg,#glosa,#mapTog,.rnav{display:none!important}
 .wrap{max-width:none!important;padding-top:0!important}
 .rv,.rv.in,.rv .sumt>div,.rv .step,.rv .subs li,.rv .rtab tbody tr{opacity:1!important;transform:none!important}
 .chart-scroll{overflow:visible!important}.chart-scroll svg{min-width:0!important}
@@ -307,6 +307,16 @@ h2,h3{break-after:avoid}
 .grp.locked .car{display:none}
 .glock{display:inline-flex;margin-left:auto;color:var(--muted)}.glock svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .grp:not(.locked) .glock{display:none}
+/* v4.97: navegador de resultados guardados (staff) */
+.rnav{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 18px}.rnav select{flex:1 1 200px;min-width:0;padding:8px 10px;border-radius:10px;border:1px solid var(--line2);background:var(--bg);color:var(--ink);font:700 16px var(--f-body)}.rnav .btn{min-width:44px;padding-inline:0;font-size:22px;line-height:1}.rnav .btn:disabled{opacity:.35}
+/* v4.95: instrucciones cortas, avance visible y animaciones suaves */
+.hint-main{color:var(--ink);font-size:15px;margin:0}.more{margin:0}.more summary{cursor:pointer;color:var(--teal);font-size:13px;list-style:none;padding:2px 0}.more summary::-webkit-details-marker{display:none}.more summary::before{content:"+ "}.more[open] summary::before{content:"− "}.more .hint{margin:6px 0 0}
+.steps{display:flex;gap:4px 18px;flex-wrap:wrap;list-style:none;padding:0;margin:14px 0 16px;font-size:13px}.steps li{text-transform:none;letter-spacing:0;color:var(--muted);display:flex;align-items:baseline;gap:6px;padding:0 0 4px;border-bottom:2px solid transparent;transition:color .3s ease,border-color .3s ease}
+.steps .sn{font:700 13px/1 var(--f-display)}
+.steps li.cur{color:var(--ink);border-bottom-color:var(--accent)}.steps li.cur .sn{color:var(--accent)}
+.steps li.done{color:var(--ok)}
+@media(max-width:520px){.steps li:not(.cur) .sl{display:none}}
+@media(prefers-reduced-motion:no-preference){.pg-ok{animation:pgIn .35s ease-out backwards}.pg-att{animation:pgIn .4s ease-out backwards}.on .dot{animation:pgPulse 1.1s ease-in-out infinite}@keyframes pgIn{from{opacity:0;transform:translateY(6px)}}@keyframes pgPulse{50%{transform:scale(1.35);opacity:.6}}}
 </style>
 </head>
 <body>
@@ -354,9 +364,10 @@ h2,h3{break-after:avoid}
       <p class="muted small" id="replayMsg"></p>
     </div>
     <div id="micNotice" class="notice" hidden></div>
-    <p class="fine" id="recTip">Para grabar mejor: ambiente silencioso, micrófono cerca y auriculares si hay tonos guía. Los micrófonos de celular atenúan los graves extremos.</p>
+    <p class="fine" id="recTip">Lugar silencioso y micrófono cerca. Los celulares atenúan los graves extremos.</p>
+    <ol class="steps" id="steps" aria-label="Avance de la prueba"></ol>
     <div id="groups"></div>
-    <div class="hint" id="contHint" hidden style="text-align:center;margin:18px 0 0">Para ver tu resultado falta el Paso 4: haz las 3 sirenas (deslizar la voz de tu nota más grave a la más aguda).</div>
+    <div class="hint" id="contHint" hidden style="text-align:center;margin:18px 0 0">Falta el Paso 4: las sirenas (Aaa, Aaa, Uuu).</div>
     <div class="cont" id="contRow" hidden><button class="btn primary big" id="btnCont" type="button">Continuar</button></div>
     </div>
   </section>
@@ -446,7 +457,7 @@ h2,h3{break-after:avoid}
 <script src="voz-datos.js?v=10"></script>
 <script src="voz-motor.js?v=8"></script>
 <script src="voz-sirena.js?v=3"></script>
-<script src="voz-validar.js?v=1"></script>
+<script src="voz-validar.js?v=2"></script>
 <script src="voz-timbre.js?v=1"></script>
 <script src="voz-fino.js?v=1"></script>
 <script src="voz-copia.js?v=2"></script>
@@ -1166,11 +1177,11 @@ $('#back').onclick = () => { if (rec) cancelRec(); if (view === 'home') { locati
 
 /* ---- 3. Datos de las entradas ---- */
 const SLOTS = [
-  { id: 'comfHigh', kind: 'comf', title: 'Nota más alta', max: 10, hint: 'Canta una «a» y sostén 3 segundos la nota más aguda que alcanzas sin esfuerzo ni tensión.' },
-  { id: 'comfLow', kind: 'comf', title: 'Nota más baja', max: 10, hint: 'Sostén 3 segundos la nota más grave que cantas con volumen normal y sin forzar.' },
-  { id: 'absHigh', kind: 'high', title: 'Nota más alta', max: 10, hint: 'La más aguda que puedas emitir, aunque suene tensa, en falsete o en silbido. Sostenla 2 a 3 segundos. Si subes en glissando, termina sosteniendo la nota más alta.' },
-  { id: 'absLow', kind: 'low', title: 'Nota más baja', max: 10, hint: 'La más grave que puedas emitir con sonido claro, incluso en vocal fry o strohbass. Sostenla 2 a 3 segundos y acércate al micrófono.' },
-  { id: 'speech', kind: 'speech', title: 'Leer en voz alta', max: 60, hint: 'Lee con tu tono natural, como si hablaras con alguien. Con 15 segundos basta.' }
+  { id: 'comfHigh', kind: 'comf', title: 'Nota más alta', max: 10, hint: 'Sostén una «a» 3 segundos en tu nota aguda más cómoda.', more: 'Elige la nota más aguda que alcanzas sin esfuerzo ni tensión. Si empiezas a apretar, ya te pasaste.' },
+  { id: 'comfLow', kind: 'comf', title: 'Nota más baja', max: 10, hint: 'Sostén una «a» 3 segundos en tu nota grave más cómoda.', more: 'Es la más grave que cantas con volumen normal y sin forzar.' },
+  { id: 'absHigh', kind: 'high', title: 'Nota más alta', max: 10, hint: 'Tu nota más aguda posible, sostenida 2 a 3 segundos.', more: 'Puede sonar tensa, en falsete o en silbido. Si subes deslizando (glissando), termina sosteniendo la nota más alta.' },
+  { id: 'absLow', kind: 'low', title: 'Nota más baja', max: 10, hint: 'Tu nota más grave posible, sostenida 2 a 3 segundos.', more: 'Con sonido claro; vale vocal fry o strohbass. Acércate al micrófono.' },
+  { id: 'speech', kind: 'speech', title: 'Leer en voz alta', max: 60, hint: 'Lee con tu tono natural, como si hablaras con alguien.', more: 'Con unos 15 segundos basta.' }
 ];
 const GROUPS = [
   { id: 'comf', n: 1, title: 'Cómodas', desc: 'Las notas que cantas sin esfuerzo.', ids: ['comfLow', 'comfHigh'], label: 'Cómodo' },
@@ -1204,7 +1215,7 @@ GROUPS.forEach(g => {
     const sl = SLOTS.find(x => x.id === id); S[id] = { takes: [], cur: -1, open: false };
     const el = document.createElement('div');
     el.className = 'slot' + (id === 'speech' ? ' speech' : ''); el.id = 'slot-' + id;
-    el.innerHTML = `<h3>${sl.title}</h3><p class="hint">${sl.hint}</p>
+    el.innerHTML = `<h3>${sl.title}</h3><p class="hint hint-main">${sl.hint}</p>${sl.more ? `<details class="more"><summary>¿Cómo hacerlo?</summary><p class="hint">${sl.more}</p></details>` : ''}
       ${id === 'speech' ? '<div class="para" id="para"></div>' : ''}
       <div class="acts">
         <button class="btn primary rec" type="button" data-act="rec" data-id="${id}"><span class="dot"></span><span class="lbl">Grabar</span></button>
@@ -1225,9 +1236,9 @@ GROUPS.forEach(g => {
 /* ---- Paso 0 · Calentamiento guiado (60 s, opcional). No graba nada: solo guía con tiempo, texto y un punto que sube y baja.
    0:00–0:20 labios o «m» suave · 0:20–0:40 dos sirenas suaves en «u» · 0:40–1:00 escala corta descendente en «a». ---- */
 const WARM_PH = [
-  { title: 'Labios o «m»', text: 'Haz vibrar los labios como un motorcito (o canta una «m» con la boca cerrada) y deja que la voz suba y baje suave por tu zona cómoda.' },
-  { title: 'Dos sirenas en «u»', text: 'Desliza la voz de grave a agudo y de vuelta, en «u», con poquito volumen y sin empujar. Son 2 sirenas.' },
-  { title: 'Escala corta en «a»', text: 'Baja 5 notas, una por una, relajado y suave, empezando en un agudo cómodo.' }
+  { title: 'Labios o «m»', text: 'Vibra los labios como un motorcito (o una «m» con la boca cerrada) y deja subir y bajar la voz suave.' },
+  { title: 'Dos sirenas en «u»', text: 'Desliza la voz de grave a agudo y de vuelta, en «u», suave y sin empujar. Son 2 sirenas.' },
+  { title: 'Escala corta en «a»', text: 'Baja 5 notas, una por una, relajado, desde un agudo cómodo.' }
 ];
 const WARM = { state: 'idle', result: '', el: 0, last: 0, raf: 0, shown: {} };
 {
@@ -1644,8 +1655,15 @@ function updateCont() {   // «Continuar»: aparece cuando el Paso 4 está desbl
   const libre = pgUnlocked(), V = libre ? validar() : null, ok = libre && (DEMO ? puedeVerResultado() : V.ok), hint = $('#contHint');
   $('#contRow').hidden = !ok;
   if (libre && !ok && V && V.problemas.length) hint.innerHTML = '<b>Antes de ver tu resultado hay que repetir:</b><ul style="text-align:left;margin:8px auto 0;max-width:560px;padding-left:20px">' + V.problemas.map(p => `<li>${escV(p.texto)}</li>`).join('') + '</ul>';
-  else hint.textContent = 'Para ver tu resultado falta el Paso 4: haz las 3 sirenas (deslizar la voz de tu nota más grave a la más aguda).';
+  else hint.textContent = 'Falta el Paso 4: las sirenas (Aaa, Aaa, Uuu).';
   hint.hidden = !(libre && !ok);
+  updateSteps();
+}
+function updateSteps() {   // indicador de avance: 4 pasos, los hechos con ✓ y el actual resaltado
+  const el = document.getElementById('steps'); if (!el) return;
+  const done = GROUPS.map(g => g.special ? (pgUnlocked() && sirenasListas()) : g.ids.every(id => resOf(id)));
+  const cur = done.indexOf(false);
+  el.innerHTML = GROUPS.map((g, i) => `<li class="${done[i] ? 'done' : i === cur ? 'cur' : ''}"${i === cur ? ' aria-current="step"' : ''}><span class="sn">${done[i] ? '✓' : g.n}</span><span class="sl">${g.title}</span></li>`).join('');
 }
 function setOpen(gid, open) {
   const el = $('#grp-' + gid); if (open) el.setAttribute('data-open', ''); else el.removeAttribute('data-open');
@@ -1959,20 +1977,44 @@ function reevaluarReplay(R0, sexo) {
       R.fino = Object.assign({}, F, { sub });
     }
   } catch (e) { console.error('subtipo actualizado', e); }
-  const val = VozValidar.todo({ R, sexo: sexo.id, notas, sirenas: Array.isArray(copia) ? copia : null, vocales: PG_VOWELS, verificable: false });
+  const val = VozValidar.todo({ R, sexo: sexo.id, notas, sirenas: Array.isArray(copia) && copia.some(Boolean) ? copia : null, vocales: PG_VOWELS, verificable: false });   // pruebas viejas sin sirenas guardadas: no se acusa de «faltan»
   return { R, val, avisos };
 }
-$('#replayGo').addEventListener('click', () => {
-  const f = replayFilas && replayFilas[+$('#replaySel').value]; if (!f) return;
+const replaySexo = f => SEXES.find(x => x.id === f.R.sexoId) || SEXES.find(x => x.label === f.genero) || { id: 'replay', label: f.genero };   // sin tipos propios = los 6 tipos, como en la prueba
+function verReplay(i) {   // muestra el resultado guardado #i (desde «Ver resultado» o desde las flechas de arriba)
+  const f = replayFilas && replayFilas[i]; if (!f) return;
   if (rec) cancelRec();
   const prevSex = replay ? replay.prevSex : sex, prevName = replay ? replay.prevName : userName;
-  const sexo = SEXES.find(x => x.id === f.R.sexoId) || SEXES.find(x => x.label === f.genero) || { id: 'replay', label: f.genero };   // sin tipos propios = los 6 tipos, como en la prueba
-  const rv = reevaluarReplay(f.R, sexo);
-  replay = { R: rv.R, val: rv.val, avisos: rv.avisos, prevSex, prevName, genero: f.genero, guardado: false, guardando: false };
-  sex = sexo;
-  userName = f.nombre;
-  go('result');
+  const sexo = replaySexo(f), rv = reevaluarReplay(f.R, sexo);
+  f.__marca = replayMarcaDe(rv, sexo, f);
+  replay = { R: rv.R, val: rv.val, avisos: rv.avisos, prevSex, prevName, genero: f.genero, guardado: false, guardando: false, idx: i };
+  sex = sexo; userName = f.nombre;
+  const sel = $('#replaySel'); if (sel) sel.value = String(i);
+  if (view === 'result') { renderResults(); window.scrollTo(0, 0); } else go('result');
+}
+$('#replayGo').addEventListener('click', () => verReplay(+$('#replaySel').value));
+/* Navegador de resultados guardados (solo staff, arriba del resultado ajeno): ‹ Nombre › para pasar de uno a otro. ⚠ = con avisos del motor actual. */
+function replayMarcaDe(rv, sexo, f) {   // ⚠ = se habría pedido repetir con las reglas actuales, o el tipo cambia con el motor actual
+  if (!rv.val.ok) return true;
+  const g = f.R.guardado, C = classify(rv.R, sexo.types || null); return !!(g && g.tipo && C && C.best && g.tipo !== C.best.es);
+}
+function replayMarca(i) {
+  const f = replayFilas[i]; if (f.__marca == null) { try { const sx = replaySexo(f); f.__marca = replayMarcaDe(reevaluarReplay(f.R, sx), sx, f); } catch (e) { f.__marca = false; } }
+  return f.__marca;
+}
+function replayNavHtml() {
+  if (!replay || replay.idx == null || !replayFilas) return '';
+  const ids = replayFilas.map((f, i) => f ? i : -1).filter(i => i >= 0), pos = ids.indexOf(replay.idx);
+  return `<div class="rnav" role="navigation" aria-label="Resultados guardados"><button class="btn quiet" type="button" data-rnav="-1" aria-label="Resultado anterior"${pos <= 0 ? ' disabled' : ''}>‹</button>
+    <select id="rnavSel" aria-label="Elegir resultado guardado">${ids.map(i => `<option value="${i}"${i === replay.idx ? ' selected' : ''}>${replayMarca(i) ? '⚠ ' : ''}${esc(replayFilas[i].nombre || 'Sin nombre')} — ${esc(replayFilas[i].tesitura || '?')}</option>`).join('')}</select>
+    <button class="btn quiet" type="button" data-rnav="1" aria-label="Resultado siguiente"${pos >= ids.length - 1 ? ' disabled' : ''}>›</button><span class="muted small">${pos + 1} / ${ids.length} · ⚠ repetir o cambia de tipo</span></div>`;
+}
+$('#res').addEventListener('click', e => {
+  const b = e.target.closest('[data-rnav]'); if (!b || !replay || replay.idx == null) return;
+  const ids = replayFilas.map((f, i) => f ? i : -1).filter(i => i >= 0), pos = ids.indexOf(replay.idx), nx = ids[pos + (+b.dataset.rnav)];
+  if (nx != null) verReplay(nx);
 });
+$('#res').addEventListener('change', e => { if (e.target.id === 'rnavSel') verReplay(+e.target.value); });
 /* «Guardar resultado actualizado» (solo al ver un resultado ajeno): crea OTRO registro en la hoja con el resultado recalculado; el original no se toca. */
 async function guardarActualizado() {
   if (!replay || replay.guardado || replay.guardando) return;
@@ -2189,7 +2231,7 @@ function renderResults0() {
   const P6 = passaggioDatos();
   const logros = (C.notas || []).filter(n => n.k === 'm2' || n.k === 'm0')   // contratenor va dentro de la ventanita de falsete
     .map(n => `<p class="lead2">${n.k === 'm2' ? infoBtn('falsete', 'Falsete') : infoBtn('fry', 'Vocal fry')}${n.texto.slice(n.texto.indexOf(':')).replace('{n}', nt(n.midi))}</p>`).join('');
-  box.innerHTML = `
+  box.innerHTML = `${replayNavHtml()}
     <div class="rtop"><div class="kicker">Tu tipo de voz más probable</div>
       <div class="svw"><button class="btn" type="button" data-act="share" id="btnShare" aria-haspopup="menu" aria-expanded="false" aria-controls="svMenu" aria-label="Guardar: elegir imagen resumen o documento completo"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4m0 0L8 8m4-4 4 4M5 12v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg><span>Guardar</span></button>
         <div id="svMenu" role="menu" hidden><button type="button" role="menuitem" data-act="save-img">Descargar imagen resumen<small>Una imagen lista para compartir.</small></button><button type="button" role="menuitem" data-act="save-doc">Documento completo<small>Un informe en PDF con todo tu resultado.</small></button>${replay ? `<button type="button" role="menuitem" data-act="save-actual"${replay.guardado ? ' disabled' : ''}>${replay.guardado ? 'Resultado actualizado guardado' : 'Guardar resultado actualizado'}<small>Crea un registro nuevo en la hoja con el motor actual. El original no se toca.</small></button>` : ''}</div></div></div>

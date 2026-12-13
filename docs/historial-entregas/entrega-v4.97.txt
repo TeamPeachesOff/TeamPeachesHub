@@ -1,0 +1,5 @@
+Entrega v4.97 — navegador de resultados guardados (solo staff)
+- Al ver el resultado de otra persona, arriba aparece «‹ Nombre — Tipo ›» con un selector: flechas y lista para pasar de un resultado guardado a otro sin volver atrás.
+- ⚠ marca los resultados que con las reglas actuales se habrían pedido repetir o cuyo tipo cambia con el motor actual.
+- Las pruebas viejas sin sirenas guardadas ya no se acusan de «faltan sirenas».
+- Sin cambios en motor ni en lo que se registra. «Guardar resultado actualizado» sigue igual y funciona en cada resultado.

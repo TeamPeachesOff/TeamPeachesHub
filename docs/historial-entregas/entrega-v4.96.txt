@@ -1,0 +1,7 @@
+Entrega v4.96 — textos más cortos, avance visible, animaciones suaves (no cambia el funcionamiento)
+- Instrucciones de cada nota en UNA frase; el detalle (vocal fry, falsete, glissando…) va en «+ ¿Cómo hacerlo?» plegable.
+- Indicador de avance de 4 pasos (Cómodas, Absolutas, Párrafo, Passaggio) con ✓ en los hechos; en pantallas angostas solo muestra el nombre del actual.
+- Avisos de validación reescritos: primero qué repetir, luego el motivo corto (mismas reglas y umbrales).
+- Textos más cortos: consejo de grabación, calentamiento, aviso «Falta el Paso 4».
+- Animación suave al aparecer cada tarjeta de sirena y el «✓ guardada»; el punto de grabación pulsa. Todo respeta prefers-reduced-motion.
+- Sin cambios en motor, validación, tiempos ni registro. sw.js -> v4.96; voz-validar.js?v=2.
