@@ -81,12 +81,17 @@
     const incongruente = !masc && comfHigh != null && comfHigh >= 74 && comfHigh <= 76 && ((spHz != null && spHz >= 205) || (R.abs.high != null && R.abs.high >= 84));
     if (incongruente) sugerencias.push('Tu voz hablada y tu nota absoluta son agudas, pero tu cómoda se detuvo en Re5–Mi5 (justo antes del secondo passaggio). Calienta y explora voz de cabeza suave por encima de Fa♯5; después repite la prueba.');
 
+    // v5.00 · cómoda aguda no representativa (perfil femenino): quedó bajo Si♭4 (todas las tablas femeninas llegan cómodas a Do5 o más) pero la persona SÍ subió a Sol5 o más.
+    // Eso mide hasta dónde se quedó en voz de pecho, no su tipo: «centro» y «techo» no se usan (si no, sale contralto aunque el habla y la extensión digan otra cosa).
+    const comodaCorta = fem && comfHigh != null && comfHigh < 70 && R.abs.high != null && R.abs.high >= EXT.contralto && R.abs.high - comfHigh >= 7;
+    if (comodaCorta) sugerencias.push('Tu nota más alta cómoda quedó muy por debajo de tu nota absoluta, así que no se usó para decidir el tipo. Repite la prueba subiendo con voz de cabeza suave.');
+
     const rows = ram.tipos.map(T => {
       const parts = {}; let s = 0, w = 0;
       const add = (k, wt, z) => { parts[k] = { w: wt, z, ll: gl(z) }; s += wt * gl(z); w += wt; };
-      if (low != null && effHigh != null) add('centro', W.centro, ((low + effHigh) / 2 - T.centro) / SIG.centro);
+      if (low != null && effHigh != null && !comodaCorta) add('centro', W.centro, ((low + effHigh) / 2 - T.centro) / SIG.centro);
       if (low != null) { let z = (low - T.piso) / SIG.piso; if (T.rama === 'f' && z < 0) z *= 0.4; add('piso', W.piso, z); }   // exceso grave femenino: penalización suave
-      if (effHigh != null) { let z = (effHigh - T.techo) / SIG.techo; if (T.id === 'contralto' && z > 0.5) z *= 2; add('techo', W.techo, z); }   // v4.94: una contralto no tiene cómoda sobre Fa5–Sol5 (el exceso agudo pesa el doble)
+      if (effHigh != null && !comodaCorta) { let z = (effHigh - T.techo) / SIG.techo; if (T.id === 'contralto' && z > 0.5) z *= 2; add('techo', W.techo, z); }   // v4.94: una contralto no tiene cómoda sobre Fa5–Sol5 (el exceso agudo pesa el doble)
       if (spMed != null) add('habla', W.habla, (spMed - T.habla) / SIG.habla);
       if (delta != null) add('delta', W.delta, (delta - DELTA[T.id]) / SIG.delta);
       if (T.rama === 'f' && top != null && EXT[T.id] != null) {
@@ -105,23 +110,22 @@
       const spf = spMed != null ? Math.exp(gl((spMed - T.habla) / SIG.habla)) : null;
       return { T, id: T.id, ll, parts, cont: f ? f.cont : null, sp: spf, total: 0 };
     });
-    const mx = Math.max(...rows.map(r => r.ll)), ex = rows.map(r => Math.exp(K * (r.ll - mx))), sum = ex.reduce((a, b) => a + b, 0);
-    rows.forEach((r, i) => { r.total = ex[i] / sum; });
-    rows.sort((a, b) => b.total - a.total);
-    const best = rows[0].T, af = rows[0].total, sec = rows[1] || null;
-
-    // Zona fronteriza solo en empate real (diferencia < 10 puntos) o evidencia en conflicto (el segundo gana en variables que suman ≥ 30 % del peso y tiene ≥ 10 %: caso «tenor sin calentar» de la especificación).
-    // Ya no basta una afinidad < 50 %: tipos vecinos (p. ej. barítono / bajo-barítono) se reparten la afinidad por diseño. Umbrales nivel C: se calibran con casos reales.
-    let conflicto = 0;
-    if (sec) for (const k in rows[0].parts) if (sec.parts[k] && sec.parts[k].ll - rows[0].parts[k].ll > 0.2) conflicto += rows[0].parts[k].w;
-    const wTot = Object.values(rows[0].parts).reduce((a, p) => a + p.w, 0) || 1;
-    let frontera = null;
-    if (sec && (af - sec.total < 0.10 || (sec.total >= 0.10 && conflicto / wTot >= 0.30))) {
-      const ids2 = [rows[0].id, sec.id], par = (a, b) => ids2.includes(a) && ids2.includes(b);
-      const etiqueta = par('tenor', 'baritono') ? 'Tenor / Barítono alto' : par('soprano', 'mezzo') ? 'Soprano / Mezzosoprano' : `${rows[0].T.es} / ${sec.T.es}`;
-      frontera = { a: rows[0].T, b: sec.T, etiqueta };
-      sugerencias.push(`Tu resultado queda en zona fronteriza (${etiqueta}). Calienta bien, sobre todo los agudos, y repite la prueba antes de tomarlo como definitivo.`);
+    const repartir = () => {
+      const mx = Math.max(...rows.map(r => r.ll)), ex = rows.map(r => Math.exp(K * (r.ll - mx))), sum = ex.reduce((a, b) => a + b, 0);
+      rows.forEach((r, i) => { r.total = ex[i] / sum; });
+      rows.sort((a, b) => b.total - a.total);
+    };
+    repartir();
+    // v5.00 · sin zona fronteriza: siempre se entrega un tipo (el segundo se sigue mostrando como tendencia secundaria).
+    // Empate soprano/mezzo (< 10 puntos): deciden las señales que menos dependen de cuánto se empujó ese día (voz hablada, nota grave, passaggio y F1 si es claro).
+    const par = rows.slice(0, 2).map(r => r.id);
+    if (rows.length > 1 && rows[0].total - rows[1].total < 0.10 && par.includes('soprano') && par.includes('mezzo')) {
+      const f1 = R.timbre && R.timbre.fiab && R.timbre.fiab.formantes > 0 ? R.timbre.f1 : null;
+      const voto = r => ['habla', 'piso', 'pas'].reduce((a, k) => a + (r.parts[k] ? r.parts[k].w * r.parts[k].ll : 0), 0) + (f1 >= 700 && r.id === 'soprano' ? 0.05 : 0);
+      (voto(rows[0]) >= voto(rows[1]) ? rows[0] : rows[1]).ll += 0.03;
+      repartir();
     }
+    const best = rows[0].T, af = rows[0].total, sec = rows[1] || null, frontera = null;
 
     // Subtipo: solo una tendencia débil (el Fach real depende de peso, timbre y passaggi; el timbre entra más adelante).
     let sub = null;

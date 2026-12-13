@@ -59,4 +59,15 @@ prueba('contralto sigue saliendo cuando el perfil es de contralto (cómoda corta
   const C = M.classify({ comf: { low: 50, high: 70 }, abs: { low: 48, high: 76 }, speech: { avg: 53, med: 53 } }, ['soprano', 'mezzo', 'contralto']);
   ok(C.best.id === 'contralto', 'salió ' + C.best.id);
 });
+prueba('cómoda bajo Si♭4 con absoluta mucho más aguda (voz femenina): no decide contralto y pide repetir', () => {
+  const R = { comf: { low: 55.6, high: 67.7 }, abs: { low: 53.5, high: 82.3 }, speech: { avg: 58, med: 58, seconds: 16 } };
+  const C = M.classify(R, ['soprano', 'mezzo', 'contralto']);
+  ok(C.best.id === 'mezzo', clas(R, ['soprano', 'mezzo', 'contralto']));
+  ok(V.todo(con({ R, notas: {} })).problemas.some(p => p.slot === 'comfHigh' && /muy por debajo/.test(p.texto)), 'debía pedir repetir la cómoda aguda');
+});
+prueba('empate soprano/mezzo se desempata: sin zona fronteriza y la secundaria nunca supera a la principal', () => {
+  const R = { comf: { low: 59.3, high: 77.8 }, abs: { low: 57, high: 84.2 }, speech: { avg: 59.1, med: 59.1 }, passaggio: { midi: 68.6, conf: 0.35 }, timbre: { f1: 724, fiab: { formantes: 1 } } };
+  const C = M.classify(R, ['soprano', 'mezzo', 'contralto']);
+  ok(C.best.id === 'soprano' && !C.frontera && C.afinidad >= C.secundaria.afinidad, clas(R, ['soprano', 'mezzo', 'contralto']));
+});
 console.log(`\n${total - fallos}/${total} pruebas pasan`); process.exit(fallos ? 1 : 0);

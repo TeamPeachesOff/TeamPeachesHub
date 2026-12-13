@@ -61,12 +61,14 @@
   }
 
   /* Coherencia entre las notas: orden, rango cómodo mínimo, absolutas que envuelven a las cómodas y habla dentro de lo cómodo. */
-  function rango(R) {
+  function rango(R, sexo) {
     const out = [], c = R && R.comf, a = R && R.abs, sp = R && R.speech;
     if (c && num(c.low) && num(c.high)) {
       if (c.low >= c.high) out.push(P('comfHigh', 'Revisa «Cómodas»: la nota alta debe ser más aguda que la baja.'));
       else if (c.high - c.low < LIM.comfSpanMin) out.push(P('comfHigh', `Repite «Nota más alta» en Cómodas: tu rango mide solo ${(c.high - c.low).toFixed(1)} semitonos (lo normal es una octava o más). Sube hasta donde aún suena suelto, con voz de cabeza suave si hace falta.`));
     }
+    // v5.00: voz femenina con la cómoda bajo Si♭4 pero absoluta aguda 7 st o más arriba → se quedó en voz de pecho; así sale contralto por error
+    if (sexo === 'femenino' && !out.some(p => p.slot === 'comfHigh') && c && a && num(c.high) && num(a.high) && c.high < 70 && a.high >= 79 && a.high - c.high >= 7) out.push(P('comfHigh', 'Repite «Nota más alta» en Cómodas: quedó muy por debajo de tu nota absoluta. Sigue subiendo con voz de cabeza suave hasta donde aún sea fácil.'));
     if (a && num(a.low) && num(a.high) && a.low >= a.high) out.push(P('absHigh', 'Revisa «Absolutas»: la nota alta debe ser más aguda que la baja.'));
     if (a && c && num(a.high) && num(c.high) && a.high < c.high - 0.5) out.push(P('absHigh', 'Repite la absoluta aguda: no puede quedar más grave que la cómoda.'));
     if (a && c && num(a.low) && num(c.low) && a.low > c.low + 0.5) out.push(P('absLow', 'Repite la absoluta grave: no puede quedar más aguda que la cómoda.'));
@@ -102,7 +104,7 @@
     // exigirTodo=false: solo se juzga lo que ya se grabó (mientras la persona avanza no se le acusa de «faltas»)
     ['comfHigh', 'comfLow', 'absHigh', 'absLow'].forEach(id => { if (d.exigirTodo || (d.notas && d.notas[id])) nota(id, d.notas && d.notas[id], d.sexo, d.verificable).forEach(p => problemas.push(p)); });
     if (d.exigirTodo || R.speech) habla(R.speech, d.sexo).forEach(p => problemas.push(p));
-    rango(R).forEach(p => problemas.push(p));
+    rango(R, d.sexo).forEach(p => problemas.push(p));
     let sir = null;
     if (d.sirenas) { sir = sirenas(d.sirenas, d.vocales || ['a', 'a', 'u'], R); sir.problemas.forEach(p => problemas.push(p)); }
     const porGrupo = { comf: [], abs: [], speech: [], pg: [] };

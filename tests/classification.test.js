@@ -32,12 +32,11 @@ prueba('TEST_CASE_BARITONE_HIGH_M2_UNSPECIFIED_GENDER', () => {
   ok(C.best.id === 'tenor', 'esperaba Tenor, salió ' + resumen(C));
   ok(C.sub && /Ligero/.test(C.sub[0]), 'esperaba tendencia Tenor ligero'); ok(C.capacidadContratenor, 'esperaba capacidad M2/contratenor');
 })));
-// 3B) Tenor sin calentar: frontera Tenor / Barítono alto
+// 3B) Tenor sin calentar: desde v5.00 no hay zona fronteriza; Tenor y Barítono quedan como principal y secundaria
 prueba('TEST_CASE_LIGHT_TENOR_B (sin calentar)', () => {
   const C = classify(R(N['A2'], N['A4'], null, null, N['A#2']), ['tenor', 'baritono', 'bajobar', 'bajo']);
   const pair = [C.rank[0].id, C.rank[1].id];
-  ok(C.frontera, 'debía marcar zona fronteriza, ' + resumen(C)); ok(pair.includes('tenor') && pair.includes('baritono'), 'la frontera debía ser Tenor/Barítono: ' + resumen(C));
-  ok(C.sugerencias.some(s => /Calienta/i.test(s)), 'debía recomendar calentar');
+  ok(!C.frontera, 'no debía marcar zona fronteriza, ' + resumen(C)); ok(pair.includes('tenor') && pair.includes('baritono'), 'los dos primeros debían ser Tenor/Barítono: ' + resumen(C));
 });
 
 // 4A) Soprano lírica con agudo abierto
