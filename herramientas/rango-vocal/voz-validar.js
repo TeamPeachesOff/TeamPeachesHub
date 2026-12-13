@@ -112,5 +112,19 @@
     return { ok: problemas.length === 0, problemas, porGrupo, sirenas: sir };
   }
 
-  return { LIM, NOMBRES, nota, habla, rango, sirenas, todo };
+  /* v5.01 · Cómoda y absoluta al revés (la cómoda llegó más lejos que la absoluta): se intercambian, porque las dos son notas cantadas de verdad.
+     Sirve para R (comf/abs) y para las notas con su calidad ({comfHigh, absHigh, …}). Devuelve copias. */
+  function ordenar(R, notas) {
+    const c = Object.assign({}, R && R.comf), a = Object.assign({}, R && R.abs), n = Object.assign({}, notas);
+    const cambiar = (lado, alReves, ck, ak) => {
+      if (!num(c[lado]) || !num(a[lado]) || !alReves(c[lado], a[lado])) return;
+      const t = c[lado]; c[lado] = a[lado]; a[lado] = t;
+      if (n[ck] && n[ak]) { const q = n[ck]; n[ck] = n[ak]; n[ak] = q; }
+    };
+    cambiar('high', (x, y) => x > y, 'comfHigh', 'absHigh');
+    cambiar('low', (x, y) => x < y, 'comfLow', 'absLow');
+    return { R: Object.assign({}, R, { comf: c, abs: a }), notas: n };
+  }
+
+  return { ordenar, LIM, NOMBRES, nota, habla, rango, sirenas, todo };
 });

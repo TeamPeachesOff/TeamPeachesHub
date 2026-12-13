@@ -453,10 +453,10 @@ h2,h3{break-after:avoid}
 })();
 </script>
 <script src="../mic-ayuda.js?v=1"></script>
-<script src="voz-datos.js?v=11"></script>
-<script src="voz-motor.js?v=9"></script>
+<script src="voz-datos.js?v=12"></script>
+<script src="voz-motor.js?v=10"></script>
 <script src="voz-sirena.js?v=3"></script>
-<script src="voz-validar.js?v=3"></script>
+<script src="voz-validar.js?v=4"></script>
 <script src="voz-combinar.js?v=1"></script>
 <script src="voz-timbre.js?v=1"></script>
 <script src="voz-fino.js?v=1"></script>
@@ -1614,7 +1614,7 @@ function collect() {
   R.timbre = timbreOf();   // informativo: el clasificador no lo usa todavía (w_timbre = 0)
   const ps = pgRes().some(Boolean) ? passaggioSummary(pgRes()) : null;   // sirenas del Paso 4: entran al clasificador con su peso
   if (ps) R.passaggio = { midi: ps.exact, conf: ps.peso };
-  return R;
+  return VozValidar.ordenar(R).R;   // cómoda/absoluta al revés se intercambian
 }
 function finoDe(R, C) {   // capa extra (voz-fino.js): tesitura real, passaggi 1.º/2.º y subtipo. No cambia el tipo de voz.
   if (replay) return replay.R.fino || null;
@@ -1639,7 +1639,7 @@ function notasParaValidar() {
 }
 function validar() {
   if (replay || DEMO) return { ok: true, problemas: [], porGrupo: { comf: [], abs: [], speech: [], pg: [] }, completo: true };
-  const R = collect(), d = { R, sexo: sex ? sex.id : null, notas: notasParaValidar(), verificable: true };
+  const R = collect(), d = { R, sexo: sex ? sex.id : null, notas: VozValidar.ordenar({ comf: { low: (resOf('comfLow') || {}).midi, high: (resOf('comfHigh') || {}).midi }, abs: { low: (resOf('absLow') || {}).midi, high: (resOf('absHigh') || {}).midi } }, notasParaValidar()).notas, verificable: true };
   if (PG.takes.some(t => t && t.res)) { d.sirenas = pgRes(); d.vocales = PG_VOWELS.slice(0, PG.n); }
   const v = VozValidar.todo(d);
   v.completo = todasListas() && sirenasListas() && !(v.sirenas && ['faltan', 'repetir', 'inconsistente'].includes(v.sirenas.estado));
@@ -1952,8 +1952,9 @@ $('#btnReplay').addEventListener('click', () => {
    - el passaggio se vuelve a elegir (≥ 2 sirenas que coincidan, dentro de la zona creíble);
    - se corre la misma validación que bloquea el test, solo para avisar qué se habría pedido repetir. */
 function reevaluarReplay(R0, sexo) {
-  const R = Object.assign({}, R0), avisos = [], notas = {}, sp = R.speech, gr = R0.grabaciones;
+  let R = Object.assign({}, R0), notas = {}; const avisos = [], sp = R.speech, gr = R0.grabaciones;
   if (gr) ['comfLow', 'comfHigh', 'absLow', 'absHigh'].forEach(k => { const g = gr[k]; if (g && typeof g.midi === 'number') notas[k] = { midi: g.midi, claridad: g.claridad, estabilidad: g.estabilidad }; });
+  ({ R, notas } = VozValidar.ordenar(R, notas));
   const copia = R0.sirenasCopia;
   if (Array.isArray(copia) && copia.some(Boolean)) {
     const ctx = { speech: sp ? (sp.med != null ? sp.med : sp.avg) : null, comfHigh: R.comf ? R.comf.high : null };

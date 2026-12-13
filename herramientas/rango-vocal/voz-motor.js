@@ -86,14 +86,17 @@
     const comodaCorta = fem && comfHigh != null && comfHigh < 70 && R.abs.high != null && R.abs.high >= EXT.contralto && R.abs.high - comfHigh >= 7;
     if (comodaCorta) sugerencias.push('Tu nota más alta cómoda quedó muy por debajo de tu nota absoluta, así que no se usó para decidir el tipo. Repite la prueba subiendo con voz de cabeza suave.');
 
+    // v5.01 · cómoda grave más de 12.5 st bajo la voz hablada (mismo límite que la validación): suele ser vocal fry o ruido; no decide el tipo.
+    const graveDudosa = comfLow != null && spMed != null && spMed - comfLow > 12.5;
+
     const rows = ram.tipos.map(T => {
       const parts = {}; let s = 0, w = 0;
       const add = (k, wt, z) => { parts[k] = { w: wt, z, ll: gl(z) }; s += wt * gl(z); w += wt; };
-      if (low != null && effHigh != null && !comodaCorta) add('centro', W.centro, ((low + effHigh) / 2 - T.centro) / SIG.centro);
-      if (low != null) { let z = (low - T.piso) / SIG.piso; if (T.rama === 'f' && z < 0) z *= 0.4; add('piso', W.piso, z); }   // exceso grave femenino: penalización suave
+      if (low != null && effHigh != null && !comodaCorta && !graveDudosa) add('centro', W.centro, ((low + effHigh) / 2 - T.centro) / SIG.centro);
+      if (low != null && !graveDudosa) { let z = (low - T.piso) / SIG.piso; if (T.rama === 'f' && z < 0) z *= 0.4; add('piso', W.piso, z); }   // exceso grave femenino: penalización suave
       if (effHigh != null && !comodaCorta) { let z = (effHigh - T.techo) / SIG.techo; if (T.id === 'contralto' && z > 0.5) z *= 2; add('techo', W.techo, z); }   // v4.94: una contralto no tiene cómoda sobre Fa5–Sol5 (el exceso agudo pesa el doble)
       if (spMed != null) add('habla', W.habla, (spMed - T.habla) / SIG.habla);
-      if (delta != null) add('delta', W.delta, (delta - DELTA[T.id]) / SIG.delta);
+      if (delta != null && !graveDudosa) add('delta', W.delta, (delta - DELTA[T.id]) / SIG.delta);
       if (T.rama === 'f' && top != null && EXT[T.id] != null) {
         const sat = (T.id === 'soprano' && top >= EXT.soprano) || (T.id === 'contralto' && top <= EXT.contralto);
         add('ext', W.ext, sat ? 0 : (top - EXT[T.id]) / SIG.ext);

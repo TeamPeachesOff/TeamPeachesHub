@@ -70,4 +70,13 @@ prueba('empate soprano/mezzo se desempata: sin zona fronteriza y la secundaria n
   const C = M.classify(R, ['soprano', 'mezzo', 'contralto']);
   ok(C.best.id === 'soprano' && !C.frontera && C.afinidad >= C.secundaria.afinidad, clas(R, ['soprano', 'mezzo', 'contralto']));
 });
+prueba('cómoda y absoluta al revés se intercambian (notas y calidad); en orden no se tocan', () => {
+  const o = V.ordenar({ comf: { low: 48, high: 82 }, abs: { low: 50, high: 78 } }, { comfHigh: nota(82), absHigh: nota(78) });
+  ok(o.R.comf.high === 78 && o.R.abs.high === 82 && o.R.comf.low === 50 && o.R.abs.low === 48 && o.notas.absHigh.midi === 82, JSON.stringify(o));
+  const s = V.ordenar(base.R, base.notas); ok(s.R.comf.high === 78 && s.R.abs.high === 84 && s.R.comf.low === 52 && s.R.abs.low === 50, 'no debía cambiar');
+});
+prueba('tenor con una nota grave de fry y sin passaggio sigue saliendo tenor', () => {
+  const R = { comf: { low: 42, high: 79 }, abs: { low: 42, high: 97 }, speech: { avg: 55, med: 55 } }, C = M.classify(R, ['tenor', 'baritono', 'bajobar', 'bajo']);
+  ok(C.best.id === 'tenor', clas(R, ['tenor', 'baritono', 'bajobar', 'bajo']));
+});
 console.log(`\n${total - fallos}/${total} pruebas pasan`); process.exit(fallos ? 1 : 0);
