@@ -1,0 +1,1 @@
+Entrega v4.98 — se quita el «¿Cómo hacerlo?» plegable: cada instrucción es una sola frase completa. sw.js -> v4.98.

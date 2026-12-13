@@ -308,10 +308,9 @@ h2,h3{break-after:avoid}
 .glock{display:inline-flex;margin-left:auto;color:var(--muted)}.glock svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .grp:not(.locked) .glock{display:none}
 /* v4.97: navegador de resultados guardados (staff) */
-.rnav{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 18px}.rnav select{flex:1 1 200px;min-width:0;padding:8px 10px;border-radius:10px;border:1px solid var(--line2);background:var(--bg);color:var(--ink);font:700 16px var(--f-body)}.rnav .btn{min-width:44px;padding-inline:0;font-size:22px;line-height:1}.rnav .btn:disabled{opacity:.35}
+.rnav{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 18px}.rnav select{flex:1 1 200px;min-width:0;padding:8px 10px;border-radius:10px;border:1px solid var(--line2);background:var(--bg);color:var(--ink);font:700 16px var(--f-body)}.rnav [data-rnav="-1"],.rnav [data-rnav="1"]{min-width:44px;padding-inline:0;font-size:22px;line-height:1}.rnav .btn:disabled{opacity:.35}.rnav .rnj{flex-basis:100%;justify-content:flex-start;padding-inline:0;text-decoration:underline}
 /* v4.95: instrucciones cortas, avance visible y animaciones suaves */
-.hint-main{color:var(--ink);font-size:15px;margin:0}.more{margin:0}.more summary{cursor:pointer;color:var(--teal);font-size:13px;list-style:none;padding:2px 0}.more summary::-webkit-details-marker{display:none}.more summary::before{content:"+ "}.more[open] summary::before{content:"− "}.more .hint{margin:6px 0 0}
-.steps{display:flex;gap:4px 18px;flex-wrap:wrap;list-style:none;padding:0;margin:14px 0 16px;font-size:13px}.steps li{text-transform:none;letter-spacing:0;color:var(--muted);display:flex;align-items:baseline;gap:6px;padding:0 0 4px;border-bottom:2px solid transparent;transition:color .3s ease,border-color .3s ease}
+.hint-main{color:var(--ink);font-size:15px;margin:0}.steps{display:flex;gap:4px 18px;flex-wrap:wrap;list-style:none;padding:0;margin:14px 0 16px;font-size:13px}.steps li{text-transform:none;letter-spacing:0;color:var(--muted);display:flex;align-items:baseline;gap:6px;padding:0 0 4px;border-bottom:2px solid transparent;transition:color .3s ease,border-color .3s ease}
 .steps .sn{font:700 13px/1 var(--f-display)}
 .steps li.cur{color:var(--ink);border-bottom-color:var(--accent)}.steps li.cur .sn{color:var(--accent)}
 .steps li.done{color:var(--ok)}
@@ -458,6 +457,7 @@ h2,h3{break-after:avoid}
 <script src="voz-motor.js?v=8"></script>
 <script src="voz-sirena.js?v=3"></script>
 <script src="voz-validar.js?v=2"></script>
+<script src="voz-combinar.js?v=1"></script>
 <script src="voz-timbre.js?v=1"></script>
 <script src="voz-fino.js?v=1"></script>
 <script src="voz-copia.js?v=2"></script>
@@ -1177,11 +1177,11 @@ $('#back').onclick = () => { if (rec) cancelRec(); if (view === 'home') { locati
 
 /* ---- 3. Datos de las entradas ---- */
 const SLOTS = [
-  { id: 'comfHigh', kind: 'comf', title: 'Nota más alta', max: 10, hint: 'Sostén una «a» 3 segundos en tu nota aguda más cómoda.', more: 'Elige la nota más aguda que alcanzas sin esfuerzo ni tensión. Si empiezas a apretar, ya te pasaste.' },
-  { id: 'comfLow', kind: 'comf', title: 'Nota más baja', max: 10, hint: 'Sostén una «a» 3 segundos en tu nota grave más cómoda.', more: 'Es la más grave que cantas con volumen normal y sin forzar.' },
-  { id: 'absHigh', kind: 'high', title: 'Nota más alta', max: 10, hint: 'Tu nota más aguda posible, sostenida 2 a 3 segundos.', more: 'Puede sonar tensa, en falsete o en silbido. Si subes deslizando (glissando), termina sosteniendo la nota más alta.' },
-  { id: 'absLow', kind: 'low', title: 'Nota más baja', max: 10, hint: 'Tu nota más grave posible, sostenida 2 a 3 segundos.', more: 'Con sonido claro; vale vocal fry o strohbass. Acércate al micrófono.' },
-  { id: 'speech', kind: 'speech', title: 'Leer en voz alta', max: 60, hint: 'Lee con tu tono natural, como si hablaras con alguien.', more: 'Con unos 15 segundos basta.' }
+  { id: 'comfHigh', kind: 'comf', title: 'Nota más alta', max: 10, hint: 'Sostén una «a» 3 segundos en tu nota aguda más cómoda, sin tensión.' },
+  { id: 'comfLow', kind: 'comf', title: 'Nota más baja', max: 10, hint: 'Sostén una «a» 3 segundos en tu nota grave más cómoda, sin forzar.' },
+  { id: 'absHigh', kind: 'high', title: 'Nota más alta', max: 10, hint: 'Tu nota más aguda posible, aunque sea falsete o silbido: sostenla 2 a 3 segundos.' },
+  { id: 'absLow', kind: 'low', title: 'Nota más baja', max: 10, hint: 'Tu nota más grave posible, vale vocal fry: sostenla 2 a 3 segundos cerca del micrófono.' },
+  { id: 'speech', kind: 'speech', title: 'Leer en voz alta', max: 60, hint: 'Lee con tu tono natural, como si hablaras con alguien. Con 15 segundos basta.' }
 ];
 const GROUPS = [
   { id: 'comf', n: 1, title: 'Cómodas', desc: 'Las notas que cantas sin esfuerzo.', ids: ['comfLow', 'comfHigh'], label: 'Cómodo' },
@@ -1215,7 +1215,7 @@ GROUPS.forEach(g => {
     const sl = SLOTS.find(x => x.id === id); S[id] = { takes: [], cur: -1, open: false };
     const el = document.createElement('div');
     el.className = 'slot' + (id === 'speech' ? ' speech' : ''); el.id = 'slot-' + id;
-    el.innerHTML = `<h3>${sl.title}</h3><p class="hint hint-main">${sl.hint}</p>${sl.more ? `<details class="more"><summary>¿Cómo hacerlo?</summary><p class="hint">${sl.more}</p></details>` : ''}
+    el.innerHTML = `<h3>${sl.title}</h3><p class="hint hint-main">${sl.hint}</p>
       ${id === 'speech' ? '<div class="para" id="para"></div>' : ''}
       <div class="acts">
         <button class="btn primary rec" type="button" data-act="rec" data-id="${id}"><span class="dot"></span><span class="lbl">Grabar</span></button>
@@ -1891,7 +1891,7 @@ function filaAResultado(row) {
   const pick = (...tests) => { for (const t of tests) { const v = campo(row, t); if (v !== null && v !== '') return v; } return null; };
   const nota = (...tests) => notaAMidi(pick(...tests));
   const nm = pick([/^nombre/]), gen = pick([/^(genero|sexo)/]), tes = pick([/^tesitura/], [/resultado/]);
-  const info = { nombre: nm ? String(nm) : '', genero: gen ? String(gen) : '', tesitura: tes ? String(tes) : '' };
+  const fe = pick([/^fecha/]), info = { nombre: nm ? String(nm) : '', genero: gen ? String(gen) : '', tesitura: tes ? String(tes) : '', fecha: fe ? (fe instanceof Date ? fe.toLocaleDateString('es') : String(fe).slice(0, 24)) : '' };
   const copia = leerCompleto(pick([/^datoscompletos/]));   // copia exacta del resultado (filas nuevas); las notas de la hoja quedan de respaldo
   if (copia) return { R: copia, ...info };
   const prom = nota([/^promedio/], [/prom/, /habl/]), mdn = nota([/^mediana/, /habl/]);   // «Promedio» (filas viejas) o «Mediana hablada» (filas nuevas)
@@ -1957,7 +1957,7 @@ function reevaluarReplay(R0, sexo) {
   const copia = R0.sirenasCopia;
   if (Array.isArray(copia) && copia.some(Boolean)) {
     const ctx = { speech: sp ? (sp.med != null ? sp.med : sp.avg) : null, comfHigh: R.comf ? R.comf.high : null };
-    const ev = VozSirena.evaluar(copia, PG_VOWELS, ctx), antes = R0.passaggio && typeof R0.passaggio.midi === 'number' ? R0.passaggio.midi : null;
+    const vocs = R0.vocalesCopia || PG_VOWELS, ev = VozSirena.evaluar(copia, vocs, ctx), antes = R0.passaggio && typeof R0.passaggio.midi === 'number' ? R0.passaggio.midi : null;
     if (ev.estado === 'ok') {
       R.passaggio = { midi: ev.resumen.exact, conf: ev.resumen.peso };
       R.pg = Object.assign({}, R0.pg || {}, ev.resumen);
@@ -1977,17 +1977,23 @@ function reevaluarReplay(R0, sexo) {
       R.fino = Object.assign({}, F, { sub });
     }
   } catch (e) { console.error('subtipo actualizado', e); }
-  const val = VozValidar.todo({ R, sexo: sexo.id, notas, sirenas: Array.isArray(copia) && copia.some(Boolean) ? copia : null, vocales: PG_VOWELS, verificable: false });   // pruebas viejas sin sirenas guardadas: no se acusa de «faltan»
+  const val = VozValidar.todo({ R, sexo: sexo.id, notas, sirenas: Array.isArray(copia) && copia.some(Boolean) ? copia : null, vocales: R0.vocalesCopia || PG_VOWELS, verificable: false });   // pruebas viejas sin sirenas guardadas: no se acusa de «faltan»
   return { R, val, avisos };
 }
 const replaySexo = f => SEXES.find(x => x.id === f.R.sexoId) || SEXES.find(x => x.label === f.genero) || { id: 'replay', label: f.genero };   // sin tipos propios = los 6 tipos, como en la prueba
-function verReplay(i) {   // muestra el resultado guardado #i (desde «Ver resultado» o desde las flechas de arriba)
+const replayMismaPersona = i => { const k = VozCombinar.clave(replayFilas[i].nombre); return k ? replayFilas.map((f, j) => f && VozCombinar.clave(f.nombre) === k ? j : -1).filter(j => j >= 0) : []; };
+function verReplay(i, unir) {   // muestra el resultado guardado #i (desde «Ver resultado» o desde las flechas de arriba); unir = junta todas las pruebas de esa persona
   const f = replayFilas && replayFilas[i]; if (!f) return;
   if (rec) cancelRec();
   const prevSex = replay ? replay.prevSex : sex, prevName = replay ? replay.prevName : userName;
-  const sexo = replaySexo(f), rv = reevaluarReplay(f.R, sexo);
-  f.__marca = replayMarcaDe(rv, sexo, f);
-  replay = { R: rv.R, val: rv.val, avisos: rv.avisos, prevSex, prevName, genero: f.genero, guardado: false, guardando: false, idx: i };
+  const sexo = replaySexo(f); let R0 = f.R, comb = null;
+  if (unir) {
+    const ids = replayMismaPersona(i), ents = ids.map(j => ({ R: replayFilas[j].R, nombre: replayFilas[j].nombre, fecha: replayFilas[j].fecha, tesitura: replayFilas[j].tesitura })), c = ents.length > 1 ? VozCombinar.combinar(ents, { sexo: sexo.id }) : null;
+    if (c) { R0 = c.R; comb = { n: c.n, usos: c.usos, fechas: ents.map(e => e.fecha), tipos: ents.map(e => e.tesitura) }; }
+  }
+  const rv = reevaluarReplay(R0, sexo);
+  if (!comb) f.__marca = replayMarcaDe(rv, sexo, f);
+  replay = { R: rv.R, val: rv.val, avisos: rv.avisos, prevSex, prevName, genero: f.genero, guardado: false, guardando: false, idx: i, combinado: comb };
   sex = sexo; userName = f.nombre;
   const sel = $('#replaySel'); if (sel) sel.value = String(i);
   if (view === 'result') { renderResults(); window.scrollTo(0, 0); } else go('result');
@@ -2002,15 +2008,23 @@ function replayMarca(i) {
   const f = replayFilas[i]; if (f.__marca == null) { try { const sx = replaySexo(f); f.__marca = replayMarcaDe(reevaluarReplay(f.R, sx), sx, f); } catch (e) { f.__marca = false; } }
   return f.__marca;
 }
+function combinadoHtml(c) {   // de qué prueba salió cada dato del resultado combinado (texto plano)
+  const pr = k => `prueba ${k}${c.fechas[k - 1] ? ' (' + esc(c.fechas[k - 1]) + ')' : ''}`;
+  const lista = c.usos.map(u => u.slot === 'sirenas' ? esc(u.nota) : `${esc(u.etiqueta)}: ${pr(u.prueba)}${u.nota ? ' — ' + esc(u.nota) : ''}`).join(' · ');
+  return `<p class="lead2"><b>Resultado combinado de ${c.n} pruebas.</b></p><p class="fine">Cada medición salió de la prueba donde quedó mejor; nada se promedia. ${lista}.</p>`;
+}
 function replayNavHtml() {
   if (!replay || replay.idx == null || !replayFilas) return '';
-  const ids = replayFilas.map((f, i) => f ? i : -1).filter(i => i >= 0), pos = ids.indexOf(replay.idx);
+  const ids = replayFilas.map((f, i) => f ? i : -1).filter(i => i >= 0), pos = ids.indexOf(replay.idx), mismas = replayMismaPersona(replay.idx);
+  const junta = replay.combinado ? `<button class="btn quiet rnj" type="button" data-rnav="split">Ver las pruebas por separado</button>` : mismas.length > 1 ? `<button class="btn quiet rnj" type="button" data-rnav="join">Unir las ${mismas.length} pruebas de ${esc(replayFilas[replay.idx].nombre)}</button>` : '';
   return `<div class="rnav" role="navigation" aria-label="Resultados guardados"><button class="btn quiet" type="button" data-rnav="-1" aria-label="Resultado anterior"${pos <= 0 ? ' disabled' : ''}>‹</button>
     <select id="rnavSel" aria-label="Elegir resultado guardado">${ids.map(i => `<option value="${i}"${i === replay.idx ? ' selected' : ''}>${replayMarca(i) ? '⚠ ' : ''}${esc(replayFilas[i].nombre || 'Sin nombre')} — ${esc(replayFilas[i].tesitura || '?')}</option>`).join('')}</select>
-    <button class="btn quiet" type="button" data-rnav="1" aria-label="Resultado siguiente"${pos >= ids.length - 1 ? ' disabled' : ''}>›</button><span class="muted small">${pos + 1} / ${ids.length} · ⚠ repetir o cambia de tipo</span></div>`;
+    <button class="btn quiet" type="button" data-rnav="1" aria-label="Resultado siguiente"${pos >= ids.length - 1 ? ' disabled' : ''}>›</button><span class="muted small">${pos + 1} / ${ids.length} · ⚠ repetir o cambia de tipo</span>${junta}</div>`;
 }
 $('#res').addEventListener('click', e => {
   const b = e.target.closest('[data-rnav]'); if (!b || !replay || replay.idx == null) return;
+  if (b.dataset.rnav === 'join') { verReplay(replay.idx, true); return; }
+  if (b.dataset.rnav === 'split') { verReplay(replay.idx, false); return; }
   const ids = replayFilas.map((f, i) => f ? i : -1).filter(i => i >= 0), pos = ids.indexOf(replay.idx), nx = ids[pos + (+b.dataset.rnav)];
   if (nx != null) verReplay(nx);
 });
@@ -2039,7 +2053,7 @@ async function guardarActualizado() {
         R: { abs: R.abs, comf: R.comf, speech: R.speech, passaggio: R.passaggio || null, timbre: R.timbre || null }, fino: F, pg, calentamiento: R.calentamiento || '',
         nombre: userName, genero: sex ? sex.label : '', sexo: sex ? sex.id : null,
         resultado: { tipo: C0.best.es, afinidad: Math.round(C0.afinidad * 100), secundaria: C0.secundaria ? C0.secundaria.T.es : null, frontera: C0.frontera ? C0.frontera.etiqueta : null,
-          subtipo: F && F.sub ? F.sub.nombre : (C0.sub ? C0.sub[0] : null), versionMotor: VOZ_DATOS.VERSION_MOTOR, recalculado: true, tipoAnterior: R.guardado ? R.guardado.tipo || null : null, motorAnterior: R.guardado ? R.guardado.versionMotor || null : null },
+          subtipo: F && F.sub ? F.sub.nombre : (C0.sub ? C0.sub[0] : null), versionMotor: VOZ_DATOS.VERSION_MOTOR, recalculado: true, combinadoDe: replay.combinado ? replay.combinado.n : null, tipoAnterior: R.guardado ? R.guardado.tipo || null : null, motorAnterior: R.guardado ? R.guardado.versionMotor || null : null },
         grabaciones: gr, sirenas: sir
       }),
       pasSirena1: sir && sir[0] && sir[0].ok ? n(sir[0].midi) : null, pasSirena2: sir && sir[1] && sir[1].ok ? n(sir[1].midi) : null, pasSirena3: sir && sir[2] && sir[2].ok ? n(sir[2].midi) : null
@@ -2047,7 +2061,7 @@ async function guardarActualizado() {
     const registro = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), ...datos };
     const enviado = await enviarResultado(registro);
     replay.guardado = true;
-    msg(enviado ? `Listo: se guardó un registro nuevo con el resultado actualizado (${C0.best.es}).` : 'Sin conexión: el registro actualizado quedó pendiente y se enviará solo cuando haya internet.');
+    msg(enviado ? `Listo: se guardó un registro nuevo ${replay.combinado ? 'combinando ' + replay.combinado.n + ' pruebas' : 'con el resultado actualizado'} (${C0.best.es}).` : 'Sin conexión: el registro actualizado quedó pendiente y se enviará solo cuando haya internet.');
   } catch (e) { console.error('guardar actualizado', e); msg('No se pudo guardar. Intenta de nuevo.'); }
   replay.guardando = false;
   const it = $('#svMenu [data-act="save-actual"]'); if (it && replay.guardado) { it.disabled = true; it.firstChild.textContent = 'Resultado actualizado guardado'; }
@@ -2245,6 +2259,7 @@ function renderResults0() {
     ${(C.sugerencias || []).map(t => `<p class="warn">${t}</p>`).join('')}
     ${(C.frontera || C.incongruente) && WARM.result !== 'completo' && !replay ? '<p class="warn">Hiciste la prueba sin el calentamiento completo: es la causa más probable de un resultado dudoso. Haz el calentamiento de 1 minuto (Paso 0) y repite.</p>' : ''}
     ${warns.map(w => `<p class="warn">${w}</p>`).join('')}
+    ${replay && replay.combinado ? combinadoHtml(replay.combinado) : ''}
     ${replay && replay.avisos ? replay.avisos.map(a => `<p class="warn">${esc(a)}</p>`).join('') : ''}
     ${replay && replay.val && !replay.val.ok ? `<div class="warn"><b>Con las reglas de validación actuales esta prueba se habría pedido repetir:</b><ul style="margin:6px 0 0;padding-left:20px">${replay.val.problemas.map(p => `<li>${esc(p.texto)}</li>`).join('')}</ul></div>` : ''}
     ${replay && R.guardado && R.guardado.tipo && R.guardado.tipo !== T.es ? `<p class="warn">Esta prueba se guardó como <b>${esc(R.guardado.tipo)}</b> (motor ${esc(R.guardado.versionMotor || 'anterior')}). Con el motor actual sale ${esc(T.es)}.</p>` : ''}

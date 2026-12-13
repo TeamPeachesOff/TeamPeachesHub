@@ -1,0 +1,8 @@
+Entrega v4.99 — combinar varias pruebas de la misma persona (staff)
+- En el navegador de resultados guardados aparece «Unir las N pruebas de <Nombre>» cuando una persona tiene más de una. «Ver las pruebas por separado» vuelve atrás.
+- Reglas (voz-combinar.js, con tests/combinar.test.js): se elige una prueba base (la que más mediciones bien hechas tiene); las cómodas y la voz hablada salen de ella.
+  Las absolutas toman el extremo mejor medido de cualquier prueba (una nota sobre el techo solo cuenta si otra prueba la confirma a ±1.5 st).
+  Las sirenas de todas las pruebas se juntan: con dos que coincidan hay passaggio. Nada se promedia; el resultado dice de qué prueba salió cada dato.
+- El resultado combinado pasa por la misma validación y el mismo motor que cualquier otro.
+- «Guardar resultado actualizado» guarda el combinado como registro nuevo (con «combinadoDe: N» dentro de Datos completos). Sin columnas nuevas: no hace falta tocar code.gs.
+- sw.js -> v4.99; voz-combinar.js?v=1.
