@@ -15,7 +15,9 @@
     claridadMin: 0.6,            // claridad media de la nota (ya se avisaba, ahora bloquea)
     estabilidadMin: 0.55,        // fracción de cuadros a ±50 cents de la nota cómoda: bajo esto fue un deslizamiento, ruido o un error de detección
     estabilidadAbsMin: 0.35,     // las notas absolutas son extremas y tiemblan más: umbral más bajo
-    deltaMax: 12.5,              // habla − nota cómoda más grave (st). Lo normal es 1–10; 13 (Ragna) fue fry/ruido en la nota grave
+    deltaMax: 12.5,              // habla − nota cómoda más grave (st). Lo normal es 1–10; sobre esto solo vale si la nota salió limpia
+    deltaMaxLimpia: 19,          // v5.02: una grave limpia (no fry) se acepta hasta aquí
+    limpiaClaridad: 0.85, limpiaEstabilidad: 0.9,
     comfSpanMin: 12,             // el rango cómodo abarca al menos una octava
     hablaSegundosMin: 4,         // segundos de voz reales en el párrafo
     hablaHz: { masculino: [65, 235], femenino: [135, 450], otro: [65, 450] },   // F0 hablada plausible por sexo elegido (normas: Sydney Voice Lab 2025; Cantor-Cutiva 2024)
@@ -61,7 +63,12 @@
   }
 
   /* Coherencia entre las notas: orden, rango cómodo mínimo, absolutas que envuelven a las cómodas y habla dentro de lo cómodo. */
-  function rango(R, sexo) {
+  /* v5.02: cuánto puede quedar la grave cómoda bajo el habla: más si la nota salió clara y estable (la lectura puede salir aguda). */
+  function limiteGrave(n) {
+    return n && num(n.claridad) && num(n.estabilidad) && n.claridad >= LIM.limpiaClaridad && n.estabilidad >= LIM.limpiaEstabilidad ? LIM.deltaMaxLimpia : LIM.deltaMax;
+  }
+
+  function rango(R, sexo, notas) {
     const out = [], c = R && R.comf, a = R && R.abs, sp = R && R.speech;
     if (c && num(c.low) && num(c.high)) {
       if (c.low >= c.high) out.push(P('comfHigh', 'Revisa «Cómodas»: la nota alta debe ser más aguda que la baja.'));
@@ -72,7 +79,7 @@
     if (a && num(a.low) && num(a.high) && a.low >= a.high) out.push(P('absHigh', 'Revisa «Absolutas»: la nota alta debe ser más aguda que la baja.'));
     if (a && c && num(a.high) && num(c.high) && a.high < c.high - 0.5) out.push(P('absHigh', 'Repite la absoluta aguda: no puede quedar más grave que la cómoda.'));
     if (a && c && num(a.low) && num(c.low) && a.low > c.low + 0.5) out.push(P('absLow', 'Repite la absoluta grave: no puede quedar más aguda que la cómoda.'));
-    if (sp && c && num(c.low) && (num(sp.med) || num(sp.avg)) && (num(sp.med) ? sp.med : sp.avg) - c.low > LIM.deltaMax) out.push(P('comfLow', `Repite «Nota más baja» en Cómodas: quedó ${((num(sp.med) ? sp.med : sp.avg) - c.low).toFixed(0)} semitonos bajo tu voz hablada, lo que suele ser vocal fry o ruido. Usa una «a» sonora, a volumen normal.`));
+    if (sp && c && num(c.low) && (num(sp.med) || num(sp.avg)) && (num(sp.med) ? sp.med : sp.avg) - c.low > limiteGrave(notas && notas.comfLow)) out.push(P('comfLow', `Repite «Nota más baja» en Cómodas: quedó ${((num(sp.med) ? sp.med : sp.avg) - c.low).toFixed(0)} semitonos bajo tu voz hablada, lo que suele ser vocal fry o ruido. Usa una «a» sonora, a volumen normal.`));
     if (sp && c && num(c.low) && num(c.high) && (num(sp.med) || num(sp.avg))) {
       const m = num(sp.med) ? sp.med : sp.avg;
       if (m < c.low - 2 || m > c.high) out.push(P('speech', 'Repite la lectura: tu voz hablada cae fuera de tu rango cómodo (alguna grabación salió una octava distinta). Si sigue igual, repite las cómodas.'));
@@ -104,7 +111,7 @@
     // exigirTodo=false: solo se juzga lo que ya se grabó (mientras la persona avanza no se le acusa de «faltas»)
     ['comfHigh', 'comfLow', 'absHigh', 'absLow'].forEach(id => { if (d.exigirTodo || (d.notas && d.notas[id])) nota(id, d.notas && d.notas[id], d.sexo, d.verificable).forEach(p => problemas.push(p)); });
     if (d.exigirTodo || R.speech) habla(R.speech, d.sexo).forEach(p => problemas.push(p));
-    rango(R, d.sexo).forEach(p => problemas.push(p));
+    rango(R, d.sexo, d.notas).forEach(p => problemas.push(p));
     let sir = null;
     if (d.sirenas) { sir = sirenas(d.sirenas, d.vocales || ['a', 'a', 'u'], R); sir.problemas.forEach(p => problemas.push(p)); }
     const porGrupo = { comf: [], abs: [], speech: [], pg: [] };

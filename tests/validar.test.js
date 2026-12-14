@@ -79,4 +79,9 @@ prueba('tenor con una nota grave de fry y sin passaggio sigue saliendo tenor', (
   const R = { comf: { low: 42, high: 79 }, abs: { low: 42, high: 97 }, speech: { avg: 55, med: 55 } }, C = M.classify(R, ['tenor', 'baritono', 'bajobar', 'bajo']);
   ok(C.best.id === 'tenor', clas(R, ['tenor', 'baritono', 'bajobar', 'bajo']));
 });
+prueba('grave limpia muy por debajo del habla se acepta; con poca claridad bloquea', () => {
+  const R = { comf: { low: 41, high: 72 }, abs: { low: 40, high: 80 }, speech: { avg: 57, med: 57, seconds: 9 } };
+  const pide = n => V.todo({ R, sexo: 'masculino', notas: { comfLow: n }, verificable: false }).problemas.some(p => p.slot === 'comfLow');
+  ok(!pide({ midi: 41, claridad: 0.95, estabilidad: 1 }), 'la nota limpia no debía bloquear'); ok(pide({ midi: 41, claridad: 0.7, estabilidad: 1 }), 'la nota sucia debía bloquear');
+});
 console.log(`\n${total - fallos}/${total} pruebas pasan`); process.exit(fallos ? 1 : 0);
