@@ -286,7 +286,7 @@ html,body{overflow-x:clip}
 html,body{overflow:visible!important;height:auto!important;min-height:0!important;background:var(--bg)!important}
 body{padding:0!important;background-attachment:scroll!important;-webkit-user-select:auto;user-select:auto}
 *,*::before,*::after{animation:none!important;transition:none!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-#back,#cerrar,#bajar,#svMenu,.svw,#shareMsg,#glosa,#mapTog,.rnav{display:none!important}
+#back,#cerrar,#bajar,#svMenu,.svw,#shareMsg,#glosa,#mapTog,.rnav,#res .warn,.solo-staff,.sin-dato,#res .sec:has(.refsbox),#res .foot-logo{display:none!important}
 .wrap{max-width:none!important;padding-top:0!important}
 .rv,.rv.in,.rv .sumt>div,.rv .step,.rv .subs li,.rv .rtab tbody tr{opacity:1!important;transform:none!important}
 .chart-scroll{overflow:visible!important}.chart-scroll svg{min-width:0!important}
@@ -461,7 +461,7 @@ h2,h3{break-after:avoid}
 <script src="voz-timbre.js?v=1"></script>
 <script src="voz-fino.js?v=1"></script>
 <script src="voz-copia.js?v=2"></script>
-<script src="voz-pdf.js?v=1"></script>
+<script src="voz-pdf.js?v=3"></script>
 <script>
 /*CORE-START*/
 const NOTE_ES = ['Do','Do♯','Re','Re♯','Mi','Fa','Fa♯','Sol','Sol♯','La','La♯','Si'];
@@ -2012,7 +2012,7 @@ function replayMarca(i) {
 function combinadoHtml(c) {   // de qué prueba salió cada dato del resultado combinado (texto plano)
   const pr = k => `prueba ${k}${c.fechas[k - 1] ? ' (' + esc(c.fechas[k - 1]) + ')' : ''}`;
   const lista = c.usos.map(u => u.slot === 'sirenas' ? esc(u.nota) : `${esc(u.etiqueta)}: ${pr(u.prueba)}${u.nota ? ' — ' + esc(u.nota) : ''}`).join(' · ');
-  return `<p class="lead2"><b>Resultado combinado de ${c.n} pruebas.</b></p><p class="fine">Cada medición salió de la prueba donde quedó mejor; nada se promedia. ${lista}.</p>`;
+  return `<div class="solo-staff"><p class="lead2"><b>Resultado combinado de ${c.n} pruebas.</b></p><p class="fine">Cada medición salió de la prueba donde quedó mejor; nada se promedia. ${lista}.</p></div>`;
 }
 function replayNavHtml() {
   if (!replay || replay.idx == null || !replayFilas) return '';
@@ -2167,7 +2167,7 @@ function wider(R) {   // estimación solo con el rango cómodo (supone un promed
 }
 let mapAll = false, mapSel = null, mapPrevSel = null, lastR = null, lastT = null, lastC = null, lastF = null;
 const TIMBRE_MOTIVO = { 'sin-audio-sin-comprimir': 'no hubo audio sin comprimir', saturado: 'la grabación saturó (muy fuerte)', 'sin-tramo-estable': 'no hubo un tramo estable', 'tramo-corto': 'el tramo estable fue muy corto', 'muy-bajo': 'el volumen fue muy bajo', 'f0-alta-para-lpc': 'la nota es muy aguda para medir formantes', 'pocos-tramos-lpc': 'los formantes no fueron claros', 'formantes-incoherentes': 'los formantes no fueron coherentes' };
-const secNota = (titulo, texto) => `<div class="sec"><h2>${titulo}</h2><p class="muted small">${texto}</p></div>`;
+const secNota = (titulo, texto) => `<div class="sec sin-dato"><h2>${titulo}</h2><p class="muted small">${texto}</p></div>`;
 function timbreHtml(R) {   // se mide solo si grabaste con el micrófono de la página; no cambia el tipo de voz
   const T = R.timbre;
   if (!T) return secNota('Cómo suena tu voz', replay ? 'En esta prueba no quedó guardada ninguna medición del timbre.' : 'No se midió. Para medirlo, graba las notas cómodas con el micrófono de la página.');
@@ -2189,19 +2189,19 @@ function timbreHtml(R) {   // se mide solo si grabaste con el micrófono de la p
     if (T.fiab.formantes > 0) t.push(`F1 ${hzr(T.f1)} · F2 ${hzr(T.f2)}${T.f3 != null ? ` · F3 ${hzr(T.f3)}` : ''}`);
     if (T.fiab.sfcf > 0) t.push(`SFcf ${hzr(T.sfcf)}`);
     if (T.fiab.alpha > 0) t.push(`Alpha ratio ${T.alpha.toFixed(1)} dB`);
-    if (t.length) L.push(`<p class=\"fine\">👻 ${t.join(' · ')}</p>`);
+    if (t.length) L.push(`<p class=\"fine solo-staff\">👻 ${t.join(' · ')}</p>`);
   }
   return L.length ? `<div class=\"sec\"><h2>Cómo suena tu voz</h2>${L.join('')}</div>` : '';
 }
 const FINO_MOTIVO = { 'sin-rango': 'tu rango cómodo es muy corto para medirla', 'faltan-sirenas': 'hacen falta al menos 2 sirenas válidas del Paso 4', 'poca-cobertura': 'las sirenas no recorrieron suficiente de tu rango cómodo. Repítelas de punta a punta, un poco más despacio', 'sin-bloque': 'ninguna franja de 3 semitonos seguidos llegó al 75%. Calienta, haz las sirenas sin forzar y repite' };
 function finoHtml(F, R) {   // tesitura real: barras de eficiencia por semitono (no cambia el tipo de voz)
   const titulo = `<div class="sec tr"><h2>${infoBtn('tesitura', 'Tu tesitura real')}</h2>`;
-  if (!F || F.eff == null) return titulo + `<p class="muted small">${replay && !F ? 'En esta prueba no quedó guardada.' : 'No se midió: ' + (FINO_MOTIVO[F && F.motivo] || FINO_MOTIVO['faltan-sirenas']) + '.'}</p></div>`;
+  if (!F || F.eff == null) return titulo.replace('sec tr', 'sec tr sin-dato') + `<p class="muted small">${replay && !F ? 'En esta prueba no quedó guardada.' : 'No se midió: ' + (FINO_MOTIVO[F && F.motivo] || FINO_MOTIVO['faltan-sirenas']) + '.'}</p></div>`;
   const en = m => F.tes && m >= F.tes[0] && m <= F.tes[1], n = F.semis.length;
   const barras = F.semis.map(([m, e]) => `<i class="${en(m) ? 'on' : ''}${e == null ? ' nd' : ''}" style="--h:${e == null ? 0 : e}%" title="${lb(m)}: ${e == null ? 'sin datos' : e + '%'}"></i>`).join('');
   const ejes = [F.semis[0][0], F.semis[Math.floor((n - 1) / 2)][0], F.semis[n - 1][0]].map(m => `<span>${nt(m)}</span>`).join('');
   const dato = (l, v) => `<div><span class="sl">${l}</span><b>${v}</b></div>`;
-  const fan = modoFantasma() && F.reg ? `<p class="fine">👻 ${Object.entries(F.reg).map(([k, v]) => `${REG_ES[k] || k}: efic. ${v.efic}% · HNR ${v.hnr} dB · jitter ${v.jitter}% · shimmer ${v.shimmer}%`).join(' | ')}${F.alphaCal != null ? ` | Alpha calibrado ${F.alphaCal} dB` : ''}</p>` : '';
+  const fan = modoFantasma() && F.reg ? `<p class="fine solo-staff">👻 ${Object.entries(F.reg).map(([k, v]) => `${REG_ES[k] || k}: efic. ${v.efic}% · HNR ${v.hnr} dB · jitter ${v.jitter}% · shimmer ${v.shimmer}%`).join(' | ')}${F.alphaCal != null ? ` | Alpha calibrado ${F.alphaCal} dB` : ''}</p>` : '';
   const col = (l, v, sm) => `<div><span class="sl">${l}</span><b class="big">${v}</b><span class="sm">${sm}</span></div>`;
   return titulo + `
     ${F.tes ? `<p class="lead2">Tu voz responde mejor entre <b>${nt(F.tes[0])} – ${nt(F.tes[1])}</b>.</p><p class="muted small" style="margin-top:6px">Es la franja de tu rango cómodo donde tu voz sonó más pareja y estable en las sirenas.</p>` : `<p class="muted small">No salió una franja clara: ${FINO_MOTIVO['sin-bloque']}.</p>`}
@@ -2671,7 +2671,10 @@ async function documentoCompleto() {
   const msg = t => { const m = $('#shareMsg'); if (m) m.textContent = t; };
   cerrarGlosa();
   try {
-    const blob = await VOZ_PDF.crear({ res: $('#res'), nombre: userName, onProgreso: msg });
+    const vista = [mapAll, mapSel]; mapAll = false; mapSel = null; renderMap();   // el informe siempre lleva el mapa en su vista normal
+    let blob;
+    try { blob = await VOZ_PDF.crear({ res: $('#res'), nombre: userName, onProgreso: msg }); }
+    finally { [mapAll, mapSel] = vista; renderMap(); }
     const nom = 'rango-vocal_' + ((userName || 'resultado').replace(/[^\w\-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'resultado') + '.pdf';
     await saveFile(blob, nom);
     msg('Listo: PDF descargado.');
