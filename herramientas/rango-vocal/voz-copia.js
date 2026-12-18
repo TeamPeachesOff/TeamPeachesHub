@@ -7,7 +7,11 @@
   const MAX = 44000;        // una celda de la hoja aguanta 50 000 caracteres; el servidor deja en blanco lo que pase de 45 000
   const num = v => typeof v === 'number' && isFinite(v);
 
-  /* d = { R:{abs,comf,speech,passaggio,timbre}, pg, fino, calentamiento, sexo, nombre, genero, resultado, grabaciones, sirenas } */
+  /* v5.09 · etiqueta confirmada (solo la pone el personal): { tipo:'mezzo', fuente:'profesor'|'persona'|'probable' }. Sirve para calibrar el motor (tests/calibrar.js). */
+  const FUENTES = ['profesor', 'persona', 'probable'];
+  const etiqueta = e => e && typeof e.tipo === 'string' && e.tipo && FUENTES.indexOf(e.fuente) >= 0 ? { tipo: e.tipo, fuente: e.fuente } : null;
+
+  /* d = { R:{abs,comf,speech,passaggio,timbre}, pg, fino, calentamiento, sexo, nombre, genero, resultado, grabaciones, sirenas, confirmado } */
   function construir(d) {
     const c = {
       formato: FORMATO, nombre: d.nombre || '', genero: d.genero || '', sexo: d.sexo || null,
@@ -15,8 +19,10 @@
       fino: d.fino || null,
       R: { abs: d.R.abs, comf: d.R.comf, speech: d.R.speech, passaggio: d.R.passaggio || null, timbre: d.R.timbre || null },
       pg: d.pg || null, calentamiento: d.calentamiento || '',
+      ts: d.ts || null,   // v5.10 · paso opcional «Tesitura» (solo datos)
       grabaciones: d.grabaciones || null, sirenas: d.sirenas || null
     };
+    const e = etiqueta(d.confirmado); if (e) c.confirmado = e;
     return ajustar(c);
   }
 
@@ -37,7 +43,7 @@
     const R = c && c.R;
     if (!R || !R.comf || !R.abs || !R.speech) return null;
     if (![R.comf.low, R.comf.high, R.abs.low, R.abs.high, R.speech.avg, R.speech.p10, R.speech.p90].every(num)) return null;
-    return { R, fino: c.fino || null, pg: c.pg || null, sexo: c.sexo || null, resultado: c.resultado || null, nombre: c.nombre || '', genero: c.genero || '', calentamiento: c.calentamiento || '', formato: c.formato || 1, grabaciones: c.grabaciones || null, sirenas: c.sirenas || null };
+    return { R, ts: c.ts || null, fino: c.fino || null, pg: c.pg || null, sexo: c.sexo || null, resultado: c.resultado || null, nombre: c.nombre || '', genero: c.genero || '', calentamiento: c.calentamiento || '', formato: c.formato || 1, grabaciones: c.grabaciones || null, sirenas: c.sirenas || null, confirmado: etiqueta(c.confirmado) };
   }
-  return { FORMATO, MAX, construir, ajustar, cabe, leer };
+  return { FORMATO, MAX, FUENTES, construir, ajustar, cabe, leer };
 });

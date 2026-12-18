@@ -87,6 +87,8 @@
     ['Kim, J. W., Salamon, J., Li, P., & Bello, J. P. (2018).', 'CREPE: A Convolutional Representation for Pitch Estimation.', 'ICASSP.'],
     ['Boersma, P. (1993).', 'Accurate short-term analysis of the fundamental frequency and the harmonics-to-noise ratio of a sampled sound.', 'Proceedings of the Institute of Phonetic Sciences, 17, 97–110.'],
     ['Boersma, P., & Weenink, D.', 'Praat manual — Voice 2. Jitter (definición de RAP).', 'Universidad de Ámsterdam.'],
+    ['Lamarche, A., Ternström, S., & Pabon, P. (2010).', 'The singer\'s voice range profile: female professional opera soloists.', 'Journal of Voice, 24(4).'],
+    ['Roers, F., Mürbe, D., & Sundberg, J. (2009).', 'Predicted singers\' vocal fold lengths and voice classification: a study of x-ray morphological measures.', 'Journal of Voice, 23(4).'],
     ['Müller, M., Wang, Z., Caffier, F., & Caffier, P. P. (2022).', 'New objective timbre parameters for classification of voice type and fach in professional opera singers.', 'Scientific Reports, 12.'],
     ['Cardoso, N. S. V., et al. (2023).', 'Passaggio on chorists\u2019 voice range profile: preliminary study of frequency and intensity.', 'CoDAS, 35(4), e20200266.']
   ];
@@ -95,5 +97,5 @@
     'Los rangos por tipo, los passaggi y los parámetros del clasificador son orientativos. ' +
     'Este resultado es una sugerencia, no un diagnóstico; para una clasificación definitiva consulta a un profesor de canto.';
 
-  return { TIPOS, REF: TIPOS, REG_ES, SPEECH_REF, HABLA, REFERENCIAS, AVISO_METODOLOGICO, VERSION_MOTOR: 'm1.8-v5.02' };
+  return { TIPOS, REF: TIPOS, REG_ES, SPEECH_REF, HABLA, REFERENCIAS, AVISO_METODOLOGICO, VERSION_MOTOR: 'm1.14-v5.10' };
 });

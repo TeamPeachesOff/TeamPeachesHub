@@ -72,10 +72,31 @@ t('proximidad: voz normal o f0 ≥ 150 Hz quedan igual', () => {
 });
 
 const base = { T, p1: null, p2: null, timbre: null, effGrave: 90, effAgudo: 90 };
-t('subtipo: agudo y brillante → ligero; grave y oscuro → dramático', () => {
-  assert.strictEqual(F.subtipo({ ...base, tes: [60, 68], alpha: -11 }).nombre, 'Ligero (Tenorino)');
+t('subtipo (alpha): solo asigna los que tienen respaldo', () => {
+  assert.strictEqual(F.subtipo({ ...base, tes: [60, 68], alpha: -11 }).nombre, 'Lírico');
   assert.strictEqual(F.subtipo({ ...base, tes: [50, 62], alpha: -25 }).nombre, 'Dramático (Heldentenor)');
+  Object.keys(F.ASIGNABLES).forEach(id => F.ASIGNABLES[id].forEach(n => assert(F.PERFILES[id][n], n)));
+  assert(!F.ASIGNABLES.mezzo && !F.ASIGNABLES.contralto && !F.ASIGNABLES.bajo && !F.ASIGNABLES.bajobar);
 });
-t('subtipo: sin tesitura o sin timbre no se asigna', () => { assert.strictEqual(F.subtipo({ ...base, tes: null, alpha: -15 }), null); assert.strictEqual(F.subtipo({ ...base, tes: [55, 65], alpha: null }), null); });
+t('subtipo: sin tesitura o sin ninguna medida de color no se asigna', () => { assert.strictEqual(F.subtipo({ ...base, tes: null, alpha: -15 }), null); assert.strictEqual(F.subtipo({ ...base, tes: [55, 65], alpha: null }), null); });
+t('subtipo: mezzo y contralto no reciben subtipo', () => {
+  const M = D.TIPOS.find(x => x.id === 'mezzo');
+  assert.strictEqual(F.subtipo({ T: M, p1: null, p2: null, timbre: null, tes: [60, 75], alpha: -15, effGrave: 90, effAgudo: 90 }), null);
+});
+t('subtipo (espectro): centroide alto → más lírico, bajo → más dramático; marca tendencia', () => {
+  const tim = sc => ({ esp: { m: { fhe: sc, sc } }, fiab: {} });
+  const claro = F.subtipo({ ...base, tes: [55, 65], alpha: null, timbre: tim(2850) }), oscuro = F.subtipo({ ...base, tes: [55, 65], alpha: null, timbre: tim(2600) });
+  assert.strictEqual(claro.base, 'espectro'); assert(claro.peso < oscuro.peso);
+  assert.strictEqual(claro.nombre, 'Lírico'); assert(oscuro.nombre !== 'Lírico');
+  assert.strictEqual(claro.tendencia, claro.afinidad < 50);
+});
+t('espectral (Müller 2022): FHE y centroide de una banda plana', () => {
+  const TM = require('../herramientas/rango-vocal/voz-timbre.js'), df = 10, P = new Float64Array(1000).fill(1);
+  const e = TM.espectral({ P, df });
+  assert(Math.abs(e.m.fhe - 2800) <= 20 && Math.abs(e.m.sc - 2800) <= 20, JSON.stringify(e));
+  assert(Math.abs(e.f.fhe - 3400) <= 20 && Math.abs(e.f.sc - 3400) <= 20, JSON.stringify(e));
+  const P2 = new Float64Array(1000).fill(1); for (let k = 200; k < 280; k++) P2[k] = 50;   // energía concentrada en 2000–2800
+  assert(TM.espectral({ P: P2, df }).m.sc < e.m.sc);
+});
 t('todos los subtipos existen en voz-datos', () => { D.TIPOS.forEach(x => Object.keys(F.PERFILES[x.id]).forEach(n => assert(x.fach.some(f => f[0] === n), x.id + ': ' + n))); });
 console.log(`\n${ok}/${total} pruebas pasan`);

@@ -1,0 +1,910 @@
+[
+ {
+  "persona": "V01",
+  "sexo": "otro",
+  "etiqueta": "baritono",
+  "fuente": "persona",
+  "valida": false,
+  "problemas": [
+   "Repite Nota más alta (absoluta): la nota se movió (estabilidad 27%). Sostén una «a» con vo"
+  ],
+  "cg": {
+   "midi": 54,
+   "p25": 48,
+   "p75": 60,
+   "eff": 88
+  },
+  "R": {
+   "abs": {
+    "low": 40.47,
+    "high": 79.54,
+    "m0": null
+   },
+   "comf": {
+    "low": 41.99,
+    "high": 70.34
+   },
+   "speech": {
+    "avg": 49.13,
+    "med": 48.81,
+    "p10": 44.62,
+    "p90": 54.24,
+    "n": 383,
+    "seconds": 7.66
+   },
+   "passaggio": {
+    "midi": 61.07,
+    "conf": 1
+   },
+   "timbre": {
+    "valido": true,
+    "fiab": {
+     "formantes": 0,
+     "sfcf": 1,
+     "alpha": 1
+    },
+    "f1": null,
+    "alpha": -38
+   }
+  }
+ },
+ {
+  "persona": "V02",
+  "sexo": "femenino",
+  "etiqueta": "soprano",
+  "fuente": "persona",
+  "valida": true,
+  "problemas": [],
+  "cg": {
+   "midi": 77,
+   "p25": 73,
+   "p75": 80,
+   "eff": 67
+  },
+  "R": {
+   "abs": {
+    "low": 50.97,
+    "high": 92.5,
+    "m0": null
+   },
+   "comf": {
+    "low": 53.82,
+    "high": 86.79
+   },
+   "speech": {
+    "avg": 57.55,
+    "med": 56.91,
+    "p10": 54.1,
+    "p90": 61.87,
+    "n": 485,
+    "seconds": 9.7
+   },
+   "passaggio": {
+    "midi": 58.41,
+    "conf": 0.7
+   },
+   "timbre": {
+    "valido": true,
+    "fiab": {
+     "formantes": 1,
+     "sfcf": 0,
+     "alpha": 1
+    },
+    "f1": 485.75,
+    "alpha": -19.19
+   }
+  }
+ },
+ {
+  "persona": "V03",
+  "sexo": "masculino",
+  "etiqueta": "tenor",
+  "fuente": "persona",
+  "valida": false,
+  "problemas": [
+   "Repite Nota más alta (absoluta): es una nota muy aguda para este tipo de voz. Hace falta u"
+  ],
+  "cg": {
+   "midi": 62,
+   "p25": 55,
+   "p75": 69,
+   "eff": 64
+  },
+  "R": {
+   "abs": {
+    "low": 39,
+    "high": 93.57,
+    "m0": null
+   },
+   "comf": {
+    "low": 51.25,
+    "high": 73.41
+   },
+   "speech": {
+    "avg": 52.98,
+    "med": 52.4,
+    "p10": 48.43,
+    "p90": 58.57,
+    "n": 439,
+    "seconds": 8.78
+   },
+   "passaggio": {
+    "midi": 52.29,
+    "conf": 0.35
+   },
+   "timbre": {
+    "valido": true,
+    "fiab": {
+     "formantes": 1,
+     "sfcf": 1,
+     "alpha": 1
+    },
+    "f1": 397.21,
+    "alpha": -23.01
+   }
+  }
+ },
+ {
+  "persona": "V04",
+  "sexo": "masculino",
+  "etiqueta": "tenor",
+  "fuente": "persona",
+  "valida": false,
+  "problemas": [
+   "Repite Nota más alta (absoluta): es una nota muy aguda para este tipo de voz. Hace falta u"
+  ],
+  "cg": {
+   "midi": 57,
+   "p25": 50,
+   "p75": 64,
+   "eff": 85
+  },
+  "R": {
+   "abs": {
+    "low": 41.9,
+    "high": 96.6,
+    "m0": {
+     "midi": 30.29
+    }
+   },
+   "comf": {
+    "low": 42.08,
+    "high": 79
+   },
+   "speech": {
+    "avg": 54.85,
+    "med": 54.93,
+    "p10": 50.23,
+    "p90": 59.36,
+    "n": 550,
+    "seconds": 11
+   },
+   "passaggio": {
+    "midi": 80.66,
+    "conf": 0.35
+   },
+   "timbre": {
+    "valido": true,
+    "fiab": {
+     "formantes": 1,
+     "sfcf": 1,
+     "alpha": 1
+    },
+    "f1": 489.42,
+    "alpha": -14.6
+   }
+  }
+ },
+ {
+  "persona": "V05",
+  "sexo": "femenino",
+  "etiqueta": "mezzo",
+  "fuente": "probable",
+  "valida": false,
+  "problemas": [
+   "Repite «Nota más alta» en Cómodas: tu rango mide solo 11.7 semitonos (lo normal es una oct"
+  ],
+  "cg": {
+   "midi": 60,
+   "p25": 57,
+   "p75": 63,
+   "eff": 72
+  },
+  "R": {
+   "abs": {
+    "low": 53.76,
+    "high": 81.62,
+    "m0": null
+   },
+   "comf": {
+    "low": 53.81,
+    "high": 65.49
+   },
+   "speech": {
+    "avg": 56.7,
+    "med": 56.22,
+    "p10": 53.27,
+    "p90": 60.97,
+    "n": 511,
+    "seconds": 10.22
+   },
+   "passaggio": {
+    "midi": 66.38,
+    "conf": 1
+   },
+   "timbre": {
+    "valido": true,
+    "fiab": {
+     "formantes": 1,
+     "sfcf": 0,
+     "alpha": 1
+    },
+    "f1": 365.45,
+    "alpha": -34.02
+   }
+  }
+ },
+ {
+  "persona": "V06",
+  "sexo": "femenino",
+  "etiqueta": "soprano",
+  "fuente": "persona",
+  "valida": true,
+  "problemas": [],
+  "cg": {
+   "midi": 69,
+   "p25": 61,
+   "p75": 77,
+   "eff": 89
+  },
+  "R": {
+   "abs": {
+    "low": 49.75,
+    "high": 89.95,
+    "m0": null
+   },
+   "comf": {
+    "low": 51.91,
+    "high": 83.53
+   },
+   "speech": {
+    "avg": 57.78,
+    "med": 57.58,
+    "p10": 54.63,
+    "p90": 61.28,
+    "n": 428,
+    "seconds": 8.56
+   },
+   "passaggio": {
+    "midi": 85.18,
+    "conf": 0.35
+   },
+   "timbre": {
+    "valido": true,
+    "fiab": {
+     "formantes": 1,
+     "sfcf": 0,
+     "alpha": 1
+    },
+    "f1": 493.85,
+    "alpha": -17.23
+   }
+  }
+ },
+ {
+  "persona": "V06",
+  "sexo": "femenino",
+  "etiqueta": "soprano",
+  "fuente": "persona",
+  "valida": false,
+  "problemas": [
+   "Repite la lectura con tu tono natural: salió en 115 Hz, muy grave para el género elegido ("
+  ],
+  "cg": {
+   "midi": 54,
+   "p25": 49,
+   "p75": 58,
+   "eff": 74
+  },
+  "R": {
+   "abs": {
+    "low": 43.45,
+    "high": 76.72,
+    "m0": null
+   },
+   "comf": {
+    "low": 44.21,
+    "high": 73.55
+   },
+   "speech": {
+    "avg": 45.86,
+    "med": 45.74,
+    "p10": 42.47,
+    "p90": 49.5,
+    "n": 347,
+    "seconds": 6.94
+   },
+   "passaggio": {
+    "midi": 53.8,
+    "conf": 0.35
+   },
+   "timbre": {
+    "valido": true,
+    "fiab": {
+     "formantes": 1,
+     "sfcf": 0,
+     "alpha": 1
+    },
+    "f1": 434.35,
+    "alpha": -20.18
+   }
+  }
+ },
+ {
+  "persona": "V01",
+  "sexo": "masculino",
+  "etiqueta": "baritono",
+  "fuente": "persona",
+  "valida": false,
+  "problemas": [
+   "Repite Nota más alta (cómoda): la nota se movió (estabilidad 47%). Sostén una «a» con volu",
+   "Repite Nota más alta (absoluta): es una nota muy aguda para este tipo de voz. Hace falta u"
+  ],
+  "cg": {
+   "midi": 56,
+   "p25": 49,
+   "p75": 67,
+   "eff": 80
+  },
+  "R": {
+   "abs": {
+    "low": 39.73,
+    "high": 89.58,
+    "m0": null
+   },
+   "comf": {
+    "low": 39.82,
+    "high": 74.76
+   },
+   "speech": {
+    "avg": 49.36,
+    "med": 49.27,
+    "p10": 44.91,
+    "p90": 52.71,
+    "n": 383,
+    "seconds": 7.66
+   },
+   "passaggio": {
+    "midi": 60.54,
+    "conf": 1
+   },
+   "timbre": {
+    "valido": true,
+    "fiab": {
+     "formantes": 1,
+     "sfcf": 0,
+     "alpha": 1
+    },
+    "f1": 303.63,
+    "alpha": -30.91
+   }
+  }
+ },
+ {
+  "persona": "V07",
+  "sexo": "otro",
+  "etiqueta": "mezzo",
+  "fuente": "dudosa",
+  "valida": true,
+  "problemas": [],
+  "cg": {
+   "midi": 65,
+   "p25": 61,
+   "p75": 76,
+   "eff": 44
+  },
+  "R": {
+   "abs": {
+    "low": 53.57,
+    "high": 81.13,
+    "m0": null
+   },
+   "comf": {
+    "low": 53.77,
+    "high": 77.78
+   },
+   "speech": {
+    "avg": 61.06,
+    "med": 60.89,
+    "p10": 56.83,
+    "p90": 66.27,
+    "n": 436,
+    "seconds": 8.72
+   },
+   "passaggio": {
+    "midi": 53.97,
+    "conf": 0.35
+   },
+   "timbre": {
+    "valido": false,
+    "fiab": {
+     "formantes": 0,
+     "sfcf": 0,
+     "alpha": 0
+    },
+    "f1": null,
+    "alpha": null
+   }
+  }
+ },
+ {
+  "persona": "V08",
+  "sexo": "masculino",
+  "etiqueta": "baritono",
+  "fuente": "probable",
+  "valida": true,
+  "problemas": [],
+  "cg": {
+   "midi": 51,
+   "p25": 45,
+   "p75": 57,
+   "eff": 82
+  },
+  "R": {
+   "abs": {
+    "low": 38.32,
+    "high": 81.7,
+    "m0": null
+   },
+   "comf": {
+    "low": 38.64,
+    "high": 75.93
+   },
+   "speech": {
+    "avg": 49.95,
+    "med": 50.69,
+    "p10": 42.33,
+    "p90": 55.48,
+    "n": 308,
+    "seconds": 6.16
+   },
+   "passaggio": {
+    "midi": 56.43,
+    "conf": 1
+   },
+   "timbre": {
+    "valido": true,
+    "fiab": {
+     "formantes": 1,
+     "sfcf": 1,
+     "alpha": 1
+    },
+    "f1": 472.95,
+    "alpha": -13.61
+   }
+  }
+ },
+ {
+  "persona": "V09",
+  "sexo": "femenino",
+  "etiqueta": "mezzo",
+  "fuente": "persona",
+  "valida": true,
+  "problemas": [],
+  "cg": {
+   "midi": 64,
+   "p25": 57,
+   "p75": 70,
+   "eff": 90
+  },
+  "R": {
+   "abs": {
+    "low": 50.32,
+    "high": 83.92,
+    "m0": null
+   },
+   "comf": {
+    "low": 51.55,
+    "high": 77.57
+   },
+   "speech": {
+    "avg": 55.25,
+    "med": 54.88,
+    "p10": 53.04,
+    "p90": 57.87,
+    "n": 360,
+    "seconds": 7.2
+   },
+   "passaggio": {
+    "midi": 71.16,
+    "conf": 0.35
+   },
+   "timbre": {
+    "valido": true,
+    "fiab": {
+     "formantes": 1,
+     "sfcf": 0,
+     "alpha": 1
+    },
+    "f1": 317.25,
+    "alpha": -34.81
+   }
+  }
+ },
+ {
+  "persona": "V10",
+  "sexo": "femenino",
+  "etiqueta": "soprano",
+  "fuente": "persona",
+  "valida": true,
+  "problemas": [],
+  "cg": {
+   "midi": 67,
+   "p25": 63,
+   "p75": 71,
+   "eff": 86
+  },
+  "R": {
+   "abs": {
+    "low": 57.05,
+    "high": 84.18,
+    "m0": null
+   },
+   "comf": {
+    "low": 59.26,
+    "high": 77.84
+   },
+   "speech": {
+    "avg": 59.12,
+    "med": 59.02,
+    "p10": 56.41,
+    "p90": 62.36,
+    "n": 457,
+    "seconds": 9.14
+   },
+   "passaggio": {
+    "midi": 68.55,
+    "conf": 0.35
+   },
+   "timbre": {
+    "valido": true,
+    "fiab": {
+     "formantes": 1,
+     "sfcf": 0,
+     "alpha": 1
+    },
+    "f1": 724.46,
+    "alpha": -7.59
+   }
+  }
+ },
+ {
+  "persona": "V05",
+  "sexo": "femenino",
+  "etiqueta": "mezzo",
+  "fuente": "probable",
+  "valida": false,
+  "problemas": [
+   "Repite «Nota más alta» en Cómodas: tu rango mide solo 11.1 semitonos (lo normal es una oct"
+  ],
+  "cg": {
+   "midi": 62,
+   "p25": 59,
+   "p75": 65,
+   "eff": 85
+  },
+  "R": {
+   "abs": {
+    "low": 52.15,
+    "high": 80.23,
+    "m0": null
+   },
+   "comf": {
+    "low": 55.41,
+    "high": 66.5
+   },
+   "speech": {
+    "avg": 58.11,
+    "med": 57.67,
+    "p10": 54.27,
+    "p90": 62.84,
+    "n": 510,
+    "seconds": 10.2
+   },
+   "passaggio": {
+    "midi": 76.92,
+    "conf": 1
+   },
+   "timbre": {
+    "valido": true,
+    "fiab": {
+     "formantes": 1,
+     "sfcf": 0,
+     "alpha": 1
+    },
+    "f1": 568.02,
+    "alpha": -22.64
+   }
+  }
+ },
+ {
+  "persona": "V11",
+  "sexo": "masculino",
+  "etiqueta": "baritono",
+  "fuente": "persona",
+  "valida": false,
+  "problemas": [
+   "Repite Nota más baja (cómoda): la nota se movió (estabilidad 47%). Sostén una «a» con volu"
+  ],
+  "cg": null,
+  "R": {
+   "abs": {
+    "low": 41.08,
+    "high": 67.86,
+    "m0": null
+   },
+   "comf": {
+    "low": 43.36,
+    "high": 64.86
+   },
+   "speech": {
+    "avg": 49.34,
+    "med": 49.1,
+    "p10": 46.02,
+    "p90": 53.1,
+    "n": 406,
+    "seconds": 8.12
+   },
+   "passaggio": {
+    "midi": 58.04,
+    "conf": 0.35
+   },
+   "timbre": {
+    "valido": false,
+    "fiab": {
+     "formantes": 0,
+     "sfcf": 0,
+     "alpha": 0
+    },
+    "f1": null,
+    "alpha": null
+   }
+  }
+ },
+ {
+  "persona": "V01",
+  "sexo": "masculino",
+  "etiqueta": "baritono",
+  "fuente": "persona",
+  "valida": true,
+  "problemas": [],
+  "cg": {
+   "midi": 50,
+   "p25": 45,
+   "p75": 55,
+   "eff": 79
+  },
+  "R": {
+   "abs": {
+    "low": 40,
+    "high": 71.2,
+    "m0": null
+   },
+   "comf": {
+    "low": 40.43,
+    "high": 66.92
+   },
+   "speech": {
+    "avg": 47.87,
+    "med": 48.01,
+    "p10": 44.11,
+    "p90": 51.58,
+    "n": 376,
+    "seconds": 7.52
+   },
+   "passaggio": {
+    "midi": 62.86,
+    "conf": 1
+   },
+   "timbre": {
+    "valido": true,
+    "fiab": {
+     "formantes": 1,
+     "sfcf": 1,
+     "alpha": 1
+    },
+    "f1": 281.75,
+    "alpha": -27.41
+   }
+  }
+ },
+ {
+  "persona": "V05",
+  "sexo": "femenino",
+  "etiqueta": "mezzo",
+  "fuente": "probable",
+  "valida": false,
+  "problemas": [
+   "Repite «Nota más alta» en Cómodas: quedó muy por debajo de tu nota absoluta. Sigue subiend"
+  ],
+  "cg": {
+   "midi": 63,
+   "p25": 60,
+   "p75": 65,
+   "eff": 87
+  },
+  "R": {
+   "abs": {
+    "low": 53.52,
+    "high": 82.26,
+    "m0": null
+   },
+   "comf": {
+    "low": 55.6,
+    "high": 67.74
+   },
+   "speech": {
+    "avg": 58.17,
+    "med": 58.01,
+    "p10": 54.01,
+    "p90": 62.42,
+    "n": 552,
+    "seconds": 11.04
+   },
+   "passaggio": {
+    "midi": 79.07,
+    "conf": 1
+   },
+   "timbre": {
+    "valido": true,
+    "fiab": {
+     "formantes": 1,
+     "sfcf": 0,
+     "alpha": 1
+    },
+    "f1": 600.06,
+    "alpha": -12.58
+   }
+  }
+ },
+ {
+  "persona": "V04",
+  "sexo": "masculino",
+  "etiqueta": "tenor",
+  "fuente": "persona",
+  "valida": false,
+  "problemas": [
+   "Repite Nota más alta (absoluta): es una nota muy aguda para este tipo de voz. Hace falta u"
+  ],
+  "cg": {
+   "midi": 60,
+   "p25": 55,
+   "p75": 66,
+   "eff": 85
+  },
+  "R": {
+   "abs": {
+    "low": 42.6,
+    "high": 99.7,
+    "m0": null
+   },
+   "comf": {
+    "low": 49.98,
+    "high": 83.52
+   },
+   "speech": {
+    "avg": 57.35,
+    "med": 57.66,
+    "p10": 52.33,
+    "p90": 61.45,
+    "n": 526,
+    "seconds": 10.52
+   },
+   "passaggio": {
+    "midi": 76.79,
+    "conf": 1
+   },
+   "timbre": {
+    "valido": false,
+    "fiab": {
+     "formantes": 0,
+     "sfcf": 0,
+     "alpha": 0
+    },
+    "f1": null,
+    "alpha": null
+   }
+  }
+ },
+ {
+  "persona": "V12",
+  "sexo": "masculino",
+  "etiqueta": "baritono",
+  "fuente": "probable",
+  "valida": true,
+  "problemas": [],
+  "cg": null,
+  "R": {
+   "abs": {
+    "low": 41.76,
+    "high": 81.86,
+    "m0": null
+   },
+   "comf": {
+    "low": 41.76,
+    "high": 74.41
+   },
+   "speech": {
+    "avg": 44.21,
+    "med": 44.33,
+    "p10": 40.59,
+    "p90": 48.12,
+    "n": 297,
+    "seconds": 5.94
+   },
+   "passaggio": {
+    "midi": 60.11,
+    "conf": 1
+   },
+   "timbre": {
+    "valido": true,
+    "fiab": {
+     "formantes": 1,
+     "sfcf": 1,
+     "alpha": 1
+    },
+    "f1": 470.41,
+    "alpha": -16.61
+   }
+  }
+ },
+ {
+  "persona": "V13",
+  "sexo": "femenino",
+  "etiqueta": "contralto",
+  "fuente": "profesor",
+  "valida": true,
+  "problemas": [],
+  "cg": {
+   "midi": 63,
+   "p25": 58,
+   "p75": 68,
+   "eff": 78
+  },
+  "R": {
+   "abs": {
+    "low": 48.83,
+    "high": 85.37,
+    "m0": {
+     "midi": 26.71
+    }
+   },
+   "comf": {
+    "low": 49.8,
+    "high": 83.53
+   },
+   "speech": {
+    "avg": 53.27,
+    "med": 52.9,
+    "p10": 51.32,
+    "p90": 55.88,
+    "n": 272,
+    "seconds": 5.44
+   },
+   "passaggio": {
+    "midi": 63.73,
+    "conf": 1
+   },
+   "timbre": {
+    "valido": true,
+    "fiab": {
+     "formantes": 0,
+     "sfcf": 0,
+     "alpha": 1
+    },
+    "f1": null,
+    "alpha": -21.95
+   }
+  }
+ }
+]

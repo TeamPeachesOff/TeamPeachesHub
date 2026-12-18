@@ -128,8 +128,15 @@
       const t = c[lado]; c[lado] = a[lado]; a[lado] = t;
       if (n[ck] && n[ak]) { const q = n[ck]; n[ck] = n[ak]; n[ak] = q; }
     };
+    // Si la fila ya se guardó intercambiada (las notas grabadas dicen lo contrario que R), se vuelve a lo grabado antes de decidir.
+    const g = k => n[k] && num(n[k].midi) ? n[k].midi : null, igual = (x, y) => x != null && num(y) && Math.abs(x - y) < 0.05;
+    if (igual(g('comfLow'), a.low) && igual(g('absLow'), c.low) && !igual(g('comfLow'), c.low)) { const t = c.low; c.low = a.low; a.low = t; }
     cambiar('high', (x, y) => x > y, 'comfHigh', 'absHigh');
-    cambiar('low', (x, y) => x < y, 'comfLow', 'absLow');
+    // v5.05 · grave al revés: si al intercambiar la «cómoda» quedaría a la altura de la voz hablada o encima, no se intercambia:
+    // la nota que cantó cómodo vale, y también cuenta como su absoluta.
+    const sp = R && R.speech, habla = sp ? (num(sp.med) ? sp.med : sp.avg) : null;
+    if (num(c.low) && num(a.low) && c.low < a.low && num(habla) && a.low > habla - 1) { a.low = c.low; if (n.comfLow) n.absLow = Object.assign({}, n.comfLow); }
+    else cambiar('low', (x, y) => x < y, 'comfLow', 'absLow');
     return { R: Object.assign({}, R, { comf: c, abs: a }), notas: n };
   }
 

@@ -11,7 +11,7 @@
   const PAD_X = 54, TOP_HDR = 84, TOP_1 = 56, BOT = 74;
   const CW = PW - PAD_X * 2;                 // ancho del contenido
   const CAP_1 = PH - TOP_1 - BOT, CAP_N = PH - TOP_HDR - BOT;
-  const FUERA = '.svw,#shareMsg,#mapTog,.foot-logo,script,.rnav,.warn,.solo-staff,.sin-dato,[data-pg],button.btn';   // nada de esto va al papel
+  const FUERA = '.svw,#shareMsg,#mapTog,.foot-logo,script,.rnav,.warn,.solo-staff,.solo-pantalla,.sin-dato,[data-pg],button.btn';   // nada de esto va al papel
   const SCALE = 2;
 
   const CSS = `

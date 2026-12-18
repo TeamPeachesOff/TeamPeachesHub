@@ -286,7 +286,7 @@ html,body{overflow-x:clip}
 html,body{overflow:visible!important;height:auto!important;min-height:0!important;background:var(--bg)!important}
 body{padding:0!important;background-attachment:scroll!important;-webkit-user-select:auto;user-select:auto}
 *,*::before,*::after{animation:none!important;transition:none!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-#back,#cerrar,#bajar,#svMenu,.svw,#shareMsg,#glosa,#mapTog,.rnav,#res .warn,.solo-staff,.sin-dato,#res .sec:has(.refsbox),#res .foot-logo{display:none!important}
+#back,#cerrar,#bajar,#svMenu,.svw,#shareMsg,#glosa,#mapTog,.rnav,#res .warn,.solo-staff,.solo-pantalla,.sin-dato,#res .sec:has(.refsbox),#res .foot-logo{display:none!important}
 .wrap{max-width:none!important;padding-top:0!important}
 .rv,.rv.in,.rv .sumt>div,.rv .step,.rv .subs li,.rv .rtab tbody tr{opacity:1!important;transform:none!important}
 .chart-scroll{overflow:visible!important}.chart-scroll svg{min-width:0!important}
@@ -308,7 +308,7 @@ h2,h3{break-after:avoid}
 .glock{display:inline-flex;margin-left:auto;color:var(--muted)}.glock svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .grp:not(.locked) .glock{display:none}
 /* v4.97: navegador de resultados guardados (staff) */
-.rnav{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 18px}.rnav select{flex:1 1 200px;min-width:0;padding:8px 10px;border-radius:10px;border:1px solid var(--line2);background:var(--bg);color:var(--ink);font:700 16px var(--f-body)}.rnav [data-rnav="-1"],.rnav [data-rnav="1"]{min-width:44px;padding-inline:0;font-size:22px;line-height:1}.rnav .btn:disabled{opacity:.35}.rnav .rnj{flex-basis:100%;justify-content:flex-start;padding-inline:0;text-decoration:underline}
+.rnav{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 18px}.rconf{flex:1 1 100%;display:flex;align-items:center;gap:8px;flex-wrap:wrap}.rconf label{display:flex;align-items:center;gap:6px;font-size:13px}.rconf select{flex:0 1 auto!important;min-width:0}.rnav select{flex:1 1 200px;min-width:0;padding:8px 10px;border-radius:10px;border:1px solid var(--line2);background:var(--bg);color:var(--ink);font:700 16px var(--f-body)}.rnav [data-rnav="-1"],.rnav [data-rnav="1"]{min-width:44px;padding-inline:0;font-size:22px;line-height:1}.rnav .btn:disabled{opacity:.35}.rnav .rnj{flex-basis:100%;justify-content:flex-start;padding-inline:0;text-decoration:underline}
 /* v4.95: instrucciones cortas, avance visible y animaciones suaves */
 .hint-main{color:var(--ink);font-size:15px;margin:0}.steps{display:flex;gap:4px 18px;flex-wrap:wrap;list-style:none;padding:0;margin:14px 0 16px;font-size:13px}.steps li{text-transform:none;letter-spacing:0;color:var(--muted);display:flex;align-items:baseline;gap:6px;padding:0 0 4px;border-bottom:2px solid transparent;transition:color .3s ease,border-color .3s ease}
 .steps .sn{font:700 13px/1 var(--f-display)}
@@ -366,6 +366,7 @@ h2,h3{break-after:avoid}
     <p class="fine" id="recTip">Lugar silencioso y micrófono cerca. Los celulares atenúan los graves extremos.</p>
     <ol class="steps" id="steps" aria-label="Avance de la prueba"></ol>
     <div id="groups"></div>
+    <section class="grp" id="tsSec" hidden><div class="ghead" style="cursor:default"><span class="gno">5</span><span class="gt">Comodidad al cantar <small class="muted">(opcional)</small></span><span class="hs" id="tsHs"></span></div><div class="gbody" style="display:block;max-height:none;overflow:visible"><div class="gin" id="tsHost"></div></div></section>
     <div class="hint" id="contHint" hidden style="text-align:center;margin:18px 0 0">Falta el Paso 4: las sirenas (Aaa, Aaa, Uuu).</div>
     <div class="cont" id="contRow" hidden><button class="btn primary big" id="btnCont" type="button">Continuar</button></div>
     </div>
@@ -453,15 +454,15 @@ h2,h3{break-after:avoid}
 })();
 </script>
 <script src="../mic-ayuda.js?v=1"></script>
-<script src="voz-datos.js?v=13"></script>
-<script src="voz-motor.js?v=10"></script>
+<script src="voz-datos.js?v=18"></script>
+<script src="voz-motor.js?v=13"></script>
 <script src="voz-sirena.js?v=3"></script>
-<script src="voz-validar.js?v=5"></script>
+<script src="voz-validar.js?v=6"></script>
 <script src="voz-combinar.js?v=1"></script>
-<script src="voz-timbre.js?v=1"></script>
-<script src="voz-fino.js?v=1"></script>
-<script src="voz-copia.js?v=2"></script>
-<script src="voz-pdf.js?v=3"></script>
+<script src="voz-timbre.js?v=3"></script>
+<script src="voz-fino.js?v=3"></script>
+<script src="voz-copia.js?v=4"></script>
+<script src="voz-pdf.js?v=4"></script>
 <script>
 /*CORE-START*/
 const NOTE_ES = ['Do','Do♯','Re','Re♯','Mi','Fa','Fa♯','Sol','Sol♯','La','La♯','Si'];
@@ -1639,7 +1640,7 @@ function notasParaValidar() {
 }
 function validar() {
   if (replay || DEMO) return { ok: true, problemas: [], porGrupo: { comf: [], abs: [], speech: [], pg: [] }, completo: true };
-  const R = collect(), d = { R, sexo: sex ? sex.id : null, notas: VozValidar.ordenar({ comf: { low: (resOf('comfLow') || {}).midi, high: (resOf('comfHigh') || {}).midi }, abs: { low: (resOf('absLow') || {}).midi, high: (resOf('absHigh') || {}).midi } }, notasParaValidar()).notas, verificable: true };
+  const R = collect(), d = { R, sexo: sex ? sex.id : null, notas: VozValidar.ordenar({ speech: (resOf('speech') || {}).avg != null ? resOf('speech') : null, comf: { low: (resOf('comfLow') || {}).midi, high: (resOf('comfHigh') || {}).midi }, abs: { low: (resOf('absLow') || {}).midi, high: (resOf('absHigh') || {}).midi } }, notasParaValidar()).notas, verificable: true };
   if (PG.takes.some(t => t && t.res)) { d.sirenas = pgRes(); d.vocales = PG_VOWELS.slice(0, PG.n); }
   const v = VozValidar.todo(d);
   v.completo = todasListas() && sirenasListas() && !(v.sirenas && ['faltan', 'repetir', 'inconsistente'].includes(v.sirenas.estado));
@@ -1657,7 +1658,7 @@ function updateCont() {   // «Continuar»: aparece cuando el Paso 4 está desbl
   if (libre && !ok && V && V.problemas.length) hint.innerHTML = '<b>Antes de ver tu resultado hay que repetir:</b><ul style="text-align:left;margin:8px auto 0;max-width:560px;padding-left:20px">' + V.problemas.map(p => `<li>${escV(p.texto)}</li>`).join('') + '</ul>';
   else hint.textContent = 'Falta el Paso 4: las sirenas (Aaa, Aaa, Uuu).';
   hint.hidden = !(libre && !ok);
-  updateSteps();
+  updateSteps(); if (typeof tsSync === 'function') tsSync();
 }
 function updateSteps() {   // indicador de avance: 4 pasos, los hechos con ✓ y el actual resaltado
   const el = document.getElementById('steps'); if (!el) return;
@@ -1916,7 +1917,7 @@ function filaAResultado(row) {
 }
 function leerCompleto(txt) {   // copia exacta guardada en «Datos completos» (ver voz-copia.js)
   const c = VozCopia.leer(txt); if (!c) return null;
-  return Object.assign({}, c.R, { fino: c.fino, pg: c.pg, timbre: c.R.timbre || null, count: 5, guardado: c.resultado, sexoId: c.sexo, calentamiento: c.calentamiento, grabaciones: c.grabaciones, sirenasCopia: c.sirenas });
+  return Object.assign({}, c.R, { ts: c.ts || null, fino: c.fino, pg: c.pg, timbre: c.R.timbre || null, count: 5, guardado: c.resultado, confirmado: c.confirmado, sexoId: c.sexo, calentamiento: c.calentamiento, grabaciones: c.grabaciones, sirenasCopia: c.sirenas });
 }
 function timbreDeFila(pick, nota) {   // filas sin copia completa: el timbre se arma con sus columnas
   const valido = String(pick([/^timbrevalido/]) || '').toLowerCase(); if (!valido) return null;
@@ -1994,7 +1995,7 @@ function verReplay(i, unir) {   // muestra el resultado guardado #i (desde «Ver
   }
   const rv = reevaluarReplay(R0, sexo);
   if (!comb) f.__marca = replayMarcaDe(rv, sexo, f);
-  replay = { R: rv.R, val: rv.val, avisos: rv.avisos, prevSex, prevName, genero: f.genero, guardado: false, guardando: false, idx: i, combinado: comb };
+  replay = { R: rv.R, val: rv.val, avisos: rv.avisos, prevSex, prevName, genero: f.genero, guardado: false, guardando: false, idx: i, combinado: comb, confirmado: (f.R && f.R.confirmado) || null };
   sex = sexo; userName = f.nombre;
   const sel = $('#replaySel'); if (sel) sel.value = String(i);
   if (view === 'result') { renderResults(); window.scrollTo(0, 0); } else go('result');
@@ -2014,13 +2015,30 @@ function combinadoHtml(c) {   // de qué prueba salió cada dato del resultado c
   const lista = c.usos.map(u => u.slot === 'sirenas' ? esc(u.nota) : `${esc(u.etiqueta)}: ${pr(u.prueba)}${u.nota ? ' — ' + esc(u.nota) : ''}`).join(' · ');
   return `<div class="solo-staff"><p class="lead2"><b>Resultado combinado de ${c.n} pruebas.</b></p><p class="fine">Cada medición salió de la prueba donde quedó mejor; nada se promedia. ${lista}.</p></div>`;
 }
+/* v5.09 · etiqueta confirmada (solo personal): se guarda con «Guardar resultado actualizado» y alimenta tests/calibrar.js */
+/* v5.09 · mezzosoprano y contralto: el rango casi no las separa (Lamarche et al. 2010, 30 cantantes de ópera: sin diferencia significativa; cuerdas vocales ≈16,0 vs 16,6 mm, Roers et al. 2009). Se dice con honestidad y con el porcentaje del otro tipo. */
+function mezzoContraltoNota(C, T) {
+  const otroId = T.id === 'mezzo' ? 'contralto' : 'mezzo', otro = C.rank && C.rank.find(r => r.T && r.T.id === otroId), pct = otro ? Math.round(otro.total * 100) : 0;
+  const tambien = pct >= 5 ? `Tu perfil también encaja con ${otro.T.es.toLowerCase()} (${pct} %). ` : '';
+  return `<p class="muted small">${tambien}Mezzosoprano y contralto son las dos voces que más se parecen en lo que mide este test: el rango casi no las separa<span class="solo-pantalla"> (Lamarche 2010)</span> y sus cuerdas vocales difieren menos de 1 mm<span class="solo-pantalla"> (Roers 2009)</span>. Lo que de verdad las distingue es el peso y el color de la voz, y eso solo lo confirma un profesor de canto.</p>`;
+}
+function confAviso() {
+  const c = replay && replay.confirmado; let motor = null; try { motor = classify(replay.R, sexTypes()).best; } catch (e) {}
+  return 'Se guarda al usar «Guardar resultado actualizado»' + (c && motor && c.tipo !== motor.id ? ` · <b>el motor actual dice ${esc(motor.es)}</b>` : '');
+}
+function confirmadoHtml() {
+  const c = replay && replay.confirmado, tipos = VOZ_DATOS.TIPOS.filter(T => !sex || !sex.types || sex.types.includes(T.id));
+  return `<div class="rconf"><label>Etiqueta confirmada <select id="confTipo" aria-label="Tipo de voz confirmado"><option value="">sin etiqueta</option>${tipos.map(T => `<option value="${T.id}"${c && c.tipo === T.id ? ' selected' : ''}>${esc(T.es)}</option>`).join('')}</select></label>
+    <select id="confFuente" aria-label="Quién lo confirmó"><option value="profesor"${c && c.fuente === 'profesor' ? ' selected' : ''}>profesor/a de canto</option><option value="persona"${!c || c.fuente === 'persona' ? ' selected' : ''}>la persona</option><option value="probable"${c && c.fuente === 'probable' ? ' selected' : ''}>probable</option></select>
+    <span class="muted small cav">${confAviso()}</span></div>`;
+}
 function replayNavHtml() {
   if (!replay || replay.idx == null || !replayFilas) return '';
   const ids = replayFilas.map((f, i) => f ? i : -1).filter(i => i >= 0), pos = ids.indexOf(replay.idx), mismas = replayMismaPersona(replay.idx);
   const junta = replay.combinado ? `<button class="btn quiet rnj" type="button" data-rnav="split">Ver las pruebas por separado</button>` : mismas.length > 1 ? `<button class="btn quiet rnj" type="button" data-rnav="join">Unir las ${mismas.length} pruebas de ${esc(replayFilas[replay.idx].nombre)}</button>` : '';
   return `<div class="rnav" role="navigation" aria-label="Resultados guardados"><button class="btn quiet" type="button" data-rnav="-1" aria-label="Resultado anterior"${pos <= 0 ? ' disabled' : ''}>‹</button>
     <select id="rnavSel" aria-label="Elegir resultado guardado">${ids.map(i => `<option value="${i}"${i === replay.idx ? ' selected' : ''}>${replayMarca(i) ? '⚠ ' : ''}${esc(replayFilas[i].nombre || 'Sin nombre')} — ${esc(replayFilas[i].tesitura || '?')}</option>`).join('')}</select>
-    <button class="btn quiet" type="button" data-rnav="1" aria-label="Resultado siguiente"${pos >= ids.length - 1 ? ' disabled' : ''}>›</button><span class="muted small">${pos + 1} / ${ids.length} · ⚠ repetir o cambia de tipo</span>${junta}</div>`;
+    <button class="btn quiet" type="button" data-rnav="1" aria-label="Resultado siguiente"${pos >= ids.length - 1 ? ' disabled' : ''}>›</button><span class="muted small">${pos + 1} / ${ids.length} · ⚠ repetir o cambia de tipo</span>${junta}${confirmadoHtml()}</div>`;
 }
 $('#res').addEventListener('click', e => {
   const b = e.target.closest('[data-rnav]'); if (!b || !replay || replay.idx == null) return;
@@ -2029,7 +2047,17 @@ $('#res').addEventListener('click', e => {
   const ids = replayFilas.map((f, i) => f ? i : -1).filter(i => i >= 0), pos = ids.indexOf(replay.idx), nx = ids[pos + (+b.dataset.rnav)];
   if (nx != null) verReplay(nx);
 });
-$('#res').addEventListener('change', e => { if (e.target.id === 'rnavSel') verReplay(+e.target.value); });
+$('#res').addEventListener('change', e => {
+  if (e.target.id === 'rnavSel') { verReplay(+e.target.value); return; }
+  if ((e.target.id === 'confTipo' || e.target.id === 'confFuente') && replay) {
+    const tipo = $('#confTipo').value, fuente = $('#confFuente').value;
+    replay.confirmado = tipo ? { tipo, fuente } : null;
+    replay.guardado = false;   // hay algo nuevo que guardar
+    const it = $('#svMenu [data-act="save-actual"]'); if (it) { it.disabled = false; if (it.firstChild) it.firstChild.textContent = 'Guardar resultado actualizado'; }
+    const m = $('#shareMsg'); if (m) m.textContent = tipo ? 'Etiqueta lista: se guardará con «Guardar resultado actualizado».' : '';
+    const cav = $('.rconf .cav'); if (cav) cav.innerHTML = confAviso();
+  }
+});
 /* «Guardar resultado actualizado» (solo al ver un resultado ajeno): crea OTRO registro en la hoja con el resultado recalculado; el original no se toca. */
 async function guardarActualizado() {
   if (!replay || replay.guardado || replay.guardando) return;
@@ -2052,7 +2080,7 @@ async function guardarActualizado() {
       ...finoCampos(F),
       completo: VozCopia.construir({
         R: { abs: R.abs, comf: R.comf, speech: R.speech, passaggio: R.passaggio || null, timbre: R.timbre || null }, fino: F, pg, calentamiento: R.calentamiento || '',
-        nombre: userName, genero: sex ? sex.label : '', sexo: sex ? sex.id : null,
+        nombre: userName, genero: sex ? sex.label : '', sexo: sex ? sex.id : null, confirmado: replay.confirmado || null, ts: R.ts || null,
         resultado: { tipo: C0.best.es, afinidad: Math.round(C0.afinidad * 100), secundaria: C0.secundaria ? C0.secundaria.T.es : null, frontera: C0.frontera ? C0.frontera.etiqueta : null,
           subtipo: F && F.sub ? F.sub.nombre : (C0.sub ? C0.sub[0] : null), versionMotor: VOZ_DATOS.VERSION_MOTOR, recalculado: true, combinadoDe: replay.combinado ? replay.combinado.n : null, tipoAnterior: R.guardado ? R.guardado.tipo || null : null, motorAnterior: R.guardado ? R.guardado.versionMotor || null : null },
         grabaciones: gr, sirenas: sir
@@ -2208,7 +2236,7 @@ function finoHtml(F, R) {   // tesitura real: barras de eficiencia por semitono 
     <div class="tr-g" role="img" aria-label="Qué tan pareja sonó tu voz, nota por nota"><div class="tr-b">${barras}</div><div class="tr-x">${ejes}</div></div>
     <div class="tr-leg"><span><i class="on"></i>Tu tesitura real</span><span><i></i>Resto de tu rango cómodo</span><span><i class="dash"></i>75 %: el nivel para entrar</span></div>
     <div class="sumt tr-d">${col('Centro de gravedad', F.cg ? nt(F.cg.midi) : '—', 'Tu nota más central')}${col('1.º passaggio', F.p1 ? nt(F.p1.midi) : '—', F.p1 ? 'Primer cambio de voz' : 'No se oyó claro')}${col('2.º passaggio', F.p2 ? nt(F.p2.midi) : '—', F.p2 ? 'Segundo cambio de voz' : 'No se oyó claro')}${col('Eficiencia', F.eff + '%', 'Qué tan pareja sonó')}</div>
-    ${F.sub ? `<div class="tr-sub"><h3>Subtipo estimado: ${F.sub.nombre} (${F.sub.afinidad}%)</h3><p class="muted small">Con tu timbre y tus sirenas${F.sub.segundo ? `; le sigue ${F.sub.segundo}` : ''}. Sale así porque ${listaY(F.sub.razones)}. Es una tendencia, no un diagnóstico.</p></div>` : ''}
+    ${F.sub ? `<div class="tr-sub"><h3>${F.sub.tendencia ? 'Subtipo con tendencia a' : 'Subtipo estimado:'} ${F.sub.nombre} (${F.sub.afinidad}%)</h3><p class="muted small">Con tu timbre y tus sirenas${F.sub.segundo ? `; le sigue ${F.sub.segundo}` : ''}. Sale así porque ${listaY(F.sub.razones)}. Es una tendencia, no un diagnóstico.</p></div>` : ''}
     <p class="fine" style="margin-top:14px">Es orientativa: depende del micrófono, del ruido y de cómo hiciste las sirenas.</p>${fan}</div>`;
 }
 function renderResults() { renderResults0(); }
@@ -2252,11 +2280,13 @@ function renderResults0() {
         <div id="svMenu" role="menu" hidden><button type="button" role="menuitem" data-act="save-img">Descargar imagen resumen<small>Una imagen lista para compartir.</small></button><button type="button" role="menuitem" data-act="save-doc">Documento completo<small>Un informe en PDF con todo tu resultado.</small></button>${replay ? `<button type="button" role="menuitem" data-act="save-actual"${replay.guardado ? ' disabled' : ''}>${replay.guardado ? 'Resultado actualizado guardado' : 'Guardar resultado actualizado'}<small>Crea un registro nuevo en la hoja con el motor actual. El original no se toca.</small></button>` : ''}</div></div></div>
     <p class="muted small" id="shareMsg" role="status" style="text-align:right"></p>
     <div class="vname">${T.es}</div>
-    ${subElegido ? `<div class="vsub">${infoBtn('subtipo', subElegido)}</div><div class="solo-pdf muted small" style="margin-top:6px">${infoHtml('subtipo') || ''}</div>` : ''}
+    ${C.grupo ? '<p class="lead2" style="margin:0"><b>Voz femenina grave: mezzosoprano–contralto</b></p>' : ''}
+    ${subElegido ? `<div class="vsub">${FS && FS.tendencia ? '<span class="muted small" style="display:block;font-size:13px">tendencia a</span>' : ''}${infoBtn('subtipo', subElegido)}</div><div class="solo-pdf muted small" style="margin-top:6px">${infoHtml('subtipo') || ''}</div>` : ''}
     <p class="lead2">${leadTipo(C)}</p>
     ${wd != null ? `<p class="lead2">Tu rango cómodo es más amplio que el de aprox. <b>${Math.round(wd * 100)}%</b> de la gente.</p>` : ''}
     ${REG_ES[spReg] ? `<p class="lead2">Tu voz hablada cae en ${infoBtn(spReg, REG_ES[spReg])}.</p>` : ''}
     ${logros}
+    ${T.id === 'mezzo' || T.id === 'contralto' ? mezzoContraltoNota(C, T) : ''}
     ${(C.sugerencias || []).map(t => `<p class="warn">${t}</p>`).join('')}
     ${(C.frontera || C.incongruente) && WARM.result !== 'completo' && !replay ? '<p class="warn">Hiciste la prueba sin el calentamiento completo: es la causa más probable de un resultado dudoso. Haz el calentamiento de 1 minuto (Paso 0) y repite.</p>' : ''}
     ${warns.map(w => `<p class="warn">${w}</p>`).join('')}
@@ -2494,6 +2524,7 @@ function copiaCompleta(R, pas, fino, C0) {   // TODO lo que usa la pantalla de r
   const sum = passaggioSummary(pgRes());
   return VozCopia.construir({
     R, fino: fino || null, pg: sum ? Object.assign({}, sum, { detalle: pas }) : null, calentamiento: WARM.result || '',
+    ts: tsDatos(),
     nombre: userName, genero: sex ? sex.label : '', sexo: sex ? sex.id : null,
     resultado: { tipo: C0.best.es, afinidad: Math.round(C0.afinidad * 100), secundaria: C0.secundaria ? C0.secundaria.T.es : null, frontera: C0.frontera ? C0.frontera.etiqueta : null,
       subtipo: fino && fino.sub ? fino.sub.nombre : (C0.sub ? C0.sub[0] : null), versionMotor: VOZ_DATOS.VERSION_MOTOR },
@@ -3093,7 +3124,7 @@ async function pgExportDebug() {   // JSON de depuración: curvas, marcadores y 
     notas: { comoda: R.comf, absoluta: { low: R.abs.low, high: R.abs.high, m0: R.abs.m0 }, hablada: R.speech ? { avg: r2(R.speech.avg), med: R.speech.med != null ? r2(R.speech.med) : null, p10: r2(R.speech.p10), p90: r2(R.speech.p90) } : null },
     clasificacion: { tipo: C.best.es, afinidad: r2(C.afinidad), secundaria: C.secundaria ? { tipo: C.secundaria.T.es, afinidad: r2(C.secundaria.afinidad) } : null, frontera: C.frontera ? C.frontera.etiqueta : null, rama: C.rama,
       partes: C.rank.slice(0, 3).map(x => ({ tipo: x.id, afinidad: r2(x.total), ll: r2(x.ll), partes: Object.fromEntries(Object.entries(x.parts).map(([k, v]) => [k, { peso: r2(v.w), z: r2(v.z) }])) })) },
-    timbre: R.timbre ? { valido: R.timbre.valido, motivos: R.timbre.motivos, f0: r2(R.timbre.f0), f1: R.timbre.f1, f2: R.timbre.f2, f3: R.timbre.f3, sfcf: R.timbre.sfcf, sfcfProm: R.timbre.sfcfProm != null ? r2(R.timbre.sfcfProm) : null, alpha: R.timbre.alpha != null ? r2(R.timbre.alpha) : null, segundos: R.timbre.segundos, tramos: R.timbre.tramos, fiab: R.timbre.fiab, parametros: VozTimbre.PARAMS } : null,
+    timbre: R.timbre ? { valido: R.timbre.valido, motivos: R.timbre.motivos, f0: r2(R.timbre.f0), f1: R.timbre.f1, f2: R.timbre.f2, f3: R.timbre.f3, sfcf: R.timbre.sfcf, esp: R.timbre.esp || null, sfcfProm: R.timbre.sfcfProm != null ? r2(R.timbre.sfcfProm) : null, alpha: R.timbre.alpha != null ? r2(R.timbre.alpha) : null, segundos: R.timbre.segundos, tramos: R.timbre.tramos, fiab: R.timbre.fiab, parametros: VozTimbre.PARAMS } : null,
     resumenPassaggio: passaggioSummary(pgRes()),
     sirenas: PG.takes.slice(0, PG.n).map((t, i) => {
       if (!t || !t.res) return null; const r = t.res, d = r.debug;
@@ -3163,6 +3194,86 @@ function pgRefresh() {   // cambio de notación C D E ↔ Do Re Mi
   pgRenderResult();
 }
 /*PASSAGGIO-UI-END*/
+
+/*TESITURA-START*/
+/* ====== Paso 5 · Comodidad al cantar (tesitura percibida) (opcional, SOLO RECOGE DATOS: no entra en la clasificación) ======
+   No existen valores de referencia publicados para la tesitura por tipo de voz (ver docs/historial-entregas/entrega-v5.10.txt).
+   Se guardan: la nota de inicio de cada frase, la comodidad que dijo la persona (1–5) y la mediana/rango de lo cantado.
+   Cuando haya varias voces confirmadas por profesionales, tests/calibrar.js podrá comprobar si «tesitura percibida» separa mezzo de contralto. */
+const TS = { items: [null, null, null], cur: -1, busy: false, hist: [], msg: '' };
+const TS_FRASE = [0, 2, 4, 5, 7, 5, 4, 2, 0];   // do-re-mi-fa-sol-fa-mi-re-do (7 semitonos de extensión)
+function tsInicios() {
+  const R = collect(), lo = R.comf.low, hi = R.comf.high; if (lo == null || hi == null) return null;
+  const a = Math.round(lo) + 1, c = Math.round(hi) - 8, paso = Math.max(3, Math.round((c - a) / 2));
+  return [a, a + paso, a + 2 * paso].map((m, i) => (i === 2 && c - a >= 6 ? c : m));
+}
+function tsDatos() {
+  const t = TS.items.map((x, i) => x ? { inicio: x.inicio, comodidad: x.rate, mediana: Math.round(x.med * 100) / 100, p10: Math.round(x.p10 * 100) / 100, p90: Math.round(x.p90 * 100) / 100, seg: Math.round(x.dur * 10) / 10 } : null);
+  if (!t.some(Boolean)) return null;
+  const v = t.filter(x => x && x.comodidad), w = v.reduce((q, x) => q + x.comodidad, 0);
+  return { tomas: t, centro: w ? Math.round(v.reduce((q, x) => q + x.comodidad * (x.inicio + 3.5), 0) / w * 100) / 100 : null };   // centro de la frase más cómoda, ponderado por la comodidad
+}
+function tsSync() {
+  const sec = document.getElementById('tsSec'); if (!sec) return;
+  const ver = !replay && !DEMO && pgUnlocked() && sirenasListas() && !!tsInicios();
+  sec.hidden = !ver; if (!ver) return;
+  const key = tsInicios().join('|'), host = document.getElementById('tsHost');
+  if (host.dataset.key !== key) { TS.items = [null, null, null]; TS.cur = -1; host.dataset.key = key; tsView(); }
+}
+function tsView() {
+  const host = document.getElementById('tsHost'), st = tsInicios(); if (!host || !st) return;
+  const names = ['Frase grave', 'Frase media', 'Frase aguda'];
+  host.innerHTML = `<p class="hint" style="max-width:62ch">Opcional y sin límite de tiempo. Canta <b>la la la</b> la frase de 9 notas (do-re-mi-fa-sol-fa-mi-re-do) empezando en cada nota. Después marca qué tan cómodo fue. No cambia tu resultado: sirve para estudiar en qué zona te sientes más cómodo cantando.</p>` +
+    st.map((m, i) => { const x = TS.items[i], on = TS.cur === i;
+      return `<div class="pg-att" data-ts="${i}"><div class="pg-h"><b>${names[i]}</b><span>Empieza en ${nt(m)}</span></div>
+      <div class="acts"><button class="btn" type="button" data-ts-act="play" data-i="${i}">Escuchar</button>
+      <button class="btn primary rec${on ? ' on' : ''}" type="button" data-ts-act="rec" data-i="${i}"${TS.busy && !on ? ' disabled' : ''}><span class="dot"></span><span class="lbl">${on ? 'Detener' : x ? 'Repetir' : 'Cantar'}</span></button></div>
+      <div class="pg-st">${on ? 'Escuchando…' : ''}</div>
+      ${x ? `<div class="pg-line">Cantaste entre ${nt(x.p10)} y ${nt(x.p90)}. ¿Qué tan cómodo fue?</div>
+      <div class="acts">${[1, 2, 3, 4, 5].map(n => `<button class="btn${x.rate === n ? ' primary' : ''}" type="button" data-ts-act="rate" data-i="${i}" data-n="${n}" aria-label="Comodidad ${n} de 5">${n}</button>`).join('')}<span class="muted small">1 = muy incómodo · 5 = muy cómodo</span></div>` : ''}</div>`; }).join('') +
+    (TS.msg ? `<p class="warn">${TS.msg}</p>` : '');
+  const d = tsDatos(), hs = document.getElementById('tsHs'); if (hs) hs.textContent = d ? TS.items.filter(Boolean).length + '/3' : '';
+}
+function tsPlay(i) {
+  const st = tsInicios(); if (!st) return; actx = actx || new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === 'suspended') actx.resume();
+  const t0 = actx.currentTime + 0.05;
+  TS_FRASE.forEach((d, k) => {
+    const o = actx.createOscillator(), g = actx.createGain(); o.type = 'triangle'; o.frequency.value = midiToHz(st[i] + d);
+    const a = t0 + k * 0.5; g.gain.setValueAtTime(0.0001, a); g.gain.exponentialRampToValueAtTime(0.25, a + 0.03); g.gain.exponentialRampToValueAtTime(0.0001, a + 0.46);
+    o.connect(g); g.connect(actx.destination); o.start(a); o.stop(a + 0.5);
+  });
+}
+async function tsRec(i) {
+  if (TS.cur === i && rec && rec.id === 'ts') { rec.stop = true; return; }
+  if (rec || recStarting || TS.busy) return;
+  let stream; try { stream = await getMic(); } catch (e) { showMicBlocked(e); return; }
+  stream.getAudioTracks().forEach(t => { t.enabled = true; });
+  actx = actx || new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === 'suspended') actx.resume();
+  const an = actx.createAnalyser(); an.fftSize = 8192; const src = actx.createMediaStreamSource(stream), buf = new Float32Array(an.fftSize); src.connect(an);
+  const vals = [], hist = [], t0 = Date.now(); TS.cur = i; TS.busy = true; TS.msg = ''; rec = { id: 'ts', stop: false, cancel: false, mr: { stop() { rec.stop = true; } } }; tsView();
+  const fin = () => {
+    clearInterval(tm); src.disconnect(); stream.getAudioTracks().forEach(t => { t.enabled = false; });
+    const cancel = rec && rec.cancel; rec = null; TS.busy = false; TS.cur = -1;
+    const dur = (Date.now() - t0) / 1000, st = tsInicios();
+    if (!cancel) {
+      const s = [...vals].sort((a, b) => a - b), q = f => s[Math.min(s.length - 1, Math.floor(f * s.length))];
+      if (s.length < 25 || q(0.9) - q(0.1) < 3) TS.msg = 'No se escuchó bien la frase (poca voz o un solo tono). Repite cantando la melodía completa.';
+      else TS.items[i] = { inicio: st[i], rate: (TS.items[i] || {}).rate || null, med: q(0.5), p10: q(0.1), p90: q(0.9), dur };
+    }
+    tsView(); updateCont();
+  };
+  const tm = setInterval(() => {
+    an.getFloatTimeDomainData(buf); const f = yinLive(buf, actx.sampleRate);
+    if (f) { hist.push(hzToMidi(f)); if (hist.length > 3) hist.shift(); if (hist.length >= 3) vals.push(median(hist)); }
+    if (!rec || rec.stop || (Date.now() - t0) / 1000 >= 14) fin();
+  }, 45);
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-ts-act]'); if (!b) return; const i = +b.dataset.i, a = b.dataset.tsAct;
+  if (a === 'play') tsPlay(i); else if (a === 'rec') tsRec(i);
+  else if (a === 'rate' && TS.items[i]) { TS.items[i].rate = +b.dataset.n; tsView(); }
+});
+/*TESITURA-END*/
 
 </script>
 </body></html>

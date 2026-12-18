@@ -1,0 +1,33 @@
+Entrega v5.09 — probabilidades más honestas, etiqueta confirmada (staff) y herramienta de calibración
+(Resume también v5.05–v5.08, que se subieron como zips sueltos.)
+
+v5.05 · validación
+- voz-validar.js: «grave al revés». Si al intercambiar la nota cómoda con la absoluta la cómoda quedaría a la altura de la voz hablada o encima, no se intercambia (la nota que cantó cómodo vale). Una fila que ya se guardó intercambiada se vuelve a lo grabado antes de decidir. index.html pasa la voz hablada a la validación.
+
+v5.06 · subtipo solo con fuente
+- voz-fino.js: el subtipo solo se asigna donde hay fuente (soprano: lírica/spinto/dramática; tenor: lírico/spinto/dramático-Heldentenor; barítono: lírico pleno/dramático-Verdi). Mezzosoprano y contralto no llevan subtipo.
+  El peso de la voz sale del centroide espectral (SC) con la banda 2000–3600 Hz (hombres) / 2300–4500 Hz (mujeres); si no hay, se usa la razón alfa. Si la afinidad del subtipo es < 50 % se muestra «tendencia a».
+- voz-motor.js: se quitó «Tenorino» por llegar a notas agudas (Miller / Voice Science: la nota más alta no define el subtipo).
+- voz-timbre.js: nueva medición `espectral` (FHE/SC) guardada como `esp`.
+
+v5.07 · timbre
+- voz-timbre.js / voz-fino.js: se guarda también PHE; guardia de f0 alta (`esp-f0-alta`, f0 > 500 Hz); el peso de SC es la separación d′ entre clases con sus desviaciones (Müller 2022).
+
+v5.08 · mezzosoprano y contralto
+- Nota en el resultado: el rango casi no las separa (Lamarche et al. 2010, 30 cantantes de ópera: sin diferencia significativa) y sus cuerdas vocales difieren < 1 mm (Roers et al. 2009). Ambas fuentes están en la lista de referencias.
+
+v5.09 · lo nuevo
+- Probabilidades honestas (voz-motor.js, VERSION_MOTOR m1.13-v5.09):
+  · la verosimilitud gaussiana pasa a t de Student (ν = 12, igualada a la gaussiana en el centro). Cerca de lo típico casi no cambia, pero una sola medida atípica ya no puede dejar un tipo en 0 %.
+  · se quitó el doble peso del exceso agudo en contralto (v4.94): no tenía fuente y las contraltos profesionales de Lamarche 2010 llegan a Sol5 en arias (≈ Re6 de máximo fisiológico).
+  · Con las voces confirmadas, ningún tipo principal cambia (los mismos aciertos, 78 % ponderado). El logloss ponderado baja de ≈ 2.3 a ≈ 0.9, pero casi todo ese cambio viene de una sola voz: la contralto confirmada por una profesora pasa de 0.3 % a 7 %. Con tan pocos datos no se puede afinar más; por eso se prefirió quitar un veto sin fuente antes que ajustar números.
+  · Efecto esperado: algunos perfiles fronterizos mezzo/contralto (≈ 3 % en una simulación con perfiles aleatorios) pasan de mezzo a contralto. No se «fuerza» ninguna voz: una contralto confirmada por una profesora cuyo perfil es de mezzo sigue saliendo mezzo, ahora con contralto al 7 % en vez de 0 %.
+- Resultado: «Tu perfil también encaja con contralto (X %)» (o mezzo) cuando el otro tipo llega al 5 %. Las citas (Lamarche, Roers) se ven en pantalla pero no van en el PDF (clase .solo-pantalla).
+- Solo staff · «Etiqueta confirmada» (tipo + quién lo confirmó: profesor/a de canto, la persona o probable) en el navegador de resultados guardados. Se guarda con «Guardar resultado actualizado» dentro de «Datos completos» (campo `confirmado`), no cambia nada del original y no sale en el PDF.
+- Calibración (carpeta tests/):
+  · tests/construir-confirmadas.js arma tests/data/confirmadas.json (anónimo: V01…, sin nombres ni fechas) desde exportaciones de la hoja (.tsv). Las etiquetas salen del campo `confirmado` o de un etiquetas.json local (con nombres) que NO se sube.
+  · tests/calibrar.js muestra aciertos, logloss y Brier por voz (pesos: profesor 1 · persona 0.6 · probable 0.3 · dudosa 0; las pruebas que la app pediría repetir pesan 0).
+  · tests/confirmadas.test.js vigila que las voces confirmadas sigan clasificándose igual (con una lista PENDIENTES documentada) y que el conjunto siga anónimo.
+  · classification.test.js: pruebas de robustez (medida atípica y 400 perfiles aleatorios sin NaN).
+- Cómo mejorar de verdad mezzo vs contralto: más pruebas con etiqueta de profesional (varias por persona). Con el selector nuevo basta etiquetar, guardar, exportar la hoja y correr construir-confirmadas.js + calibrar.js. Si una voz nueva falla, primero se revisa la fuente y la medición, no se mueve el motor para que cuadre.
+- sw.js -> v5.09; voz-datos.js?v=18; voz-motor.js?v=12; voz-copia.js?v=3; voz-pdf.js?v=4.

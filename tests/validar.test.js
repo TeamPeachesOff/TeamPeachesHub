@@ -84,4 +84,10 @@ prueba('grave limpia muy por debajo del habla se acepta; con poca claridad bloqu
   const pide = n => V.todo({ R, sexo: 'masculino', notas: { comfLow: n }, verificable: false }).problemas.some(p => p.slot === 'comfLow');
   ok(!pide({ midi: 41, claridad: 0.95, estabilidad: 1 }), 'la nota limpia no debía bloquear'); ok(pide({ midi: 41, claridad: 0.7, estabilidad: 1 }), 'la nota sucia debía bloquear');
 });
+prueba('grave al revés: no se intercambia si la «cómoda» quedaría sobre la voz hablada; una fila ya intercambiada se recupera', () => {
+  const R = { comf: { low: 41.8, high: 74 }, abs: { low: 44.7, high: 82 }, speech: { avg: 44.2, med: 44.3 } };
+  const notas = { comfLow: nota(41.8), absLow: nota(44.7) };
+  const o = V.ordenar(R, notas); ok(o.R.comf.low === 41.8 && o.R.abs.low === 41.8 && o.notas.absLow.midi === 41.8, JSON.stringify(o.R));
+  const s = V.ordenar(Object.assign({}, R, { comf: { low: 44.7, high: 74 }, abs: { low: 41.8, high: 82 } }), notas); ok(s.R.comf.low === 41.8, 'fila ya intercambiada: ' + JSON.stringify(s.R));
+});
 console.log(`\n${total - fallos}/${total} pruebas pasan`); process.exit(fallos ? 1 : 0);

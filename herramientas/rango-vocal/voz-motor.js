@@ -1,7 +1,7 @@
 /* Motor de clasificación vocal (Team Peaches Hub) — sin interfaz, probado con tests/classification.test.js.
  * Entrada R (notas en MIDI, Do4 = 60):
  *   { abs:{low,high}, comf:{low,high}, speech:{avg, med?, p10?, p90?}, passaggio?:{midi, conf?} }
- * Reemplaza el promedio simple (grave+agudo)/2 por verosimilitud gaussiana por categoría + reglas fisiológicas.
+ * Reemplaza el promedio simple (grave+agudo)/2 por verosimilitud por categoría (gaussiana hasta v5.08; t de Student ν=12 desde v5.09, ver NU) + reglas fisiológicas.
  * Pesos por defecto: tesitura 50 % · voz hablada 10 % · passaggio 30 % × confianza (0 si no hay) · extensión aguda femenina 15 %.
  * El timbre (voz-timbre.js) se mide y se guarda, pero su peso es 0 hasta calibrarlo con datos propios. */
 (function (root, factory) {
@@ -12,6 +12,9 @@
   const TIPOS = D.TIPOS;
   const hz = m => 440 * Math.pow(2, (m - 69) / 12);
   const gl = z => -0.5 * z * z;                        // log-verosimilitud gaussiana (sin constante)
+  // v5.09 · verosimilitud t de Student (ν = 12) igualada a la gaussiana en el centro: cerca de lo típico puntúa casi igual, pero una sola medida atípica ya no descarta un tipo
+  // (con la gaussiana, una nota alta cómoda 5,8 σ por encima del contralto típico le daba 0 % a una contralto confirmada por una profesora). Las voces reales y las mediciones tienen colas.
+  const NU = 12;
   const K = 7;                                         // nitidez del softmax (nivel C: se calibra con casos reales)
   const SIG = { centro: 4, piso: 3.5, techo: 4, habla: 4, delta: 2.5, pas: 2.5, ext: 5 };
   const W = { centro: 0.25, piso: 0.15, techo: 0.10, habla: 0.10, delta: 0.08, ext: 0.15, pas: 0.30 };
@@ -51,7 +54,10 @@
     return { tipos: r ? TIPOS.filter(T => T.rama === r) : TIPOS.slice(), rama: r, motivo };
   }
 
-  function classify(R, ids) {
+  // opts (solo para calibrar con tests/calibrar.js): { K, W, SIG, EXT, PRIOR, ... } sobrescribe los valores por defecto.
+  function classify(R, ids, opts) {
+    const o = opts || {}, Kc = o.K || K, Wc = Object.assign({}, W, o.W), SIGc = Object.assign({}, SIG, o.SIG), EXTc = Object.assign({}, EXT, o.EXT), PRIORc = Object.assign({}, PRIOR, o.PRIOR);
+    const nu = o.nu === undefined ? NU : o.nu, glc = nu ? (z => -(nu + 1) / 2 * Math.log(1 + z * z / (nu + 1))) : gl;   // v5.09: colas pesadas (ver NU); opts.nu = null vuelve a la gaussiana
     const comfLow = nn(R.comf.low) ? R.comf.low : null, comfHigh = nn(R.comf.high) ? R.comf.high : null;
     const low = comfLow != null ? comfLow : (nn(R.abs.low) ? R.abs.low : null);
     const high = comfHigh != null ? comfHigh : (nn(R.abs.high) ? R.abs.high : null);
@@ -83,38 +89,39 @@
 
     // v5.00 · cómoda aguda no representativa (perfil femenino): quedó bajo Si♭4 (todas las tablas femeninas llegan cómodas a Do5 o más) pero la persona SÍ subió a Sol5 o más.
     // Eso mide hasta dónde se quedó en voz de pecho, no su tipo: «centro» y «techo» no se usan (si no, sale contralto aunque el habla y la extensión digan otra cosa).
-    const comodaCorta = fem && comfHigh != null && comfHigh < 70 && R.abs.high != null && R.abs.high >= EXT.contralto && R.abs.high - comfHigh >= 7;
+    const comodaCorta = fem && comfHigh != null && comfHigh < 70 && R.abs.high != null && R.abs.high >= 79 && R.abs.high - comfHigh >= 7;
     if (comodaCorta) sugerencias.push('Tu nota más alta cómoda quedó muy por debajo de tu nota absoluta, así que no se usó para decidir el tipo. Repite la prueba subiendo con voz de cabeza suave.');
 
     // v5.01 · cómoda grave más de 12.5 st bajo la voz hablada (mismo límite que la validación): suele ser vocal fry o ruido; no decide el tipo.
     const graveDudosa = comfLow != null && spMed != null && spMed - comfLow > 12.5;
 
-    const rows = ram.tipos.map(T => {
+    const rows = ram.tipos.map(T0 => {
+      const T = o.T && o.T[T0.id] ? Object.assign({}, T0, o.T[T0.id]) : T0;   // opts.T: ajustes por tipo (solo calibración)
       const parts = {}; let s = 0, w = 0;
-      const add = (k, wt, z) => { parts[k] = { w: wt, z, ll: gl(z) }; s += wt * gl(z); w += wt; };
-      if (low != null && effHigh != null && !comodaCorta && !graveDudosa) add('centro', W.centro, ((low + effHigh) / 2 - T.centro) / SIG.centro);
-      if (low != null && !graveDudosa) { let z = (low - T.piso) / SIG.piso; if (T.rama === 'f' && z < 0) z *= 0.4; add('piso', W.piso, z); }   // exceso grave femenino: penalización suave
-      if (effHigh != null && !comodaCorta) { let z = (effHigh - T.techo) / SIG.techo; if (T.id === 'contralto' && z > 0.5) z *= 2; add('techo', W.techo, z); }   // v4.94: una contralto no tiene cómoda sobre Fa5–Sol5 (el exceso agudo pesa el doble)
-      if (spMed != null) add('habla', W.habla, (spMed - T.habla) / SIG.habla);
-      if (delta != null && !graveDudosa) add('delta', W.delta, (delta - DELTA[T.id]) / SIG.delta);
-      if (T.rama === 'f' && top != null && EXT[T.id] != null) {
-        const sat = (T.id === 'soprano' && top >= EXT.soprano) || (T.id === 'contralto' && top <= EXT.contralto);
-        add('ext', W.ext, sat ? 0 : (top - EXT[T.id]) / SIG.ext);
+      const add = (k, wt, z) => { parts[k] = { w: wt, z, ll: glc(z) }; s += wt * glc(z); w += wt; };
+      if (low != null && effHigh != null && !comodaCorta && !graveDudosa) add('centro', Wc.centro, ((low + effHigh) / 2 - T.centro) / SIGc.centro);
+      if (low != null && !graveDudosa) { let z = (low - T.piso) / SIGc.piso; if (T.rama === 'f' && z < 0) z *= 0.4; add('piso', Wc.piso, z); }   // exceso grave femenino: penalización suave
+      if (effHigh != null && !comodaCorta) { let z = (effHigh - T.techo) / SIGc.techo; if (T.id === 'contralto' && z > 0.5) z *= (o.dobleTecho != null ? o.dobleTecho : 1); add('techo', Wc.techo, z); }   // v5.09: se quitó el doble peso del exceso agudo en contralto (v4.94): Lamarche et al. 2010 no halló diferencia significativa de nota aguda entre contralto y mezzo, y una contralto confirmada por profesora llega cómoda a Si5
+      if (spMed != null) add('habla', Wc.habla, (spMed - T.habla) / SIGc.habla);
+      if (delta != null && !graveDudosa) add('delta', Wc.delta, (delta - DELTA[T.id]) / SIGc.delta);
+      if (T.rama === 'f' && top != null && EXTc[T.id] != null) {
+        const sat = (T.id === 'soprano' && top >= EXTc.soprano) || (T.id === 'contralto' && top <= EXTc.contralto);
+        add('ext', Wc.ext, sat ? 0 : (top - EXTc[T.id]) / SIGc.ext);
       }
       const pas = R.passaggio && nn(R.passaggio.midi) ? R.passaggio : null;
       if (pas) {
         const dz = (z, v) => v < z[0] ? z[0] - v : v > z[1] ? v - z[1] : 0;   // un quiebre dentro de la zona típica del tipo cuenta como acierto pleno
-        add('pas', W.pas * (nn(pas.conf) ? pas.conf : 0.6), Math.min(dz(T.p1, pas.midi), dz(T.p2, pas.midi)) / SIG.pas);
+        add('pas', Wc.pas * (nn(pas.conf) ? pas.conf : 0.6), Math.min(dz(T.p1, pas.midi), dz(T.p2, pas.midi)) / SIGc.pas);
       }
       let ll = w ? s / w : 0;
       if (incongruente && T.id === 'contralto') ll -= 1.2;
-      ll += PRIOR[T.id] || 0;
+      ll += PRIORc[T.id] || 0;
       const f = low != null && high != null ? rangeFit(T, Math.min(low, high), Math.max(low, high)) : null;
-      const spf = spMed != null ? Math.exp(gl((spMed - T.habla) / SIG.habla)) : null;
-      return { T, id: T.id, ll, parts, cont: f ? f.cont : null, sp: spf, total: 0 };
+      const spf = spMed != null ? Math.exp(gl((spMed - T.habla) / SIGc.habla)) : null;
+      return { T: T0, id: T.id, ll, parts, cont: f ? f.cont : null, sp: spf, total: 0 };
     });
     const repartir = () => {
-      const mx = Math.max(...rows.map(r => r.ll)), ex = rows.map(r => Math.exp(K * (r.ll - mx))), sum = ex.reduce((a, b) => a + b, 0);
+      const mx = Math.max(...rows.map(r => r.ll)), ex = rows.map(r => Math.exp(Kc * (r.ll - mx))), sum = ex.reduce((a, b) => a + b, 0);
       rows.forEach((r, i) => { r.total = ex[i] / sum; });
       rows.sort((a, b) => b.total - a.total);
     };
@@ -129,13 +136,16 @@
       repartir();
     }
     const best = rows[0].T, af = rows[0].total, sec = rows[1] || null, frontera = null;
+    // v5.10 · mezzosoprano y contralto no se separan por rango (Lamarche 2010; Roers 2009): si el otro tipo llega al 5 %, se informa como grupo y no como veredicto único.
+    const parMC = rows.find(r => r.id === (rows[0].id === 'mezzo' ? 'contralto' : rows[0].id === 'contralto' ? 'mezzo' : ''));
+    const grupo = parMC && parMC.total >= 0.05 ? { id: 'grave-fem', es: 'Mezzosoprano–contralto', ids: ['mezzo', 'contralto'], pct: rows.filter(r => r.id === 'mezzo' || r.id === 'contralto').map(r => [r.id, r.total]) } : null;
 
     // Subtipo: solo una tendencia débil (el Fach real depende de peso, timbre y passaggi; el timbre entra más adelante).
     let sub = null;
-    if (best.id === 'tenor' && comfHigh != null && comfHigh >= 77 && low != null && low >= 45 && spMed != null && spMed >= 48) sub = [best.fach[0][0], null, null, best.fach[0][1]];
+    // v5.06: ya no se asigna «Tenorino» por llegar a notas agudas (las fuentes dicen que la nota más alta no define el subtipo, Miller / Voice Science).
 
     return {
-      rank: rows, best, afinidad: af, secundaria: sec ? { T: sec.T, afinidad: sec.total } : null, frontera,
+      rank: rows, best, afinidad: af, grupo, secundaria: sec ? { T: sec.T, afinidad: sec.total } : null, frontera,
       span: low != null && high != null ? [Math.min(low, high), Math.max(low, high)] : null, basis,
       sub, subBasis: 'tendencia', subOther: null,
       rama: ram.rama, ramaMotivo: ram.motivo, notas, sugerencias, extM2: m2Ext, capacidadContratenor: capContratenor, reglaM2, incongruente,

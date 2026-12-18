@@ -1,0 +1,9 @@
+Entrega v5.10 — grupo mezzosoprano–contralto y paso 5 «Comodidad al cantar» (solo datos)
+
+- voz-motor.js (m1.14-v5.10): campo `grupo`. Si el resultado es mezzosoprano o contralto y el otro llega al 5 %, el resultado dice «Voz femenina grave: mezzosoprano–contralto» (el rango no las separa: Lamarche 2010; Roers 2009).
+- Paso 5 «Comodidad al cantar» (opcional, después del passaggio, aparece al terminar las sirenas): la persona canta «la la la» una frase de 9 notas (do-re-mi-fa-sol-fa-mi-re-do) empezando en 3 notas (grave, media y aguda dentro de su rango cómodo) y marca la comodidad de 1 a 5. Se guarda en «Datos completos» (campo `ts`: inicio, comodidad, mediana y p10–p90 de lo cantado, y un centro ponderado por comodidad).
+  NO entra en la clasificación: no existen valores de referencia publicados de tesitura por tipo de voz (Singing, «Challenging Notions of Tessitura»: sin valores ni método objetivo; Titze & Maxfield 2021: sin normas). Hay que juntar voces confirmadas por profesionales y comprobar con tests/calibrar.js si el centro separa mezzo de contralto antes de usarlo.
+- voz-copia.js: guarda y lee `ts`; «Guardar resultado actualizado» lo conserva.
+- Búsqueda de valores de referencia (diciembre 2026): sin resultados útiles para mezzo/contralto (estudio de voz hablada: solo soprano, tenor y barítono).
+- El paso se llama «Comodidad al cantar» (y no «Tesitura») para no confundirlo con «Tu tesitura real» del resultado, que sale de las sirenas.
+- Miller (Training Soprano Voices, p. 25, vía core.ac.uk/download/149229728): passaggio inferior/superior mezzo F4/E5, contralto G4/D5. Coincide con las zonas del motor (mezzo p1 [62,65], contralto p1 [62,68]); no se cambió nada.

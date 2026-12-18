@@ -55,4 +55,16 @@ t('leer conserva las notas y sirenas guardadas (sirven para recalcular un result
   const txt = JSON.stringify(C.construir({ R, nombre: 'x', sexo: 'masculino', grabaciones: { comfLow: { midi: 45, claridad: 0.9, estabilidad: 0.8 } }, sirenas: [{ ok: true, midi: 61, confianza: 'alta', marcadores: { salto: true }, eventos: [{ midi: 61, hits: 3, conf: 'alta' }] }, null, null] }));
   const l = C.leer(txt); assert.ok(l && l.grabaciones.comfLow.midi === 45 && l.sirenas[0].eventos[0].midi === 61 && l.sirenas[1] === null, 'no conservó grabaciones/sirenas');
 });
+t('la etiqueta confirmada (personal) se guarda y se lee; una etiqueta inválida se ignora', () => {
+  const d = base(); d.confirmado = { tipo: 'contralto', fuente: 'profesor' };
+  const r = C.leer(JSON.stringify(C.construir(d))); assert.deepStrictEqual(r.confirmado, { tipo: 'contralto', fuente: 'profesor' });
+  const e = base(); e.confirmado = { tipo: 'mezzo', fuente: 'un amigo' }; assert.strictEqual(C.leer(JSON.stringify(C.construir(e))).confirmado, null);
+  assert.strictEqual(C.leer(JSON.stringify(C.construir(base()))).confirmado, null);
+  assert(!('confirmado' in C.construir(base())), 'sin etiqueta no debe agregar el campo');
+});
+t('v5.10: la tesitura (paso opcional) se guarda y se lee; sin ella no se agrega el campo', () => {
+  const d = base(); d.ts = { tomas: [{ inicio: 53, comodidad: 4, mediana: 57, p10: 55, p90: 61.3, seg: 5.5 }, null, null], centro: 56.5 };
+  assert.deepStrictEqual(C.leer(JSON.stringify(C.construir(d))).ts, d.ts);
+  assert.strictEqual(C.leer(JSON.stringify(C.construir(base()))).ts, null);
+});
 console.log(`\n${ok}/${total} pruebas pasan`);

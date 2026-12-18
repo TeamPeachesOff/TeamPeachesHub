@@ -10,7 +10,7 @@
   else root.VozTimbre = factory();
 })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
-  const PARAMS = { orden: 12, preenfasis: 0.95, f0Max: 400, ventanaMs: 60, saltoMs: 20, segundos: 1.5, bwMax: 400, polo_min: 90,
+  const PARAMS = { orden: 12, preenfasis: 0.95, f0Max: 400, espF0Max: 500, ventanaMs: 60, saltoMs: 20, segundos: 1.5, bwMax: 400, polo_min: 90,
     minTramos: 5, sfcfBanda: [2200, 3100], sfcfProm: 3, claridad: 0.99, rmsMin: 0.004 };
   const hz = m => 440 * Math.pow(2, (m - 69) / 12);
 
@@ -152,6 +152,23 @@
     return { hz: best * L.df, prom };
   }
 
+  /* v5.06 · Brillo según Müller et al. 2022 (Sci Rep): con P(f) = energía acumulada (S²) de la banda,
+     FHE = frecuencia donde P llega a 0,5 y SC = Σ f·p(f) (centroide). Bandas: voces masculinas 2000–3600 Hz, sopranos 2300–4500 Hz. Sirven para separar lírico/dramático. */
+  const BANDAS_ESP = { m: [2000, 3600], f: [2300, 4500] };
+  function espectral(L) {
+    if (!L || !L.P || !(L.df > 0)) return null;
+    const out = {};
+    for (const k of Object.keys(BANDAS_ESP)) {
+      const a = Math.ceil(BANDAS_ESP[k][0] / L.df), b = Math.min(Math.floor(BANDAS_ESP[k][1] / L.df), L.P.length - 1);
+      let tot = 0; for (let i = a; i <= b; i++) tot += L.P[i];
+      if (!(tot > 0)) return null;
+      let acum = 0, fhe = null, sc = 0;
+      for (let i = a; i <= b; i++) { const p = L.P[i] / tot; sc += i * L.df * p; if (fhe == null && acum + p >= 0.5) fhe = (i - 1 + (0.5 - acum) / p) * L.df; acum += p; }
+      out[k] = { fhe: Math.round(fhe), sc: Math.round(sc), phe: Math.round(1000 * (fhe - BANDAS_ESP[k][0]) / (BANDAS_ESP[k][1] - BANDAS_ESP[k][0])) / 10 };   // PHE (%) = posición de la mitad de energía dentro de la banda
+    }
+    return out;
+  }
+
   /* Análisis completo. opts: { genero: 'M'|'F'|null }. Siempre devuelve un objeto; valido=false si no se puede medir con calidad. */
   function analizar(x, sr, midi, opts) {
     opts = opts || {};
@@ -170,6 +187,8 @@
       const L = ltas(tr.x, sr, 4096);
       if (L) {
         const al = alphaRatio(L); if (al != null) { res.alpha = al; res.fiab.alpha = 1; }
+        const es = f0 <= PARAMS.espF0Max ? espectral(L) : null;   // con F0 alta caben muy pocas armónicas en la banda y el centroide salta: no se usa
+        if (es) { res.esp = es; res.fiab.esp = 1; } else if (f0 > PARAMS.espF0Max) res.motivos.push('esp-f0-alta');
         if (opts.genero === 'M') {
           const s = sfcf(L, f0);
           if (s && s.prom >= PARAMS.sfcfProm) { res.sfcf = s.hz; res.sfcfProm = s.prom; res.fiab.sfcf = 1; } else res.motivos.push('sfcf-no-claro');
@@ -197,5 +216,5 @@
     return res;
   }
 
-  return { PARAMS, analizar, remuestrear, tramoEstable, formantesCuadro, ltas, alphaRatio, sfcf };
+  return { PARAMS, analizar, remuestrear, tramoEstable, formantesCuadro, ltas, alphaRatio, sfcf, espectral, BANDAS_ESP };
 });

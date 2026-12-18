@@ -184,27 +184,43 @@
     bajo: { 'Ligero (Basso cantante)': [-0.6, 0.7], 'Lírico': [0, 0.1], 'Dramático / profundo': [0.7, -0.3], 'Basso profondo / Oktavista': [0.8, -1] }
   };
   const SFCF_REF = { tenor: 2800, baritono: 2600, bajobar: 2500, bajo: 2400 };
+  // v5.06 · solo se asignan subtipos con respaldo en las fuentes: lírico/spinto/dramático (Kloiber, Miller; Müller 2022 para el color).
+  // Mezzo, contralto, bajo-barítono y bajo no tienen medida acústica publicada; soubrette/coloratura/Falcon dependen de agilidad o carácter y no se miden aquí.
+  const ASIGNABLES = {
+    soprano: ['Lírica', 'Spinto', 'Dramática'],
+    tenor: ['Lírico', 'Spinto', 'Dramático (Heldentenor)'],
+    baritono: ['Lírico pleno (Kavalierbariton)', 'Dramático / Verdi']
+  };
+  // Müller et al. 2022, centroide espectral medio (Hz) en [lírico, dramático]; banda 'f' para sopranos, 'm' para voces masculinas.
+  // Se añaden las desviaciones (Tabla 1): el peso del centroide es la separación lírico/dramático en desviaciones (d' ≈ .8 soprano, .75 tenor, 1.5 barítono): donde las dos clases se solapan más, el color cuenta menos.
+  const SC_REF = { soprano: { b: 'f', l: 3271, d: 3153, sl: 159, sd: 128 }, tenor: { b: 'm', l: 2789, d: 2688, sl: 129, sd: 139 }, baritono: { b: 'm', l: 2625, d: 2453, sl: 135, sd: 97 } };
+  const sepSC = r => (r.l - r.d) / Math.sqrt((r.sl * r.sl + r.sd * r.sd) / 2);
   const combinar = l => { const w = l.reduce((s, o) => s + o.w, 0); return w ? lim(l.reduce((s, o) => s + o.w * lim(o.v, -1, 1), 0) / w, -1, 1) : null; };
-  // d = { T, tes:[lo,hi], p1, p2, alpha, timbre, effGrave, effAgudo }. Sin tesitura real o sin timbre no se asigna nada.
+  // d = { T, tes:[lo,hi], p1, p2, alpha, timbre, effGrave, effAgudo }. Sin tesitura real o sin ninguna medida de color no se asigna nada.
   function subtipo(d) {
-    const T = d.T, perfiles = T && PERFILES[T.id];
-    if (!perfiles || !d.tes || !nn(d.alpha)) return null;
+    const T = d.T, perfiles = T && PERFILES[T.id], ok = T && ASIGNABLES[T.id], t = d.timbre || {};
+    const ref = T && SC_REF[T.id], esp = ref && t.esp && t.esp[ref.b] && nn(t.esp[ref.b].sc) ? t.esp[ref.b] : null;
+    if (!perfiles || !ok || !d.tes || (!nn(d.alpha) && !esp)) return null;
     const alt = [], pes = [], razones = [];
     const dc = (d.tes[0] + d.tes[1]) / 2 - T.centro; alt.push({ w: 1, v: dc / 4 });
     razones.push(Math.abs(dc) < 1.5 ? 'tu tesitura real está en el centro de lo típico' : `tu tesitura real está más ${dc > 0 ? 'aguda' : 'grave'} que lo típico`);
     const pas = [[d.p1, T.p1], [d.p2, T.p2]].filter(a => a[0]).map(a => a[0].midi - (a[1][0] + a[1][1]) / 2);
     if (pas.length) { const dp = avg(pas); alt.push({ w: 0.8, v: dp / 2.5 }); if (Math.abs(dp) >= 1) razones.push(`tu cambio de voz llega ${dp > 0 ? 'más arriba' : 'antes'} de lo habitual`); }
     if (nn(d.effGrave) && nn(d.effAgudo)) { const de = d.effAgudo - d.effGrave; alt.push({ w: 0.5, v: de / 20 }); if (Math.abs(de) >= 6) razones.push(`rindes mejor en la parte ${de > 0 ? 'aguda' : 'grave'}`); }
-    const bri = -(d.alpha + 17.5) / 6; pes.push({ w: 1, v: bri });
-    razones.push(Math.abs(bri) < 0.4 ? 'tu color es equilibrado' : `tu color es más ${bri > 0 ? 'oscuro' : 'brillante'}`);
-    const t = d.timbre || {};
-    if (t.fiab && t.fiab.sfcf > 0 && SFCF_REF[T.id]) pes.push({ w: 0.6, v: -(t.sfcf - SFCF_REF[T.id]) / 200 });
+    let base = 'alpha';
+    if (esp) {   // medida con respaldo: lírico = centroide alto, dramático = bajo (Müller 2022)
+      base = 'espectro'; const v = (ref.l - esp.sc) / (ref.l - ref.d); pes.push({ w: sepSC(ref), v });
+      razones.push(Math.abs(v - 0.5) < 0.35 ? 'tu color está entre lírico y dramático' : v < 0.15 ? 'tu color es claro y brillante' : 'tu color es oscuro y de mucho cuerpo');
+    }
+    if (nn(d.alpha)) { const bri = -(d.alpha + 17.5) / 6; pes.push({ w: esp ? 0.3 : 1, v: bri }); if (!esp) razones.push(Math.abs(bri) < 0.4 ? 'tu color es equilibrado' : `tu color es más ${bri > 0 ? 'oscuro' : 'brillante'}`); }
+    if (!esp && t.fiab && t.fiab.sfcf > 0 && SFCF_REF[T.id]) pes.push({ w: 0.6, v: -(t.sfcf - SFCF_REF[T.id]) / 200 });
     if (t.fiab && t.fiab.formantes > 0 && nn(t.f3)) pes.push({ w: 0.3, v: -((t.f3 - t.f1) / 2 - (T.rama === 'f' ? 1000 : 900)) / 150 });
     const a = combinar(alt), p = combinar(pes);
-    const lista = Object.keys(perfiles).map(n => ({ nombre: n, s: Math.exp(-(Math.pow(p - perfiles[n][0], 2) + Math.pow(a - perfiles[n][1], 2)) / 1.5) }));   // curva ancha a propósito: sin calibrar, no conviene sonar seguro
+    const lista = ok.map(n => ({ nombre: n, s: Math.exp(-(Math.pow(p - perfiles[n][0], 2) + Math.pow(a - perfiles[n][1], 2)) / 1.5) }));   // curva ancha a propósito: sin calibrar, no conviene sonar seguro
     const tot = lista.reduce((s, o) => s + o.s, 0);
     lista.sort((x, y) => y.s - x.s);
-    return { nombre: lista[0].nombre, afinidad: Math.round(100 * lista[0].s / tot), segundo: lista[1] ? lista[1].nombre : null, razones, peso: r2(p), altura: r2(a) };
+    const af = Math.round(100 * lista[0].s / tot);
+    return { nombre: lista[0].nombre, afinidad: af, tendencia: af < 50, base, segundo: lista[1] ? lista[1].nombre : null, razones, peso: r2(p), altura: r2(a) };
   }
 
   /* ---------- 6. Todo junto ---------- */
@@ -223,5 +239,5 @@
       p1: pg.p1, p2: pg.p2, alphaCal: al ? r1(al.cal) : null, alphaCorr: al ? r1(al.correccion) : null, sub, reg };
   }
 
-  return { PARAMS: P, PERFILES, ventanas, puntuar, tesitura, passaggi, alphaCalibrado, subtipo, analizar };
+  return { PARAMS: P, PERFILES, ventanas, puntuar, tesitura, passaggi, alphaCalibrado, subtipo, ASIGNABLES, SC_REF, analizar };
 });
