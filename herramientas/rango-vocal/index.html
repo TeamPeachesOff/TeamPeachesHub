@@ -2214,6 +2214,16 @@ function wider(R) {   // estimación solo con el rango cómodo (supone un promed
 let mapAll = false, mapSel = null, mapPrevSel = null, lastR = null, lastT = null, lastC = null, lastF = null;
 const TIMBRE_MOTIVO = { 'sin-audio-sin-comprimir': 'no hubo audio sin comprimir', saturado: 'la grabación saturó (muy fuerte)', 'sin-tramo-estable': 'no hubo un tramo estable', 'tramo-corto': 'el tramo estable fue muy corto', 'muy-bajo': 'el volumen fue muy bajo', 'f0-alta-para-lpc': 'la nota es muy aguda para medir formantes', 'pocos-tramos-lpc': 'los formantes no fueron claros', 'formantes-incoherentes': 'los formantes no fueron coherentes' };
 const secNota = (titulo, texto) => `<div class="sec sin-dato"><h2>${titulo}</h2><p class="muted small">${texto}</p></div>`;
+const colorPesoInfo = `<details class="ex"><summary>¿Qué es el color y el peso de una voz?</summary>
+  <p class="muted small"><b>Color (timbre):</b> lo que hace que dos personas suenen distinto cantando la misma nota, como un piano y un violín. Una voz <b>brillante</b> tiene mucha energía en los sonidos agudos que acompañan a la nota; una <b>oscura</b> la concentra en los graves. Se mide con el espectro de una vocal sostenida.</p>
+  <p class="muted small" style="margin-top:8px"><b>Peso:</b> cuánta fuerza y «cuerpo» tiene la voz (en canto, cuánto se cierran las cuerdas vocales y cuánta masa vibra). Una voz <b>ligera</b> es suave y ágil; una <b>pesada</b>, más fuerte y con más cuerpo. Medirlo directo exige equipo de laboratorio; aquí se estima con el centroide espectral, que en las voces pesadas es más bajo (Müller 2022).</p>
+  <p class="muted small" style="margin-top:8px">El micrófono, la distancia y el cuarto cambian los números: úsalo como orientación, no como diagnóstico.</p></details>`;
+function pesoVoz(T) {   // v5.14 · peso ligero↔pesado desde el centroide espectral (Müller 2022): solo soprano, tenor y barítono tienen valores de referencia
+  const C = lastC && lastC.best, ref = C && VozFino.SC_REF[C.id], e = ref && T.esp && T.esp[ref.b];
+  if (!ref || !e || !isFinite(e.sc)) return '';
+  const v = (ref.l - e.sc) / (ref.l - ref.d), w = v < 0.35 ? 'más ligera' : v > 0.65 ? 'más pesada' : 'intermedia', pos = Math.max(0, Math.min(1, v));
+  return `<p class="lead2">El peso de tu voz es <b>${w}</b>.</p><div class="tscale"><span>Ligera</span><i><b style="left:${(pos * 100).toFixed(0)}%"></b></i><span>Pesada</span></div><p class="fine">Se estima con el centroide espectral de tus notas${modoFantasma() ? ` <span class="solo-staff">👻 ${Math.round(e.sc)} Hz (lírico ${ref.l} · dramático ${ref.d})</span>` : ''}. Para ${C.es.toLowerCase()} es una referencia, no un diagnóstico.</p>`;
+}
 function timbreHtml(R) {   // se mide solo si grabaste con el micrófono de la página; no cambia el tipo de voz
   const T = R.timbre;
   if (!T) return secNota('Cómo suena tu voz', replay ? 'En esta prueba no quedó guardada ninguna medición del timbre.' : 'No se midió. Para medirlo, graba las notas cómodas con el micrófono de la página.');
@@ -2227,6 +2237,7 @@ function timbreHtml(R) {   // se mide solo si grabaste con el micrófono de la p
     const a = T.alpha, pos = Math.max(0, Math.min(1, (a + 30) / 25)), w = a < -22 ? 'más oscura' : a > -13 ? 'más brillante' : 'equilibrada';
     L.push(`<p class=\"lead2\">Tu voz suena <b>${w}</b>.</p><div class=\"tscale\"><span>Oscura</span><i><b style=\"left:${(pos * 100).toFixed(0)}%\"></b></i><span>Brillante</span></div><p class=\"fine\">Depende también de tu micrófono y de qué tan cerca grabaste.</p>`);
   }
+  const pesoH = pesoVoz(T); if (pesoH) L.push(pesoH);
   if (m) L.push(T.fiab.sfcf > 0
     ? `<p class=\"lead2\">Proyección: <b>se nota</b> en tu voz.</p><p class=\"fine\">Es el «formante del cantante»: un refuerzo de agudos que ayuda a que la voz se oiga sobre un piano o una banda.</p>`
     : `<p class=\"muted small\">No se distinguió el «formante del cantante» (refuerzo de agudos que ayuda a proyectar) en tu grabación.</p>`);
@@ -2237,7 +2248,7 @@ function timbreHtml(R) {   // se mide solo si grabaste con el micrófono de la p
     if (T.fiab.alpha > 0) t.push(`Alpha ratio ${T.alpha.toFixed(1)} dB`);
     if (t.length) L.push(`<p class=\"fine solo-staff\">👻 ${t.join(' · ')}</p>`);
   }
-  return L.length ? `<div class=\"sec\"><h2>Cómo suena tu voz</h2>${L.join('')}</div>` : '';
+  return L.length ? `<div class=\"sec\"><h2>Cómo suena tu voz</h2>${L.join('')}${colorPesoInfo}</div>` : '';
 }
 const FINO_MOTIVO = { 'sin-rango': 'tu rango cómodo es muy corto para medirla', 'faltan-sirenas': 'hacen falta al menos 2 sirenas válidas del Paso 4', 'poca-cobertura': 'las sirenas no recorrieron suficiente de tu rango cómodo. Repítelas de punta a punta, un poco más despacio', 'sin-bloque': 'ninguna franja de 3 semitonos seguidos llegó al 75%. Calienta, haz las sirenas sin forzar y repite' };
 function finoHtml(F, R) {   // tesitura real: barras de eficiencia por semitono (no cambia el tipo de voz)

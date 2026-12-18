@@ -1,0 +1,5 @@
+Entrega v5.14 — color y peso explicados, peso medido
+- index.html («Cómo suena tu voz»): nuevo «El peso de tu voz es más ligera / intermedia / más pesada» con escala Ligera↔Pesada. Sale del centroide espectral de las notas (la misma medida de Müller 2022 que ya usa el subtipo); solo para soprano, tenor y barítono, que son los tipos con valores de referencia. Para mezzo, contralto, bajo-barítono y bajo no se muestra porque no hay referencia publicada.
+- Desplegable «¿Qué es el color y el peso de una voz?» en lenguaje simple, con la advertencia de que el micrófono y la distancia cambian los números.
+- No cambia el tipo de voz ni el subtipo (el subtipo ya usaba esta medida).
+- Medidas que se podrían añadir pero no tienen valores por tipo de voz: H1–H2, CPPS, pendiente del espectro de largo plazo. Sin referencia no entran en la clasificación.
