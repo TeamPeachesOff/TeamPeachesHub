@@ -1,0 +1,5 @@
+Entrega v5.12 — «Comparación con los tipos» explica por qué
+- index.html: debajo de cada tipo de la tabla aparecen los rasgos que entran en la afinidad (centro del rango, grave cómodo, agudo cómodo, voz hablada, nota límite aguda, passaggio) con ✓ (encaja), ≈ (a medias) o ✗ (no encaja) y si es más alto o más bajo que lo típico. Sale del mismo cálculo del motor (|z| < 1, < 2, ≥ 2).
+- Motivo: las columnas «Cómodo» y «Hablado» son cobertura de rango y voz hablada, no la conclusión. Con un rango muy amplio «Cómodo» empata en los tres tipos, y «Hablado» pesa solo 10 % de la afinidad; la nota aguda cómoda y la nota límite pueden pesar más y bajar un tipo aunque la voz hablada le favorezca.
+
+v5.13 · index.html: el texto del resultado (.lead2) usa hasta 64 caracteres de ancho (antes 34) para no cortar líneas con tanto espacio libre.

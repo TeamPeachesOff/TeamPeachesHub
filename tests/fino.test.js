@@ -72,14 +72,16 @@ t('proximidad: voz normal o f0 ≥ 150 Hz quedan igual', () => {
 });
 
 const base = { T, p1: null, p2: null, timbre: null, effGrave: 90, effAgudo: 90 };
-t('subtipo (alpha): siempre da uno; solo los de ASIGNABLES llevan respaldo, el resto sale orientativo', () => {
+t('subtipo (alpha): siempre da uno; si el tipo tiene subtipos con respaldo, elige solo entre ellos', () => {
   const claro = F.subtipo({ ...base, tes: [60, 68], alpha: -11 }), oscuro = F.subtipo({ ...base, tes: [50, 62], alpha: -25 });
-  assert(claro.nombre && oscuro.nombre, 'siempre debe haber subtipo');
-  assert.strictEqual(oscuro.nombre, 'Dramático (Heldentenor)'); assert.strictEqual(oscuro.respaldo, true);
-  [claro, oscuro].forEach(r => assert.strictEqual(r.respaldo, F.ASIGNABLES.tenor.includes(r.nombre)));
-  assert(!claro.respaldo ? claro.tendencia === true : true, 'sin respaldo siempre es tendencia');
+  assert.strictEqual(claro.nombre, 'Lírico'); assert.strictEqual(oscuro.nombre, 'Dramático (Heldentenor)');
+  [claro, oscuro].forEach(r => assert.strictEqual(r.respaldo, true));
   Object.keys(F.ASIGNABLES).forEach(id => F.ASIGNABLES[id].forEach(n => assert(F.PERFILES[id][n], n)));
   assert(!F.ASIGNABLES.mezzo && !F.ASIGNABLES.contralto && !F.ASIGNABLES.bajo && !F.ASIGNABLES.bajobar);
+});
+t('subtipo: una soprano muy aguda no pasa a «coloratura» solo por lo aguda que canta', () => {
+  const S = D.TIPOS.find(x => x.id === 'soprano'), r = F.subtipo({ T: S, p1: null, p2: null, timbre: null, tes: [66, 82], alpha: -17.5, effGrave: 80, effAgudo: 95 });
+  assert(F.ASIGNABLES.soprano.includes(r.nombre), r.nombre);
 });
 t('subtipo: sin tesitura o sin ninguna medida de color no se asigna', () => { assert.strictEqual(F.subtipo({ ...base, tes: null, alpha: -15 }), null); assert.strictEqual(F.subtipo({ ...base, tes: [55, 65], alpha: null }), null); });
 t('subtipo: mezzo, contralto, bajo y bajo-barítono también reciben uno, siempre orientativo', () => {

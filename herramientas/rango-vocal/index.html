@@ -142,7 +142,7 @@ h2{font:700 22px/1.2 var(--f-display);margin:0 0 6px}h3{font:600 15px/1.3 var(--
 .spd{display:flex;flex-wrap:wrap;gap:4px;padding:4px 6px}.spd button{border:1px solid var(--line2);background:none;color:var(--ink);border-radius:99px;font:500 12px var(--f-body);padding:4px 9px;cursor:pointer}.spd button.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 /* ===== 7. Resultado ===== */
 .vname{font:700 clamp(46px,12vw,88px)/1 var(--f-display);letter-spacing:-.03em;margin:6px 0 2px}.vsub{font:500 24px var(--f-display);color:var(--accent)}
-.lead2{font-size:19px;margin-top:14px;max-width:34ch}.lead2 b{color:var(--accent)}.tscale{display:flex;align-items:center;gap:10px;max-width:340px;margin:10px 0 2px;font-size:12px;color:var(--muted)}.tscale i{position:relative;flex:1;height:6px;border-radius:3px;background:rgba(255,255,255,.14)}.tscale i b{position:absolute;top:50%;width:14px;height:14px;border-radius:50%;background:var(--accent);transform:translate(-50%,-50%)}
+.lead2{font-size:19px;margin-top:14px;max-width:64ch}.lead2 b{color:var(--accent)}.tscale{display:flex;align-items:center;gap:10px;max-width:340px;margin:10px 0 2px;font-size:12px;color:var(--muted)}.tscale i{position:relative;flex:1;height:6px;border-radius:3px;background:rgba(255,255,255,.14)}.tscale i b{position:absolute;top:50%;width:14px;height:14px;border-radius:50%;background:var(--accent);transform:translate(-50%,-50%)}
 .fine{font-size:12px;color:var(--muted);margin-top:4px}
 /* Tesitura real: barras de eficiencia por semitono */
 .tr-g{margin:20px 0 4px}
@@ -454,7 +454,7 @@ h2,h3{break-after:avoid}
 })();
 </script>
 <script src="../mic-ayuda.js?v=1"></script>
-<script src="voz-datos.js?v=19"></script>
+<script src="voz-datos.js?v=20"></script>
 <script src="voz-motor.js?v=13"></script>
 <script src="voz-sirena.js?v=3"></script>
 <script src="voz-validar.js?v=6"></script>
@@ -1617,6 +1617,14 @@ function collect() {
   if (ps) R.passaggio = { midi: ps.exact, conf: ps.peso };
   return VozValidar.ordenar(R).R;   // cómoda/absoluta al revés se intercambian
 }
+const POR_QUE = [['centro', 'Centro del rango'], ['piso', 'Grave cómodo'], ['techo', 'Agudo cómodo'], ['habla', 'Voz hablada'], ['ext', 'Nota límite aguda'], ['pas', 'Passaggio']];
+function porQueFila(r) {   // v5.12 · qué rasgos de la persona encajan con cada tipo (z de cada criterio del motor)
+  if (!r.parts) return '';
+  const chips = POR_QUE.map(([k, n]) => { const q = r.parts[k]; if (!q || q.z == null || !isFinite(q.z)) return '';
+    const a = Math.abs(q.z), m = a < 1 ? '✓' : a < 2 ? '≈' : '✗', dir = a < 1 ? '' : q.z > 0 ? ' · más alto que lo típico' : ' · más bajo que lo típico';
+    return `<span style="white-space:nowrap;margin-right:12px" title="${n}${dir}"><b>${m}</b> ${n}${a >= 1 ? '<span class="sol-dir">' + dir.replace(' · ', ' (') + ')</span>' : ''}</span>`; }).filter(Boolean).join('');
+  return chips ? `<tr class="why"><td colspan="4" class="muted small" style="padding-top:0;line-height:1.7">${chips}</td></tr>` : '';
+}
 function subtipoPara(R, F, T) {   // v5.11 · subtipo «si fueras este tipo» con los mismos datos guardados (VozFino.subtipo es puro)
   if (!F || !F.tes || !T) return null;
   const semis = (F.semis || []).filter(q => q && q[1] != null), mitad = (R.comf.low + R.comf.high) / 2, med = l => l.length ? l.reduce((a, q) => a + q[1], 0) / l.length : null;
@@ -2309,8 +2317,8 @@ function renderResults0() {
     </div>
     <div class="sec"><div class="maphead"><h2>Tu mapa vocal</h2><button class="btn link" type="button" data-act="maptog" id="mapTog"></button></div><div id="mapBox"></div></div>
     <div class="sec"><h2>Comparación con los ${C.rank.length} tipos</h2>
-      <p class="muted small">«Cómodo» y «Hablado»: cuánto de tu rango y de tu voz hablada cae en lo típico del tipo.<br>«Afinidad» es la conclusión: mira también tus notas extremas y tu passaggio, y se reparte entre los tipos hasta sumar 100%. Por eso un tipo puede caberte y aun así tener poca afinidad.</p>
-      <div class="chart-scroll"><table class="rtab"><thead><tr><th>Tipo</th><th>Cómodo</th><th>Hablado</th><th>Afinidad</th></tr></thead><tbody>${C.rank.map((r, i) => `<tr class="${i === 0 ? 'best' : ''}"><th>${r.T.es}</th><td>${cell(r.cont)}</td><td>${cell(r.sp)}</td><td><span class=\"bar\"><i style=\"width:${P(r.total)}%\"></i></span>${pctTxt(r.total)}</td></tr>`).join('')}</tbody></table></div></div>
+      <p class="muted small">«Cómodo» y «Hablado»: cuánto de tu rango y de tu voz hablada cae en lo típico del tipo.<br>«Afinidad» es la conclusión: mira también tus notas extremas y tu passaggio, y se reparte entre los tipos hasta sumar 100%. Por eso un tipo puede caberte y aun así tener poca afinidad.<br>Debajo de cada tipo ves qué rasgos tuyos encajan (<b>✓</b>), encajan a medias (<b>≈</b>) o no encajan (<b>✗</b>): ahí se explica por qué la afinidad sube o baja.</p>
+      <div class="chart-scroll"><table class="rtab"><thead><tr><th>Tipo</th><th>Cómodo</th><th>Hablado</th><th>Afinidad</th></tr></thead><tbody>${C.rank.map((r, i) => `<tr class="${i === 0 ? 'best' : ''}"><th>${r.T.es}</th><td>${cell(r.cont)}</td><td>${cell(r.sp)}</td><td><span class=\"bar\"><i style=\"width:${P(r.total)}%\"></i></span>${pctTxt(r.total)}</td></tr>${porQueFila(r)}`).join('')}</tbody></table></div></div>
     ${finoHtml(F, R)}
     <div class="sec"><h2>Subtipos</h2>${subHtml}</div>
     ${timbreHtml(R)}

@@ -199,7 +199,7 @@
   const combinar = l => { const w = l.reduce((s, o) => s + o.w, 0); return w ? lim(l.reduce((s, o) => s + o.w * lim(o.v, -1, 1), 0) / w, -1, 1) : null; };
   // d = { T, tes:[lo,hi], p1, p2, alpha, timbre, effGrave, effAgudo }. Sin tesitura real o sin ninguna medida de color no se asigna nada.
   function subtipo(d) {
-    const T = d.T, perfiles = T && PERFILES[T.id], ok = perfiles && Object.keys(perfiles), respaldo = T && ASIGNABLES[T.id] || [], t = d.timbre || {};   // v5.11: se puntúan TODOS los subtipos del tipo; los que no están en ASIGNABLES salen como «orientativo»
+    const T = d.T, perfiles = T && PERFILES[T.id], respaldo = T && ASIGNABLES[T.id] || [], ok = perfiles && (respaldo.length ? respaldo : Object.keys(perfiles)), t = d.timbre || {};   // v5.11: si el tipo tiene subtipos con respaldo se elige entre ellos (soubrette, coloratura, ligero… dependen de agilidad o carácter y no se deducen de lo agudo que cantas); si no tiene ninguno (mezzo, contralto, bajo-barítono, bajo) se elige entre todos y sale «orientativo»
     const ref = T && SC_REF[T.id], esp = ref && t.esp && t.esp[ref.b] && nn(t.esp[ref.b].sc) ? t.esp[ref.b] : null;
     if (!perfiles || !ok || !d.tes || (!nn(d.alpha) && !esp)) return null;
     const alt = [], pes = [], razones = [];
