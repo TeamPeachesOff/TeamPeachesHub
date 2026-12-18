@@ -72,16 +72,27 @@ t('proximidad: voz normal o f0 ≥ 150 Hz quedan igual', () => {
 });
 
 const base = { T, p1: null, p2: null, timbre: null, effGrave: 90, effAgudo: 90 };
-t('subtipo (alpha): solo asigna los que tienen respaldo', () => {
-  assert.strictEqual(F.subtipo({ ...base, tes: [60, 68], alpha: -11 }).nombre, 'Lírico');
-  assert.strictEqual(F.subtipo({ ...base, tes: [50, 62], alpha: -25 }).nombre, 'Dramático (Heldentenor)');
+t('subtipo (alpha): siempre da uno; solo los de ASIGNABLES llevan respaldo, el resto sale orientativo', () => {
+  const claro = F.subtipo({ ...base, tes: [60, 68], alpha: -11 }), oscuro = F.subtipo({ ...base, tes: [50, 62], alpha: -25 });
+  assert(claro.nombre && oscuro.nombre, 'siempre debe haber subtipo');
+  assert.strictEqual(oscuro.nombre, 'Dramático (Heldentenor)'); assert.strictEqual(oscuro.respaldo, true);
+  [claro, oscuro].forEach(r => assert.strictEqual(r.respaldo, F.ASIGNABLES.tenor.includes(r.nombre)));
+  assert(!claro.respaldo ? claro.tendencia === true : true, 'sin respaldo siempre es tendencia');
   Object.keys(F.ASIGNABLES).forEach(id => F.ASIGNABLES[id].forEach(n => assert(F.PERFILES[id][n], n)));
   assert(!F.ASIGNABLES.mezzo && !F.ASIGNABLES.contralto && !F.ASIGNABLES.bajo && !F.ASIGNABLES.bajobar);
 });
 t('subtipo: sin tesitura o sin ninguna medida de color no se asigna', () => { assert.strictEqual(F.subtipo({ ...base, tes: null, alpha: -15 }), null); assert.strictEqual(F.subtipo({ ...base, tes: [55, 65], alpha: null }), null); });
-t('subtipo: mezzo y contralto no reciben subtipo', () => {
-  const M = D.TIPOS.find(x => x.id === 'mezzo');
-  assert.strictEqual(F.subtipo({ T: M, p1: null, p2: null, timbre: null, tes: [60, 75], alpha: -15, effGrave: 90, effAgudo: 90 }), null);
+t('subtipo: mezzo, contralto, bajo y bajo-barítono también reciben uno, siempre orientativo', () => {
+  ['mezzo', 'contralto', 'bajobar', 'bajo'].forEach(id => {
+    const X = D.TIPOS.find(x => x.id === id), r = F.subtipo({ T: X, p1: null, p2: null, timbre: null, tes: [X.centro - 6, X.centro + 6], alpha: -15, effGrave: 90, effAgudo: 90 });
+    assert(r && X.fach.some(f => f[0] === r.nombre), id + ': ' + JSON.stringify(r));
+    assert.strictEqual(r.respaldo, false); assert.strictEqual(r.tendencia, true);
+  });
+});
+t('subtipo: el mismo dato da subtipos distintos según el tipo supuesto (mezzo vs contralto)', () => {
+  const dat = { p1: null, p2: null, timbre: null, tes: [50, 66], alpha: -22, effGrave: 90, effAgudo: 90 };
+  const m = F.subtipo({ T: D.TIPOS.find(x => x.id === 'mezzo'), ...dat }), c = F.subtipo({ T: D.TIPOS.find(x => x.id === 'contralto'), ...dat });
+  assert(m.nombre !== c.nombre, m.nombre + ' vs ' + c.nombre);
 });
 t('subtipo (espectro): centroide alto → más lírico, bajo → más dramático; marca tendencia', () => {
   const tim = sc => ({ esp: { m: { fhe: sc, sc } }, fiab: {} });

@@ -184,7 +184,8 @@
     bajo: { 'Ligero (Basso cantante)': [-0.6, 0.7], 'Lírico': [0, 0.1], 'Dramático / profundo': [0.7, -0.3], 'Basso profondo / Oktavista': [0.8, -1] }
   };
   const SFCF_REF = { tenor: 2800, baritono: 2600, bajobar: 2500, bajo: 2400 };
-  // v5.06 · solo se asignan subtipos con respaldo en las fuentes: lírico/spinto/dramático (Kloiber, Miller; Müller 2022 para el color).
+  // v5.11 · siempre se da un subtipo (el que mejor encaja), pero solo estos tienen respaldo acústico; el resto va marcado como orientativo.
+  // v5.06 · antes solo se asignaban subtipos con respaldo en las fuentes: lírico/spinto/dramático (Kloiber, Miller; Müller 2022 para el color).
   // Mezzo, contralto, bajo-barítono y bajo no tienen medida acústica publicada; soubrette/coloratura/Falcon dependen de agilidad o carácter y no se miden aquí.
   const ASIGNABLES = {
     soprano: ['Lírica', 'Spinto', 'Dramática'],
@@ -198,7 +199,7 @@
   const combinar = l => { const w = l.reduce((s, o) => s + o.w, 0); return w ? lim(l.reduce((s, o) => s + o.w * lim(o.v, -1, 1), 0) / w, -1, 1) : null; };
   // d = { T, tes:[lo,hi], p1, p2, alpha, timbre, effGrave, effAgudo }. Sin tesitura real o sin ninguna medida de color no se asigna nada.
   function subtipo(d) {
-    const T = d.T, perfiles = T && PERFILES[T.id], ok = T && ASIGNABLES[T.id], t = d.timbre || {};
+    const T = d.T, perfiles = T && PERFILES[T.id], ok = perfiles && Object.keys(perfiles), respaldo = T && ASIGNABLES[T.id] || [], t = d.timbre || {};   // v5.11: se puntúan TODOS los subtipos del tipo; los que no están en ASIGNABLES salen como «orientativo»
     const ref = T && SC_REF[T.id], esp = ref && t.esp && t.esp[ref.b] && nn(t.esp[ref.b].sc) ? t.esp[ref.b] : null;
     if (!perfiles || !ok || !d.tes || (!nn(d.alpha) && !esp)) return null;
     const alt = [], pes = [], razones = [];
@@ -220,7 +221,8 @@
     const tot = lista.reduce((s, o) => s + o.s, 0);
     lista.sort((x, y) => y.s - x.s);
     const af = Math.round(100 * lista[0].s / tot);
-    return { nombre: lista[0].nombre, afinidad: af, tendencia: af < 50, base, segundo: lista[1] ? lista[1].nombre : null, razones, peso: r2(p), altura: r2(a) };
+    const resp = respaldo.includes(lista[0].nombre);
+    return { nombre: lista[0].nombre, afinidad: af, tendencia: af < 50 || !resp, respaldo: resp, base, segundo: lista[1] ? lista[1].nombre : null, razones, peso: r2(p), altura: r2(a) };
   }
 
   /* ---------- 6. Todo junto ---------- */

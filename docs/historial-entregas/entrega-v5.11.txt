@@ -1,0 +1,7 @@
+Entrega v5.11 — siempre hay subtipo y «si fueras mezzo / si fueras contralto»
+
+- voz-fino.js: `subtipo` puntúa TODOS los subtipos del tipo (antes solo los de ASIGNABLES). Devuelve `respaldo` (true solo para los que tienen medida acústica publicada: soprano lírica/spinto/dramática, tenor lírico/spinto/dramático, barítono lírico pleno/dramático) y `tendencia` es siempre true cuando no hay respaldo. Mezzosoprano, contralto, bajo-barítono y bajo ya reciben subtipo.
+- Esos subtipos sin respaldo se muestran como «Subtipo orientativo» con una línea que dice que ningún estudio los mide con micrófono y que lo confirma un profesor de canto. Siguen sin entrar en la clasificación del tipo de voz.
+- Resultado de mezzosoprano / contralto: «Por tu tesitura, tu passaggio y tu color, si fueras mezzosoprano, tu subtipo sería X; si fueras contralto, sería Y» (mismos datos, calculados con cada tipo).
+- Si todavía no hay sirenas ni color medido no hay subtipo: el texto lo dice y explica qué falta.
+- Nota: «oscuro/brillante» de «Cómo suena tu voz» (razón alfa) no es lo mismo que el peso del subtipo (centroide espectral); por eso una voz oscura y una brillante pueden caer en el mismo subtipo cuando ninguna es claramente dramática.

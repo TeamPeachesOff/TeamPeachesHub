@@ -454,13 +454,13 @@ h2,h3{break-after:avoid}
 })();
 </script>
 <script src="../mic-ayuda.js?v=1"></script>
-<script src="voz-datos.js?v=18"></script>
+<script src="voz-datos.js?v=19"></script>
 <script src="voz-motor.js?v=13"></script>
 <script src="voz-sirena.js?v=3"></script>
 <script src="voz-validar.js?v=6"></script>
 <script src="voz-combinar.js?v=1"></script>
 <script src="voz-timbre.js?v=3"></script>
-<script src="voz-fino.js?v=3"></script>
+<script src="voz-fino.js?v=4"></script>
 <script src="voz-copia.js?v=4"></script>
 <script src="voz-pdf.js?v=4"></script>
 <script>
@@ -1617,6 +1617,16 @@ function collect() {
   if (ps) R.passaggio = { midi: ps.exact, conf: ps.peso };
   return VozValidar.ordenar(R).R;   // cómoda/absoluta al revés se intercambian
 }
+function subtipoPara(R, F, T) {   // v5.11 · subtipo «si fueras este tipo» con los mismos datos guardados (VozFino.subtipo es puro)
+  if (!F || !F.tes || !T) return null;
+  const semis = (F.semis || []).filter(q => q && q[1] != null), mitad = (R.comf.low + R.comf.high) / 2, med = l => l.length ? l.reduce((a, q) => a + q[1], 0) / l.length : null;
+  return VozFino.subtipo({ T, tes: F.tes, p1: F.p1, p2: F.p2, alpha: F.alphaCal, timbre: R.timbre || null, effGrave: med(semis.filter(q => q[0] < mitad)), effAgudo: med(semis.filter(q => q[0] > mitad)) });
+}
+function subtiposDelGrupo(R, F, C) {   // mezzosoprano vs contralto: qué subtipo saldría en cada caso
+  if (!C.grupo || !F || !F.tes) return '';
+  let k = 0; const l = C.grupo.ids.map(id => { const r = C.rank.find(x => x.id === id), s = r && subtipoPara(R, F, r.T); return s ? `si fueras <b>${r.T.es.toLowerCase()}</b>, ${k++ ? '' : 'tu subtipo '}sería <b>${s.nombre}</b>` : null; }).filter(Boolean);
+  return l.length === 2 ? `<p class="muted small" style="margin-top:6px">Por tu tesitura, tu passaggio y tu color, ${l[0]}; ${l[1]}. Es orientativo: ningún estudio mide estos subtipos con un micrófono.</p>` : '';
+}
 function finoDe(R, C) {   // capa extra (voz-fino.js): tesitura real, passaggi 1.º/2.º y subtipo. No cambia el tipo de voz.
   if (replay) return replay.R.fino || null;
   try {
@@ -2236,7 +2246,7 @@ function finoHtml(F, R) {   // tesitura real: barras de eficiencia por semitono 
     <div class="tr-g" role="img" aria-label="Qué tan pareja sonó tu voz, nota por nota"><div class="tr-b">${barras}</div><div class="tr-x">${ejes}</div></div>
     <div class="tr-leg"><span><i class="on"></i>Tu tesitura real</span><span><i></i>Resto de tu rango cómodo</span><span><i class="dash"></i>75 %: el nivel para entrar</span></div>
     <div class="sumt tr-d">${col('Centro de gravedad', F.cg ? nt(F.cg.midi) : '—', 'Tu nota más central')}${col('1.º passaggio', F.p1 ? nt(F.p1.midi) : '—', F.p1 ? 'Primer cambio de voz' : 'No se oyó claro')}${col('2.º passaggio', F.p2 ? nt(F.p2.midi) : '—', F.p2 ? 'Segundo cambio de voz' : 'No se oyó claro')}${col('Eficiencia', F.eff + '%', 'Qué tan pareja sonó')}</div>
-    ${F.sub ? `<div class="tr-sub"><h3>${F.sub.tendencia ? 'Subtipo con tendencia a' : 'Subtipo estimado:'} ${F.sub.nombre} (${F.sub.afinidad}%)</h3><p class="muted small">Con tu timbre y tus sirenas${F.sub.segundo ? `; le sigue ${F.sub.segundo}` : ''}. Sale así porque ${listaY(F.sub.razones)}. Es una tendencia, no un diagnóstico.</p></div>` : ''}
+    ${F.sub ? `<div class="tr-sub"><h3>${F.sub.respaldo === false ? 'Subtipo orientativo:' : F.sub.tendencia ? 'Subtipo con tendencia a' : 'Subtipo estimado:'} ${F.sub.nombre} (${F.sub.afinidad}%)</h3><p class="muted small">Con tu timbre y tus sirenas${F.sub.segundo ? `; le sigue ${F.sub.segundo}` : ''}. Sale así porque ${listaY(F.sub.razones)}. Es una tendencia, no un diagnóstico.${F.sub.respaldo === false ? ' Ningún estudio mide este subtipo con un micrófono: se estima por tu tesitura, tu passaggio y tu color, y lo confirma un profesor de canto.' : ''}</p></div>` : ''}
     <p class="fine" style="margin-top:14px">Es orientativa: depende del micrófono, del ruido y de cómo hiciste las sirenas.</p>${fan}</div>`;
 }
 function renderResults() { renderResults0(); }
@@ -2265,10 +2275,10 @@ function renderResults0() {
       <ul><li><span>Llegaste hasta</span><b>${nt(R.abs.m0.midi)}</b></li></ul></div>` : '');
   const warns = Object.values(rangeWarns(R)).flat();
   const cell = v => v == null ? '<span class="muted">—</span>' : `<span class="bar"><i style="width:${P(v)}%"></i></span>${P(v)}%`;
-  const subHtml = `<details class="ex fach"><summary>Subtipos de ${lc} (Fach): qué son${subElegido ? ' y cuál se acerca a tu voz' : ' y por qué no te asigno uno'}</summary>
+  const subHtml = `<details class="ex fach"><summary>Subtipos de ${lc} (Fach): qué son${subElegido ? ' y cuál se acerca a tu voz' : ' y qué falta para estimarlo'}</summary>
     <p class="muted small">Dentro de un mismo tipo de voz hay estilos distintos: unas voces son más ligeras y otras más pesadas u oscuras. En canto lírico esto se llama «Fach» (palabra alemana para «categoría»).</p>
     <p class="muted small" style="margin-top:8px"><b>Ligera</b> es una voz más clara y ágil; <b>lírica</b>, de sonido suave y melodioso; <b>dramática</b>, con más fuerza y peso; <b>spinto</b>, una lírica con empuje extra.</p>
-    <p class="muted small" style="margin-top:8px">${FS ? `El que más se acerca a tu voz es <b>${FS.nombre}</b>. El porqué está arriba, en «Tu tesitura real».` : C.sub ? `Por tus notas, el que más se acerca a tu voz es <b>${C.sub[0]}</b>.` : 'No te asigno ninguno, y es normal: hay que escuchar el color y la fuerza de la voz, y con las notas no alcanza. Un profesor de canto sí puede decírtelo.'}</p>
+    <p class="muted small" style="margin-top:8px">${FS ? `El que más se acerca a tu voz es <b>${FS.nombre}</b>. El porqué está arriba, en «Tu tesitura real».` : C.sub ? `Por tus notas, el que más se acerca a tu voz es <b>${C.sub[0]}</b>.` : 'Todavía no hay datos suficientes para estimarlo (faltan las sirenas o la medición del color). Con ellas sí te daré uno.'}</p>
     <ul class="subs">${T.fach.map(x => `<li class="${subElegido === x[0] ? 'pick' : ''}"><strong>${x[0]}</strong><div class="muted small">${x[1]}</div></li>`).join('')}</ul>
     <p class="muted small" style="margin-top:10px">${infoBtn('passaggio', 'Passaggi')} típicos de ${lc}: primero ${nt(T.p1[0])}${T.p1[1] !== T.p1[0] ? ' – ' + nt(T.p1[1]) : ''}, segundo ${nt(T.p2[0])}${T.p2[1] !== T.p2[0] ? ' – ' + nt(T.p2[1]) : ''}.</p></details>`;
   const P6 = passaggioDatos();
@@ -2281,12 +2291,12 @@ function renderResults0() {
     <p class="muted small" id="shareMsg" role="status" style="text-align:right"></p>
     <div class="vname">${T.es}</div>
     ${C.grupo ? '<p class="lead2" style="margin:0"><b>Voz femenina grave: mezzosoprano–contralto</b></p>' : ''}
-    ${subElegido ? `<div class="vsub">${FS && FS.tendencia ? '<span class="muted small" style="display:block;font-size:13px">tendencia a</span>' : ''}${infoBtn('subtipo', subElegido)}</div><div class="solo-pdf muted small" style="margin-top:6px">${infoHtml('subtipo') || ''}</div>` : ''}
+    ${subElegido ? `<div class="vsub">${FS && FS.tendencia ? '<span class="muted small" style="display:block;font-size:13px">' + (FS.respaldo === false ? 'orientativo' : 'tendencia a') + '</span>' : ''}${infoBtn('subtipo', subElegido)}</div><div class="solo-pdf muted small" style="margin-top:6px">${infoHtml('subtipo') || ''}</div>` : ''}
     <p class="lead2">${leadTipo(C)}</p>
     ${wd != null ? `<p class="lead2">Tu rango cómodo es más amplio que el de aprox. <b>${Math.round(wd * 100)}%</b> de la gente.</p>` : ''}
     ${REG_ES[spReg] ? `<p class="lead2">Tu voz hablada cae en ${infoBtn(spReg, REG_ES[spReg])}.</p>` : ''}
     ${logros}
-    ${T.id === 'mezzo' || T.id === 'contralto' ? mezzoContraltoNota(C, T) : ''}
+    ${T.id === 'mezzo' || T.id === 'contralto' ? mezzoContraltoNota(C, T) + subtiposDelGrupo(R, F, C) : ''}
     ${(C.sugerencias || []).map(t => `<p class="warn">${t}</p>`).join('')}
     ${(C.frontera || C.incongruente) && WARM.result !== 'completo' && !replay ? '<p class="warn">Hiciste la prueba sin el calentamiento completo: es la causa más probable de un resultado dudoso. Haz el calentamiento de 1 minuto (Paso 0) y repite.</p>' : ''}
     ${warns.map(w => `<p class="warn">${w}</p>`).join('')}
