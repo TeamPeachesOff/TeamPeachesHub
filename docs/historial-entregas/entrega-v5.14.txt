@@ -3,3 +3,7 @@ Entrega v5.14 — color y peso explicados, peso medido
 - Desplegable «¿Qué es el color y el peso de una voz?» en lenguaje simple, con la advertencia de que el micrófono y la distancia cambian los números.
 - No cambia el tipo de voz ni el subtipo (el subtipo ya usaba esta medida).
 - Medidas que se podrían añadir pero no tienen valores por tipo de voz: H1–H2, CPPS, pendiente del espectro de largo plazo. Sin referencia no entran en la clasificación.
+
+v5.15 · «Comparación con los tipos»: los rasgos van en filas que se parten solas (celular y escritorio), con ↑/↓ en vez de texto largo.
+
+v5.16 · la comparación se explica en palabras («A favor / A medias / En contra») en vez de símbolos.
