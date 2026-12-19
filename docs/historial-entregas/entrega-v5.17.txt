@@ -1,0 +1,4 @@
+Entrega v5.17 — las sirenas deben cubrir el rango cómodo
+- Caso: un resultado reciente salió con «Tu tesitura real: no se midió, las sirenas no recorrieron suficiente de tu rango cómodo». Las sirenas eran válidas para el passaggio, pero solo cubrían 12 de 30 semitonos del rango cómodo (faltaba el medio), y la app no lo revisaba; el tipo de voz sí se calcula sin las sirenas, por eso apareció un resultado.
+- index.html (validar): si las sirenas están listas pero no cubren al menos el 60 % del rango cómodo (misma regla de voz-fino.js), el resultado no se abre y se pide «repite una sirena de punta a punta, un poco más despacio y sin parar». Sin esto no hay tesitura real, passaggios ni subtipo fiables.
+- No afecta a resultados ya guardados ni a voces de ejemplo (esos no se bloquean).

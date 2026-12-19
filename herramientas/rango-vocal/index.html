@@ -1668,6 +1668,13 @@ function validar() {
   if (PG.takes.some(t => t && t.res)) { d.sirenas = pgRes(); d.vocales = PG_VOWELS.slice(0, PG.n); }
   const v = VozValidar.todo(d);
   v.completo = todasListas() && sirenasListas() && !(v.sirenas && ['faltan', 'repetir', 'inconsistente'].includes(v.sirenas.estado));
+  // v5.17 · las sirenas deben recorrer el rango cómodo (si no, no hay tesitura real, passaggios ni subtipo fiables): se pide repetir una de punta a punta
+  if (v.completo) {
+    try {
+      const te = VozFino.tesitura(PG.takes.slice(0, PG.n).map(t => (t && t.fino) || null), R.comf.low, R.comf.high, null);
+      if (te && te.motivo === 'poca-cobertura') { v.problemas.push({ grupo: 'pg', slot: 'pg', texto: 'Tus sirenas no recorrieron suficiente de tu rango cómodo (quedaron notas sin cubrir). Repite una sirena de punta a punta, de tu nota más grave a la más aguda cómoda, un poco más despacio y sin parar.' }); v.porGrupo.pg = (v.porGrupo.pg || []).concat(v.problemas[v.problemas.length - 1]); v.completo = false; }
+    } catch (e) { console.error('cobertura de sirenas', e); }
+  }
   v.ok = v.ok && v.completo;
   return v;
 }
