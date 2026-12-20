@@ -1136,6 +1136,44 @@
   .hc-item.auto .hc-motivo{border-left:3px solid var(--peach-2);}
   .hc-item input[type=checkbox]{width:20px;height:20px;margin-top:2px;flex-shrink:0;accent-color:var(--peach-2);}
   .btn-reset-castigos{width:100%;margin-top:8px;padding:9px;border-radius:10px;font-weight:700;font-size:12.5px;background:rgba(255,255,255,0.08);color:var(--text-dim);}
+  /* Badge «Justificado» (turquesa: icono fuerte + texto suavecito, como los demás badges) */
+  .badge-justificado{background:rgba(20,210,190,0.16);color:#8fe6db;}
+  .rol-just{color:#14d9c3;}
+  #memberModal.anu-light .badge-justificado{background:#d3f5f0;color:#0b6b62;}
+  #memberModal.anu-light .rol-just{color:#0aa595;}
+  .castigos-botones{display:flex;gap:8px;margin-top:8px;}
+  .castigos-botones .btn-reset-castigos{flex:1;width:auto;margin-top:0;}
+  /* Secciones dentro de la misma tarjeta del miembro (Historial / Justificaciones): botón « igual al de Rango vocal */
+  .sec-back{position:absolute;top:8px;left:8px;width:44px;height:44px;padding:0;background:transparent;display:grid;place-items:center;z-index:11;-webkit-tap-highlight-color:transparent;}
+  .sec-back svg{width:26px;height:26px;fill:none;stroke:#fff;stroke-width:4.2;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 5px rgba(239,8,112,.9)) drop-shadow(0 0 12px rgba(239,8,112,.45));transition:transform .28s cubic-bezier(.3,1.5,.5,1),stroke .2s;}
+  .sec-back:hover svg,.sec-back:focus-visible svg{transform:translateX(-3px);stroke:#ff8fb1;}
+  .sec-back:active svg{transform:translateX(-3px) scale(.9);}
+  #memberModal.anu-light .sec-back svg{stroke:var(--anu-acc,#3f2168);filter:none;}
+  .sec-head{text-align:center;padding:6px 38px 0;}
+  .sec-head h3{margin:0 0 2px;font-size:18px;}
+  .sec-sub{font-size:13px;color:var(--text-dim);text-align:center;margin-bottom:12px;word-break:break-word;}
+  .sec-anim-fwd{animation:secFwd .32s cubic-bezier(.2,.9,.3,1) both;}
+  .sec-anim-back{animation:secBack .32s cubic-bezier(.2,.9,.3,1) both;}
+  @keyframes secFwd{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:none}}
+  @keyframes secBack{from{opacity:0;transform:translateX(-24px)}to{opacity:1;transform:none}}
+  .just-nota{font-size:12.5px;line-height:1.4;color:var(--text-dim);margin-bottom:12px;}
+  .just-nueva{width:100%;padding:11px;border-radius:12px;font-weight:800;font-size:14px;color:#06201d;background:linear-gradient(90deg,#0fb8a6,#2be3cf);box-shadow:0 4px 14px rgba(20,210,190,.28);margin-bottom:14px;}
+  .just-item{display:flex;gap:10px;align-items:center;background:var(--card-bg-2);border-radius:12px;padding:10px 12px;margin-bottom:8px;border-left:3px solid transparent;}
+  .just-item.vig{border-left-color:#14d9c3;}
+  .just-item.venc{opacity:.6;}
+  .just-item .ji-main{flex:1;min-width:0;}
+  .just-item .ji-rango{font-weight:700;font-size:13.5px;line-height:1.35;}
+  .just-estado{display:inline-block;padding:2px 8px;border-radius:999px;font-size:10.5px;font-weight:800;margin-bottom:4px;}
+  .just-estado.vig{background:rgba(20,210,190,.18);color:#8fe6db;}
+  .just-estado.prog{background:rgba(255,200,87,.16);color:#ffd27a;}
+  .just-estado.venc{background:rgba(160,160,170,.18);color:#a0a0aa;}
+  .just-del{flex:0 0 auto;width:36px;height:36px;border-radius:10px;background:rgba(255,80,100,.14);font-size:15px;display:grid;place-items:center;}
+  .jn-hasta-row{display:flex;gap:8px;align-items:stretch;}
+  .jn-hasta-row input{flex:1;min-width:0;}
+  .just-indef{flex:0 0 auto;padding:0 12px;border-radius:12px;font-weight:800;font-size:12.5px;background:rgba(255,255,255,.08);color:var(--text-dim);border:1px solid transparent;transition:background .2s,color .2s;}
+  .just-indef.on{background:rgba(20,210,190,.2);color:#8fe6db;border-color:rgba(20,217,195,.6);}
+  .jn-hasta-row input:disabled{opacity:.35;}
+  @media (prefers-reduced-motion:reduce){.sec-anim-fwd,.sec-anim-back{animation:none;}}
 
   .winners-block{background:var(--card-bg-2);border-radius:12px;padding:14px;margin-top:10px;}
   .win-group{margin-bottom:14px;}
@@ -1868,18 +1906,6 @@
     <div id="pasarListaMultiLista" style="display:flex;flex-direction:column;gap:6px;max-height:50vh;overflow-y:auto;"></div>
     <div class="modal-actions" style="display:flex;gap:8px;margin-top:14px;">
       <button type="button" class="btn-small btn-danger" id="pasarListaMultiContinuarBtn" style="flex:1;">Continuar</button>
-    </div>
-  </div>
-</div>
-
-<div class="modal-overlay" id="historialCastigosModal" style="z-index:275;">
-  <div class="modal-box modal-box-wide"><button class="modal-close" data-close="historialCastigosModal">✕</button>
-    <h3>📜 Historial de castigos</h3>
-    <div id="hcNombre" style="font-size:13px;color:var(--text-dim);margin-bottom:8px;"></div>
-    <div id="hcLista" class="hc-list"></div>
-    <div class="modal-actions" style="display:flex;gap:8px;margin-top:14px;">
-      <button type="button" class="btn-small" id="hcCancelarBtn" style="background:var(--card-bg-2);color:var(--text);flex:1;">Cancelar</button>
-      <button type="button" class="btn-small btn-danger" id="hcBorrarBtn" style="flex:1;">🗑️ Borrar castigos</button>
     </div>
   </div>
 </div>
@@ -4529,7 +4555,8 @@ let miembrosOrden="normal"; // normal | rango | mes | categoria | generacion
 // Iconos de los roles (los mismos de las actividades: nota para Canto, burbuja para Doblaje) + «zzz» para Inactivo.
 const ROL_ICO_={
   canto:()=>TI_ICO_.canto, doblaje:()=>TI_ICO_.doblaje,
-  zzz:()=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h6.5L4 15.5h6.5"/><path d="M12.5 12.5h4.8l-4.8 5.6h4.8"/><path d="M16.5 3.5h3.8l-3.8 4.6h3.8"/></svg>`
+  zzz:()=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h6.5L4 15.5h6.5"/><path d="M12.5 12.5h4.8l-4.8 5.6h4.8"/><path d="M16.5 3.5h3.8l-3.8 4.6h3.8"/></svg>`,
+  just:()=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5.2c0 4.4-2.9 7.8-7 9.8-4.1-2-7-5.4-7-9.8V6z"/><path d="M8.8 12.2l2.2 2.2 4.2-4.4"/></svg>`
 };
 function rolIco_(k){ return `<span class="rol-ico rol-${k}">${ROL_ICO_[k]()}</span>`; }
 // Roles que se muestran bajo el nombre de reinas y staff al pasar el mouse.
@@ -4537,6 +4564,7 @@ function rolesStaffHtml_(m){
   const r=[]; if(esTrue(m.canto)) r.push(`<span class="badge badge-canto">${rolIco_("canto")} Canto</span>`);
   if(esTrue(m.doblaje)) r.push(`<span class="badge badge-doblaje">${rolIco_("doblaje")} Doblaje</span>`);
   if(esTrue(m.inactivo)) r.push(`<span class="badge badge-inactivo">${rolIco_("zzz")} Inactivo</span>`);
+  { const j=badgeJustificado_(m); if(j) r.push(j); }
   return r.length?`<div class="m-roles">${r.join("")}</div>`:"";
 }
 function filtroExactoMiembro_(m,f){
@@ -4590,7 +4618,7 @@ function renderMiembros(filtro=""){
           ${esTrue(m.canto)?`<span class="badge badge-canto">${rolIco_("canto")} Canto</span>`:""}
           ${esTrue(m.doblaje)?`<span class="badge badge-doblaje">${rolIco_("doblaje")} Doblaje</span>`:""}
           ${esTrue(m.conserje)?`<span class="badge badge-conserje">🧹 Conserje</span>`:""}
-          ${esTrue(m.inactivo)?`<span class="badge badge-inactivo">${rolIco_("zzz")} Inactivo</span>`:""}
+          ${esTrue(m.inactivo)?`<span class="badge badge-inactivo">${rolIco_("zzz")} Inactivo</span>`:""}${badgeJustificado_(m)}
         </div>
       </div>
     </div>`).join(""):`<div class="empty-state">Sin resultados.</div>`;
@@ -4622,7 +4650,7 @@ function openMemberModal(id,desdeAnuario){
         ${esTrue(m.canto)?`<span class="badge badge-canto">${rolIco_("canto")} Canto</span>`:""}
         ${esTrue(m.doblaje)?`<span class="badge badge-doblaje">${rolIco_("doblaje")} Doblaje</span>`:""}
         ${esTrue(m.conserje)?`<span class="badge badge-conserje">🧹 Conserje</span>`:""}
-        ${esTrue(m.inactivo)?`<span class="badge badge-inactivo">${rolIco_("zzz")} Inactivo</span>`:""}
+        ${esTrue(m.inactivo)?`<span class="badge badge-inactivo">${rolIco_("zzz")} Inactivo</span>`:""}${badgeJustificado_(m)}
       </div>
     </div>
     ${enBote?`<div class="bote-banner-fila"><div class="bote-banner">Está en El Bote${m.fechaBote?`<small>Salió el ${escHtml(fmtFecha(m.fechaBote)||"")}</small>`:""}${m.motivoBote?`<small>Motivo: ${escHtml(m.motivoBote)}</small>`:""}</div>${staffPin?botesAccionesHTML_(m.id,"-ficha"):""}</div>`:""}
@@ -4652,7 +4680,7 @@ function openMemberModal(id,desdeAnuario){
       <div class="ct-row"><span>⚠️ Strikes</span><strong>${strikes}</strong></div>
       <div class="ct-row"><span>📉 Faltas</span><strong>${faltas}</strong></div>
       ${(staffPin&&!enBote)?`<div class="admin-strike-btns"><button class="btn-falta" data-falta="${escAttr(m.id)}">+ Falta</button><button class="btn-strike" data-strike="${escAttr(m.id)}">+ Strike</button><button class="btn-strike-permanente" data-strike-permanente="${escAttr(m.id)}">+ Permanente</button></div>
-      <button class="btn-reset-castigos" data-historial="${escAttr(m.id)}">📜 Historial de castigos</button>`:""}
+      <div class="castigos-botones"><button class="btn-reset-castigos" data-historial="${escAttr(m.id)}">📜 Historial</button><button class="btn-reset-castigos" data-justificaciones="${escAttr(m.id)}">🛡️ Justificaciones</button></div>`:""}
     </div>
     ${entregasDelMiembroHTML_(m.id)}`;
   openModal("memberModal"); bindAvatarFallbacks();
@@ -4696,6 +4724,7 @@ function openMemberModal(id,desdeAnuario){
   const strikeBtn=document.querySelector("[data-strike]"); if(strikeBtn) strikeBtn.onclick=()=>registrarStrike(m.id);
   const strikePermBtn=document.querySelector("[data-strike-permanente]"); if(strikePermBtn) strikePermBtn.onclick=()=>registrarStrikePermanente(m.id);
   const histBtn=document.querySelector("[data-historial]"); if(histBtn) histBtn.onclick=()=>abrirHistorialCastigos_(m.id);
+  const justBtn=document.querySelector("[data-justificaciones]"); if(justBtn) justBtn.onclick=()=>abrirJustificaciones_(m.id);
   const editBtn=document.querySelector("[data-edit-member]"); if(editBtn) editBtn.onclick=()=>{ closeModal("memberModal"); openMemberEditForm(m.id); };
   const boteRest=document.querySelector("[data-bote-restaurar-ficha]"); if(boteRest) boteRest.onclick=()=>restaurarDelBote_(m.id);
   const boteDel=document.querySelector("[data-bote-borrar-ficha]"); if(boteDel) boteDel.onclick=()=>eliminarDelBote_(m.id);
@@ -4748,54 +4777,159 @@ function pedirJustificacion_(titulo,ayuda,placeholder,okTxt){
     setTimeout(()=>txt.focus(),50);
   });
 }
-function abrirHistorialCastigos_(idMiembro){
-  const m=(DB.miembros||[]).find(x=>String(x.id)===String(idMiembro)); if(!m) return;
-  hcMiembro_=String(idMiembro); hcBorrando_=false; hcSel_=new Set();
-  document.getElementById("hcNombre").textContent=m.nombre||"";
-  renderHistorialCastigos_();
-  openModal("historialCastigosModal");
-  // Refresca desde el backend al abrir (silencioso) y vuelve a pintar si sigue siendo el mismo miembro.
-  const k=hcMiembro_;
-  cargarDatos().then(()=>{ if(hcMiembro_===k) renderHistorialCastigos_(); }).catch(()=>{});
+/* ---------- Secciones dentro de la MISMA tarjeta del miembro (Historial / Justificaciones) ----------
+   No se abre otra ventana encima: se reemplaza el contenido de #memberModalContent y aparece «‹» (igual al de Rango vocal)
+   para volver a la ficha. memSec_.vista dice en qué sección estamos (null = ficha normal). */
+let memSec_ = { id:null, vista:null, borrando:false, sel:new Set() };
+const ICO_VOLVER_ = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5L8 12l7 7"/></svg>';
+function memSecPintar_(titulo, sub, cuerpo, alVolver, retroceso, sinAnim){
+  const c=document.getElementById("memberModalContent");
+  c.innerHTML=`<button type="button" class="sec-back" data-sec-back aria-label="Volver">${ICO_VOLVER_}</button>
+    <div class="sec-wrap${sinAnim?"":(retroceso?" sec-anim-back":" sec-anim-fwd")}">
+      <div class="sec-head"><h3>${titulo}</h3></div><div class="sec-sub">${escHtml(sub||"")}</div>${cuerpo}</div>`;
+  c.querySelector("[data-sec-back]").onclick=alVolver;
+  const box=c.closest(".modal-box"); if(box && !sinAnim) box.scrollTop=0;
+  return c;
 }
-function renderHistorialCastigos_(){
-  const lista=hcLista_(hcMiembro_);
-  const cont=document.getElementById("hcLista");
+function volverAFichaMiembro_(id){
+  const mod=document.getElementById("memberModal");
+  const luz=mod.classList.contains("anu-light"), sobre=mod.classList.contains("sobre-chambeadores");
+  memSec_.vista=null; memSec_.borrando=false; memSec_.sel=new Set();
+  openMemberModal(id, luz);                       // vuelve a pintar la ficha con los conteos al día
+  if(sobre) mod.classList.add("sobre-chambeadores");
+  const c=document.getElementById("memberModalContent");
+  c.classList.remove("sec-anim-fwd"); c.classList.add("sec-anim-back");
+  c.addEventListener("animationend",()=>c.classList.remove("sec-anim-back"),{once:true});
+}
+function seccionActiva_(vista,id){ return memSec_.vista===vista && memSec_.id===String(id) && document.getElementById("memberModal").classList.contains("open"); }
+
+/* ----- Historial de castigos ----- */
+function abrirHistorialCastigos_(idMiembro){
+  const m=miembroPorId_(idMiembro); if(!m) return;
+  memSec_={ id:String(idMiembro), vista:"hist", borrando:false, sel:new Set() };
+  pintarHistorialSec_(false);
+  // Refresca desde el backend al abrir (silencioso) y vuelve a pintar si sigue en esta sección.
+  const k=memSec_.id;
+  cargarDatos().then(()=>{ if(seccionActiva_("hist",k)) pintarHistorialSec_(false,true); }).catch(()=>{});
+}
+function pintarHistorialSec_(retroceso,sinAnim){
+  const m=miembroPorId_(memSec_.id); if(!m) return;
+  memSec_.vista="hist";
+  const lista=hcLista_(memSec_.id);
   const num={}, numeros={};
   lista.slice().sort((a,b)=>(new Date(a.fecha).getTime()||0)-(new Date(b.fecha).getTime()||0)).forEach(x=>{ num[x.tipo]=(num[x.tipo]||0)+1; numeros[x.id]=num[x.tipo]; });
   const orden=lista.slice().sort((a,b)=>(new Date(b.fecha).getTime()||0)-(new Date(a.fecha).getTime()||0));
-  cont.innerHTML = orden.length ? orden.map(x=>`<div class="hc-item ${x.auto?"auto":""}">
-    ${hcBorrando_?`<input type="checkbox" data-hc-sel="${escAttr(x.id)}" ${hcSel_.has(x.id)?"checked":""}>`:""}
+  const borrando=memSec_.borrando;
+  const items=orden.length ? orden.map(x=>`<div class="hc-item ${x.auto?"auto":""}">
+    ${borrando?`<input type="checkbox" data-hc-sel="${escAttr(x.id)}" ${memSec_.sel.has(x.id)?"checked":""}>`:""}
     <div class="hc-main">
       <div class="hc-head"><span>${x.tipo==="falta"?"📉":x.tipo==="strike"?"⚠️":"☠️"} ${HC_TIPOS_[x.tipo]||x.tipo} ${numeros[x.id]}${x.auto?` <span style="font-weight:600;font-size:11.5px;color:var(--text-dim);">· automático</span>`:""}</span><span class="hc-fecha">${fmtFechaHC_(x.fecha)}</span></div>
       <div class="hc-motivo">${escHtml(x.motivo||"Sin justificación")}</div>
-    </div></div>`).join("") : `<div style="color:var(--text-dim);font-size:13px;">Sin castigos registrados.</div>`;
-  cont.querySelectorAll("[data-hc-sel]").forEach(chk=>chk.onchange=()=>{
-    const id=chk.dataset.hcSel; if(chk.checked) hcSel_.add(id); else hcSel_.delete(id);
-    actualizarHcBotones_();
+    </div></div>`).join("") : `<div style="color:var(--text-dim);font-size:13px;text-align:center;padding:8px 0;">Sin castigos registrados.</div>`;
+  const acciones=orden.length ? `<div class="modal-actions" style="display:flex;gap:8px;margin-top:14px;">
+      ${borrando?`<button type="button" class="btn-small" data-hc-cancel style="background:var(--card-bg-2);color:var(--text);flex:1;">Cancelar</button>`:""}
+      <button type="button" class="btn-small btn-danger" data-hc-borrar style="flex:1;">${borrando?`Eliminar seleccionados (${memSec_.sel.size})`:"🗑️ Borrar castigos"}</button>
+    </div>` : "";
+  const c=memSecPintar_("📜 Historial", m.nombre||"", `<div class="hc-list">${items}</div>${acciones}`, ()=>volverAFichaMiembro_(memSec_.id), retroceso, sinAnim);
+  c.querySelectorAll("[data-hc-sel]").forEach(chk=>chk.onchange=()=>{
+    const id=chk.dataset.hcSel; if(chk.checked) memSec_.sel.add(id); else memSec_.sel.delete(id);
+    const b=c.querySelector("[data-hc-borrar]"); if(b) b.textContent=`Eliminar seleccionados (${memSec_.sel.size})`;
   });
-  actualizarHcBotones_();
+  const cancelar=c.querySelector("[data-hc-cancel]"); if(cancelar) cancelar.onclick=()=>{ memSec_.borrando=false; memSec_.sel=new Set(); pintarHistorialSec_(false,true); };
+  const borrar=c.querySelector("[data-hc-borrar]"); if(borrar) borrar.onclick=async()=>{
+    if(!memSec_.borrando){ memSec_.borrando=true; memSec_.sel=new Set(); pintarHistorialSec_(false,true); return; }
+    if(!memSec_.sel.size){ toast("Marcá al menos un registro."); return; }
+    if(!await confirmarAccion(`¿Eliminar ${memSec_.sel.size} registro(s) del historial?`)) return;
+    const ids=[...memSec_.sel], idM=memSec_.id;
+    const r=await apiPost({action:"deleteHistorialCastigos", idMiembro:idM, ids}, "Eliminando registros...");
+    if(!r.ok){ toast("Error: "+(r.error||"")); return; }
+    memSec_.borrando=false; memSec_.sel=new Set();
+    await cargarDatos();
+    if(seccionActiva_("hist",idM)) pintarHistorialSec_(false,true);
+    toast(r.strikesRevertidos ? `Eliminado ✅ (también se revirtió ${r.strikesRevertidos} strike automático: faltas en 3)` : `Eliminado (${r.eliminados!==undefined?r.eliminados:ids.length}) ✅`);
+  };
 }
-function actualizarHcBotones_(){
-  document.getElementById("hcCancelarBtn").textContent = hcBorrando_ ? "Cancelar" : "Cerrar";
-  document.getElementById("hcBorrarBtn").textContent = hcBorrando_ ? `Eliminar seleccionados (${hcSel_.size})` : "🗑️ Borrar castigos";
+
+/* ----- Justificaciones -----
+   Se guardan como JSON en el campo «justificaciones» del miembro (hoja Miembros, columna «justificaciones»):
+   [{id, desde:"YYYY-MM-DD", hasta:"YYYY-MM-DD"|"", indefinida:bool, creada}]. Mientras haya una VIGENTE (fechas en hora GMT-6):
+     · el miembro muestra el badge «Justificado»
+     · queda exento de las faltas de Pasar Lista (no sale en la lista de faltantes)
+   Al vencer, el badge y la exención se quitan solos (se calcula por fecha; no hay que borrar nada). */
+function hoyGMT6_(){ return new Date(Date.now()-6*3600*1000).toISOString().slice(0,10); }
+function justificacionesDe_(m){
+  let v=m&&m.justificaciones; if(typeof v==="string"){ try{ v=JSON.parse(v||"[]"); }catch(_){ v=[]; } }
+  if(!Array.isArray(v)) return [];
+  return v.filter(j=>j&&j.desde).map(j=>{
+    const ind=(j.indefinida===true||String(j.indefinida).toUpperCase()==="TRUE"||!j.hasta);
+    return { id:String(j.id||""), desde:String(j.desde).slice(0,10), hasta:ind?"":String(j.hasta).slice(0,10), indefinida:ind, creada:j.creada||"" };
+  });
 }
-document.getElementById("hcCancelarBtn").onclick=()=>{
-  if(hcBorrando_){ hcBorrando_=false; hcSel_=new Set(); renderHistorialCastigos_(); }
-  else closeModal("historialCastigosModal");
-};
-document.getElementById("hcBorrarBtn").onclick=async()=>{
-  if(!hcBorrando_){ hcBorrando_=true; hcSel_=new Set(); renderHistorialCastigos_(); return; }
-  if(!hcSel_.size){ toast("Marcá al menos un registro."); return; }
-  if(!await confirmarAccion(`¿Eliminar ${hcSel_.size} registro(s) del historial?`)) return;
-  const ids=[...hcSel_];
-  const r=await apiPost({action:"deleteHistorialCastigos", idMiembro:hcMiembro_, ids}, "Eliminando registros...");
-  if(!r.ok){ toast("Error: "+(r.error||"")); return; }
-  hcBorrando_=false; hcSel_=new Set();
+function justEstado_(j,hoy){ hoy=hoy||hoyGMT6_(); if(j.desde>hoy) return "prog"; if(!j.indefinida && j.hasta<hoy) return "venc"; return "vig"; }
+function estaJustificado_(m){ const hoy=hoyGMT6_(); return justificacionesDe_(m).some(j=>justEstado_(j,hoy)==="vig"); }
+function badgeJustificado_(m){ return estaJustificado_(m) ? `<span class="badge badge-justificado">${rolIco_("just")} Justificado</span>` : ""; }
+function fmtDiaJust_(ymd){
+  const p=String(ymd||"").split("-"); if(p.length<3) return String(ymd||"");
+  return `${Number(p[2])} ${["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"][Number(p[1])-1]||""} ${p[0]}`;
+}
+async function guardarJustificaciones_(idMiembro, arr){
+  const m=miembroPorId_(idMiembro); if(!m) return false;
+  const r=await apiPost({action:"editMiembro", data:{id:String(idMiembro), nombre:m.nombre||"", justificaciones:JSON.stringify(arr)}},"Guardando justificaciones...");
+  if(!r.ok){ toast("Error: "+(r.error||"")); return false; }
   await cargarDatos();
-  renderHistorialCastigos_();
-  toast(r.strikesRevertidos ? `Eliminado ✅ (también se revirtió ${r.strikesRevertidos} strike automático: faltas en 3)` : `Eliminado (${r.eliminados!==undefined?r.eliminados:ids.length}) ✅`);
-};
+  // Verifica que el servidor de verdad guardó el campo (si falta la columna en la hoja, no lo conserva).
+  const guardadas=justificacionesDe_(miembroPorId_(idMiembro)).map(j=>j.id).sort().join("|");
+  if(guardadas!==arr.map(j=>String(j.id)).sort().join("|")){
+    toast("⚠️ El servidor no guardó las justificaciones. Falta la columna «justificaciones» en la hoja Miembros.",7000);
+    return false;
+  }
+  return true;
+}
+function abrirJustificaciones_(idMiembro,retroceso,sinAnim){
+  const m=miembroPorId_(idMiembro); if(!m) return;
+  memSec_.id=String(idMiembro); memSec_.vista="just";
+  const hoy=hoyGMT6_(), peso={vig:0,prog:1,venc:2};
+  const lista=justificacionesDe_(m).map(j=>({j,e:justEstado_(j,hoy)})).sort((a,b)=>(peso[a.e]-peso[b.e])||b.j.desde.localeCompare(a.j.desde));
+  const txtRango=j=>j.indefinida ? `Desde el ${fmtDiaJust_(j.desde)} · Indefinida` : (j.desde===j.hasta ? `El ${fmtDiaJust_(j.desde)}` : `Del ${fmtDiaJust_(j.desde)} al ${fmtDiaJust_(j.hasta)}`);
+  const items=lista.length ? lista.map(({j,e})=>`<div class="just-item ${e}">
+      <div class="ji-main"><span class="just-estado ${e}">${e==="vig"?"Vigente":e==="prog"?"Programada":"Vencida"}</span><div class="ji-rango">${escHtml(txtRango(j))}</div></div>
+      <button type="button" class="just-del" data-just-del="${escAttr(j.id)}" aria-label="Eliminar justificación">🗑️</button></div>`).join("")
+    : `<div style="color:var(--text-dim);font-size:13px;text-align:center;padding:8px 0;">Sin justificaciones registradas.</div>`;
+  const c=memSecPintar_("🛡️ Justificaciones", m.nombre||"",
+    `<div class="just-nota">Mientras una justificación esté vigente, el miembro queda exento de las faltas al pasar lista.</div>
+     <button type="button" class="just-nueva" data-just-nueva>+ Nueva</button>${items}`,
+    ()=>volverAFichaMiembro_(memSec_.id), retroceso, sinAnim);
+  c.querySelector("[data-just-nueva]").onclick=()=>abrirJustificacionNueva_(idMiembro);
+  c.querySelectorAll("[data-just-del]").forEach(b=>b.onclick=async()=>{
+    if(!await confirmarAccion("¿Eliminar esta justificación?")) return;
+    const arr=justificacionesDe_(miembroPorId_(idMiembro)).filter(j=>j.id!==b.dataset.justDel);
+    if(await guardarJustificaciones_(idMiembro,arr)){ toast("Justificación eliminada"); if(seccionActiva_("just",idMiembro)) abrirJustificaciones_(idMiembro,false,true); }
+  });
+}
+function abrirJustificacionNueva_(idMiembro){
+  const m=miembroPorId_(idMiembro); if(!m) return;
+  memSec_.id=String(idMiembro); memSec_.vista="justNueva";
+  const c=memSecPintar_("🛡️ Nueva justificación", m.nombre||"",
+    `<div class="form-group"><label>Desde</label><input autocomplete="off" type="date" id="jn_desde" value="${hoyGMT6_()}"></div>
+     <div class="form-group"><label>Hasta</label>
+       <div class="jn-hasta-row"><input autocomplete="off" type="date" id="jn_hasta"><button type="button" class="just-indef" id="jn_indef" aria-pressed="false">♾️ Indefinido</button></div></div>
+     <button type="button" class="just-nueva" id="jn_guardar" style="margin-top:6px;margin-bottom:0;">Guardar</button>`,
+    ()=>abrirJustificaciones_(idMiembro,true), false, false);
+  const desde=c.querySelector("#jn_desde"), hasta=c.querySelector("#jn_hasta"), indef=c.querySelector("#jn_indef");
+  indef.onclick=()=>{ const on=!indef.classList.contains("on"); indef.classList.toggle("on",on); indef.setAttribute("aria-pressed",String(on)); hasta.disabled=on; if(on) hasta.value=""; };
+  c.querySelector("#jn_guardar").onclick=async()=>{
+    const d=desde.value, h=hasta.value, esIndef=indef.classList.contains("on");
+    if(!d){ toast("Elegí desde cuándo aplica."); return; }
+    if(!esIndef && !h){ toast("Elegí hasta cuándo aplica o marcá «Indefinido»."); return; }
+    if(!esIndef && h<d){ toast("La fecha final no puede ser antes de la inicial."); return; }
+    const arr=justificacionesDe_(miembroPorId_(idMiembro));
+    arr.push({ id:"J"+Date.now().toString(36), desde:d, hasta:esIndef?"":h, indefinida:esIndef, creada:new Date().toISOString() });
+    const btn=c.querySelector("#jn_guardar"); btn.disabled=true;
+    const ok=await guardarJustificaciones_(idMiembro,arr);
+    btn.disabled=false;
+    if(ok){ toast("Justificación guardada 🛡️"); if(memSec_.vista==="justNueva" && memSec_.id===String(idMiembro)) abrirJustificaciones_(idMiembro,true); }
+  };
+}
 async function registrarFalta(idMiembro){
   const motivo=await pedirJustificacion_("Justificación de la falta"); if(motivo===null) return;
   const r=await apiPost({action:"addFalta", idMiembro, motivo});
@@ -5278,7 +5412,7 @@ function ponerFaltaMulti_(idsActividades){
   if(!acts.length) return;
   faltantesActividadActual_ = { idActividad: acts.map(a=>a.id).join(","), ids: acts.map(a=>String(a.id)), titulo: acts.map(a=>a.titulo||"").join(" + ") };
   const r=calcFaltantes_();
-  if(!r.pendientes.length && !r.conPrevia.length){ toast("Nadie falta: todos tienen una entrega asignada 🎉"); return; }
+  if(!r.pendientes.length && !r.conPrevia.length){ toast(r.justificados.length ? `Nadie falta 🎉 (${r.justificados.length} justificado(s) quedaron exentos 🛡️)` : "Nadie falta: todos tienen una entrega asignada 🎉"); return; }
   pintarFaltantes_(true);
   openModal("faltantesModal");
 }
@@ -5310,12 +5444,16 @@ function calcFaltantes_(){
   const cats=acts.map(a=>a.categoria==="canto"||a.categoria==="doblaje"?a.categoria:null);
   const previas=faltasPreviasDe_(acts.map(a=>a.titulo||""));
   const orden=(a,b)=>(a.nombre||"").localeCompare(b.nombre||"");
+  const justificados=[];   // con justificación vigente: exentos de la falta de Pasar Lista
   const pendientes=(DB.miembros||[]).filter(m=>{
     if(!m.nombre || asignados.has(String(m.id)) || previas.has(String(m.id))) return false;
-    return cats.some(c=> c===null || (c==="canto"?esTrue(m.canto):esTrue(m.doblaje)));
+    if(!cats.some(c=> c===null || (c==="canto"?esTrue(m.canto):esTrue(m.doblaje)))) return false;
+    if(estaJustificado_(m)){ justificados.push(m); return false; }
+    return true;
   }).sort(orden);
+  justificados.sort(orden);
   const conPrevia=(DB.miembros||[]).filter(m=>m.nombre && previas.has(String(m.id))).sort(orden);
-  return { pendientes, conPrevia, previas };
+  return { pendientes, conPrevia, previas, justificados };
 }
 function pintarFaltantes_(reset){
   const r=calcFaltantes_(), f=faltantesActividadActual_;
@@ -5323,7 +5461,8 @@ function pintarFaltantes_(reset){
   faltantesSeleccionados_ = reset ? ids : new Set([...faltantesSeleccionados_].filter(id=>ids.has(id)));
   document.getElementById("faltantesInfo").textContent =
     (r.pendientes.length ? `${r.pendientes.length} miembro(s) sin entrega en "${f.titulo}". Desmarcá a quien ya justificó antes de confirmar.` : `Nadie más falta en "${f.titulo}".`)
-    + (r.conPrevia.length ? ` ${r.conPrevia.length} ya tiene(n) su falta de esta actividad (no se les suma otra).` : "");
+    + (r.conPrevia.length ? ` ${r.conPrevia.length} ya tiene(n) su falta de esta actividad (no se les suma otra).` : "")
+    + (r.justificados.length ? ` 🛡️ ${r.justificados.length} justificado(s) exento(s): ${r.justificados.map(x=>x.nombre).join(", ")}.` : "");
   renderFaltantesLista_(r.pendientes, r.conPrevia.map(m=>({m, regs:r.previas.get(String(m.id))})));
   const hay=r.pendientes.length>0;
   const tb=document.getElementById("faltantesTodosBtn"); tb.textContent="Desmarcar todos"; tb.disabled=!hay; tb.style.opacity=hay?"":".45";
@@ -5448,6 +5587,8 @@ document.getElementById("faltantesConfirmarBtn").onclick=async()=>{
     const antes=ids.length; ids=ids.filter(id=>!ya.has(String(id)));
     if(ids.length<antes) toast(`${antes-ids.length} ya tenía(n) falta de esta actividad: se omitieron`);
   }
+  { const antesJ=ids.length; ids=ids.filter(id=>{ const mm=miembroPorId_(id); return !(mm && estaJustificado_(mm)); });   // red de seguridad: jamás faltas a justificados vigentes
+    if(ids.length<antesJ) toast(`${antesJ-ids.length} justificado(s) vigente(s): se omitieron 🛡️`); }
   if(!ids.length){ toast("No dejaste a nadie marcado."); return; }
   if(!await confirmarAccion(`Se le va a sumar UNA falta a ${ids.length} miembro(s) en "${faltantesActividadActual_.titulo}". ¿Continuar?`)) return;
   const r = await apiPost({action:"addFaltasMultiples", ids, motivo:`Sin entrega en: ${faltantesActividadActual_.titulo}`}, "Registrando faltas...");
@@ -9156,7 +9297,7 @@ function filaMiembroOrdenHTML_(m){
         ${esTrue(m.canto)?`<span class="badge badge-canto">${rolIco_("canto")} Canto</span>`:""}
         ${esTrue(m.doblaje)?`<span class="badge badge-doblaje">${rolIco_("doblaje")} Doblaje</span>`:""}
         ${esTrue(m.conserje)?`<span class="badge badge-conserje">🧹 Conserje</span>`:""}
-        ${esTrue(m.inactivo)?`<span class="badge badge-inactivo">${rolIco_("zzz")} Inactivo</span>`:""}
+        ${esTrue(m.inactivo)?`<span class="badge badge-inactivo">${rolIco_("zzz")} Inactivo</span>`:""}${badgeJustificado_(m)}
       </div>
     </div>
   </div>`;
@@ -9356,6 +9497,56 @@ document.getElementById("miembrosContarBtn").onclick=()=>{
   @keyframes iaAvBarra{from{transform:scaleX(1)}to{transform:scaleX(0)}}
   @keyframes iaAvPulso{0%{transform:scale(.9);opacity:.9}100%{transform:scale(1.35);opacity:0}}
   @keyframes iaAvRebote{0%,100%{transform:translateY(-2px)}50%{transform:translateY(3px)}}
+
+  /* ===== Actualización de la app: ventana grande (cuando no se puede actualizar sola) + aviso animado (cuando sí) ===== */
+  #tuOverlay{position:fixed;inset:0;z-index:2147483000;display:none;align-items:center;justify-content:center;padding:24px 14px;background:rgba(10,4,14,.76);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);opacity:0;transition:opacity .3s ease;}
+  #tuOverlay.show{display:flex;}
+  #tuOverlay.in{opacity:1;}
+  #tuOverlay .tu-box{position:relative;width:100%;max-width:340px;text-align:center;padding:28px 22px 20px;border-radius:22px;overflow:hidden;border:1px solid rgba(239,8,112,.4);background:linear-gradient(170deg,#2f1a38,#1f1127);box-shadow:0 18px 50px rgba(0,0,0,.6),0 0 46px rgba(239,8,112,.22);color:#fbeaf2;}
+  #tuOverlay.in .tu-box{animation:iaModal .5s cubic-bezier(.2,1.3,.4,1) both;}
+  #tuOverlay .tu-glow{position:absolute;top:-40px;left:50%;width:240px;height:240px;margin-left:-120px;background:radial-gradient(circle,rgba(239,8,112,.5),transparent 65%);pointer-events:none;animation:tuPulso 3.2s ease-in-out infinite;}
+  @keyframes tuPulso{0%,100%{opacity:.65;transform:scale(1)}50%{opacity:1;transform:scale(1.18)}}
+  #tuOverlay .tu-chispa{position:absolute;font-style:normal;font-size:15px;opacity:0;pointer-events:none;animation:tuChispa 3.4s ease-in-out infinite;}
+  #tuOverlay .tu-chispa.c1{top:34px;left:26px;animation-delay:.2s}
+  #tuOverlay .tu-chispa.c2{top:22px;right:34px;animation-delay:1.1s;font-size:12px}
+  #tuOverlay .tu-chispa.c3{top:92px;right:20px;animation-delay:2s}
+  #tuOverlay .tu-chispa.c4{top:104px;left:18px;animation-delay:2.7s;font-size:11px}
+  @keyframes tuChispa{0%{opacity:0;transform:translateY(8px) scale(.5) rotate(-20deg)}30%{opacity:1;transform:translateY(-2px) scale(1.1) rotate(8deg)}60%{opacity:.9;transform:translateY(-8px) scale(1)}100%{opacity:0;transform:translateY(-18px) scale(.6) rotate(20deg)}}
+  #tuOverlay .tu-iconwrap{position:relative;width:88px;height:88px;margin:0 auto 14px;animation:iaFlota 3s ease-in-out infinite;}
+  #tuOverlay .tu-icon{width:88px;height:88px;border-radius:23px;box-shadow:0 8px 26px rgba(239,8,112,.5);display:block;}
+  #tuOverlay .tu-badge{position:absolute;right:-8px;bottom:-8px;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-size:16px;background:linear-gradient(135deg,#EF0870,#ff8fb1);border:2px solid #2a1632;box-shadow:0 4px 12px rgba(239,8,112,.5);}
+  #tuOverlay .tu-badge span{display:block;animation:tuGira 2.6s linear infinite;}
+  @keyframes tuGira{to{transform:rotate(360deg)}}
+  #tuOverlay h3{position:relative;margin:0 0 6px;font-size:20px;color:#fff;}
+  #tuOverlay .tu-sub{position:relative;font-size:13.5px;color:var(--text-dim);margin-bottom:10px;}
+  #tuOverlay .tu-ver{position:relative;display:inline-flex;align-items:center;gap:8px;margin-bottom:14px;padding:4px 12px;border-radius:999px;font-size:12px;font-weight:800;background:rgba(255,255,255,.07);color:var(--text-dim);}
+  #tuOverlay .tu-ver .nueva{color:#fff;background:linear-gradient(90deg,#EF0870,#ff8fb1);padding:1px 9px;border-radius:999px;}
+  #tuOverlay .tu-lista{position:relative;list-style:none;margin:0 0 16px;padding:0;text-align:left;font-size:13px;}
+  #tuOverlay .tu-lista li{display:flex;gap:10px;align-items:center;background:rgba(255,255,255,.05);border-radius:12px;padding:8px 12px;margin-bottom:6px;opacity:0;animation:tuLi .45s ease forwards;animation-delay:calc(.3s + var(--i)*.12s);}
+  @keyframes tuLi{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  #tuOverlay .tu-barra{position:relative;display:none;height:6px;border-radius:999px;background:rgba(255,255,255,.1);overflow:hidden;margin:0 0 14px;}
+  #tuOverlay .tu-barra i{display:block;height:100%;width:40%;border-radius:999px;background:linear-gradient(90deg,#EF0870,#ff8fb1);animation:tuBarra 1.1s ease-in-out infinite;}
+  @keyframes tuBarra{0%{transform:translateX(-100%)}100%{transform:translateX(260%)}}
+  #tuOverlay.actualizando .tu-barra{display:block;}
+  #tuOverlay .tu-botones{position:relative;display:flex;gap:10px;}
+  #tuOverlay .tu-botones button{flex:1;padding:12px 8px;border-radius:12px;font-weight:800;font-size:14px;position:relative;overflow:hidden;white-space:nowrap;}
+  #tuOverlay .tu-despues{background:rgba(255,255,255,.1);color:var(--text);}
+  #tuOverlay .tu-ahora{flex:1.6;background:linear-gradient(90deg,var(--peach-2),var(--peach-1));color:#fff;box-shadow:0 4px 14px rgba(239,8,112,.45);}
+  #tuOverlay .tu-ahora::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.45) 50%,transparent 70%);transform:translateX(-100%);animation:tuBrillo 2.4s ease-in-out infinite;}
+  @keyframes tuBrillo{0%,45%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
+  #tuOverlay.actualizando .tu-botones button{pointer-events:none;opacity:.7;}
+  #tuOverlay.actualizando .tu-despues{display:none;}
+  /* Aviso corto cuando se actualiza sola (con la app a la vista) */
+  #tuAviso{position:fixed;top:calc(env(safe-area-inset-top,0px) + 12px);left:50%;width:min(92vw,380px);z-index:2147483000;display:flex;align-items:center;gap:12px;padding:12px 16px 15px;border-radius:18px;overflow:hidden;background:linear-gradient(135deg,#3a1d44,#241228);border:1px solid rgba(255,143,177,.45);box-shadow:0 12px 34px rgba(0,0,0,.55),0 0 28px rgba(239,8,112,.35);color:#fbeaf2;animation:tuAvisoIn .5s cubic-bezier(.2,1.3,.4,1) both;}
+  @keyframes tuAvisoIn{from{opacity:0;transform:translate(-50%,-130%) scale(.92)}to{opacity:1;transform:translate(-50%,0) scale(1)}}
+  #tuAviso .tu-av-icon{position:relative;flex:0 0 42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;background:linear-gradient(135deg,#EF0870,#ff8fb1);}
+  #tuAviso .tu-av-icon span{display:inline-block;animation:tuGira 1.4s linear infinite;}
+  #tuAviso .tu-av-txt{display:flex;flex-direction:column;gap:2px;min-width:0;}
+  #tuAviso .tu-av-txt b{font-size:14.5px;color:#fff;}
+  #tuAviso .tu-av-txt small{font-size:12px;line-height:1.35;color:var(--text-dim);}
+  #tuAviso .tu-av-barra{position:absolute;left:0;bottom:0;height:3px;width:100%;transform-origin:left;background:linear-gradient(90deg,#EF0870,#ff8fb1);animation:tuAvBarra 1.7s linear forwards;}
+  @keyframes tuAvBarra{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+  @media (prefers-reduced-motion:reduce){#tuOverlay .tu-glow,#tuOverlay .tu-chispa,#tuOverlay .tu-iconwrap,#tuOverlay .tu-badge span,#tuOverlay .tu-ahora::after,#tuOverlay .tu-barra i,#tuAviso .tu-av-icon span{animation:none!important;}#tuOverlay .tu-lista li{opacity:1;animation:none;}}
 </style>
 
 <div id="iaAviso" role="status" aria-live="polite"><div class="ia-av-icon"><span>📲</span></div><div class="ia-av-txt"><b>La app se está descargando</b><small>Se instala en segundo plano, en unos segundos estará disponible</small></div><i class="ia-av-barra"></i></div>
@@ -9388,15 +9579,15 @@ document.getElementById("miembrosContarBtn").onclick=()=>{
 (function(){
   // 1) Service worker (solo con https o localhost; en file:// no existe)
   if ("serviceWorker" in navigator && (location.protocol==="https:" || location.hostname==="localhost")) {
-    // AVISO DE ACTUALIZACIÓN (no obligatorio, no bloquea nada). Cada vez que subas cambios: sube VERSION en sw.js.
-    // Reglas para que NO se repita ni se quede pegado:
-    //  1) Solo avisa si la versión en espera es MÁS NUEVA que la que corre (se comparan los números de sw.js).
-    //     Si no se puede saber alguna de las dos, NO avisa.
-    //  2) Avisa UNA sola vez por versión en cada dispositivo (se recuerda en localStorage).
-    //  3) Es una barrita abajo: se quita sola a los 20 s, y también si la app se actualiza desde otra pestaña.
-    //  4) «Actualizar» solo activa la versión nueva y recarga. Si no se activa en 6 s, solo se esconde la barra:
-    //     sin reintentos ni limpiezas en bucle. Si no la tocan, la versión nueva se activa sola al cerrar la app.
-    const AVISADA_KEY = "tph_sw_avisada";
+    // ACTUALIZACIÓN DE LA APP. Cada vez que subas cambios: sube VERSION en sw.js.
+    //  · Cuando HAY una versión nueva esperando y la persona NO está en medio de algo (sin ventanas abiertas, sin escribir,
+    //    sin guardar, sin audio/video sonando) → se actualiza SOLA (con un avisito animado si la app está a la vista,
+    //    en silencio si está en segundo plano).
+    //  · Si SÍ está ocupada → ventana grande y animada (una vez por versión): «Actualizar ahora» o «Más tarde».
+    //    Con «Más tarde» no se vuelve a molestar, pero la versión nueva se aplica sola en cuanto la app pasa a segundo plano.
+    //  · Solo actúa si la versión en espera es MÁS NUEVA que la que corre (se comparan los números de sw.js); si no se
+    //    puede saber, no hace nada. Candado anti-bucle: no se reinicia solo dos veces en menos de 90 s.
+    const AVISADA_KEY = "tph_sw_avisada", AUTO_KEY = "tph_sw_auto";
     const partesVer_ = v=>(String(v==null?"":v).match(/\d+/g)||[]).map(Number);
     function cmpVer_(a,b){ const x=partesVer_(a), y=partesVer_(b); for(let i=0;i<Math.max(x.length,y.length);i++){ const d=(x[i]||0)-(y[i]||0); if(d) return d>0?1:-1; } return 0; }
     function versionDe_(sw){   // le pregunta su versión a un service worker (null si no responde)
@@ -9407,32 +9598,67 @@ document.getElementById("miembrosContarBtn").onclick=()=>{
         setTimeout(()=>listo(null), 2000);
       });
     }
-    function quitarAviso_(){ const d=document.getElementById("tphAvisoUpdate"); if(d) d.remove(); }
-    function mostrarAviso_(reg, etiqueta){
-      if (document.getElementById("tphAvisoUpdate")) return;
-      try{ localStorage.setItem(AVISADA_KEY, String(etiqueta)); }catch(e){}   // ya se avisó de esta versión
+    function quitarAvisos_(){ ["tuOverlay","tuAviso"].forEach(id=>{ const d=document.getElementById(id); if(d) d.remove(); }); }
+    // ¿La persona está en medio de algo? (si sí, NO se reinicia sola la app)
+    function ocupada_(){
+      try{
+        if(document.querySelector(".modal-overlay.open:not(#avisoMiembroModal):not(#instalarModal)")) return true;   // (esas dos son solo avisos de bienvenida/instalar, no una tarea en curso)
+        const lo=document.getElementById("loadingOverlay"); if(lo && lo.classList.contains("show")) return true;
+        const a=document.activeElement; if(a && (/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) || a.isContentEditable)) return true;
+        if(Array.from(document.querySelectorAll("audio,video")).some(v=>!v.paused && !v.ended)) return true;
+      }catch(e){}
+      return false;
+    }
+    function reinicioReciente_(){ try{ const t=Number(localStorage.getItem(AUTO_KEY)||0); return t && (Date.now()-t)<90*1000; }catch(e){ return false; } }
+    // Activa la versión en espera y recarga cuando el service worker nuevo toma el control.
+    function aplicarActualizacion_(reg){
+      const w = reg && reg.waiting; if(!w) return false;
+      try{ localStorage.setItem(AUTO_KEY, String(Date.now())); }catch(e){}
+      let hecho = false;
+      navigator.serviceWorker.addEventListener("controllerchange", ()=>{ if(hecho) return; hecho = true; location.reload(); }, {once:true});
+      w.postMessage({type:"SKIP_WAITING"});
+      setTimeout(()=>{ if(!hecho){ hecho = true; quitarAvisos_(); } }, 6000);   // no se activó: solo se esconden los avisos
+      return true;
+    }
+    function avisoAuto_(reg){   // pastilla animada de ~1.7 s y luego se actualiza
+      if (document.getElementById("tuAviso")) return;
       const d = document.createElement("div");
-      d.id = "tphAvisoUpdate";
-      d.setAttribute("role","status");
-      d.style.cssText = "position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:2147483000;max-width:calc(100vw - 24px);display:flex;align-items:center;gap:12px;padding:9px 9px 9px 16px;border-radius:999px;background:linear-gradient(170deg,#2f1a38,#1f1127);border:1px solid rgba(239,8,112,.45);box-shadow:0 8px 28px rgba(0,0,0,.55);color:#fbeaf2;font-size:13.5px;font-weight:600;";
-      d.innerHTML = '<span>🍑 Hay una versión nueva</span><button id="tphAvisoBtn" type="button" style="border:none;border-radius:999px;padding:8px 16px;font-weight:800;font-size:13.5px;color:#fff;background:linear-gradient(90deg,#EF0870,#ff8fb1);cursor:pointer;white-space:nowrap;">Actualizar</button>';
+      d.id = "tuAviso"; d.setAttribute("role","status"); d.setAttribute("aria-live","polite");
+      d.innerHTML = '<div class="tu-av-icon"><span>🔄</span></div><div class="tu-av-txt"><b>Actualizando Peaches Hub 🍑</b><small>Un segundito, ya casi…</small></div><i class="tu-av-barra"></i>';
       document.body.appendChild(d);
-      const autoQuitar = setTimeout(quitarAviso_, 20000);
-      document.getElementById("tphAvisoBtn").onclick = ()=>{
-        clearTimeout(autoQuitar);
-        const btn = document.getElementById("tphAvisoBtn"); btn.disabled = true; btn.textContent = "Actualizando…";
-        const w = reg && reg.waiting;
-        if (!w) { quitarAviso_(); return; }
-        let hecho = false;
-        navigator.serviceWorker.addEventListener("controllerchange", ()=>{ if(hecho) return; hecho = true; location.reload(); }, {once:true});
-        w.postMessage({type:"SKIP_WAITING"});
-        setTimeout(()=>{ if(!hecho){ hecho = true; quitarAviso_(); } }, 6000);   // no se activó: solo se esconde
+      setTimeout(()=>{ if(!aplicarActualizacion_(reg)) quitarAvisos_(); }, 1700);
+    }
+    let snoozed_ = false;   // la persona tocó «Más tarde»
+    function ventanaGrande_(reg, actual, nueva){
+      if (document.getElementById("tuOverlay")) return;
+      try{ localStorage.setItem(AVISADA_KEY, String(nueva)); }catch(e){}   // ya se avisó de esta versión
+      const o = document.createElement("div");
+      o.id = "tuOverlay"; o.setAttribute("role","dialog"); o.setAttribute("aria-modal","true"); o.setAttribute("aria-labelledby","tuTitulo");
+      o.innerHTML = '<div class="tu-box">'
+        + '<div class="tu-glow"></div><i class="tu-chispa c1">✨</i><i class="tu-chispa c2">🍑</i><i class="tu-chispa c3">✨</i><i class="tu-chispa c4">💖</i>'
+        + '<div class="tu-iconwrap"><img class="tu-icon" src="icons/icon-192.png" alt=""><span class="tu-badge"><span>🔄</span></span></div>'
+        + '<h3 id="tuTitulo">¡Hay una versión nueva! 🍑</h3>'
+        + '<div class="tu-sub">Actualiza para tener lo último de Peaches Hub.</div>'
+        + '<div class="tu-ver"><span>' + String(actual||"") + '</span><span>→</span><span class="nueva">' + String(nueva||"") + '</span></div>'
+        + '<ul class="tu-lista"><li style="--i:0"><span>✨</span><span>Novedades y mejoras</span></li><li style="--i:1"><span>⚡</span><span>Se aplica en un segundo</span></li><li style="--i:2"><span>💾</span><span>Tus datos están a salvo</span></li></ul>'
+        + '<div class="tu-barra"><i></i></div>'
+        + '<div class="tu-botones"><button type="button" class="tu-despues" id="tuDespues">Más tarde</button><button type="button" class="tu-ahora" id="tuAhora">Actualizar ahora</button></div>'
+        + '</div>';
+      document.body.appendChild(o);
+      o.classList.add("show"); requestAnimationFrame(()=>requestAnimationFrame(()=>o.classList.add("in")));
+      const cerrar = ()=>{ snoozed_ = true; document.removeEventListener("keydown", onKey); o.classList.remove("in"); setTimeout(()=>o.remove(), 300); };
+      const onKey = e=>{ if(e.key==="Escape") cerrar(); };
+      document.addEventListener("keydown", onKey);
+      document.getElementById("tuDespues").onclick = cerrar;
+      document.getElementById("tuAhora").onclick = ()=>{
+        document.removeEventListener("keydown", onKey);
+        o.classList.add("actualizando"); document.getElementById("tuAhora").textContent = "Actualizando…";
+        if(!aplicarActualizacion_(reg)) quitarAvisos_();
       };
     }
     let evaluando_ = false;
-    async function evaluarEspera_(reg){   // decide si de verdad hace falta avisar
-      if (evaluando_ || document.getElementById("tphAvisoUpdate")) return;
-      if (document.visibilityState !== "visible") return;   // solo en la pestaña que se está viendo
+    async function evaluarEspera_(reg){   // decide si hay que actualizar y de qué manera
+      if (evaluando_ || document.getElementById("tuOverlay") || document.getElementById("tuAviso")) return;
       const w = reg.waiting, c = navigator.serviceWorker.controller;
       if (!w || !c) return;   // sin control = primera instalación: no se avisa
       evaluando_ = true;
@@ -9440,24 +9666,33 @@ document.getElementById("miembrosContarBtn").onclick=()=>{
         const [nueva, actual] = await Promise.all([versionDe_(w), versionDe_(c)]);
         if (!nueva || !actual) return;                       // no se pudo saber: no molestar
         if (cmpVer_(nueva, actual) <= 0) return;             // no es más nueva: no molestar
-        let vista = null; try{ vista = localStorage.getItem(AVISADA_KEY); }catch(e){}
-        if (vista && cmpVer_(nueva, vista) <= 0) return;     // ya se avisó de esta versión
         if (!reg.waiting) return;
-        mostrarAviso_(reg, nueva);
+        if (reinicioReciente_()) return;                    // candado anti-bucle
+        const oculta = document.visibilityState !== "visible";
+        if (!ocupada_()) {
+          if (oculta) { aplicarActualizacion_(reg); return; }      // en segundo plano: en silencio
+          if (!snoozed_) { avisoAuto_(reg); return; }              // a la vista y libre: sola, con avisito
+          return;
+        }
+        if (oculta || snoozed_) return;                      // ocupada y en segundo plano, o dijo «Más tarde»: no molestar
+        let vista = null; try{ vista = localStorage.getItem(AVISADA_KEY); }catch(e){}
+        if (vista && cmpVer_(nueva, vista) <= 0) return;     // ya se mostró la ventana de esta versión
+        ventanaGrande_(reg, actual, nueva);                   // ocupada: ventana grande
       } finally { evaluando_ = false; }
     }
     window.addEventListener("load", ()=>{
       navigator.serviceWorker.register("sw.js").then(reg=>{
         evaluarEspera_(reg);
-        navigator.serviceWorker.addEventListener("controllerchange", quitarAviso_);   // otra pestaña ya actualizó
+        navigator.serviceWorker.addEventListener("controllerchange", quitarAvisos_);   // otra pestaña ya actualizó
         reg.addEventListener("updatefound", ()=>{
           const nuevo = reg.installing; if (!nuevo) return;
           nuevo.addEventListener("statechange", ()=>{ if (nuevo.state==="installed") evaluarEspera_(reg); });
         });
         let ultimaBusqueda = 0;
         const buscar = ()=>{ if (navigator.onLine && Date.now()-ultimaBusqueda > 60*1000) { ultimaBusqueda = Date.now(); reg.update().catch(()=>{}); } };
-        document.addEventListener("visibilitychange", ()=>{ if (document.visibilityState==="visible") { buscar(); evaluarEspera_(reg); } });
+        document.addEventListener("visibilitychange", ()=>{ if (document.visibilityState==="visible") buscar(); evaluarEspera_(reg); });
         setInterval(buscar, 5*60*1000);
+        setInterval(()=>{ if (reg.waiting) evaluarEspera_(reg); }, 20*1000);   // por si la persona se desocupa después
       }).catch(e=>console.warn("[TPH] SW no registrado:", e));
     });
   }
