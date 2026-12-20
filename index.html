@@ -7466,7 +7466,34 @@ function agregarFilaBotonPersonalizado(datos){
   const texto=document.createElement("input"); texto.className="cb-texto"; texto.placeholder="Texto del botón"; texto.value=(datos&&datos.texto)||"";
   const url=document.createElement("input"); url.className="cb-url"; url.placeholder="https://..."; url.value=(datos&&datos.url)||"";
   const quitar=document.createElement("button"); quitar.type="button"; quitar.className="btn-small btn-danger"; quitar.style.width="100%"; quitar.textContent="Quitar"; quitar.onclick=()=>fila.remove();
-  fila.append(texto,url,quitar); contenedor.appendChild(fila);
+  /* Subida de archivo propia del botón: acepta CUALQUIER tipo (audio/demos, video, imagen, PDF, zip, etc.).
+     Reutiliza la acción «uploadAdjunto» del backend y deja el enlace resultante en el campo URL. */
+  const archivo=document.createElement("input"); archivo.type="file"; archivo.className="cb-file"; archivo.setAttribute("autocomplete","off"); archivo.setAttribute("accept","*/*"); archivo.style.marginBottom="4px";
+  const estado=document.createElement("div"); estado.className="upload-status"; estado.style.marginBottom="6px"; estado.textContent="O sube un archivo (audio, video, imagen, PDF, zip…)";
+  archivo.addEventListener("change", async()=>{
+    const f=archivo.files&&archivo.files[0]; if(!f) return;
+    if(f.size>CB_MAX_BYTES_){ estado.textContent="El archivo pesa más de "+Math.round(CB_MAX_BYTES_/1048576)+" MB. Súbelo a Drive y pega el enlace."; archivo.value=""; return; }
+    estado.textContent="Subiendo "+f.name+"...";
+    try{
+      const base64Data=await fileToBase64(f);
+      const r=await apiPost({action:"uploadAdjunto", filename:f.name, base64Data},"Subiendo archivo...");
+      if(r.ok){
+        url.value=r.url; estado.textContent="Archivo subido ✅ ("+f.name+")";
+        if(!texto.value.trim()) texto.value=cbEmojiArchivo_(f)+" "+f.name.replace(/\.[^.]+$/,"");
+      } else estado.textContent="Error: "+(r.error||"no se pudo subir");
+    }catch(err){ estado.textContent="Error al leer el archivo"; }
+  });
+  fila.append(texto,url,archivo,estado,quitar); contenedor.appendChild(fila);
+}
+const CB_MAX_BYTES_=25*1024*1024; // tope del lado del cliente (el payload viaja en base64 por Apps Script)
+function cbEmojiArchivo_(f){
+  const t=(f.type||"").toLowerCase(), n=(f.name||"").toLowerCase();
+  if(t.startsWith("audio/")||/\.(mp3|wav|m4a|ogg|aac|flac|opus|wma)$/.test(n)) return "🎧";
+  if(t.startsWith("video/")||/\.(mp4|mov|webm|mkv|avi)$/.test(n)) return "🎬";
+  if(t.startsWith("image/")) return "🖼️";
+  if(/\.(zip|rar|7z)$/.test(n)) return "🗜️";
+  if(t==="application/pdf"||/\.pdf$/.test(n)) return "📄";
+  return "📎";
 }
 document.getElementById("af_addCustomBtn").onclick=()=>agregarFilaBotonPersonalizado();
 function leerBotonesPersonalizados(){
