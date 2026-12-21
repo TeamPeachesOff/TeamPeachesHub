@@ -308,7 +308,7 @@ document.head.appendChild(Object.assign(document.createElement("style"),{textCon
 #rlSel .rl-dos{display:flex;gap:8px}#rlSel .rl-dos button{flex:1}
 #vaOverlay #rlSel .rl-btn.adl{background:#a6e8b8;color:#170b1f}
 .rl-sel.otra{border-color:rgba(255,255,255,.35);border-width:1px}
-.rl.rl-post{pointer-events:auto;z-index:7;transform:translate(-50%,-50%) rotate(-2deg);background:#a6e8b8;color:#170b1f;padding:8px 14px;font:900 18px/1.35 sans-serif;width:max-content;text-align:left;white-space:nowrap;box-shadow:2px 4px 8px rgba(0,0,0,.45)}
+.rl.rl-post{touch-action:none;user-select:none;cursor:grab;pointer-events:auto;z-index:7;transform:translate(-50%,-50%) rotate(-2deg);background:#a6e8b8;color:#170b1f;padding:8px 14px;font:900 18px/1.35 sans-serif;width:max-content;text-align:left;white-space:nowrap;box-shadow:2px 4px 8px rgba(0,0,0,.45)}
 .rl-post input{display:block;font:700 18px sans-serif;padding:0;border:0;border-bottom:1px solid #170b1f;background:transparent;color:#170b1f}
 .rl-post button{position:absolute;right:-12px;top:-12px;width:26px;height:26px;font-size:14px;border-radius:50%;border:0;background:#170b1f;color:#fff;cursor:pointer;padding:0}
 .rl-join .toca,.rl-post.toca{pointer-events:auto;cursor:pointer}.rl-join .j+.j{margin-top:4px}
@@ -364,7 +364,9 @@ function sincronizar(){
     const remoto=new Map(r.joins.map(j=>[j.id,j])), local=registros(), antes=local.map(firma).join(), final=[], subir=[];
     for(const j of local){
       const x=remoto.get(j.id); remoto.delete(j.id);
-      if(j.mio){ final.push(j); if(j.del?x&&!x.del:!x||firma(x)!==firma(j)) subir.push(j); }
+      const v=x&&!x.del&&(x.mv||0)>(j.mv||0)?{...j,a:x.a,mv:x.mv}:j;
+      if(!j.mio&&!j.del&&x&&!x.del&&(j.mv||0)>(x.mv||0)){ final.push(j); subir.push(j); }
+      else if(j.mio){ final.push(v); if(v.del?x&&!x.del:!x||firma(x)!==firma(v)) subir.push(v); }
       else if(j.del&&j.pend){ final.push(j); subir.push(j); }
       else if(x&&!x.del) final.push({...x,mio:false});
     }
@@ -393,19 +395,38 @@ function filas(p,n){
 const lineasMias=(p,n)=>filas(p,n).filter(f=>f.mia);
 function tocable(e,j,desde){
   e.classList.add("toca"); e.tabIndex=0; e.setAttribute("role","button"); e.setAttribute("aria-label","Ver todo el Join "+j.n);
-  e.onclick=ev=>{ if(st.sel||st.adl) return; ev.stopPropagation(); verLineas(j,desde); };
+  e.onclick=ev=>{ if(st.sel||st.adl) return; ev.stopPropagation(); if(e.dataset.movido) return; verLineas(j,desde); };
   e.onkeydown=ev=>{ if(ev.key==="Enter"||ev.key===" "){ ev.preventDefault(); e.click(); } };
 }
+function arrastrable(d,a,caja,soltar){
+  d.onpointerdown=e=>{
+    if(e.target.closest("input,button")||e.button>0) return;
+    const r=caja.getBoundingClientRect(), x0=e.clientX, y0=e.clientY, dx=a.x*r.width-(x0-r.left), dy=a.y*r.height-(y0-r.top);
+    let nuevo=null; delete d.dataset.movido; d.setPointerCapture(e.pointerId);
+    d.onpointermove=m=>{
+      if(!nuevo&&Math.hypot(m.clientX-x0,m.clientY-y0)<6) return;
+      const lim=v=>Math.min(.98,Math.max(.02,v));
+      nuevo={x:lim((m.clientX-r.left+dx)/r.width),y:lim((m.clientY-r.top+dy)/r.height)};
+      d.dataset.movido=1; d.style.left=nuevo.x*100+"%"; d.style.top=nuevo.y*100+"%";
+    };
+    d.onpointerup=d.onpointercancel=()=>{ d.onpointermove=d.onpointerup=d.onpointercancel=null; if(nuevo) setTimeout(()=>soltar(nuevo)); };
+  };
+}
+function moverPost(id,i,pos){
+  st.foco=null; navegador();
+  guardarJoins(joins().map(j=>j.id===id?{...j,mv:Date.now(),a:j.a.map((q,k)=>k===i?{...q,...pos}:q)}:j)); repintar();
+}
 function pintarExtras(caja,p,n,js,fs){
-  const post=(a,titulo,vol,borrar,j)=>{
+  const post=(a,titulo,vol,borrar,j,idx)=>{
     if(a.pag!==n) return;
     const d=el("div","rl rl-post"); d.style.left=a.x*100+"%"; d.style.top=a.y*100+"%"; d.append(el("div","",titulo));
     if(borrar){ const i=el("input"), x=el("button","","✕"); i.value=a.txt; i.maxLength=30; i.placeholder="¿Qué adlib?"; const ajustar=()=>i.style.width=Math.max(11,i.value.length+2)+"ch"; ajustar(); i.oninput=()=>{ a.txt=i.value; ajustar(); };
       i.onkeydown=e=>{ if(e.key==="Enter"){ e.preventDefault(); e.stopPropagation(); i.blur(); } }; x.type="button"; x.setAttribute("aria-label","Quitar post-it"); x.onclick=borrar; d.append(i,x); }
     else { if(a.txt) d.append(el("div","",a.txt)); d.append(el("div","","Vol "+vol)); tocable(d,j,q=>q.pag===a.pag&&q.x===a.x&&q.y===a.y); }
+    arrastrable(d,a,caja,pos=>{ if(borrar){ Object.assign(a,pos); repintar(); } else moverPost(j.id,idx,pos); });
     caja.appendChild(d);
   };
-  for(const j of js) for(const a of j.a||[]) post(a,"Join "+j.n,j.vol,null,j);
+  for(const j of js) (j.a||[]).forEach((a,i)=>post(a,"Join "+j.n,j.vol,null,j,i));
   st.adl?.forEach(a=>post(a,"Adlib",null,()=>{ st.adl.splice(st.adl.indexOf(a),1); barra(); repintar(); }));
   const f=st.foco?.p[st.foco.i]; if(!f||f.pag!==n) return;
   const d=el("div","rl rl-foco"), l=f.id&&fs.find(x=>x.id===f.id);
