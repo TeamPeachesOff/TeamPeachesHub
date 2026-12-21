@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cronograma de Actividades — Hot Pink</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Plus Jakarta Sans (limpia, moderna y súper legible) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            hotpink: {
+              50: '#FFF0F6',
+              100: '#FFE0EE',
+              200: '#FFC2DE',
+              300: '#FF94C5',
+              400: '#FF69B4',
+              500: '#FF1493',
+              600: '#E6007E',
+              700: '#C20069',
+            },
+          },
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #FFF7FA;
+      color: #1F1218;
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    }
+
+    /* Transición suave al cambiar de modo */
+    .fade-swap {
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+    .fade-swap.is-updating {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+
+    /* Switch principal */
+    .toggle-track {
+      position: relative;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: #FFFFFF;
+      border: 2px solid #FFC2DE;
+      border-radius: 9999px;
+      padding: 4px;
+      cursor: pointer;
+    }
+    .toggle-thumb {
+      position: absolute;
+      top: 4px;
+      left: 4px;
+      width: calc(50% - 4px);
+      height: calc(100% - 8px);
+      border-radius: 9999px;
+      background: linear-gradient(90deg, #FF1493 0%, #E6007E 100%);
+      transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      z-index: 0;
+    }
+    .toggle-track[data-mode="14"] .toggle-thumb {
+      transform: translateX(100%);
+    }
+
+    /* Días del calendario */
+    .cal-day-cell {
+      min-height: 82px;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+    @media (min-width: 640px) {
+      .cal-day-cell {
+        min-height: 108px;
+      }
+    }
+  </style>
+</head>
+
+<body class="font-sans antialiased min-h-screen py-8 px-4 sm:px-6 lg:px-8">
+  <main class="max-w-5xl mx-auto space-y-6">
+
+    <!-- ==================== ENCABEZADO ==================== -->
+    <header class="text-center space-y-3 bg-white rounded-3xl p-6 sm:p-8 border border-hotpink-200 shadow-sm">
+      <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-hotpink-50 border border-hotpink-200 text-xs font-bold uppercase tracking-wide text-hotpink-600">
+        Temporada 2027 · 9 Actividades
+      </div>
+
+      <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-slate-900">
+        Cronograma de <span class="text-hotpink-500">Actividades</span>
+      </h1>
+
+      <p class="max-w-2xl mx-auto text-sm sm:text-base text-slate-600 leading-relaxed">
+        <strong>5 actividades de Fase Suiza</strong> y <strong>4 de Torneo Final</strong>.
+        Cada actividad se publica un lunes y se entrega y presenta <strong>12 días después</strong> (sábado).
+      </p>
+
+      <!-- Switch Principal -->
+      <div class="pt-3 flex flex-col items-center gap-2.5">
+        <div
+          id="scheduleSwitch"
+          class="toggle-track w-full max-w-lg shadow-sm"
+          role="switch"
+          aria-checked="false"
+          aria-label="Cambiar frecuencia de publicación entre 7 días y 14 días"
+          tabindex="0"
+          data-mode="7"
+        >
+          <div class="toggle-thumb"></div>
+          <button
+            type="button"
+            id="btnMode7"
+            class="relative z-10 py-2.5 px-4 rounded-full text-xs sm:text-sm font-bold transition-colors duration-200 text-white"
+          >
+            <span class="block">Opción 1 · Cada 7 días</span>
+            <span class="block text-[11px] font-medium opacity-90">2da: Lun 18 Ene</span>
+          </button>
+          <button
+            type="button"
+            id="btnMode14"
+            class="relative z-10 py-2.5 px-4 rounded-full text-xs sm:text-sm font-bold transition-colors duration-200 text-slate-700"
+          >
+            <span class="block">Opción 2 · Cada 14 días</span>
+            <span class="block text-[11px] font-medium opacity-80">2da: Lun 25 Ene</span>
+          </button>
+        </div>
+
+        <p id="modeDescription" class="text-xs sm:text-sm font-medium text-hotpink-700 bg-hotpink-50 px-4 py-1.5 rounded-full border border-hotpink-200 fade-swap">
+          <!-- Dinámico -->
+        </p>
+
+        <!-- Selector de vista (Tabs) -->
+        <div class="pt-2 flex justify-center">
+          <div class="inline-flex bg-hotpink-50 p-1 rounded-2xl border border-hotpink-200" role="tablist" aria-label="Cambiar vista del cronograma">
+            <button
+              type="button"
+              id="tabListView"
+              role="tab"
+              aria-selected="true"
+              class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all bg-white text-hotpink-600 shadow-sm"
+            >
+              Vista de Lista / Cronograma
+            </button>
+            <button
+              type="button"
+              id="tabCalendarView"
+              role="tab"
+              aria-selected="false"
+              class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all text-slate-600 hover:text-hotpink-600"
+            >
+              Vista de Calendario
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- ==================== TARJETAS DE RESUMEN ==================== -->
+    <section aria-label="Resumen de fechas clave" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="bg-white rounded-2xl p-5 border border-hotpink-200 shadow-sm">
+        <span class="text-xs font-bold uppercase tracking-wide text-slate-500">Inicio</span>
+        <div class="fade-swap mt-1.5" data-kpi>
+          <p class="text-xl font-extrabold text-slate-900">Lun 11 Ene 2027</p>
+          <p class="text-xs font-medium text-slate-500 mt-1">1ra entrega: Sáb 23 Ene</p>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl p-5 border border-hotpink-200 shadow-sm">
+        <span class="text-xs font-bold uppercase tracking-wide text-slate-500">Duración por actividad</span>
+        <div class="mt-1.5">
+          <p class="text-xl font-extrabold text-slate-900">12 días</p>
+          <p class="text-xs font-medium text-slate-500 mt-1">Lunes a sábado</p>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl p-5 border border-hotpink-200 shadow-sm">
+        <span class="text-xs font-bold uppercase tracking-wide text-slate-500">Total de semanas</span>
+        <div class="fade-swap mt-1.5" data-kpi>
+          <p id="kpiWeeks" class="text-xl font-extrabold text-slate-900">—</p>
+          <p id="kpiDays" class="text-xs font-medium text-slate-500 mt-1">—</p>
+        </div>
+      </div>
+
+      <div class="bg-hotpink-500 text-white rounded-2xl p-5 shadow-sm">
+        <span class="text-xs font-bold uppercase tracking-wide text-hotpink-100">Fin total</span>
+        <div class="fade-swap mt-1.5" data-kpi>
+          <p id="kpiEnd" class="text-xl font-extrabold">—</p>
+          <p id="kpiDiff" class="text-xs font-medium text-hotpink-50 mt-1">—</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== COMPARATIVA RÁPIDA ==================== -->
+    <div class="bg-white rounded-2xl px-5 py-3.5 border border-hotpink-200 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-2 text-xs sm:text-sm text-slate-700">
+      <div>
+        <span class="inline-block w-2.5 h-2.5 rounded-full bg-hotpink-500 mr-1.5 align-middle"></span>
+        <strong>Opción 1 (7 días):</strong> termina el <span id="compare7" class="font-bold text-slate-900">—</span>
+      </div>
+      <div>
+        <span class="inline-block w-2.5 h-2.5 rounded-full bg-hotpink-400 mr-1.5 align-middle"></span>
+        <strong>Opción 2 (14 días):</strong> termina el <span id="compare14" class="font-bold text-slate-900">—</span>
+        (<span id="compareDiff" class="font-bold text-hotpink-600">—</span>)
+      </div>
+    </div>
+
+    <!-- ==================== VISTA DE LISTA / CRONOGRAMA ==================== -->
+    <div id="listViewContainer" class="space-y-6">
+      <!-- ==================== FASE SUIZA ==================== -->
+      <section class="space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1 px-1">
+          <h2 class="text-2xl font-extrabold text-slate-900 flex items-center gap-2.5">
+            Fase Suiza
+            <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-hotpink-100 text-hotpink-700">5 actividades</span>
+          </h2>
+          <span class="text-xs font-medium text-slate-500" id="swissRange">—</span>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-hotpink-200 shadow-sm overflow-hidden">
+          <div id="swissList" class="divide-y divide-hotpink-100 fade-swap">
+            <!-- Dinámico -->
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TORNEO FINAL ==================== -->
+      <section class="space-y-3 pt-2">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1 px-1">
+          <h2 class="text-2xl font-extrabold text-slate-900 flex items-center gap-2.5">
+            Torneo Final
+            <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-hotpink-500 text-white">4 actividades</span>
+          </h2>
+          <span class="text-xs font-medium text-slate-500" id="finalRange">—</span>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-hotpink-200 shadow-sm overflow-hidden">
+          <div id="finalList" class="divide-y divide-hotpink-100 fade-swap">
+            <!-- Dinámico -->
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ==================== VISTA DE CALENDARIO MENSUAL ==================== -->
+    <section id="calendarViewContainer" class="hidden space-y-4">
+      <div class="bg-white rounded-3xl border border-hotpink-200 shadow-sm overflow-hidden">
+        <!-- Controles de navegación del mes -->
+        <div class="p-4 sm:p-5 border-b border-hotpink-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex items-center justify-between sm:justify-start gap-3">
+            <button
+              type="button"
+              id="btnPrevMonth"
+              aria-label="Mes anterior"
+              class="w-9 h-9 rounded-xl border border-hotpink-200 bg-hotpink-50 text-hotpink-600 font-bold hover:bg-hotpink-100 disabled:opacity-40 disabled:cursor-not-allowed transition-colors flex items-center justify-center"
+            >
+              ‹
+            </button>
+            <h2 id="calendarMonthTitle" class="text-xl sm:text-2xl font-extrabold text-slate-900 min-w-[190px] text-center capitalize">
+              Enero 2027
+            </h2>
+            <button
+              type="button"
+              id="btnNextMonth"
+              aria-label="Mes siguiente"
+              class="w-9 h-9 rounded-xl border border-hotpink-200 bg-hotpink-50 text-hotpink-600 font-bold hover:bg-hotpink-100 disabled:opacity-40 disabled:cursor-not-allowed transition-colors flex items-center justify-center"
+            >
+              ›
+            </button>
+          </div>
+
+          <!-- Leyenda -->
+          <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs font-medium text-slate-600">
+            <span class="inline-flex items-center gap-1.5">
+              <span class="w-2.5 h-2.5 rounded-full bg-hotpink-400"></span>
+              Publicación (Suiza)
+            </span>
+            <span class="inline-flex items-center gap-1.5">
+              <span class="w-2.5 h-2.5 rounded-full bg-hotpink-500"></span>
+              Publicación (Final)
+            </span>
+            <span class="inline-flex items-center gap-1.5">
+              <span class="w-2.5 h-2.5 rounded-sm bg-hotpink-700 border border-hotpink-700"></span>
+              Entrega / Presentación
+            </span>
+          </div>
+        </div>
+
+        <!-- Encabezado de días (Lunes a Domingo) -->
+        <div class="grid grid-cols-7 bg-hotpink-50/70 border-b border-hotpink-100 text-center">
+          <div class="py-2.5 text-[11px] sm:text-xs font-bold uppercase tracking-wide text-slate-500">Lun</div>
+          <div class="py-2.5 text-[11px] sm:text-xs font-bold uppercase tracking-wide text-slate-500">Mar</div>
+          <div class="py-2.5 text-[11px] sm:text-xs font-bold uppercase tracking-wide text-slate-500">Mié</div>
+          <div class="py-2.5 text-[11px] sm:text-xs font-bold uppercase tracking-wide text-slate-500">Jue</div>
+          <div class="py-2.5 text-[11px] sm:text-xs font-bold uppercase tracking-wide text-slate-500">Vie</div>
+          <div class="py-2.5 text-[11px] sm:text-xs font-bold uppercase tracking-wide text-hotpink-600">Sáb</div>
+          <div class="py-2.5 text-[11px] sm:text-xs font-bold uppercase tracking-wide text-slate-400">Dom</div>
+        </div>
+
+        <!-- Cuadrícula del mes -->
+        <div id="calendarGrid" class="grid grid-cols-7 divide-x divide-y divide-hotpink-100 bg-white">
+          <!-- Dinámico -->
+        </div>
+      </div>
+
+      <!-- Tarjeta de detalle al seleccionar un día o evento -->
+      <div id="calendarDetailPanel" class="bg-white rounded-2xl p-5 border border-hotpink-200 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <p class="text-xs font-bold uppercase tracking-wide text-hotpink-600">Detalle del día</p>
+            <h3 id="detailTitle" class="text-lg font-extrabold text-slate-900 mt-0.5">
+              Selecciona un día con actividad
+            </h3>
+          </div>
+          <span id="detailBadge" class="hidden text-xs font-bold px-3 py-1 rounded-full bg-hotpink-100 text-hotpink-700 self-start sm:self-center"></span>
+        </div>
+        <div id="detailContent" class="mt-3 text-sm text-slate-600">
+          Haz clic en cualquier fecha resaltada del calendario para ver el nombre de la actividad, su fase, fecha de publicación y fecha de entrega/presentación.
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="text-center pt-4 pb-6 text-xs text-slate-500">
+      Fechas reales calculadas desde el <strong>lunes 11 de enero de 2027</strong>.
+    </footer>
+  </main>
+
+  <script>
+    const BASE_START_DATE = new Date(2027, 0, 11); // Lunes 11 de enero de 2027
+    const DELIVERY_WINDOW_DAYS = 12; // Del lunes 11 al sábado 23 = 12 días
+
+    const ACTIVITIES = [
+      { id: 1, stage: 'suiza', label: 'Actividad 1', title: 'Fase Suiza · Ronda 1' },
+      { id: 2, stage: 'suiza', label: 'Actividad 2', title: 'Fase Suiza · Ronda 2' },
+      { id: 3, stage: 'suiza', label: 'Actividad 3', title: 'Fase Suiza · Ronda 3' },
+      { id: 4, stage: 'suiza', label: 'Actividad 4', title: 'Fase Suiza · Ronda 4' },
+      { id: 5, stage: 'suiza', label: 'Actividad 5', title: 'Fase Suiza · Ronda 5' },
+      { id: 6, stage: 'final', label: 'Ronda 1', title: 'Torneo Final · Ronda 1' },
+      { id: 7, stage: 'final', label: 'Ronda 2', title: 'Torneo Final · Cuartos de Final' },
+      { id: 8, stage: 'final', label: 'Ronda 3', title: 'Torneo Final · Semifinales' },
+      { id: 9, stage: 'final', label: 'Ronda 4', title: 'Torneo Final · Gran Final' },
+    ];
+
+    const DAYS_SHORT = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
+    const DAYS_LONG = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
+    const MONTHS_SHORT = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
+    const MONTHS_LONG = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+
+    function addDays(date, days) {
+      const result = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+      result.setDate(result.getDate() + days);
+      return result;
+    }
+
+    function formatShort(date) {
+      return `${DAYS_SHORT[date.getDay()]} ${date.getDate()} ${MONTHS_SHORT[date.getMonth()]} ${date.getFullYear()}`;
+    }
+
+    function formatLong(date) {
+      return `${DAYS_LONG[date.getDay()]} ${date.getDate()} de ${MONTHS_LONG[date.getMonth()]} de ${date.getFullYear()}`;
+    }
+
+    function diffDays(start, end) {
+      const msPerDay = 1000 * 60 * 60 * 24;
+      const utc1 = Date.UTC(start.getFullYear(), start.getMonth(), start.getDate());
+      const utc2 = Date.UTC(end.getFullYear(), end.getMonth(), end.getDate());
+      return Math.round((utc2 - utc1) / msPerDay);
+    }
+
+    function buildSchedule(stepDays) {
+      return ACTIVITIES.map((act, index) => {
+        const publishDate = addDays(BASE_START_DATE, index * stepDays);
+        const dueDate = addDays(publishDate, DELIVERY_WINDOW_DAYS);
+        return { ...act, publishDate, dueDate };
+      });
+    }
+
+    function createActivityRow(item, totalStart, totalEnd) {
+      const isSwiss = item.stage === 'suiza';
+      const totalSpan = diffDays(totalStart, totalEnd);
+      const startOffset = diffDays(totalStart, item.publishDate);
+      const leftPercent = (startOffset / totalSpan) * 100;
+      const widthPercent = (DELIVERY_WINDOW_DAYS / totalSpan) * 100;
+
+      const barColor = isSwiss ? 'bg-hotpink-400' : 'bg-hotpink-500';
+      const badgeClass = isSwiss
+        ? 'bg-hotpink-50 text-hotpink-700 border-hotpink-200'
+        : 'bg-hotpink-500 text-white border-hotpink-500';
+      const numberClass = isSwiss
+        ? 'bg-hotpink-100 text-hotpink-700'
+        : 'bg-hotpink-500 text-white';
+
+      return `
+        <div class="p-4 sm:p-5 hover:bg-hotpink-50/40 transition-colors">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+            <!-- Número y título -->
+            <div class="flex items-center gap-3.5 min-w-0">
+              <div class="w-9 h-9 rounded-xl ${numberClass} flex items-center justify-center text-sm font-extrabold shrink-0">
+                ${item.id}
+              </div>
+              <div class="min-w-0">
+                <div class="flex items-center gap-2">
+                  <h3 class="text-base sm:text-lg font-bold text-slate-900 truncate">${item.title}</h3>
+                  <span class="hidden sm:inline-block text-[11px] font-bold px-2 py-0.5 rounded-full border ${badgeClass}">
+                    ${isSwiss ? 'Suiza' : 'Final'}
+                  </span>
+                </div>
+                <p class="text-xs text-slate-500 font-medium">
+                  Publicación: <strong class="text-slate-700">${formatShort(item.publishDate)}</strong>
+                  <span class="mx-1.5 text-hotpink-300">→</span>
+                  Entrega: <strong class="text-hotpink-600">${formatShort(item.dueDate)}</strong>
+                </p>
+              </div>
+            </div>
+
+            <!-- Fechas compactas en móvil/escritorio -->
+            <div class="grid grid-cols-2 gap-2 shrink-0 md:text-right">
+              <div class="bg-slate-50 rounded-xl px-3 py-1.5 border border-slate-200">
+                <span class="block text-[10px] font-bold uppercase text-slate-400">Publica</span>
+                <span class="block text-xs font-bold text-slate-800">${formatShort(item.publishDate)}</span>
+              </div>
+              <div class="bg-hotpink-50 rounded-xl px-3 py-1.5 border border-hotpink-200">
+                <span class="block text-[10px] font-bold uppercase text-hotpink-500">Entrega</span>
+                <span class="block text-xs font-bold text-hotpink-700">${formatShort(item.dueDate)}</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Barra horizontal tipo Gantt / timeline -->
+          <div class="mt-3.5 flex items-center gap-3">
+            <span class="text-[11px] font-bold text-slate-400 w-14 shrink-0">12 días</span>
+            <div class="relative flex-1 h-3 bg-hotpink-50 rounded-full overflow-hidden border border-hotpink-100">
+              <div
+                class="absolute top-0 bottom-0 rounded-full ${barColor} transition-all duration-500"
+                style="left: ${leftPercent.toFixed(2)}%; width: ${Math.max(widthPercent, 4).toFixed(2)}%;"
+                title="Del ${formatLong(item.publishDate)} al ${formatLong(item.dueDate)}"
+              ></div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    let currentMode = 7;
+    let currentView = 'list'; // 'list' | 'calendar'
+    let currentMonthIndex = 0; // 0 = Enero 2027, 1 = Febrero 2027, etc.
+    let selectedDateKey = null;
+
+    const schedule7 = buildSchedule(7);
+    const schedule14 = buildSchedule(14);
+
+    function getDateKey(date) {
+      const y = date.getFullYear();
+      const m = String(date.getMonth() + 1).padStart(2, '0');
+      const d = String(date.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function getMaxMonthIndex(mode) {
+      // Modo 7 días: Ene (0) a Mar (2) 2027. Modo 14 días: Ene (0) a May (4) 2027.
+      return mode === 7 ? 2 : 4;
+    }
+
+    function switchView(view) {
+      currentView = view;
+      const listContainer = document.getElementById('listViewContainer');
+      const calContainer = document.getElementById('calendarViewContainer');
+      const tabList = document.getElementById('tabListView');
+      const tabCal = document.getElementById('tabCalendarView');
+
+      if (view === 'list') {
+        listContainer.classList.remove('hidden');
+        calContainer.classList.add('hidden');
+        tabList.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all bg-white text-hotpink-600 shadow-sm';
+        tabList.setAttribute('aria-selected', 'true');
+        tabCal.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all text-slate-600 hover:text-hotpink-600';
+        tabCal.setAttribute('aria-selected', 'false');
+      } else {
+        listContainer.classList.add('hidden');
+        calContainer.classList.remove('hidden');
+        tabCal.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all bg-white text-hotpink-600 shadow-sm';
+        tabCal.setAttribute('aria-selected', 'true');
+        tabList.className = 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all text-slate-600 hover:text-hotpink-600';
+        tabList.setAttribute('aria-selected', 'false');
+        renderCalendar();
+      }
+    }
+
+    function showDayDetail(dateKey, eventsForDay) {
+      selectedDateKey = dateKey;
+      const titleEl = document.getElementById('detailTitle');
+      const badgeEl = document.getElementById('detailBadge');
+      const contentEl = document.getElementById('detailContent');
+
+      const [year, month, day] = dateKey.split('-').map(Number);
+      const dateObj = new Date(year, month - 1, day);
+      titleEl.textContent = formatLong(dateObj);
+
+      if (!eventsForDay || eventsForDay.length === 0) {
+        badgeEl.classList.add('hidden');
+        contentEl.innerHTML = '<p class="text-slate-500">No hay publicaciones ni entregas programadas para este día.</p>';
+        return;
+      }
+
+      badgeEl.classList.remove('hidden');
+      badgeEl.textContent = eventsForDay.length === 1 ? '1 evento' : `${eventsForDay.length} eventos`;
+
+      contentEl.innerHTML = `
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          ${eventsForDay
+            .map((ev) => {
+              const isPub = ev.type === 'publish';
+              const isSwiss = ev.activity.stage === 'suiza';
+              const typeBadge = isPub
+                ? 'bg-hotpink-50 text-hotpink-700 border-hotpink-200'
+                : 'bg-hotpink-600 text-white border-hotpink-600';
+              const stageLabel = isSwiss ? 'Fase Suiza' : 'Torneo Final';
+
+              return `
+                <div class="rounded-xl p-3.5 border border-hotpink-200 bg-hotpink-50/40">
+                  <div class="flex items-center justify-between gap-2 mb-1.5">
+                    <span class="text-xs font-bold px-2 py-0.5 rounded-full border ${typeBadge}">
+                      ${isPub ? 'Publicación' : 'Entrega / Presentación'}
+                    </span>
+                    <span class="text-[11px] font-bold text-slate-500">${stageLabel}</span>
+                  </div>
+                  <p class="font-extrabold text-slate-900">${ev.activity.title}</p>
+                  <p class="text-xs text-slate-600 mt-1.5">
+                    <strong>Publica:</strong> ${formatShort(ev.activity.publishDate)}<br/>
+                    <strong>Entrega:</strong> ${formatShort(ev.activity.dueDate)}
+                  </p>
+                </div>
+              `;
+            })
+            .join('')}
+        </div>
+      `;
+    }
+
+    function renderCalendar() {
+      const schedule = currentMode === 7 ? schedule7 : schedule14;
+      const maxMonth = getMaxMonthIndex(currentMode);
+
+      if (currentMonthIndex > maxMonth) {
+        currentMonthIndex = maxMonth;
+      }
+
+      const year = 2027;
+      const month = currentMonthIndex; // 0 = Enero
+
+      document.getElementById('calendarMonthTitle').textContent = `${MONTHS_LONG[month]} ${year}`;
+      document.getElementById('btnPrevMonth').disabled = currentMonthIndex <= 0;
+      document.getElementById('btnNextMonth').disabled = currentMonthIndex >= maxMonth;
+
+      // Mapear eventos por fecha (YYYY-MM-DD)
+      const eventsMap = {};
+      schedule.forEach((act) => {
+        const pubKey = getDateKey(act.publishDate);
+        const dueKey = getDateKey(act.dueDate);
+        if (!eventsMap[pubKey]) eventsMap[pubKey] = [];
+        eventsMap[pubKey].push({ type: 'publish', activity: act });
+        if (!eventsMap[dueKey]) eventsMap[dueKey] = [];
+        eventsMap[dueKey].push({ type: 'due', activity: act });
+      });
+
+      const firstDayOfMonth = new Date(year, month, 1);
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+      // Convertir Domingo=0..Sábado=6 a Lunes=0..Domingo=6
+      const startWeekday = (firstDayOfMonth.getDay() + 6) % 7;
+
+      const grid = document.getElementById('calendarGrid');
+      const cells = [];
+
+      // Celdas vacías antes del día 1
+      for (let i = 0; i < startWeekday; i++) {
+        cells.push('<div class="cal-day-cell bg-slate-50/70"></div>');
+      }
+
+      // Días del mes
+      for (let d = 1; d <= daysInMonth; d++) {
+        const cellDate = new Date(year, month, d);
+        const key = getDateKey(cellDate);
+        const dayEvents = eventsMap[key] || [];
+        const isSaturday = cellDate.getDay() === 6;
+        const isSelected = selectedDateKey === key;
+
+        const baseBg = isSelected
+          ? 'bg-hotpink-50 ring-2 ring-inset ring-hotpink-500'
+          : isSaturday
+          ? 'bg-hotpink-50/30 hover:bg-hotpink-50/70'
+          : 'bg-white hover:bg-hotpink-50/40';
+
+        const pillsHtml = dayEvents
+          .map((ev) => {
+            const isPub = ev.type === 'publish';
+            const isSwiss = ev.activity.stage === 'suiza';
+            if (isPub) {
+              const cls = isSwiss
+                ? 'bg-hotpink-400 text-white'
+                : 'bg-hotpink-500 text-white';
+              return `<span class="block truncate text-[10px] sm:text-[11px] font-bold px-1.5 py-0.5 rounded-md ${cls}" title="Publica: ${ev.activity.title}">Pub · A${ev.activity.id}</span>`;
+            }
+            return `<span class="block truncate text-[10px] sm:text-[11px] font-bold px-1.5 py-0.5 rounded-md bg-hotpink-700 text-white border border-hotpink-700" title="Entrega y presentación: ${ev.activity.title}">★ Ent · A${ev.activity.id}</span>`;
+          })
+          .join('');
+
+        cells.push(`
+          <button
+            type="button"
+            data-date-key="${key}"
+            class="cal-day-cell p-1.5 sm:p-2 text-left flex flex-col gap-1 cursor-pointer focus:outline-none ${baseBg}"
+          >
+            <span class="text-xs sm:text-sm font-bold ${isSaturday ? 'text-hotpink-600' : 'text-slate-700'}">${d}</span>
+            <div class="flex flex-col gap-1 w-full">
+              ${pillsHtml}
+            </div>
+          </button>
+        `);
+      }
+
+      grid.innerHTML = cells.join('');
+
+      // Listeners para cada día
+      grid.querySelectorAll('button[data-date-key]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const key = btn.getAttribute('data-date-key');
+          showDayDetail(key, eventsMap[key] || []);
+          renderCalendar();
+        });
+      });
+
+      // Si hay una fecha seleccionada en el mes actual, refrescar su detalle
+      if (selectedDateKey) {
+        const [sy, sm] = selectedDateKey.split('-').map(Number);
+        if (sy === year && sm - 1 === month) {
+          showDayDetail(selectedDateKey, eventsMap[selectedDateKey] || []);
+        }
+      }
+    }
+
+    function initStaticComparison() {
+      const end7 = schedule7[schedule7.length - 1].dueDate;
+      const end14 = schedule14[schedule14.length - 1].dueDate;
+      const extraDays = diffDays(end7, end14);
+      const extraWeeks = Math.round(extraDays / 7);
+
+      document.getElementById('compare7').textContent = formatShort(end7);
+      document.getElementById('compare14').textContent = formatShort(end14);
+      document.getElementById('compareDiff').textContent = `+${extraDays} días / +${extraWeeks} sem.`;
+    }
+
+    function renderMode(mode, animate = true) {
+      currentMode = mode;
+      const switchEl = document.getElementById('scheduleSwitch');
+      const btn7 = document.getElementById('btnMode7');
+      const btn14 = document.getElementById('btnMode14');
+      const modeDesc = document.getElementById('modeDescription');
+
+      switchEl.setAttribute('data-mode', String(mode));
+      switchEl.setAttribute('aria-checked', mode === 14 ? 'true' : 'false');
+
+      if (mode === 7) {
+        btn7.classList.add('text-white');
+        btn7.classList.remove('text-slate-700');
+        btn14.classList.remove('text-white');
+        btn14.classList.add('text-slate-700');
+      } else {
+        btn14.classList.add('text-white');
+        btn14.classList.remove('text-slate-700');
+        btn7.classList.remove('text-white');
+        btn7.classList.add('text-slate-700');
+      }
+
+      const schedule = mode === 7 ? schedule7 : schedule14;
+      const otherSchedule = mode === 7 ? schedule14 : schedule7;
+
+      const totalStart = schedule[0].publishDate;
+      const swissEndItem = schedule[4];
+      const finalStartItem = schedule[5];
+      const totalEndItem = schedule[8];
+
+      const totalDays = diffDays(totalStart, totalEndItem.dueDate);
+      const weeksTotal = (totalDays / 7).toFixed(1).replace('.0', '');
+      const diffVsOther = diffDays(totalEndItem.dueDate, otherSchedule[8].dueDate);
+
+      const updateTargets = document.querySelectorAll('.fade-swap');
+
+      const applyUpdates = () => {
+        modeDesc.textContent =
+          mode === 7
+            ? 'Cada lunes se publica una nueva actividad (termina el sábado 20 de marzo de 2027).'
+            : 'Cada dos lunes se publica una nueva actividad (termina el sábado 15 de mayo de 2027).';
+
+        document.getElementById('kpiWeeks').textContent = `${weeksTotal} semanas`;
+        document.getElementById('kpiDays').textContent = `${totalDays} días calendario`;
+
+        document.getElementById('kpiEnd').textContent = formatShort(totalEndItem.dueDate);
+        document.getElementById('kpiDiff').textContent =
+          diffVsOther > 0
+            ? `${diffVsOther} días antes que Opción 2`
+            : `${Math.abs(diffVsOther)} días después que Opción 1`;
+
+        document.getElementById('swissRange').textContent =
+          `Del ${formatShort(totalStart)} al ${formatShort(swissEndItem.dueDate)}`;
+        document.getElementById('finalRange').textContent =
+          `Del ${formatShort(finalStartItem.publishDate)} al ${formatShort(totalEndItem.dueDate)}`;
+
+        document.getElementById('swissList').innerHTML = schedule
+          .filter((i) => i.stage === 'suiza')
+          .map((i) => createActivityRow(i, totalStart, totalEndItem.dueDate))
+          .join('');
+
+        document.getElementById('finalList').innerHTML = schedule
+          .filter((i) => i.stage === 'final')
+          .map((i) => createActivityRow(i, totalStart, totalEndItem.dueDate))
+          .join('');
+
+        renderCalendar();
+      };
+
+      if (!animate) {
+        applyUpdates();
+        return;
+      }
+
+      updateTargets.forEach((el) => el.classList.add('is-updating'));
+      setTimeout(() => {
+        applyUpdates();
+        updateTargets.forEach((el) => el.classList.remove('is-updating'));
+      }, 150);
+    }
+
+    document.getElementById('btnMode7').addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (currentMode !== 7) renderMode(7, true);
+    });
+
+    document.getElementById('btnMode14').addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (currentMode !== 14) renderMode(14, true);
+    });
+
+    document.getElementById('scheduleSwitch').addEventListener('click', () => {
+      renderMode(currentMode === 7 ? 14 : 7, true);
+    });
+
+    document.getElementById('scheduleSwitch').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        renderMode(currentMode === 7 ? 14 : 7, true);
+      }
+    });
+
+    document.getElementById('tabListView').addEventListener('click', () => switchView('list'));
+    document.getElementById('tabCalendarView').addEventListener('click', () => switchView('calendar'));
+
+    document.getElementById('btnPrevMonth').addEventListener('click', () => {
+      if (currentMonthIndex > 0) {
+        currentMonthIndex--;
+        renderCalendar();
+      }
+    });
+
+    document.getElementById('btnNextMonth').addEventListener('click', () => {
+      if (currentMonthIndex < getMaxMonthIndex(currentMode)) {
+        currentMonthIndex++;
+        renderCalendar();
+      }
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      initStaticComparison();
+      renderMode(7, false);
+    });
+  </script>
+</body>
+</html>
