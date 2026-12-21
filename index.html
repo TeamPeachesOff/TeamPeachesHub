@@ -258,6 +258,17 @@
   .mt-in{overflow:hidden;min-height:0;}
   @media (prefers-reduced-motion:reduce){.mt-toggle svg,.mt-body,.mt-body.open{transition:none;}}
 
+  /* Entrada de las pestañas Miembros y Actividades: sube y aparece (solo opacity/transform → no pesa ni se traba).
+     La clase .vw-anim se pone ~1 s al entrar a la pestaña y se quita sola; solo se animan los primeros elementos (los que se ven). */
+  @keyframes vwItem{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+  .vw-anim > :not(.hidden):not(#actividadesFeed):not(#miembrosFijas):not(#miembrosList):not(.mt-body){animation:vwItem .34s cubic-bezier(.22,1,.36,1) backwards;}
+  .vw-anim #miembrosFijas > .section-label{animation:vwItem .34s cubic-bezier(.22,1,.36,1) backwards;animation-delay:70ms;}
+  .vw-anim .avatar-row > :nth-child(-n+7),.vw-anim #actividadesFeed > :nth-child(-n+8),.vw-anim #miembrosList > :nth-child(-n+10){animation:vwItem .4s cubic-bezier(.22,1,.36,1) backwards;}
+  .vw-anim .avatar-row > :nth-child(1){animation-delay:90ms}.vw-anim .avatar-row > :nth-child(2){animation-delay:130ms}.vw-anim .avatar-row > :nth-child(3){animation-delay:170ms}.vw-anim .avatar-row > :nth-child(4){animation-delay:210ms}.vw-anim .avatar-row > :nth-child(5){animation-delay:250ms}.vw-anim .avatar-row > :nth-child(6){animation-delay:290ms}.vw-anim .avatar-row > :nth-child(7){animation-delay:330ms}
+  .vw-anim #actividadesFeed > :nth-child(1){animation-delay:70ms}.vw-anim #actividadesFeed > :nth-child(2){animation-delay:120ms}.vw-anim #actividadesFeed > :nth-child(3){animation-delay:170ms}.vw-anim #actividadesFeed > :nth-child(4){animation-delay:220ms}.vw-anim #actividadesFeed > :nth-child(5){animation-delay:270ms}.vw-anim #actividadesFeed > :nth-child(6){animation-delay:320ms}.vw-anim #actividadesFeed > :nth-child(7){animation-delay:370ms}.vw-anim #actividadesFeed > :nth-child(8){animation-delay:420ms}
+  .vw-anim #miembrosList > :nth-child(1){animation-delay:150ms}.vw-anim #miembrosList > :nth-child(2){animation-delay:190ms}.vw-anim #miembrosList > :nth-child(3){animation-delay:230ms}.vw-anim #miembrosList > :nth-child(4){animation-delay:270ms}.vw-anim #miembrosList > :nth-child(5){animation-delay:310ms}.vw-anim #miembrosList > :nth-child(6){animation-delay:350ms}.vw-anim #miembrosList > :nth-child(7){animation-delay:390ms}.vw-anim #miembrosList > :nth-child(8){animation-delay:430ms}.vw-anim #miembrosList > :nth-child(9){animation-delay:470ms}.vw-anim #miembrosList > :nth-child(10){animation-delay:510ms}
+  @media (prefers-reduced-motion:reduce){.vw-anim *{animation:none !important;}}
+
   /* =====================================================================================
      REDISEÑO DE ESCRITORIO — "Marco completo" (solo ancho >= 900px; teléfono/vertical NO cambia).
      Portada 1:1 de 220px pegada arriba-izquierda sin marco; datos y acordeones en la columna derecha;
@@ -1186,7 +1197,7 @@
   #memberModal.mm-entra .modal-box{animation:mmCaja .6s cubic-bezier(.2,1.12,.3,1) backwards;}
   @keyframes mmCaja{0%{opacity:0;transform:translateY(40px) scale(.86)}55%{opacity:1}100%{opacity:1;transform:none}}
   #memberModal.mm-entra .member-modal-header{position:relative;isolation:isolate;}
-  #memberModal.mm-entra .member-modal-header::before{content:"";position:absolute;z-index:-1;top:-14px;left:50%;width:200px;height:200px;margin-left:-100px;border-radius:50%;background:radial-gradient(circle,rgba(239,8,112,.5),rgba(255,143,177,.16) 45%,transparent 68%);pointer-events:none;animation:mmBrillo 1.3s ease-out .05s both;}
+  #memberModal.mm-entra .member-modal-header::before{content:"";position:absolute;z-index:-1;top:calc(var(--mm-cy,51px) - 100px);left:var(--mm-cx,50%);width:200px;height:200px;margin-left:-100px;border-radius:50%;background:radial-gradient(circle,rgba(239,8,112,.5),rgba(255,143,177,.16) 45%,transparent 68%);pointer-events:none;animation:mmBrillo 1.3s ease-out .05s both;}
   @keyframes mmBrillo{0%{opacity:0;transform:scale(.3)}40%{opacity:1}100%{opacity:.0;transform:scale(1.25)}}
   #memberModal.mm-entra .member-modal-header>:nth-child(1){animation:mmAvatar .75s cubic-bezier(.2,1.4,.35,1) .14s backwards;}
   @keyframes mmAvatar{0%{opacity:0;transform:scale(.3) rotate(-14deg)}60%{opacity:1}100%{opacity:1;transform:none}}
@@ -1212,7 +1223,7 @@
   #memberModal.mm-entra .platform-btn:nth-child(3){animation-delay:.94s;} #memberModal.mm-entra .platform-btn:nth-child(4){animation-delay:1.01s;}
   #memberModal.mm-entra .platform-btn:nth-child(n+5){animation-delay:1.08s;}
   /* chispitas que salen del avatar */
-  .mm-chispas{position:absolute;left:50%;top:51px;width:0;height:0;z-index:2;pointer-events:none;}
+  .mm-chispas{position:absolute;left:var(--mm-cx,50%);top:var(--mm-cy,51px);width:0;height:0;z-index:2;pointer-events:none;}
   .mm-chispas i{position:absolute;left:-3.5px;top:-3.5px;width:7px;height:7px;border-radius:50%;background:var(--c,#ff8fb1);opacity:0;animation:mmChispa .95s cubic-bezier(.1,.7,.3,1) var(--d,.3s) forwards;}
   .mm-chispas i:nth-child(3n){width:4px;height:4px;left:-2px;top:-2px;} .mm-chispas i:nth-child(4n){border-radius:2px;transform:rotate(45deg);}
   @keyframes mmChispa{0%{opacity:0;transform:translate(0,0) scale(.3)}15%{opacity:1}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(1)}}
@@ -1360,10 +1371,10 @@
   </div>
   <div class="drawer-divider"></div>
   <div class="drawer-nav-group">
-    <button class="drawer-nav-btn" id="miembrosDrawerBtn"><span class="dn-tile"><svg class="dn-glyph" viewBox="0 0 32 32" aria-hidden="true"><path d="M15.6 19.2c1.3-.6 2.8-.9 4.4-.9 4.6 0 8 3 8 7.7v.9h-9.2z" fill="#FF8FB1"/><circle cx="21.6" cy="11" r="4.4" fill="#FFC1D4"/><path d="M3.6 28.4v-1.3c0-5.3 4.1-8.6 9.4-8.6s9.4 3.3 9.4 8.6v1.3z" fill="#FF6B4A" stroke="#2a1632" stroke-width="1.6" stroke-linejoin="round"/><circle cx="13" cy="11.2" r="5.3" fill="#FFBE7A" stroke="#2a1632" stroke-width="1.6"/></svg></span>Miembros</button>
-    <button class="drawer-nav-btn" id="herramientasDrawerBtn"><span class="dn-tile"><svg class="dn-glyph" viewBox="0 0 32 32" aria-hidden="true"><defs><mask id="wm" maskUnits="userSpaceOnUse" x="0" y="0" width="32" height="32"><rect width="32" height="32" fill="#fff"/><rect x="13.1" y="-2" width="5.8" height="10" fill="#000"/><circle cx="16" cy="25.4" r="1.25" fill="#000"/></mask></defs><g transform="rotate(-45 16 16)"><rect x="14.9" y="12" width="2.2" height="9" fill="#AEBBD6"/><path d="M14.6 12.5h2.8l.5-8.6h-3.8z" fill="#C9D3E6"/><path d="M13.1 19.2c0-.9.6-1.6 1.5-1.6h2.8c.9 0 1.5.7 1.5 1.6v7.8c0 1.6-1.2 2.8-2.9 2.8s-2.9-1.2-2.9-2.8z" fill="#FFB020"/><rect x="13.1" y="22.4" width="5.8" height="1.4" fill="#E58A00"/></g><g transform="rotate(45 16 16)" mask="url(#wm)"><circle cx="16" cy="8" r="6.6" fill="#C9D3E6"/><rect x="13.5" y="10.5" width="5" height="17" rx="2.5" fill="#C9D3E6"/><rect x="16.4" y="10.5" width="2.1" height="17" fill="#A3B1CE"/></g></svg></span>Herramientas</button>
-    <button class="drawer-nav-btn hidden" id="buzonDrawerBtn"><span class="dn-tile"><svg class="dn-glyph" viewBox="0 0 32 32" aria-hidden="true"><rect x="2.6" y="6.6" width="26.8" height="19.4" rx="4" fill="#CFE0FF"/><path d="M2.6 10.6C2.6 8.4 4.4 6.6 6.6 6.6h18.8c2.2 0 4 1.8 4 4v.4L16 18.6 2.6 11z" fill="#7FB0FF"/><path d="M2.9 22.8l9.6-7.2M29.1 22.8l-9.6-7.2" stroke="#9DBCEF" stroke-width="1.4" stroke-linecap="round" fill="none"/><circle cx="16" cy="17.6" r="3.9" fill="#EF0870"/><path d="M14.1 17.7l1.3 1.3 2.6-2.7" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></span>Buzón Anónimo</button>
-    <button class="drawer-nav-btn hidden" id="reporteDrawerBtn"><span class="dn-tile"><svg class="dn-glyph" viewBox="0 0 32 32" aria-hidden="true"><g stroke="#FF9AA3" stroke-width="2" stroke-linecap="round" fill="none"><path d="M7.4 15.2l3.4 1.6M6.2 21.4h4.2M7.6 27.2l3.4-2.4M24.6 15.2l-3.4 1.6M25.8 21.4h-4.2M24.4 27.2l-3.4-2.4"/><path d="M14.3 5.6L12.4 2.9M17.7 5.6l1.9-2.7"/></g><path d="M16 11.2c-4.1 0-6.8 3.1-6.8 7.7 0 5 2.9 9.1 6.8 9.1s6.8-4.1 6.8-9.1c0-4.6-2.7-7.7-6.8-7.7z" fill="#FF4D5E"/><path d="M16 11.4V28" stroke="#A8152B" stroke-width="1.4"/><circle cx="12.5" cy="17.2" r="1.7" fill="#7A0F22"/><circle cx="19.5" cy="17.2" r="1.7" fill="#7A0F22"/><circle cx="12.7" cy="22.6" r="1.4" fill="#7A0F22"/><circle cx="19.3" cy="22.6" r="1.4" fill="#7A0F22"/><circle cx="16" cy="8.4" r="3.9" fill="#D8283D"/><circle cx="14.6" cy="7.9" r="1" fill="#fff"/><circle cx="17.4" cy="7.9" r="1" fill="#fff"/></svg></span>Reportar Error</button>
+    <button class="drawer-nav-btn" id="miembrosDrawerBtn"><span class="dn-tile"><svg class="dn-glyph" viewBox="0 0 32 32" aria-hidden="true"><path d="M15.6 19.2c1.3-.6 2.8-.9 4.4-.9 4.6 0 8 3 8 7.7v.9h-9.2z" fill="#A67BE6"/><circle cx="21.6" cy="11" r="4.4" fill="#D9C6F7"/><path d="M3.6 28.4v-1.3c0-5.3 4.1-8.6 9.4-8.6s9.4 3.3 9.4 8.6v1.3z" fill="#EF0870" stroke="#2a1632" stroke-width="1.6" stroke-linejoin="round"/><circle cx="13" cy="11.2" r="5.3" fill="#FFD9C2" stroke="#2a1632" stroke-width="1.6"/></svg></span>Miembros</button>
+    <button class="drawer-nav-btn" id="herramientasDrawerBtn"><span class="dn-tile"><svg class="dn-glyph" viewBox="0 0 32 32" aria-hidden="true"><defs><mask id="wm" maskUnits="userSpaceOnUse" x="0" y="0" width="32" height="32"><rect width="32" height="32" fill="#fff"/><rect x="13.1" y="-2" width="5.8" height="10" fill="#000"/><circle cx="16" cy="25.4" r="1.25" fill="#000"/></mask></defs><g transform="rotate(-45 16 16)"><rect x="14.9" y="12" width="2.2" height="9" fill="#B9A9DC"/><path d="M14.6 12.5h2.8l.5-8.6h-3.8z" fill="#E3DAF4"/><path d="M13.1 19.2c0-.9.6-1.6 1.5-1.6h2.8c.9 0 1.5.7 1.5 1.6v7.8c0 1.6-1.2 2.8-2.9 2.8s-2.9-1.2-2.9-2.8z" fill="#EF0870"/><rect x="13.1" y="22.4" width="5.8" height="1.4" fill="#B5065A"/></g><g transform="rotate(45 16 16)" mask="url(#wm)"><circle cx="16" cy="8" r="6.6" fill="#E3DAF4"/><rect x="13.5" y="10.5" width="5" height="17" rx="2.5" fill="#E3DAF4"/><rect x="16.4" y="10.5" width="2.1" height="17" fill="#B9A9DC"/></g></svg></span>Herramientas</button>
+    <button class="drawer-nav-btn hidden" id="buzonDrawerBtn"><span class="dn-tile"><svg class="dn-glyph" viewBox="0 0 32 32" aria-hidden="true"><defs><clipPath id="bzc"><rect x="2.6" y="6.6" width="26.8" height="19.4" rx="4"/></clipPath></defs><rect x="2.6" y="6.6" width="26.8" height="19.4" rx="4" fill="#F3ECFB"/><g clip-path="url(#bzc)"><path d="M2.6 25.6L13.6 16.2M29.4 25.6L18.4 16.2" stroke="#D3C0F2" stroke-width="1.5" fill="none"/><path d="M2.6 6.6H29.4V10.4L16 19.2 2.6 10.4z" fill="#B58BE8"/></g><circle cx="16" cy="18" r="4.1" fill="#EF0870"/><path d="M14 18.1l1.4 1.4 2.7-2.9" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></span>Buzón Anónimo</button>
+    <button class="drawer-nav-btn hidden" id="reporteDrawerBtn"><span class="dn-tile"><svg class="dn-glyph" viewBox="0 0 32 32" aria-hidden="true"><g stroke="#A5F0D6" stroke-width="2.2" stroke-linecap="round" fill="none"><path d="M13.6 5.4Q12.6 2.8 10.2 2.2M18.4 5.4Q19.4 2.8 21.8 2.2"/><path d="M8.4 13.4L4 11M7.6 19.2H3M8.6 25L4.4 28M23.6 13.4L28 11M24.4 19.2H29M23.4 25L27.6 28"/></g><circle cx="16" cy="8.6" r="4.5" fill="#34B592"/><ellipse cx="16" cy="19.4" rx="8.7" ry="10" fill="#5DDDB0"/><path d="M16 9.6V29.2" stroke="#35184F" stroke-width="1.7" stroke-linecap="round"/><g fill="#35184F"><circle cx="11.9" cy="15.4" r="2.1"/><circle cx="20.1" cy="15.4" r="2.1"/><circle cx="11.7" cy="22.6" r="1.9"/><circle cx="20.3" cy="22.6" r="1.9"/></g><g fill="#fff"><circle cx="14.4" cy="8" r="1.1"/><circle cx="17.6" cy="8" r="1.1"/></g></svg></span>Reportar Error</button>
   </div>
   <div class="staff-bottom-group">
     <button class="drawer-nav-btn" id="staffDrawerBtn"><svg class="dn-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7.5 3v5.4c0 4.6-3.1 8-7.5 9.6-4.4-1.6-7.5-5-7.5-9.6V6z"/><path d="M8.8 12.2l2.2 2.2 4.2-4.4"/></svg>Staff</button>
@@ -4695,6 +4706,9 @@ function entradaTarjeta_(){
   mod.classList.remove("mm-entra"); void mod.offsetWidth; mod.classList.add("mm-entra");
   const head=mod.querySelector(".member-modal-header");
   if(head){
+    // El brillo y las chispas salen del centro REAL del avatar (se mide con offsetTop/offsetLeft, que no cambian con las animaciones).
+    const av=head.firstElementChild;
+    if(av){ head.style.setProperty("--mm-cx",Math.round(av.offsetLeft+av.offsetWidth/2)+"px"); head.style.setProperty("--mm-cy",Math.round(av.offsetTop+av.offsetHeight/2)+"px"); }
     const cols=["#ff8fb1","#EF0870","#ffd1a1","#ffffff","#ff6b9a"], c=document.createElement("span"); c.className="mm-chispas"; c.setAttribute("aria-hidden","true");
     for(let i=0;i<14;i++){
       const ang=(i/14)*Math.PI*2+Math.random()*.35, dist=62+Math.random()*34, el=document.createElement("i");
@@ -8519,7 +8533,15 @@ document.querySelectorAll(".tab-btn").forEach(btn=>btn.onclick=()=>{
   if(btn.dataset.tab==="anuario"){ trackUI("verAnuario"); window.open((DB.enlacesPublicos&&DB.enlacesPublicos.CFG_ANUARIO_PUBLICO_LINK)||URL_ANUARIO_PUBLICO_DEFAULT,"_blank","noopener"); return; }
   switchTab(btn.dataset.tab);
 });
+// Animación de entrada de una pestaña (Miembros / Actividades): pone la clase .vw-anim ~1 s. Se omite con «reducir movimiento».
+function animarVista_(id){
+  const el=document.getElementById(id); if(!el) return;
+  if(window.matchMedia && window.matchMedia("(prefers-reduced-motion:reduce)").matches) return;
+  el.classList.remove("vw-anim"); void el.offsetWidth; el.classList.add("vw-anim");
+  clearTimeout(el._vwT); el._vwT=setTimeout(()=>el.classList.remove("vw-anim"),1100);
+}
 function switchTab(tab){
+  const actEstabaOculta=document.getElementById("viewActividades").classList.contains("hidden");
   document.querySelectorAll(".tab-btn").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));
   document.getElementById("viewActividades").classList.toggle("hidden",tab!=="actividades");
   document.getElementById("viewAnuario").classList.toggle("hidden",tab!=="anuario");
@@ -8528,6 +8550,7 @@ function switchTab(tab){
   document.getElementById("viewGoogleLogin").classList.add("hidden");
   document.getElementById("viewMemberPin").classList.add("hidden");
   actualizarVisibilidadBackToTop();
+  if(tab==="actividades" && actEstabaOculta) animarVista_("viewActividades");
 }
 /* Mantén la marca en una línea; solo compacta cuando el ancho real no alcanza. */
 (function(){
@@ -8795,6 +8818,7 @@ document.getElementById("memberToolsToggle").onclick=()=>setMemberTools(!documen
 function mostrarViewMiembros(){
   document.querySelectorAll(".tab-btn").forEach(b=>b.classList.remove("active"));
   document.getElementById("viewActividades").classList.add("hidden"); document.getElementById("viewAnuario").classList.add("hidden"); document.getElementById("viewGoogleLogin").classList.add("hidden"); document.getElementById("viewMundo").classList.add("hidden"); document.getElementById("viewMemberPin").classList.add("hidden"); actualizarVisibilidadBackToTop();
+  const miemEstabaOculta=document.getElementById("viewMiembros").classList.contains("hidden");
   document.getElementById("viewMiembros").classList.remove("hidden");
   document.getElementById("memberToolsRow1").classList.toggle("hidden", !staffPin);
   document.getElementById("memberToolsRow2").classList.toggle("hidden", !staffPin);
@@ -8804,6 +8828,7 @@ function mostrarViewMiembros(){
   if(!staffPin) setMemberTools(false);
   aplicarVisibilidadMundo();
   renderMiembros();
+  if(miemEstabaOculta) animarVista_("viewMiembros");
 }
 document.getElementById("staffDrawerBtn").onclick=()=>{
   closeDrawer();
@@ -9721,7 +9746,8 @@ document.getElementById("miembrosContarBtn").onclick=()=>{
       document.body.appendChild(d);
       setTimeout(()=>{ if(!aplicarActualizacion_(reg)) quitarAvisos_(); }, 1700);
     }
-    let snoozed_ = false;   // la persona tocó «Más tarde»
+    let snoozeHasta_ = 0;   // la persona tocó «Más tarde»: no se insiste durante 10 min
+    const enSnooze_ = ()=>Date.now() < snoozeHasta_;
     function ventanaGrande_(reg, actual, nueva){
       if (document.getElementById("tuOverlay")) return;
       try{ localStorage.setItem(AVISADA_KEY, String(nueva)); }catch(e){}   // ya se avisó de esta versión
@@ -9739,7 +9765,7 @@ document.getElementById("miembrosContarBtn").onclick=()=>{
         + '</div>';
       document.body.appendChild(o);
       o.classList.add("show"); requestAnimationFrame(()=>requestAnimationFrame(()=>o.classList.add("in")));
-      const cerrar = ()=>{ snoozed_ = true; document.removeEventListener("keydown", onKey); o.classList.remove("in"); setTimeout(()=>o.remove(), 300); };
+      const cerrar = ()=>{ snoozeHasta_ = Date.now() + 10*60*1000; document.removeEventListener("keydown", onKey); o.classList.remove("in"); setTimeout(()=>o.remove(), 300); };
       const onKey = e=>{ if(e.key==="Escape") cerrar(); };
       document.addEventListener("keydown", onKey);
       document.getElementById("tuDespues").onclick = cerrar;
@@ -9754,6 +9780,10 @@ document.getElementById("miembrosContarBtn").onclick=()=>{
       if (evaluando_ || document.getElementById("tuOverlay") || document.getElementById("tuAviso")) return;
       const w = reg.waiting, c = navigator.serviceWorker.controller;
       if (!w || !c) return;   // sin control = primera instalación: no se avisa
+      // Recién abierta la app, el «Cargando…» inicial cuenta como «ocupada»: se espera a que termine y entonces se decide
+      // (si queda libre, se actualiza sola en vez de mostrar la ventana grande).
+      const lo = document.getElementById("loadingOverlay");
+      if (lo && lo.classList.contains("show") && performance.now() < 25000) { setTimeout(()=>evaluarEspera_(reg), 1500); return; }
       evaluando_ = true;
       try {
         const [nueva, actual] = await Promise.all([versionDe_(w), versionDe_(c)]);
@@ -9764,10 +9794,10 @@ document.getElementById("miembrosContarBtn").onclick=()=>{
         const oculta = document.visibilityState !== "visible";
         if (!ocupada_()) {
           if (oculta) { aplicarActualizacion_(reg); return; }      // en segundo plano: en silencio
-          if (!snoozed_) { avisoAuto_(reg); return; }              // a la vista y libre: sola, con avisito
+          if (!enSnooze_()) { avisoAuto_(reg); return; }              // a la vista y libre: sola, con avisito
           return;
         }
-        if (oculta || snoozed_) return;                      // ocupada y en segundo plano, o dijo «Más tarde»: no molestar
+        if (oculta || enSnooze_()) return;                      // ocupada y en segundo plano, o dijo «Más tarde»: no molestar
         let vista = null; try{ vista = localStorage.getItem(AVISADA_KEY); }catch(e){}
         if (vista && cmpVer_(nueva, vista) <= 0) return;     // ya se mostró la ventana de esta versión
         ventanaGrande_(reg, actual, nueva);                   // ocupada: ventana grande
@@ -9776,7 +9806,10 @@ document.getElementById("miembrosContarBtn").onclick=()=>{
     // Red de seguridad: si la página que se cargó es MÁS VIEJA que el service worker que la controla (pasaba tras subir cambios:
     // se veía la versión anterior hasta hacer «hard refresh»), se recarga una sola vez saltándose todo caché.
     // IMPORTANTE: BUILD debe ser igual a VERSION de sw.js (se suben juntos en cada despliegue).
-    const BUILD = "v5.26";
+    const BUILD = "v5.28";
+    // El service worker se registra con la versión en la URL (sw.js?b=v5.27). Así, cuando sube BUILD, el navegador ve una URL NUEVA
+    // y descarga el sw.js nuevo sí o sí; antes dependía de que el CDN de GitHub Pages no devolviera una copia vieja de sw.js (hasta ~10 min).
+    const SW_URL = "sw.js?b=" + encodeURIComponent(BUILD);
     const RETRY_KEY = "tph_stale_retry";
     function revisarPaginaVieja_(){
       const c = navigator.serviceWorker.controller; if(!c) return;
@@ -9786,19 +9819,63 @@ document.getElementById("miembrosContarBtn").onclick=()=>{
         fetch(location.href, {cache:"reload"}).catch(()=>{}).then(()=>location.reload());
       });
     }
+    // ¿Qué versión está publicada AHORA? Se pide sw.js con una URL única y sin caché: ni el navegador ni el CDN pueden devolver una copia vieja.
+    async function versionPublicada_(){
+      try{
+        const r = await fetch("sw.js?_=" + Date.now(), {cache:"no-store", credentials:"omit"});
+        if(!r.ok) return null;
+        const m = (await r.text()).match(/const\s+VERSION\s*=\s*"([^"]+)"/);
+        return m ? m[1] : null;
+      }catch(e){ return null; }
+    }
+    const vigiladas_ = new WeakSet();
+    function vigilar_(reg){   // cuando llega un service worker nuevo, se evalúa si hay que avisar o actualizar
+      if(!reg || vigiladas_.has(reg)) return; vigiladas_.add(reg);
+      reg.addEventListener("updatefound", ()=>{
+        const nuevo = reg.installing; if (!nuevo) return;
+        nuevo.addEventListener("statechange", ()=>{ if (nuevo.state==="installed") evaluarEspera_(reg); });
+      });
+    }
+    let buscandoNueva_ = false, ultimaPub_ = 0;
+    async function buscarNueva_(reg, forzar){
+      if (buscandoNueva_ || !navigator.onLine) return;
+      if (!forzar && Date.now() - ultimaPub_ < 30*1000) return;
+      buscandoNueva_ = true; ultimaPub_ = Date.now();
+      try{
+        const pub = await versionPublicada_(); if(!pub) return;
+        const c = navigator.serviceWorker.controller;
+        const corre = (c && await versionDe_(c)) || BUILD;
+        if (cmpVer_(pub, corre) <= 0) return;                                        // ya está al día
+        if (reg.waiting) {                                                            // ya hay una versión esperando: ¿es la publicada?
+          const w = await versionDe_(reg.waiting);
+          if (w && cmpVer_(w, pub) >= 0) { evaluarEspera_(reg); return; }
+        }
+        if (reg.installing) return;                                                   // ya se está descargando
+        const r2 = await navigator.serviceWorker.register("sw.js?b=" + encodeURIComponent(pub), {updateViaCache:"none"});   // URL única de esa versión
+        vigilar_(r2);
+        if (r2.waiting) evaluarEspera_(r2);
+      }catch(e){ console.warn("[TPH] buscar actualización:", e); }
+      finally{ buscandoNueva_ = false; }
+    }
     window.addEventListener("load", ()=>{
       revisarPaginaVieja_();
-      navigator.serviceWorker.register("sw.js").then(reg=>{
+      navigator.serviceWorker.register(SW_URL, {updateViaCache:"none"}).then(reg=>{
+        vigilar_(reg);
         evaluarEspera_(reg);
+        buscarNueva_(reg, true);
+        window.tphBuscarActualizacion = ()=>buscarNueva_(reg, true);   // búsqueda manual (consola / pruebas)
         navigator.serviceWorker.addEventListener("controllerchange", quitarAvisos_);   // otra pestaña ya actualizó
-        reg.addEventListener("updatefound", ()=>{
-          const nuevo = reg.installing; if (!nuevo) return;
-          nuevo.addEventListener("statechange", ()=>{ if (nuevo.state==="installed") evaluarEspera_(reg); });
-        });
         let ultimaBusqueda = 0;
-        const buscar = ()=>{ if (navigator.onLine && Date.now()-ultimaBusqueda > 60*1000) { ultimaBusqueda = Date.now(); reg.update().catch(()=>{}); } };
+        const buscar = ()=>{
+          if (!navigator.onLine) return;
+          if (Date.now()-ultimaBusqueda > 60*1000) { ultimaBusqueda = Date.now(); reg.update().catch(()=>{}); }
+          buscarNueva_(reg);
+        };
         document.addEventListener("visibilitychange", ()=>{ if (document.visibilityState==="visible") buscar(); evaluarEspera_(reg); });
-        setInterval(buscar, 5*60*1000);
+        window.addEventListener("online", buscar);
+        window.addEventListener("focus", buscar);
+        window.addEventListener("pageshow", buscar);
+        setInterval(()=>{ if (document.visibilityState==="visible") buscar(); }, 2*60*1000);
         setInterval(()=>{ if (reg.waiting) evaluarEspera_(reg); }, 20*1000);   // por si la persona se desocupa después
       }).catch(e=>console.warn("[TPH] SW no registrado:", e));
     });
@@ -9956,6 +10033,6 @@ document.getElementById("miembrosContarBtn").onclick=()=>{
 <script src="scripts/rango-piano.js?v=14"></script>
 <script src="scripts/compartir-faltas.js?v=2"></script>
 <script src="scripts/reproducir-todo.js?v=18"></script>
-<script src="scripts/visor-archivos.js?v=1"></script>
+<script src="scripts/visor-archivos.js?v=2"></script>
 </body>
 </html>

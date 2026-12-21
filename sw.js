@@ -4,11 +4,11 @@
  * - Las llamadas al servidor (Apps Script, Google login, GitHub API) NUNCA pasan por acá: los datos
  *   se guardan desde index.html (localStorage + IndexedDB), no desde el service worker.
  * Para forzar que todos reciban una versión nueva, sube el número de VERSION. */
-const VERSION = "v5.26"; // súbelo en CADA despliegue (dispara el aviso opcional «Hay una versión nueva»)
+const VERSION = "v5.28"; // súbelo en CADA despliegue (dispara el aviso opcional «Hay una versión nueva»)
 const SHELL_CACHE = "tph-shell-" + VERSION;
 const ASSET_CACHE = "tph-assets-v1";      // no se borra al cambiar VERSION (fotos/librerías)
 const MAX_ASSETS = 400;
-const SHELL = ["./", "./index.html", "./scripts/anuario.js?v=3.71", "./scripts/anuario-assets.js?v=1", "./styles/anuario.css?v=3.69", "./styles/anuario-fonts.css?v=1", "./styles/ui-consistency.css?v=4", "./scripts/rango-piano.js?v=14", "./scripts/compartir-faltas.js?v=2", "./scripts/reproducir-todo.js?v=18", "./scripts/visor-archivos.js?v=1", "./styles/rango-piano.css?v=14", "./manifest.json", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/icon-maskable-512.png", "./icons/apple-touch-icon.png"];
+const SHELL = ["./", "./index.html", "./scripts/anuario.js?v=3.71", "./scripts/anuario-assets.js?v=1", "./styles/anuario.css?v=3.69", "./styles/anuario-fonts.css?v=1", "./styles/ui-consistency.css?v=4", "./scripts/rango-piano.js?v=14", "./scripts/compartir-faltas.js?v=2", "./scripts/reproducir-todo.js?v=18", "./scripts/visor-archivos.js?v=2", "./styles/rango-piano.css?v=14", "./manifest.json", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/icon-maskable-512.png", "./icons/apple-touch-icon.png"];
 
 // Hosts que jamás se cachean (datos vivos / autenticación / escritura)
 const NO_CACHE_HOSTS = ["script.google.com", "script.googleusercontent.com", "accounts.google.com", "api.github.com", "oauth2.googleapis.com", "apis.google.com"];
@@ -79,6 +79,16 @@ async function mismoOrigen_(req) {
     try { const r = await fetch(req, { cache: "reload" }); if (r && r.ok) { cache.put(req, r.clone()); return r; } } catch (e) {}
     return (await cache.match(req)) || Response.error();
   }
+  // Scripts y estilos de la app: red primero (con tope de 5 s). Antes eran «caché primero», y tras subir cambios la página nueva
+  // podía mezclarse con un script viejo guardado hasta que se activara la versión nueva del service worker.
+  if (/\.(js|css)$/.test(new URL(req.url).pathname)) {
+    try {
+      const ctrl = new AbortController(); const t = setTimeout(() => ctrl.abort(), 5000);
+      const r = await fetch(req.url, { cache: "no-cache", signal: ctrl.signal }); clearTimeout(t);
+      if (r && r.ok) { cache.put(req, r.clone()); return r; }
+    } catch (e) {}
+    return (await cache.match(req)) || Response.error();
+  }
   const guardado = await cache.match(req);
   const red = fetch(req).then(res => { if (res && res.ok) cache.put(req, res.clone()); return res; }).catch(() => null);
   return guardado || (await red) || Response.error();
@@ -105,6 +115,7 @@ self.addEventListener("fetch", e => {
   const url = new URL(req.url);
   if (url.protocol !== "https:" && url.protocol !== "http:") return;
   if (NO_CACHE_HOSTS.indexOf(url.hostname) !== -1) return;
+  if (url.origin === self.location.origin && /\/sw\.js$/.test(url.pathname)) return;   // la página lo consulta sin caché para detectar versiones nuevas
 
   if (req.mode === "navigate") { e.respondWith(navegacion_(req)); return; }
   if (url.origin === self.location.origin) { e.respondWith(mismoOrigen_(req)); return; }
