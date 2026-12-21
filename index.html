@@ -235,7 +235,12 @@
   .drawer-nav-btn img{width:26px;height:26px;border-radius:50%;object-fit:cover;}
   .drawer-nav-btn .dn-ico{flex:none;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;}
   .drawer-nav-btn .dn-ico{fill:color-mix(in srgb,var(--ic,#ff8fb1) 24%,transparent);stroke:var(--ic,#ff8fb1);filter:drop-shadow(0 0 5px color-mix(in srgb,var(--ic,#ff8fb1) 55%,transparent));}
-  #miembrosDrawerBtn{--ic:#ff9f7a;} #herramientasDrawerBtn{--ic:#ffd23f;} #buzonDrawerBtn{--ic:#8fb8ff;} #reporteDrawerBtn{--ic:#ff5c6c;}
+  /* Íconos tipo logo comercial (Miembros, Herramientas, Buzón, Reportar Error): mismo tamaño y esquinas que los logos de redes (28px / 6px+),
+     y mismo padding/gap que .social-link para que icono y texto queden alineados en la misma columna. */
+  .drawer-nav-group .drawer-nav-btn{padding:10px 12px;gap:12px;}
+  .dn-tile{flex:none;width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:linear-gradient(145deg,var(--t1),var(--t2));box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 1px 4px rgba(0,0,0,.4);}
+  .dn-tile .dn-glyph{width:17px;height:17px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 1px 1px rgba(0,0,0,.25));}
+  #miembrosDrawerBtn{--t1:#ffa14a;--t2:#f2562b;} #herramientasDrawerBtn{--t1:#ffc531;--t2:#f08a00;} #buzonDrawerBtn{--t1:#58b0ff;--t2:#2c63f2;} #reporteDrawerBtn{--t1:#ff7a7a;--t2:#d81f45;}
   #staffDrawerBtn .dn-ico{--ic:#fff;}
   .drawer-nav-btn:hover .dn-ico{filter:drop-shadow(0 0 8px var(--ic,#ff8fb1));}
   #staffDrawerBtn{background:linear-gradient(90deg,#6a3d8f,#a45fc7);color:#fff;}
@@ -1317,10 +1322,10 @@
   </div>
   <div class="drawer-divider"></div>
   <div class="drawer-nav-group">
-    <button class="drawer-nav-btn" id="miembrosDrawerBtn"><svg class="dn-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.4"/><path d="M2.8 19.5c.4-3.3 3-5.3 6.2-5.3s5.8 2 6.2 5.3"/><circle cx="17.2" cy="9" r="2.6"/><path d="M17.4 13.9c2.4.1 4.3 1.7 4.7 4.6"/></svg>Miembros</button>
-    <button class="drawer-nav-btn" id="herramientasDrawerBtn"><svg class="dn-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>Herramientas</button>
-    <button class="drawer-nav-btn hidden" id="buzonDrawerBtn"><svg class="dn-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="3"/><path d="M3.5 7.5l8.5 6 8.5-6"/></svg>Buzón Anónimo</button>
-    <button class="drawer-nav-btn hidden" id="reporteDrawerBtn"><svg class="dn-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="8" height="11" rx="4"/><path d="M9.5 6.2A3 3 0 0 1 12 4.5a3 3 0 0 1 2.5 1.7M12 8v11M8 12H4M16 12h4M8.4 16.2 5.5 18M15.6 16.2l2.9 1.8M8.6 9.4 5.8 7.6M15.4 9.4l2.8-1.8"/></svg>Reportar Error</button>
+    <button class="drawer-nav-btn" id="miembrosDrawerBtn"><span class="dn-tile"><svg class="dn-glyph" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.4"/><path d="M2.8 19.5c.4-3.3 3-5.3 6.2-5.3s5.8 2 6.2 5.3"/><circle cx="17.2" cy="9" r="2.6"/><path d="M17.4 13.9c2.4.1 4.3 1.7 4.7 4.6"/></svg></span>Miembros</button>
+    <button class="drawer-nav-btn" id="herramientasDrawerBtn"><span class="dn-tile"><svg class="dn-glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></span>Herramientas</button>
+    <button class="drawer-nav-btn hidden" id="buzonDrawerBtn"><span class="dn-tile"><svg class="dn-glyph" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="3"/><path d="M3.5 7.5l8.5 6 8.5-6"/></svg></span>Buzón Anónimo</button>
+    <button class="drawer-nav-btn hidden" id="reporteDrawerBtn"><span class="dn-tile"><svg class="dn-glyph" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="8" height="11" rx="4"/><path d="M9.5 6.2A3 3 0 0 1 12 4.5a3 3 0 0 1 2.5 1.7M12 8v11M8 12H4M16 12h4M8.4 16.2 5.5 18M15.6 16.2l2.9 1.8M8.6 9.4 5.8 7.6M15.4 9.4l2.8-1.8"/></svg></span>Reportar Error</button>
   </div>
   <div class="staff-bottom-group">
     <button class="drawer-nav-btn" id="staffDrawerBtn"><svg class="dn-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7.5 3v5.4c0 4.6-3.1 8-7.5 9.6-4.4-1.6-7.5-5-7.5-9.6V6z"/><path d="M8.8 12.2l2.2 2.2 4.2-4.4"/></svg>Staff</button>
@@ -1613,8 +1618,10 @@
       <div class="form-group"><label>Usuario Discord</label><input autocomplete="off" type="text" id="me_discord"></div>
       <div class="form-group"><label>Usuario BandLab (exacto, sin @ ni link)</label><input autocomplete="off" type="text" id="me_bandlab" placeholder="usuario exacto"></div>
       <div class="form-group"><label>Usuario Instagram (sin @ ni link, opcional)</label><input autocomplete="off" type="text" id="me_instagram" placeholder="usuario exacto"></div>
+      <div class="form-group"><label>Usuario YouTube (con o sin @, o link del canal, opcional)</label><input autocomplete="off" type="text" id="me_youtube" placeholder="@usuario"></div>
       <div class="form-group"><label>Teléfono (WhatsApp, ej: 50688888888)</label><input autocomplete="off" type="text" id="me_telefono"></div>
       <div class="form-group"><label>Rango vocal</label><input autocomplete="off" type="text" id="me_rango"></div>
+      <div class="form-group"><label>Subtipo vocal (opcional, ej: lírico)</label><input autocomplete="off" type="text" id="me_subtipo"></div>
       <div class="form-group"><label>Notas exactas (opcional)</label>
         <div style="display:flex;gap:8px;">
           <input autocomplete="off" type="text" id="me_notaBaja" placeholder="Más baja: C3 o Do3" style="flex:1;min-width:0;">
@@ -2496,6 +2503,21 @@ function toInstagramUrl(raw){
   const v=limpiarUsuarioInstagram(raw);
   return v?"https://www.instagram.com/"+v+"/":"";
 }
+// YouTube: acepta @usuario, usuario, link de canal (/@usuario, /channel/UC…, /c/…, /user/…) o ID de canal (UC + 22 caracteres). Guarda solo el usuario limpio.
+function limpiarUsuarioYoutube(raw){
+  if(!raw) return "";
+  let v=String(raw).trim();
+  v=v.replace(/^(https?:\/\/)?((www|m)\.)?youtube\.com\//i,"");
+  v=v.replace(/^(channel|c|user)\//i,"");
+  v=v.replace(/^@/,"");
+  v=v.split(/[?#/]/)[0];
+  return v.trim();
+}
+function toYoutubeUrl(raw){
+  const v=limpiarUsuarioYoutube(raw);
+  if(!v) return "";
+  return /^UC[\w-]{22}$/.test(v) ? "https://www.youtube.com/channel/"+v : "https://www.youtube.com/@"+encodeURIComponent(v);
+}
 function toSmuleUrl(raw){
   const v=limpiarUsuarioSmule(raw);
   return v?"https://www.smule.com/"+v:"";
@@ -2872,7 +2894,7 @@ const ANALITICA_LABELS = {
   addFalta:"⚠️ Falta registrada", addFaltasMultiples:"⚠️ Faltas registradas (lote, Pasar Lista)", addStrike:"⚡ Strike registrado", addStrikePermanente:"☠️ Strike Permanente registrado", deleteHistorialCastigos:"🗑️ Registros del historial de castigos borrados",
   resetCastigos:"♻️ Castigos reiniciados (individual)", resetStrikesGlobal:"♻️ Strikes reiniciados (global)",
   limpiarNombresBD:"🧹 Limpieza de nombres BD",
-  abrirTarjetaMiembro:"🪪 Tarjeta de Miembro abierta", irASmule:"🎤 Botón Smule usado", irAInstagram:"📸 Botón Instagram usado", irABandlab:"🎧 Botón BandLab usado",
+  abrirTarjetaMiembro:"🪪 Tarjeta de Miembro abierta", irASmule:"🎤 Botón Smule usado", irAInstagram:"📸 Botón Instagram usado", irAYoutube:"▶️ Botón YouTube usado", irABandlab:"🎧 Botón BandLab usado",
   copiarDiscord:"💬 Discord copiado", irAWhatsapp:"📱 Botón WhatsApp usado", buscarMiembros:"🔎 Búsqueda de Miembros usada",
   addToAnuario:"👑 Agregado al Anuario", editAnuario:"✏️ Anuario editado", deleteAnuario:"🗑️ Anuario borrado", verAnuario:"📖 Anuario abierto",
   abrirGlobo:"🌍 Mundo Peaches abierto", interaccionMapa:"🗺️ Interacción con el mapa", buscarMundo:"🔎 Búsqueda en Mundo Peaches usada", actualizarMapaMundo:"🌍 Mapa de Mundo Peaches actualizado",
@@ -2963,7 +2985,7 @@ const ANALITICA_CATEGORIAS_ORDEN = ["Accesos a la app","Seguridad","Tarjetas de 
 const ANALITICA_CATEGORIA_DE = {
   cargarPagina_publico:"Accesos a la app", cargarPagina_miembro:"Accesos a la app", cargarPagina_staff:"Accesos a la app",
   loginGoogle_staff:"Accesos a la app", loginGoogle_miembro:"Accesos a la app",
-  abrirTarjetaMiembro:"Tarjetas de Miembro", irASmule:"Tarjetas de Miembro", irAInstagram:"Tarjetas de Miembro", irABandlab:"Tarjetas de Miembro", copiarDiscord:"Tarjetas de Miembro", irAWhatsapp:"Tarjetas de Miembro",
+  abrirTarjetaMiembro:"Tarjetas de Miembro", irASmule:"Tarjetas de Miembro", irAInstagram:"Tarjetas de Miembro", irAYoutube:"Tarjetas de Miembro", irABandlab:"Tarjetas de Miembro", copiarDiscord:"Tarjetas de Miembro", irAWhatsapp:"Tarjetas de Miembro",
   abrirGlobo:"Mundo Peaches (globo)", interaccionMapa:"Mundo Peaches (globo)", actualizarMapaMundo:"Mundo Peaches (globo)",
   buscarMiembros:"Búsquedas", buscarMundo:"Búsquedas",
   addActividad:"Actividades y entregas", editActividad:"Actividades y entregas", deleteActividad:"Actividades y entregas",
@@ -4233,8 +4255,8 @@ function cardHTML(a, entregasDeEsta){
         ${(a.linkForms||a.linkUnirse||a.linkScript||botonesPersonalizadosDe(a).length)?`<div class="card-actions">
           ${a.linkForms?`<a class="btn-small btn-primary" target="_blank" rel="noopener noreferrer" onclick="trackUI('irAEntregar')" href="${escUrl(a.linkForms)}">🎙️ Entregar</a>`:""}
           ${a.linkUnirse?`<a class="btn-small btn-family" target="_blank" rel="noopener noreferrer" onclick="trackUI('irAUnirse')" href="${escUrl(a.linkUnirse)}">🤝 Unirse</a>`:""}
-          ${a.linkScript?`<a class="btn-small btn-family" target="_blank" rel="noopener noreferrer" onclick="trackUI('irAScript')" href="${escUrl(a.linkScript)}">📄 Script</a>`:""}
-          ${botonesPersonalizadosDe(a).map(b=>`<a class="btn-small btn-family" target="_blank" rel="noopener noreferrer" onclick="trackUI('botonPersonalizado')" href="${escUrl(b.url)}">${escHtml(b.texto)}</a>`).join("")}
+          ${a.linkScript?`<a class="btn-small btn-family" target="_blank" rel="noopener noreferrer" onclick="trackUI('irAScript')" data-visor="1" data-nombre="Script" data-act="${escAttr(a.titulo||"")}" href="${escUrl(a.linkScript)}">📄 Script</a>`:""}
+          ${botonesPersonalizadosDe(a).map(b=>`<a class="btn-small btn-family" target="_blank" rel="noopener noreferrer" onclick="trackUI('botonPersonalizado')" data-visor="1" data-nombre="${escAttr(b.texto)}" data-act="${escAttr(a.titulo||"")}" href="${escUrl(b.url)}">${escHtml(b.texto)}</a>`).join("")}
         </div>`:""}
         ${staffPin?`<div class="card-actions">
           <button type="button" class="btn-small act-ico btn-bell" data-bell="${escAttr(a.id)}" title="Aviso de prueba" aria-label="Aviso de prueba">${ACT_ICO_.bell}</button>
@@ -4593,8 +4615,8 @@ function renderMiembros(filtro=""){
   const filtrar = matchStrikes
     ? (m=>conNombre(m) && (Number(m.strikes)||0)===Number(matchStrikes[1]))
     : (m=>conNombre(m) && (!f || (()=>{ const x=filtroExactoMiembro_(m,f); return x!==null ? x : normalizar([
-        m.nombre, apodosDe_(m), m.rangoVocal,
-        m.usuarioDiscord, m.usuarioBandlab, limpiarUsuarioBandlab(m.usuarioBandlab), limpiarUsuarioInstagram(m.usuarioInstagram), m.usuarioSmule,   // cualquiera de sus usuarios
+        m.nombre, apodosDe_(m), m.rangoVocal, m.subtipoVocal,
+        m.usuarioDiscord, m.usuarioBandlab, limpiarUsuarioBandlab(m.usuarioBandlab), limpiarUsuarioInstagram(m.usuarioInstagram), limpiarUsuarioYoutube(m.usuarioYoutube), m.usuarioSmule,   // cualquiera de sus usuarios
         esTrue(m.staff)?"staff":"", esTrue(m.canto)?"canto":"", esTrue(m.doblaje)?"doblaje":"", esTrue(m.inactivo)?"inactivo":"",
         m.generacionNum||"", palabraGeneracion(m.generacionNum),
         mesDeCumple(m.cumpleanos)
@@ -4656,7 +4678,7 @@ function openMemberModal(id,desdeAnuario){
     ${enBote?`<div class="bote-banner-fila"><div class="bote-banner">Está en El Bote${m.fechaBote?`<small>Salió el ${escHtml(fmtFecha(m.fechaBote)||"")}</small>`:""}${m.motivoBote?`<small>Motivo: ${escHtml(m.motivoBote)}</small>`:""}</div>${staffPin?botesAccionesHTML_(m.id,"-ficha"):""}</div>`:""}
     ${(!enBote&&(strikes+strikesPermanentes)>=3)?`<div class="expelled-banner">🛑 EXPULSADO / FUERA DEL TEAM</div>`:""}
     <table class="info-table">
-      <tr><td>🎵 Rango Vocal</td><td>${escHtml(m.rangoVocal||"—")}</td></tr>
+      <tr><td>🎵 Rango Vocal</td><td>${escHtml(rangoVocalCompleto_(m)||"—")}</td></tr>
       <tr><td>🎂 Cumpleaños</td><td>${fmtCumple(m.cumpleanos)||"—"}</td></tr>
       <tr><td>📅 Miembro desde</td><td>${fmtFecha(m.fechaIngreso)||"—"}</td></tr>
       ${(m.generacionNum!==undefined && m.generacionNum!==null && m.generacionNum!=="")?`<tr><td>🌱 Generación</td><td>${fmtGeneracion(m.generacionNum)}</td></tr>`:""}
@@ -4673,6 +4695,8 @@ function openMemberModal(id,desdeAnuario){
         <img src="https://raw.githubusercontent.com/TeamPeachesOff/TeamPeachesHub/main/Logos/WhatsAppLogo.png" onerror="this.onerror=null;this.src='https://upload.wikimedia.org/wikipedia/commons/5/5e/WhatsApp_icon.png';"><span>WhatsApp</span></a>`:""}
       ${m.usuarioInstagram?`<a class="platform-btn" target="_blank" rel="noopener" data-track="irAInstagram" data-dbl-copy="${escAttr(limpiarUsuarioInstagram(m.usuarioInstagram))}" data-dbl-msg="Usuario de Instagram copiado" title="Clic: abrir Instagram · Mantener presionado: copiar usuario" href="${escUrl(toInstagramUrl(m.usuarioInstagram))}">
         <img src="https://raw.githubusercontent.com/TeamPeachesOff/TeamPeachesHub/main/Logos/InstagramLogo.png" onerror="this.onerror=null;this.src='https://pngimg.com/uploads/instagram/instagram_PNG10.png';"><span>Instagram</span></a>`:""}
+      ${m.usuarioYoutube?`<a class="platform-btn" target="_blank" rel="noopener" data-track="irAYoutube" data-dbl-copy="${escAttr(limpiarUsuarioYoutube(m.usuarioYoutube))}" data-dbl-msg="Usuario de YouTube copiado" title="Clic: abrir YouTube · Mantener presionado: copiar usuario" href="${escUrl(toYoutubeUrl(m.usuarioYoutube))}">
+        <img src="https://raw.githubusercontent.com/TeamPeachesOff/TeamPeachesHub/main/Logos/YoutubeLogo.png" onerror="this.onerror=null;this.src='https://pngimg.com/uploads/youtube/youtube_PNG102352.png';"><span>YouTube</span></a>`:""}
     </div>
     <div class="castigos-box">
       <div class="ct-title">Castigos</div>
@@ -6767,8 +6791,10 @@ function openMemberEditForm(id){
   document.getElementById("me_discord").value=m?m.usuarioDiscord||"":"";
   document.getElementById("me_bandlab").value=m?m.usuarioBandlab||"":"";
   document.getElementById("me_instagram").value=m?m.usuarioInstagram||"":"";
+  document.getElementById("me_youtube").value=m?m.usuarioYoutube||"":"";
   document.getElementById("me_telefono").value=m?m.telefono||"":"";
   document.getElementById("me_rango").value=m?m.rangoVocal||"":"";
+  document.getElementById("me_subtipo").value=m?m.subtipoVocal||"":"";
   document.getElementById("me_notaBaja").value=m?m.notaBaja||"":"";
   document.getElementById("me_notaAlta").value=m?m.notaAlta||"":"";
   document.getElementById("me_cumple").value=m?toDateInputCumple(m.cumpleanos):"";
@@ -6826,8 +6852,10 @@ document.getElementById("memberEditForm").addEventListener("submit", async(e)=>{
     usuarioDiscord: document.getElementById("me_discord").value,
     usuarioBandlab: limpiarUsuarioBandlab(document.getElementById("me_bandlab").value),
     usuarioInstagram: limpiarUsuarioInstagram(document.getElementById("me_instagram").value),
+    usuarioYoutube: limpiarUsuarioYoutube(document.getElementById("me_youtube").value),
     telefono: document.getElementById("me_telefono").value,
     rangoVocal: document.getElementById("me_rango").value,
+    subtipoVocal: document.getElementById("me_subtipo").value.trim(),
     notaBaja: notaBaja,
     notaAlta: notaAlta,
     cumpleanos: document.getElementById("me_cumple").value,
@@ -9281,6 +9309,11 @@ const ORDEN_OPCIONES=[
   ["categoria","🎤","Por categoría: Canto · Ambos · Doblaje"],
   ["generacion","🌱","Por generación"]
 ];
+// Texto del rango tal como se ve en la tarjeta: rango + subtipo (columnas separadas en la BD), ej. "Mezzosoprano" + "lírico" -> "Mezzosoprano lírico".
+// Solo se usa para MOSTRAR y buscar; filtros, orden y contadores siguen usando rangoVocal solo.
+function rangoVocalCompleto_(m){
+  return [String((m&&m.rangoVocal)||"").trim(), String((m&&m.subtipoVocal)||"").trim()].filter(Boolean).join(" ");
+}
 const RANGOS_ORDEN_=["soprano","mezzosoprano","mezzo","contralto","alto","tenor","baritono","bajo"];
 function rangosDe_(m){ // "Soprano, Alto" cuenta como 2 rangos por separado
   return String(m.rangoVocal||"").split(",").map(x=>x.trim()).filter(Boolean);
@@ -9515,7 +9548,7 @@ document.getElementById("miembrosContarBtn").onclick=()=>{
   #tuOverlay .tu-iconwrap{position:relative;width:88px;height:88px;margin:0 auto 14px;animation:iaFlota 3s ease-in-out infinite;}
   #tuOverlay .tu-icon{width:88px;height:88px;border-radius:23px;box-shadow:0 8px 26px rgba(239,8,112,.5);display:block;}
   #tuOverlay .tu-badge{position:absolute;right:-8px;bottom:-8px;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-size:16px;background:linear-gradient(135deg,#EF0870,#ff8fb1);border:2px solid #2a1632;box-shadow:0 4px 12px rgba(239,8,112,.5);}
-  #tuOverlay .tu-badge span{display:block;animation:tuGira 2.6s linear infinite;}
+  #tuOverlay .tu-badge span{display:block;line-height:0;animation:tuGira 2.6s linear infinite;}
   @keyframes tuGira{to{transform:rotate(360deg)}}
   #tuOverlay h3{position:relative;margin:0 0 6px;font-size:20px;color:#fff;}
   #tuOverlay .tu-sub{position:relative;font-size:13.5px;color:var(--text-dim);margin-bottom:10px;}
@@ -9540,7 +9573,7 @@ document.getElementById("miembrosContarBtn").onclick=()=>{
   #tuAviso{position:fixed;top:calc(env(safe-area-inset-top,0px) + 12px);left:50%;width:min(92vw,380px);z-index:2147483000;display:flex;align-items:center;gap:12px;padding:12px 16px 15px;border-radius:18px;overflow:hidden;background:linear-gradient(135deg,#3a1d44,#241228);border:1px solid rgba(255,143,177,.45);box-shadow:0 12px 34px rgba(0,0,0,.55),0 0 28px rgba(239,8,112,.35);color:#fbeaf2;animation:tuAvisoIn .5s cubic-bezier(.2,1.3,.4,1) both;}
   @keyframes tuAvisoIn{from{opacity:0;transform:translate(-50%,-130%) scale(.92)}to{opacity:1;transform:translate(-50%,0) scale(1)}}
   #tuAviso .tu-av-icon{position:relative;flex:0 0 42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;background:linear-gradient(135deg,#EF0870,#ff8fb1);}
-  #tuAviso .tu-av-icon span{display:inline-block;animation:tuGira 1.4s linear infinite;}
+  #tuAviso .tu-av-icon span{display:inline-block;line-height:0;animation:tuGira 1.4s linear infinite;}
   #tuAviso .tu-av-txt{display:flex;flex-direction:column;gap:2px;min-width:0;}
   #tuAviso .tu-av-txt b{font-size:14.5px;color:#fff;}
   #tuAviso .tu-av-txt small{font-size:12px;line-height:1.35;color:var(--text-dim);}
@@ -9603,6 +9636,7 @@ document.getElementById("miembrosContarBtn").onclick=()=>{
     function ocupada_(){
       try{
         if(document.querySelector(".modal-overlay.open:not(#avisoMiembroModal):not(#instalarModal)")) return true;   // (esas dos son solo avisos de bienvenida/instalar, no una tarea en curso)
+        if(document.getElementById("vaOverlay")) return true;   // visor de archivos abierto
         const lo=document.getElementById("loadingOverlay"); if(lo && lo.classList.contains("show")) return true;
         const a=document.activeElement; if(a && (/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) || a.isContentEditable)) return true;
         if(Array.from(document.querySelectorAll("audio,video")).some(v=>!v.paused && !v.ended)) return true;
@@ -9624,7 +9658,7 @@ document.getElementById("miembrosContarBtn").onclick=()=>{
       if (document.getElementById("tuAviso")) return;
       const d = document.createElement("div");
       d.id = "tuAviso"; d.setAttribute("role","status"); d.setAttribute("aria-live","polite");
-      d.innerHTML = '<div class="tu-av-icon"><span>🔄</span></div><div class="tu-av-txt"><b>Actualizando Peaches Hub 🍑</b><small>Un segundito, ya casi…</small></div><i class="tu-av-barra"></i>';
+      d.innerHTML = '<div class="tu-av-icon"><span><svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 0 1-13.7 5.6"/><path d="M4 12a8 8 0 0 1 13.7-5.6"/><path d="M18 3v4h-4"/><path d="M6 21v-4h4"/></svg></span></div><div class="tu-av-txt"><b>Actualizando Peaches Hub 🍑</b><small>Un segundito, ya casi…</small></div><i class="tu-av-barra"></i>';
       document.body.appendChild(d);
       setTimeout(()=>{ if(!aplicarActualizacion_(reg)) quitarAvisos_(); }, 1700);
     }
@@ -9636,7 +9670,7 @@ document.getElementById("miembrosContarBtn").onclick=()=>{
       o.id = "tuOverlay"; o.setAttribute("role","dialog"); o.setAttribute("aria-modal","true"); o.setAttribute("aria-labelledby","tuTitulo");
       o.innerHTML = '<div class="tu-box">'
         + '<div class="tu-glow"></div><i class="tu-chispa c1">✨</i><i class="tu-chispa c2">🍑</i><i class="tu-chispa c3">✨</i><i class="tu-chispa c4">💖</i>'
-        + '<div class="tu-iconwrap"><img class="tu-icon" src="icons/icon-192.png" alt=""><span class="tu-badge"><span>🔄</span></span></div>'
+        + '<div class="tu-iconwrap"><img class="tu-icon" src="icons/icon-192.png" alt=""><span class="tu-badge"><span><svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 0 1-13.7 5.6"/><path d="M4 12a8 8 0 0 1 13.7-5.6"/><path d="M18 3v4h-4"/><path d="M6 21v-4h4"/></svg></span></span></div>'
         + '<h3 id="tuTitulo">¡Hay una versión nueva! 🍑</h3>'
         + '<div class="tu-sub">Actualiza para tener lo último de Peaches Hub.</div>'
         + '<div class="tu-ver"><span>' + String(actual||"") + '</span><span>→</span><span class="nueva">' + String(nueva||"") + '</span></div>'
@@ -9680,7 +9714,21 @@ document.getElementById("miembrosContarBtn").onclick=()=>{
         ventanaGrande_(reg, actual, nueva);                   // ocupada: ventana grande
       } finally { evaluando_ = false; }
     }
+    // Red de seguridad: si la página que se cargó es MÁS VIEJA que el service worker que la controla (pasaba tras subir cambios:
+    // se veía la versión anterior hasta hacer «hard refresh»), se recarga una sola vez saltándose todo caché.
+    // IMPORTANTE: BUILD debe ser igual a VERSION de sw.js (se suben juntos en cada despliegue).
+    const BUILD = "v5.24";
+    const RETRY_KEY = "tph_stale_retry";
+    function revisarPaginaVieja_(){
+      const c = navigator.serviceWorker.controller; if(!c) return;
+      versionDe_(c).then(v=>{
+        if(!v || cmpVer_(v, BUILD) <= 0) return;
+        try{ if(localStorage.getItem(RETRY_KEY) === String(v)) return; localStorage.setItem(RETRY_KEY, String(v)); }catch(e){ return; }   // una vez por versión: sin bucles
+        fetch(location.href, {cache:"reload"}).catch(()=>{}).then(()=>location.reload());
+      });
+    }
     window.addEventListener("load", ()=>{
+      revisarPaginaVieja_();
       navigator.serviceWorker.register("sw.js").then(reg=>{
         evaluarEspera_(reg);
         navigator.serviceWorker.addEventListener("controllerchange", quitarAvisos_);   // otra pestaña ya actualizó
@@ -9849,5 +9897,6 @@ document.getElementById("miembrosContarBtn").onclick=()=>{
 <script src="scripts/rango-piano.js?v=14"></script>
 <script src="scripts/compartir-faltas.js?v=2"></script>
 <script src="scripts/reproducir-todo.js?v=18"></script>
+<script src="scripts/visor-archivos.js?v=1"></script>
 </body>
 </html>

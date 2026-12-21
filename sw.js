@@ -4,17 +4,30 @@
  * - Las llamadas al servidor (Apps Script, Google login, GitHub API) NUNCA pasan por acá: los datos
  *   se guardan desde index.html (localStorage + IndexedDB), no desde el service worker.
  * Para forzar que todos reciban una versión nueva, sube el número de VERSION. */
-const VERSION = "v5.19"; // súbelo en CADA despliegue (dispara el aviso opcional «Hay una versión nueva»)
+const VERSION = "v5.24"; // súbelo en CADA despliegue (dispara el aviso opcional «Hay una versión nueva»)
 const SHELL_CACHE = "tph-shell-" + VERSION;
 const ASSET_CACHE = "tph-assets-v1";      // no se borra al cambiar VERSION (fotos/librerías)
 const MAX_ASSETS = 400;
-const SHELL = ["./", "./index.html", "./scripts/anuario.js?v=3.71", "./scripts/anuario-assets.js?v=1", "./styles/anuario.css?v=3.69", "./styles/anuario-fonts.css?v=1", "./styles/ui-consistency.css?v=4", "./scripts/rango-piano.js?v=14", "./scripts/compartir-faltas.js?v=2", "./scripts/reproducir-todo.js?v=18", "./styles/rango-piano.css?v=14", "./manifest.json", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/icon-maskable-512.png", "./icons/apple-touch-icon.png"];
+const SHELL = ["./", "./index.html", "./scripts/anuario.js?v=3.71", "./scripts/anuario-assets.js?v=1", "./styles/anuario.css?v=3.69", "./styles/anuario-fonts.css?v=1", "./styles/ui-consistency.css?v=4", "./scripts/rango-piano.js?v=14", "./scripts/compartir-faltas.js?v=2", "./scripts/reproducir-todo.js?v=18", "./scripts/visor-archivos.js?v=1", "./styles/rango-piano.css?v=14", "./manifest.json", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/icon-maskable-512.png", "./icons/apple-touch-icon.png"];
 
 // Hosts que jamás se cachean (datos vivos / autenticación / escritura)
 const NO_CACHE_HOSTS = ["script.google.com", "script.googleusercontent.com", "accounts.google.com", "api.github.com", "oauth2.googleapis.com", "apis.google.com"];
 
+// URL con un parámetro propio de esta versión: así ni el caché del navegador ni el CDN de GitHub Pages pueden devolver
+// una copia vieja de un archivo recién subido (era la causa más probable de tener que hacer «hard refresh»).
+function fresca_(u, extra) {
+  const a = new URL(u, self.location.href);
+  a.searchParams.set("_sw", extra || VERSION);
+  return a.href;
+}
+
 self.addEventListener("install", e => {
-  e.waitUntil(caches.open(SHELL_CACHE).then(c => Promise.all(SHELL.map(u => c.add(new Request(u, { cache: "reload" })).catch(() => {})))));
+  e.waitUntil(caches.open(SHELL_CACHE).then(c => Promise.all(SHELL.map(async u => {
+    try {
+      const r = await fetch(fresca_(u), { cache: "reload" });
+      if (r && r.ok) await c.put(u, r);   // se guarda con la URL normal, para que las páginas la encuentren igual
+    } catch (err) {}
+  }))));
 });
 
 // La página pregunta su versión para saber si está desactualizada
@@ -48,7 +61,8 @@ async function navegacion_(req) {
   try {
     const ctrl = new AbortController();
     const t = setTimeout(() => ctrl.abort(), 4000);
-    const res = await fetch(req, { signal: ctrl.signal, cache: "no-cache" }); // revalida: nunca una página vieja del caché HTTP
+    const destino = esShell ? fresca_(req.url, VERSION + "-" + Date.now()) : req;   // la página principal siempre llega fresca (sin caché HTTP ni de CDN)
+    const res = await fetch(destino, { signal: ctrl.signal, cache: esShell ? "reload" : "no-cache" });
     clearTimeout(t);
     if (res && res.ok) cache.put(clave, res.clone());
     return res;
