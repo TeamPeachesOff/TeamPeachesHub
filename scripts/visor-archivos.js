@@ -120,6 +120,10 @@
         if(!r.ok) throw new Error("http "+r.status);
         blob=await r.blob();
       }
+      if(cl.tipo==="pdf"&&window.TPHLineas&&window.TPHLineas.exportar){
+        aviso("Preparando tu PDF…");
+        try{ blob=await window.TPHLineas.exportar(blob); }catch(e){ console.warn(e); window.alert("No se pudieron agregar tus marcas; se descargará el PDF original."); }
+      }
       const ext=base||MIME_EXT[(blob.type||"").split(";")[0]]||"";
       guardarBlob(blob,nombreArchivo(info,ext));
       aviso("Descarga lista");
