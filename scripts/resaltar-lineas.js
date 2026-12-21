@@ -297,6 +297,7 @@ document.head.appendChild(Object.assign(document.createElement("style"),{textCon
 #rlSel .rl-j button:first-child{flex:1;text-align:left}
 #rlSel .rl-j b{font-size:18px;font-weight:900;margin-left:12px}#rlSel .rl-j small{display:block;margin-top:6px;color:#e3cfe8;font-size:13px;font-weight:700}
 #rlSel input{font-size:24px;font-weight:900;text-align:center}
+#rlSel .rl-vol input{width:100%;margin:0;padding:0;height:36px;background:none;accent-color:#EF0870;cursor:pointer}#rlSel .rl-vol small{display:flex;justify-content:space-between;font-weight:800;color:#e3cfe8}
 #rlSel .rl-chips{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}#rlSel .rl-chips button{background:#4a2c59;font-size:15px;font-weight:900;padding:8px 14px}
 #vaOverlay .rl-btn.rl-mas,#rlSel .rl-btn.rl-mas{background:#3a2248;color:#fff}
 #vaOverlay .rl-btn:disabled{cursor:default}#vaOverlay .rl-btn.con:disabled{opacity:.55}
@@ -544,9 +545,13 @@ function pedirVolumen(){
   i.placeholder="Ej. -8"; i.enterKeyHint="done"; i.onkeydown=e=>{ if(e.key==="Enter"){ e.preventDefault(); ok.click(); } }; i.inputMode="text"; i.maxLength=12; i.setAttribute("aria-label","Volumen que usaste");
   i.oninput=()=>{ const v=parseFloat(i.value), fuera=!isNaN(v)&&rangos.length&&!rangos.some(r=>{ const x=r.match(/-?\d+/g).map(Number); return v>=Math.min(...x)&&v<=Math.max(...x); });
     aviso.textContent=fuera?"Está fuera del rango. Igual puedes guardarlo.":""; };
-  const chips=el("div","rl-chips"), nums=[...new Set(rangos.flatMap(r=>{ const x=r.match(/-?\d+/g).map(Number), a=Math.min(...x), b=Math.max(...x); return b-a<=8?Array.from({length:b-a+1},(_,k)=>a+k):x; }))];
-  for(const v of nums){ const b=el("button","",String(v)); b.type="button"; b.onclick=()=>{ i.value=v; aviso.textContent=""; i.focus(); }; chips.append(b); }
-  c.append(el("p","",rangos.length?"Paso 2 de 2: ¿qué volumen usaste? Tu rango: "+rangos.join(" / "):"Paso 2 de 2: ¿qué volumen usaste?"),chips,i,aviso,ok); i.focus();
+  const barraVol=el("div","rl-vol"), sl=el("input"), marcas=el("small"), avisarRango=i.oninput;
+  sl.type="range"; sl.min=-12; sl.max=6; sl.step=1; sl.value=rangos.length?parseInt(rangos[0],10):0; sl.setAttribute("aria-label","Volumen en dB");
+  sl.oninput=()=>{ i.value=sl.value; avisarRango(); };
+  sl.onkeydown=e=>{ if(e.key==="Enter"){ e.preventDefault(); if(!i.value) i.value=sl.value; ok.click(); } };
+  i.oninput=()=>{ const v=parseFloat(i.value); if(!isNaN(v)) sl.value=v; avisarRango(); };
+  marcas.append(el("span","","-12 dB"),el("span","","+6 dB")); barraVol.append(sl,marcas);
+  c.append(el("p","",rangos.length?"Paso 2 de 2: ¿qué volumen usaste? Tu rango: "+rangos.join(" / "):"Paso 2 de 2: ¿qué volumen usaste?"),barraVol,i,aviso,ok); i.focus();
 }
 function verJoins(){
   const {o,c}=dialogo("Mis joins"), caja=el("div","rl-lista"), js=joins();
