@@ -22,7 +22,17 @@ clip-path:polygon(0 30%,24% 12%,58% 26%,92% 10%,100% 46%,90% 94%,56% 100%,26% 86
 .rl-nota .t[data-v="1"]::before{transform:rotate(.9deg);clip-path:polygon(0 36%,5% 12%,28% 17%,55% 7%,84% 15%,100% 8%,96% 36%,100% 60%,97% 88%,76% 94%,50% 90%,26% 98%,6% 90%,3% 64%)}
 .rl-nota .t[data-v="1"]::after{transform:rotate(-.8deg);clip-path:polygon(3% 22%,30% 8%,62% 24%,94% 12%,100% 52%,88% 96%,52% 90%,22% 100%,0 66%)}
 .rl-nota .t[data-v="2"]::before{transform:rotate(-.5deg);clip-path:polygon(4% 14%,28% 8%,54% 17%,82% 6%,98% 16%,100% 44%,96% 68%,100% 92%,78% 96%,50% 90%,24% 98%,3% 92%,0 58%,2% 34%)}
-.rl-nota .t[data-v="2"]::after{transform:rotate(1deg);clip-path:polygon(0 26%,30% 14%,66% 30%,96% 10%,100% 60%,84% 100%,48% 88%,16% 98%,4% 70%)}`;
+.rl-nota .t[data-v="2"]::after{transform:rotate(1deg);clip-path:polygon(0 26%,30% 14%,66% 30%,96% 10%,100% 60%,84% 100%,48% 88%,16% 98%,4% 70%)}
+#vaOverlay .rl-bola{position:absolute;right:22px;bottom:70px;z-index:5;width:52px;height:52px;border-radius:50%;border:2px solid #fff;background:#EF0870;display:grid;place-items:center;cursor:pointer;box-shadow:0 4px 16px rgba(239,8,112,.6)}
+.rl-bola svg{width:28px;height:28px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round}
+.rl-guia{position:absolute;right:22px;bottom:132px;z-index:5;background:#241431;color:#fff;border:1px solid #EF0870;border-radius:14px;padding:10px 16px;min-width:170px;max-width:260px;font-size:15px}
+.rl-guia h4{margin:4px 0 2px;font-size:11px;color:#ff8fb1;text-transform:uppercase}.rl-guia p{margin:2px 0;font-weight:700}
+#rlSel{position:fixed;inset:0;z-index:2000;background:rgba(0,0,0,.7);display:grid;place-items:center;padding:16px}
+#rlSel>div{background:#241431;color:#fff;border-radius:18px;width:min(560px,100%);max-height:80vh;display:flex;flex-direction:column;gap:10px;padding:14px}
+#rlSel input{background:#33203a;border:0;border-radius:12px;padding:10px;color:#fff;font:inherit}
+#rlSel .g{overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+#rlSel button{background:none;border:0;border-radius:14px;color:#fff;padding:8px 4px;cursor:pointer;font:600 12px inherit;overflow-wrap:anywhere}
+#rlSel button:hover{background:#3d2547}#rlSel .g img{width:60px;height:60px;border-radius:50%;object-fit:cover;display:block;margin:0 auto 6px}`;
 document.head.appendChild(Object.assign(document.createElement("style"),{textContent:css}));
 
 const norm=s=>String(s||"").normalize("NFD").replace(/[^a-z0-9]/gi,"").toLowerCase();
