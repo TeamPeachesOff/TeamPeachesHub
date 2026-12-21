@@ -1345,6 +1345,16 @@
     t.classList.add("ok");
   },true));
 </script>
+<style>
+  /* Tarjeta de miembro: 4 esquinas iguales (la barra de scroll recortaba las del lado derecho) */
+  #memberModal .modal-box{border-radius:16px!important;scrollbar-width:none;}
+  #memberModal .modal-box::-webkit-scrollbar{display:none;}
+</style>
+<style>
+  /* Portadas de actividades: las 4 esquinas con el mismo redondeado */
+  .card-img-wrap,#actividadesFeed .card-img-wrap,#diasSinWrap .card-img-wrap{border-radius:14px!important;overflow:hidden!important;}
+  .card-img-wrap img{border-radius:14px;}
+</style>
 </head>
 <body class="act-planas">
 
@@ -9805,7 +9815,7 @@ document.getElementById("miembrosContarBtn").onclick=()=>{
     // Red de seguridad: si la página que se cargó es MÁS VIEJA que el service worker que la controla (pasaba tras subir cambios:
     // se veía la versión anterior hasta hacer «hard refresh»), se recarga una sola vez saltándose todo caché.
     // IMPORTANTE: BUILD debe ser igual a VERSION de sw.js (se suben juntos en cada despliegue).
-    const BUILD = "v5.32";
+    const BUILD = "v5.34";
     // El service worker se registra con la versión en la URL (sw.js?b=v5.27). Así, cuando sube BUILD, el navegador ve una URL NUEVA
     // y descarga el sw.js nuevo sí o sí; antes dependía de que el CDN de GitHub Pages no devolviera una copia vieja de sw.js (hasta ~10 min).
     const SW_URL = "sw.js?b=" + encodeURIComponent(BUILD);
@@ -10032,6 +10042,7 @@ document.getElementById("miembrosContarBtn").onclick=()=>{
 <script src="scripts/rango-piano.js?v=14"></script>
 <script src="scripts/compartir-faltas.js?v=2"></script>
 <script src="scripts/reproducir-todo.js?v=18"></script>
-<script src="scripts/visor-archivos.js?v=3"></script>
+<script src="scripts/visor-archivos.js?v=5"></script>
+<script src="scripts/resaltar-lineas.js?v=1"></script>
 </body>
 </html>

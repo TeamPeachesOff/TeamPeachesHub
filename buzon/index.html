@@ -13,18 +13,23 @@ input[type=text],textarea{width:100%;background:none;border:0;outline:0;padding:
 .adj img{width:52px;height:52px;object-fit:cover;border-radius:8px}.adj audio{width:100%;height:36px}.adj div{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.adj button{font-size:22px;padding:0 6px}
 .barra{display:flex;gap:8px;margin-top:10px}.barra button{padding:8px 14px;border-radius:999px;background:#33203a;font-weight:700}#grabar.on{background:#e74c3c;color:#fff}
 #enviar{width:100%;padding:14px;border-radius:14px;background:#EF0870;color:#fff;font-weight:800}#estado{margin-top:10px;text-align:center}
+.volver{display:grid;place-items:center;width:44px;height:44px;margin-left:-10px}.volver svg{width:26px;height:26px;fill:none;stroke:#fff;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}.volver:hover svg{transform:translateX(-3px);stroke:#ff8fb1}
+.barra{justify-content:flex-end}.barra button{background:none;padding:0;width:40px;height:40px;display:grid;place-items:center}.barra svg{width:24px;height:24px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#grabar.on{background:none}#grabar.on svg{stroke:#ff4d5e;filter:drop-shadow(0 0 6px #ff4d5e)}
+#lista{margin-top:12px;align-content:start}.adj{flex-wrap:wrap}.adj .nom{flex:1}.adj video,.adj iframe,.adj .vista{order:3;width:100%;border:0;border-radius:8px}.adj img.vista,.adj video{height:auto;max-height:220px;object-fit:contain}.adj iframe{height:220px;background:#fff}.adj audio.vista{height:36px}
+@media(min-width:900px){main{max-width:1040px}#cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}#lista{margin:0;max-height:70vh;overflow:auto}}
 </style></head><body><main>
-<a href="../">‹ Volver a Peaches Hub</a>
+<a class="volver" href="../" aria-label="Volver a Peaches Hub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5L8 12l7 7"/></svg></a>
 <h1>Buzón de Quejas y Recomendaciones</h1><p>Puede ser anónimo. Agrega las pruebas que necesites.</p>
 <div class="tipos"><button type="button" data-t="Queja" aria-pressed="true">Queja</button><button type="button" data-t="Recomendación" aria-pressed="false">Recomendación</button></div>
 <div class="caja"><input type="text" id="nombre" placeholder="Tu nombre (opcional)" autocomplete="off"></div>
+<div id="cols"><div>
 <div class="caja" id="caja">
 <textarea id="detalle" placeholder="Escribe tu mensaje. También puedes pegar o arrastrar imágenes y archivos aquí."></textarea>
-<div id="lista"></div>
-<div class="barra"><button type="button" id="adjuntar">Adjuntar</button><button type="button" id="grabar">Grabar audio</button></div>
+<div class="barra"><button type="button" id="adjuntar" aria-label="Adjuntar archivo" title="Adjuntar archivo"><svg viewBox="0 0 24 24"><path d="M21 11.5l-8.6 8.6a5.5 5.5 0 0 1-7.8-7.8l9-9a3.7 3.7 0 0 1 5.2 5.2l-9 9a1.8 1.8 0 0 1-2.6-2.6L15.500 6.6"/></svg></button><button type="button" id="grabar" aria-label="Grabar audio" title="Grabar audio"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button></div>
 <input type="file" id="archivos" multiple hidden>
 </div>
 <button type="button" id="enviar">Enviar</button><div id="estado" role="status"></div>
+</div><aside id="lista" aria-label="Pruebas adjuntas"></aside></div>
 </main>
 <script>
 const API="https://script.google.com/macros/s/AKfycbwcnPM10DeRLE6ReNX_AqeViRfKkHjpflT-QCw05oW_L8n5ohrDhfR_iPuzTqYNrG8H4A/exec";
@@ -34,11 +39,12 @@ const estado=t=>$("estado").textContent=t;
 function pintar(){
   $("lista").replaceChildren(...adj.map(a=>{
     const d=document.createElement("div"); d.className="adj";
-    const t=a.f.type, m=document.createElement(t.startsWith("audio/")?"audio":t.startsWith("image/")?"img":"div");
-    if(m.tagName==="DIV") m.textContent=a.f.name; else { m.src=a.vista; if(m.tagName==="AUDIO") m.controls=true; else m.alt=a.f.name; }
+    const t=a.f.type, n=document.createElement("div"); n.className="nom"; n.textContent=a.f.name; d.append(n);
+    const tag=t.startsWith("image/")?"img":t.startsWith("audio/")?"audio":t.startsWith("video/")?"video":t==="application/pdf"?"iframe":"";
+    if(tag){ const m=document.createElement(tag); m.className="vista"; m.src=a.vista; if(tag==="audio"||tag==="video") m.controls=true; if(tag==="img") m.alt=a.f.name; if(tag==="iframe") m.title=a.f.name; d.append(m); }
     const x=document.createElement("button"); x.type="button"; x.textContent="×"; x.setAttribute("aria-label","Quitar "+a.f.name);
     x.onclick=()=>{ if(enviando) return; URL.revokeObjectURL(a.vista); adj=adj.filter(o=>o!==a); pintar(); };
-    d.append(m); if(m.tagName==="IMG"){ const n=document.createElement("div"); n.textContent=a.f.name; d.append(n); } d.append(x); return d;
+    d.append(x); return d;
   }));
 }
 function agregar(files){
@@ -57,10 +63,10 @@ $("grabar").onclick=async()=>{
   try{
     const s=await navigator.mediaDevices.getUserMedia({audio:true}), partes=[];
     rec=new MediaRecorder(s); rec.ondataavailable=e=>partes.push(e.data);
-    rec.onstop=()=>{ const t=rec.mimeType.split(";")[0]||"audio/webm"; s.getTracks().forEach(p=>p.stop()); rec=null;
-      $("grabar").textContent="Grabar audio"; $("grabar").classList.remove("on");
+    rec.onstop=()=>{ estado(""); const t=rec.mimeType.split(";")[0]||"audio/webm"; s.getTracks().forEach(p=>p.stop()); rec=null;
+      $("grabar").classList.remove("on");
       agregar([new File(partes,"audio-"+Date.now()+"."+(t.includes("mp4")?"m4a":t.includes("ogg")?"ogg":"webm"),{type:t})]); };
-    rec.start(); $("grabar").textContent="Detener grabación"; $("grabar").classList.add("on");
+    rec.start(); estado("Grabando… toca el micrófono para detener."); $("grabar").classList.add("on");
   }catch(e){ rec=null; estado("No se pudo usar el micrófono. Revisa el permiso o adjunta el audio como archivo."); }
   pidiendo=false;
 };

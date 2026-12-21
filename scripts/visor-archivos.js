@@ -34,9 +34,9 @@
   #vaOverlay .va-body{position:relative;flex:1;min-height:0;display:flex;flex-direction:column;}
   #vaOverlay .va-scroll{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;background:#0e0712;}
   #vaOverlay .va-pages{width:max-content;min-width:100%;display:flex;flex-direction:column;align-items:center;gap:10px;padding:10px 0 24px;}
-  #vaOverlay .va-pg{display:flex;align-items:center;justify-content:center;position:relative;flex:none;background:#fff;box-shadow:0 4px 18px rgba(0,0,0,.5);border-radius:3px;overflow:hidden;}
+  #vaOverlay .va-pg{display:flex;align-items:center;justify-content:center;position:relative;flex:none;background:#fff;overflow:hidden;}
   #vaOverlay .va-pg canvas{display:block;flex:none;}
-  #vaOverlay .va-foot{flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 12px calc(env(safe-area-inset-bottom,0px) + 6px);background:#241431;font-weight:700;font-size:13px;}
+  #vaOverlay .va-foot{flex-wrap:wrap;flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 12px calc(env(safe-area-inset-bottom,0px) + 6px);background:#241431;font-weight:700;font-size:13px;}
   #vaOverlay .va-zoom{display:flex;align-items:center;gap:2px;}
   #vaOverlay .va-zoom span{min-width:46px;text-align:center;}
   #vaOverlay .va-btn.va-ico{background:none;box-shadow:none;padding:0;width:38px;filter:drop-shadow(0 0 6px rgba(239,8,112,.8));}
@@ -212,10 +212,11 @@
       const w=ancho(), h=w*ratio1, vp0=pg.getViewport({scale:1}), vp=pg.getViewport({scale:Math.min(w/vp0.width,h/vp0.height)});
       let dpr=Math.min(window.devicePixelRatio||1,2); while(vp.width*vp.height*dpr*dpr>16e6 && dpr>1) dpr-=.25;
       const cv=document.createElement("canvas"); cv.width=Math.floor(vp.width*dpr); cv.height=Math.floor(vp.height*dpr);
-      const caja=cont.children[i-1]; cv.style.width=vp.width+"px"; cv.style.height=vp.height+"px";
+      const caja=cont.children[i-1]; cv.style.width=vp.width+"px"; cv.style.height=vp.height+"px"; caja.style.width=vp.width+"px"; caja.style.height=vp.height+"px";
       try{ await pg.render({canvasContext:cv.getContext("2d"),viewport:vp,transform:dpr!==1?[dpr,0,0,dpr,0,0]:null}).promise; }catch(e){ return; }
       if(g!==gen||!cont.isConnected) return;
       caja.replaceChildren(cv); hechas.set(i,g);
+      if(window.TPHLineas) window.TPHLineas.pagina(pg,vp,caja).catch(e=>console.warn(e));
     }
     function armar(){
       gen++; hechas.clear(); if(obs) obs.disconnect();
@@ -236,6 +237,7 @@
     }
     try{ const p1=await doc.getPage(1), v=p1.getViewport({scale:1}); ratio1=v.height/v.width; }catch(e){}
     armar();
+    if(window.TPHLineas) window.TPHLineas.iniciar(doc,cont,ctx.body.querySelector(".va-foot"));
     scroll.addEventListener("scroll",actualizarEtiqueta,{passive:true});
     ctx.body.querySelectorAll("[data-z]").forEach(b=>b.onclick=()=>{
       const nz=Math.max(0,Math.min(ZOOMS.length-1,zi+(b.dataset.z==="+"?1:-1))); if(nz===zi) return;
