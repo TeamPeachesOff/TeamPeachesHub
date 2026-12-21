@@ -239,6 +239,9 @@ function pintarBase(caja){
     const lineas=[[seg?"2ª voz":v?"Grupo "+v.g:"Tu parte","t"]];
     if(v) lineas.push([(libre>70?"Vol ":"")+v.v,"v"]);
     if(libre>90){ if(fx) lineas.push(["FX "+fx,""]); if(rv) rv.split(", ").forEach(t=>lineas.push([t,""])); }
+    else { // en teléfono el margen es angosto: el FX va partido por palabras y el reverb abreviado
+      if(fx) ("FX "+fx).replace(/^FX (\S+)/,"FX\u00a0$1").split(" ").forEach(t=>lineas.push([t,""]));
+      if(rv) rv.replace("Character","Char").replace("Amount","Amt").split(", ").forEach(t=>lineas.push([t,""])); }
     const color=v?v.c:[95,208,255], clave=JSON.stringify([seg,lineas,color]), u=bloques[bloques.length-1];
     if(u&&u.clave===clave&&c.r[1]-u.y1<4) u.y1=Math.max(u.y1,c.r[3]);
     else bloques.push({clave,seg,color,libre,hueco,lineas,y0:c.r[1],y1:c.r[3]});
@@ -250,21 +253,24 @@ function pintarBase(caja){
     const ant=bloques[i-1]&&bloques[i-1].seg===q.seg?bloques[i-1]:null, sig=bloques[i+1]&&bloques[i+1].seg===q.seg?bloques[i+1]:null;
     const arriba=ant?q.y0/p.h*H-ant.fin-3:q.y0/p.h*H, abajo=sig?sig.y0/p.h*H-q.y1/p.h*H-3:H-q.y1/p.h*H;
     const sobra=Math.max(0,Math.min(fs*.9,arriba,abajo));
-    let letra=Math.max(8,Math.min(fs,(alto+2*sobra-4)/(q.lineas.length*1.35)));
+    const min=q.libre<=90?7:8;
+    let letra=Math.max(min,Math.min(fs,(alto+2*sobra-4)/(q.lineas.length*1.35)));
     q.lineas.forEach(([t,k])=>{ const e=el("div",k,t);
       if(k==="t"){ e.style.setProperty("--hl",q.color.map(Math.round).join(",")); e.dataset.v=String((parseInt(t.replace(/\D/g,""),10)||0)%3); }   // cada grupo con su propio trazo
       n.append(e); });
     n.style.cssText=`top:${(q.y0+q.y1)/2/p.h*100}%;font-size:${letra}px;`+(q.seg?`left:calc(${der/p.w*100}% + ${q.hueco}px)`:`right:calc(${100-izq/p.w*100}% + ${q.hueco}px)`);
     caja.appendChild(n);
-    if(n.offsetWidth>q.libre) n.style.fontSize=Math.max(8,letra*q.libre/n.offsetWidth)+"px";
-    q.fin=(q.y0+q.y1)/2/p.h*H+n.offsetHeight/2;   // hasta dónde llega esta nota, para la siguiente
+    if(n.offsetWidth>q.libre) n.style.fontSize=Math.max(min,letra*q.libre/n.offsetWidth)+"px";
+    const tope=ant?ant.fin+1:0, centro=(q.y0+q.y1)/2/p.h*H;   // si pisaría la nota de arriba, baja
+    if(centro-n.offsetHeight/2<tope) n.style.top=tope+n.offsetHeight/2+"px";
+    q.fin=Math.max(centro,tope+n.offsetHeight/2)+n.offsetHeight/2;   // hasta dónde llega esta nota, para la siguiente
   });
 }
 async function analizar(){
   const s=st; s.lectura=s.lectura||Promise.all(Array.from({length:s.doc.numPages},(_,i)=>leer(s.doc,i+1)));
   s.pags=await s.lectura; s.g=grupos(s.pags); s.G=guia(s.pags);
   // el OCR tarda: las notas salen ya y el FX se agrega al terminar
-  if(!s.lecturaFX) s.lecturaFX=leerFX(s.doc).then(fx=>{ s.fx=fx; if(st===s&&s.m){ s.cont.querySelectorAll(".va-pg").forEach(pintarMarcas); } }).catch(e=>console.warn("FX",e));
+  if(!s.lecturaFX) s.lecturaFX=leerFX(s.doc).then(fx=>{ s.fx=fx; if(st===s&&s.m){ s.cont.querySelectorAll(".va-pg").forEach(pintarMarcas); } }).catch(e=>{ s.lecturaFX=null; console.warn("FX",e); });
 }
 async function elegir(m){
   const s=st; s.m=m; s.sel=s.adl=s.foco=null;
@@ -341,7 +347,7 @@ function datos(){
 function limpiarViejos(){
   try{ for(const k of Object.keys(localStorage)) if(k.startsWith(PRE)&&!(JSON.parse(localStorage.getItem(k)).exp>Date.now())) localStorage.removeItem(k); }catch(e){}
 }
-const marcaJoin=(n)=>{ const e=el("span","j","Join "+n); e.style.setProperty("--hl","255,224,61"); return e; };
+const marcaJoin=(n,adlib)=>{ const e=el("span","j","Join "+n); e.style.setProperty("--hl",adlib?"166,232,184":"255,224,61"); return e; };   // amarillo: join normal, verde: adlib
 const azar=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 /* todos los registros locales del miembro, incluidos los borrados (marca "del") */
 function registros(){
@@ -577,9 +583,9 @@ function verJoins(){
   if(!js.length) caja.append(el("p","","Aún no tienes joins. Toca «+ Nuevo Join» y elige las líneas que grabaste."));
   for(const j of js){
     const fila=el("div","rl-j"), ver=el("button"), x=el("button","","Borrar"), k=j.a?.length||j.l.length, u=j.a?.length?(k===1?"post-it":"post-its"):(k===1?"línea":"líneas");
-    ver.append(marcaJoin(j.n),el("b","","Vol "+j.vol),el("small","",`Pág. ${j.pag}, ${k} ${u}: ${j.t.slice(0,40)}`));
+    ver.append(marcaJoin(j.n,j.a?.length),el("b","","Vol "+j.vol),el("small","",`Pág. ${j.pag}, ${k} ${u}: ${j.t.slice(0,40)}`));
     ver.type=x.type="button"; ver.onclick=()=>{ o.remove(); verLineas(j); };
-    x.onclick=()=>{ if(x.textContent==="Borrar"){ x.textContent="¿Seguro?"; return; } guardarJoins(joins().filter(k=>k.n!==j.n)); o.remove(); botones(); repintar(); verJoins(); };
+    x.onclick=()=>{ if(x.textContent==="Borrar"){ x.textContent="¿Seguro?"; return; } guardarJoins(joins().filter(k=>k.id!==j.id)); o.remove(); botones(); repintar(); verJoins(); };
     fila.append(ver,x); caja.append(fila);
   }
   const dos=el("div","rl-dos"); dos.append(boton("+ Adlib",()=>{ o.remove(); modo("adl"); },"adl"),boton("+ Nuevo Join",()=>{ o.remove(); nuevoJoin(); },"ok"));
