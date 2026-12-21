@@ -113,7 +113,7 @@
   async function descargar(info,cl,blobListo){
     const base=cl.ext||"";
     try{
-      let blob=blobListo;
+      let blob=blobListo, autor="";
       if(!blob){
         aviso("Descargando…");
         const r=await fetch(info.url,{mode:"cors",credentials:"omit"});
@@ -122,10 +122,10 @@
       }
       if(cl.tipo==="pdf"&&window.TPHLineas&&window.TPHLineas.exportar){
         aviso("Preparando tu PDF…");
-        try{ blob=await window.TPHLineas.exportar(blob); }catch(e){ console.warn(e); window.alert("No se pudieron agregar tus marcas; se descargará el PDF original."); }
+        try{ const nuevo=await window.TPHLineas.exportar(blob); if(nuevo!==blob){ blob=nuevo; autor=window.TPHLineas.quien(); } }catch(e){ console.warn(e); window.alert("No se pudieron agregar tus marcas; se descargará el PDF original."); }
       }
       const ext=base||MIME_EXT[(blob.type||"").split(";")[0]]||"";
-      guardarBlob(blob,nombreArchivo(info,ext));
+      guardarBlob(blob,nombreArchivo(autor?{nombre:info.nombre,actividad:[info.actividad,autor].filter(Boolean).join(" - ")}:info,ext));
       aviso("Descarga lista");
     }catch(e){
       // El servidor no deja descargarlo desde la página: se abre el enlace y el navegador decide (descargar o mostrar)
@@ -241,7 +241,7 @@
     }
     try{ const p1=await doc.getPage(1), v=p1.getViewport({scale:1}); ratio1=v.height/v.width; }catch(e){}
     armar();
-    if(window.TPHLineas) window.TPHLineas.iniciar(doc,cont,ctx.body.querySelector(".va-foot"));
+    if(window.TPHLineas) window.TPHLineas.iniciar(doc,cont,ctx.body.querySelector(".va-foot"),ctx.info.actividad);
     scroll.addEventListener("scroll",actualizarEtiqueta,{passive:true});
     ctx.body.querySelectorAll("[data-z]").forEach(b=>b.onclick=()=>{
       const nz=Math.max(0,Math.min(ZOOMS.length-1,zi+(b.dataset.z==="+"?1:-1))); if(nz===zi) return;

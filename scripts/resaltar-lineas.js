@@ -260,7 +260,7 @@ async function elegir(m){
   const s=st; s.m=m; s.sel=null;
   const b=s.boton; b.textContent=m?m.nombre:"Resaltar mis líneas"; b.classList.toggle("con",!!m);
   if(m){ const i=new Image(); i.src=m.avatarUrl||LOGO_DEFAULT; i.alt=""; b.prepend(i); await analizar(); }
-  if(st===s){ s.sel=null; barra(); botones(); repintar(); }
+  if(st===s){ s.sel=null; barra(); botones(); repintar(); sincronizar(); }
 }
 function lista(){
   const o=document.createElement("div"); o.id="rlSel";
@@ -275,19 +275,30 @@ function lista(){
 }
 /* ===== Joins: en cuál join grabaste cada línea. Se guarda en este navegador por 60 días ===== */
 document.head.appendChild(Object.assign(document.createElement("style"),{textContent:`
-.rl-join{z-index:3;transform:translateY(-50%);white-space:nowrap;font:800 12px/1.25 inherit;color:#241431;background:#ffd35c;border-radius:6px;padding:2px 6px;text-align:center}
-.rl-join small{display:block;font-weight:600;font-size:.85em}
+.rl-join{z-index:3;transform:translateY(-50%);display:flex;flex-direction:column;align-items:flex-start;white-space:nowrap;line-height:1.35;font-weight:800;color:#fff}
+.rl-join.izq{align-items:flex-end}.rl.rl-join.claro{color:#241431}
+.rl-join .j,#rlSel .j{position:relative;isolation:isolate;font-weight:900;color:#170b1f;padding:0 .6em}
+.rl-join .j::before,#rlSel .j::before{content:"";position:absolute;z-index:-1;inset:0 -.3em;transform:rotate(-1.2deg);background:rgb(var(--hl));clip-path:polygon(3% 20%,8% 8%,30% 14%,55% 5%,80% 12%,96% 6%,100% 30%,96% 55%,100% 90%,75% 96%,48% 90%,22% 98%,3% 92%,0 60%)}
 .rl.rl-sel{pointer-events:auto;position:absolute;z-index:6;border:2px dashed #ffd35c;background:transparent;border-radius:4px;cursor:pointer;padding:0}
-.rl-sel[aria-pressed="true"]{border-style:solid;background:rgba(255,211,92,.35)}
+.rl-sel[aria-pressed="true"]{border-style:solid;background:rgba(255,211,92,.3)}
+.rl-sel[aria-pressed="true"]::after{content:"\\2713";position:absolute;right:4px;top:4px;width:20px;height:20px;border-radius:50%;background:#ffd35c;color:#170b1f;font:900 13px/20px sans-serif}
 #vaOverlay .rl-btn[hidden]{display:none}
-#vaOverlay .rl-mas{background:#ffd35c;color:#241431}
+#vaOverlay .rl-btn[hidden]{display:none}
+#vaOverlay .rl-btn.rl-mas,#vaOverlay .rl-btn.rl-flot{background:#fff;color:#2a0f33;font-weight:900;font-size:15px;justify-content:center}
 .rl-flot,.rl-barra{position:absolute;z-index:20;bottom:calc(env(safe-area-inset-bottom,0px) + 64px)}
-#vaOverlay .rl-flot{right:14px;box-shadow:0 6px 18px rgba(0,0,0,.55)}
-.rl-barra{left:8px;right:8px;background:#241431;border-radius:14px;padding:10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-weight:700;font-size:13px;box-shadow:0 6px 18px rgba(0,0,0,.6)}
-.rl-barra span{flex:1;min-width:140px}
+#vaOverlay .rl-flot{right:14px;border:3px solid #EF0870;padding:10px 18px;box-shadow:0 6px 18px rgba(0,0,0,.6)}
+.rl-barra{left:8px;right:8px;background:#fff;color:#2a0f33;border-radius:14px;padding:10px 12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-weight:800;font-size:15px;box-shadow:0 6px 18px rgba(0,0,0,.6)}
+.rl-barra span{flex:1;min-width:150px}.rl-barra small{display:block;font-size:12px;color:#7a5a80}
 #vaOverlay .rl-barra .rl-btn:disabled{opacity:.4}
-#rlSel .rl-j{display:flex;gap:6px}#rlSel .rl-j button{background:#33203a;text-align:left;padding:10px;font-size:13px}#rlSel .rl-j button:first-child{flex:1}
-#rlSel .rl-lista{overflow:auto;display:flex;flex-direction:column;gap:6px}#rlSel p{margin:0;font-size:13px}`}));
+#vaOverlay #rlSel .rl-btn{font-size:16px;font-weight:900;justify-content:center;padding:12px}
+#rlSel strong{font-size:18px;font-weight:900}#rlSel p{margin:0;font-size:14px;font-weight:700}
+#rlSel .rl-lista{overflow:auto;display:flex;flex-direction:column;gap:8px}
+#rlSel .rl-j{display:flex;gap:6px;background:#3a2248;border-radius:14px}
+#rlSel .rl-j button{font-size:14px;font-weight:800;padding:12px}
+#rlSel .rl-j button:first-child{flex:1;text-align:left}
+#rlSel .rl-j b{font-size:18px;font-weight:900;margin-left:12px}#rlSel .rl-j small{display:block;margin-top:6px;color:#e3cfe8;font-size:13px;font-weight:700}
+#rlSel input{font-size:24px;font-weight:900;text-align:center}
+#rlSel .rl-chips{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}#rlSel .rl-chips button{background:#4a2c59;font-size:15px;font-weight:900;padding:8px 14px}`}));
 const DIAS=60*864e5, PRE="tphJoins:";
 const clave=()=>PRE+(st.doc.fingerprints?.[0]||st.doc.fingerprint);
 const idM=m=>norm(m.usuarioSmule||m.nombre);
@@ -298,21 +309,66 @@ function datos(){
 function limpiarViejos(){
   try{ for(const k of Object.keys(localStorage)) if(k.startsWith(PRE)&&!(JSON.parse(localStorage.getItem(k)).exp>Date.now())) localStorage.removeItem(k); }catch(e){}
 }
-const joins=()=>st.m?datos().por[idM(st.m)]||[]:[];
-function guardarJoins(lista){
-  const d=datos(); d.por[idM(st.m)]=lista; d.ultimo=idM(st.m); d.exp=Date.now()+DIAS;
+const claroTono=c=>(c||[255,211,92]).map(v=>Math.round(v+(255-v)*.55)).join(",");
+const marcaJoin=(n,c)=>{ const e=el("span","j","Join "+n); e.style.setProperty("--hl",claroTono(c)); return e; };
+const azar=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+/* todos los registros locales del miembro, incluidos los borrados (marca "del") */
+function registros(){
+  if(!st.m) return [];
+  return (datos().por[idM(st.m)]||[]).map(j=>({...j,id:j.id||"v-"+idM(st.m)+"-"+j.n,mio:j.mio!==false,l:j.l.map(x=>x.replace(/^(\d+):[12]:/,"$1:"))}));
+}
+const joins=()=>registros().filter(j=>!j.del).sort((a,b)=>a.n-b.n);
+function escribir(id,lista){
+  const d=datos(); d.por[id]=lista; d.ultimo=id; d.exp=Date.now()+DIAS;
   try{ localStorage.setItem(clave(),JSON.stringify(d)); return true; }catch(e){ return false; }
+}
+function guardarJoins(lista){
+  const ahora=new Set(lista.map(j=>j.id));
+  const borrados=registros().filter(j=>j.del||!ahora.has(j.id)).map(j=>({...j,del:true,pend:j.pend||!j.del}));
+  const ok=escribir(idM(st.m),[...lista,...borrados]); if(ok) sincronizar(); return ok;
+}
+/* Copia compartida (hoja "Joins"). La copia local manda en lo creado en este dispositivo;
+   lo creado en otros se toma del servidor. Sin conexión, todo sigue funcionando en local. */
+async function api(cuerpo){
+  if(typeof APPS_SCRIPT_URL==="undefined") return null;
+  const r=await fetch(APPS_SCRIPT_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({...cuerpo,notrack:true})});
+  const d=await r.json(); return d.ok?d:null;
+}
+let cola=Promise.resolve();
+const firma=j=>JSON.stringify([j.n,j.vol,j.l,!!j.del]);
+function sincronizar(){
+  const s=st, m=s&&s.m; if(!m) return;
+  cola=cola.then(async()=>{
+    if(st!==s||s.m!==m) return;
+    const base={pdf:clave().slice(PRE.length),usuario:idM(m)};
+    const r=await api({action:"leerJoins",...base}); if(!r||st!==s||s.m!==m) return;
+    const remoto=new Map(r.joins.map(j=>[j.id,j])), local=registros(), antes=local.map(firma).join(), final=[], subir=[];
+    for(const j of local){
+      const x=remoto.get(j.id); remoto.delete(j.id);
+      if(j.mio){ final.push(j); if(j.del?x&&!x.del:!x||firma(x)!==firma(j)) subir.push(j); }
+      else if(j.del&&j.pend){ final.push(j); subir.push(j); }
+      else if(x&&!x.del) final.push({...x,mio:false});
+    }
+    for(const x of remoto.values()) if(!x.del) final.push({...x,mio:false});
+    escribir(base.usuario,final);
+    if(final.map(firma).join()!==antes){ botones(); repintar(); }
+    if(subir.length&&await api({action:"guardarJoins",...base,actividad:s.actividad,joins:subir}))
+      escribir(base.usuario,(datos().por[base.usuario]||[]).map(j=>subir.some(k=>k.id===j.id)?{...j,pend:false}:j));
+  }).catch(e=>console.warn("joins",e));
 }
 /* tus líneas de una página (las casillas de letra resaltadas) */
 function lineasMias(p,n){
-  const es2=c=>st.G.x2!=null&&c.r[0]>=st.G.x2-3, filas=[];
-  // un renglón = una línea: la casilla de nombres y la de letra se juntan
-  for(const {c} of marcar(p,st.m,st.g,st.G.x2).filter(x=>x.si).sort((a,b)=>a.c.r[0]-b.c.r[0])){
-    const [x0,y0,x1,y1]=c.r, f=filas.find(f=>f.es2===es2(c)&&Math.min(f.c.r[3],y1)-Math.max(f.c.r[1],y0)>.5*Math.min(f.c.r[3]-f.c.r[1],y1-y0));
-    if(!f) filas.push({es2:es2(c),c:{r:[...c.r],t:c.t,color:[...c.color]}});
-    else { const r=f.c.r; f.c.r=[Math.min(r[0],x0),Math.min(r[1],y0),Math.max(r[2],x1),Math.max(r[3],y1)]; f.c.t=c.t; f.c.color.push(...c.color); }
+  const filas=[];
+  // un renglón = una línea, sume o no segunda voz; pr/seg dicen de qué lado va su nota
+  for(const {c,nota} of marcar(p,st.m,st.g,st.G.x2).filter(x=>x.si).sort((a,b)=>a.c.r[0]-b.c.r[0])){
+    const [x0,y0,x1,y1]=c.r;
+    let f=filas.find(f=>Math.min(f.c.r[3],y1)-Math.max(f.c.r[1],y0)>.5*Math.min(f.c.r[3]-f.c.r[1],y1-y0));
+    if(!f) filas.push(f={pr:false,seg:false,c:{r:[...c.r],t:c.t,color:[...c.color]}});
+    else { const r=f.c.r; f.c.r=[Math.min(r[0],x0),Math.min(r[1],y0),Math.max(r[2],x1),Math.max(r[3],y1)]; if(st.G.x2==null||x0<st.G.x2-3) f.c.t=c.t; f.c.color.push(...c.color); }
+    if(nota===1) f.pr=true; if(nota===2) f.seg=true;
   }
-  return filas.map(f=>({...f,id:n+":"+(f.es2?2:1)+":"+Math.round(f.c.r[1])})).sort((a,b)=>a.c.r[1]-b.c.r[1]);
+  // la etiqueta va al lado contrario de la nota
+  return filas.map(f=>({...f,es2:f.seg&&!f.pr,id:n+":"+Math.round(f.c.r[1])})).sort((a,b)=>a.c.r[1]-b.c.r[1]);
 }
 function pintarJoins(caja){
   if(!st||!st.m) return; const n=+caja.dataset.n, p=st.pags[n-1]; if(!p||!caja.querySelector("canvas")) return;
@@ -324,36 +380,54 @@ function pintarJoins(caja){
       caja.appendChild(b); }
     const en=js.filter(j=>j.l.includes(l.id)); if(!en.length) continue;
     const t="Join "+en.map(j=>j.n).join(", "), v="vol "+en.map(j=>j.vol).join(", "), u=bloques[bloques.length-1];
-    if(u&&u.t===t&&u.v===v&&u.es2===l.es2&&l.c.r[1]-u.y1<4) u.y1=l.c.r[3]; else bloques.push({t,v,es2:l.es2,y0:l.c.r[1],y1:l.c.r[3]});
+    if(u&&u.t===t&&u.v===v&&u.es2===l.es2&&l.c.r[1]-u.y1<4) u.y1=l.c.r[3]; else bloques.push({t,v,color:volumen(st.G,l.c.color)?.c,es2:l.es2,y0:l.c.r[1],y1:l.c.r[3]});
   }
   if(!bloques.length) return;
   const W=caja.clientWidth, izq=Math.min(...p.celdas.map(c=>c.r[0])), der=Math.max(...p.celdas.map(c=>c.r[2]));
   const vista=caja.closest(".va-scroll"), aire=Math.max(0,((vista?vista.clientWidth:W)-W)/2);
   for(const q of bloques){
-    const d=el("div","rl rl-join",q.t); d.append(el("small","",q.v));
+    const d=el("div","rl rl-join"+(q.es2?" izq":"")), [r,g,b]=caja.querySelector("canvas").getContext("2d").getImageData(4,4,1,1).data;
+    if(r+g+b>=380) d.classList.add("claro");
+    d.append(marcaJoin(q.t.slice(5),q.color),el("div","","Vol "+q.v.slice(4).replace(/, vol /g,", ")));
+    const fs=Math.max(11,Math.min(16,W*.016)); d.style.fontSize=fs+"px";
     d.style.top=(q.y0+q.y1)/2/p.h*100+"%";
     // del lado contrario a la nota lateral
     if(q.es2) d.style.right=`calc(${100-izq/p.w*100}% + 4px)`; else d.style.left=`calc(${der/p.w*100}% + 4px)`;
     caja.appendChild(d);
     const libre=(q.es2?izq:p.w-der)/p.w*W+aire-6;
-    if(d.offsetWidth>libre) d.style.fontSize=Math.max(7,12*libre/d.offsetWidth)+"px";
+    if(d.offsetWidth>libre) d.style.fontSize=Math.max(8,fs*libre/d.offsetWidth)+"px";
+    for(const nota of caja.querySelectorAll(".rl-nota")){   // nunca encima de una nota
+      const A=d.getBoundingClientRect(), B=nota.getBoundingClientRect();
+      if(A.left<B.right&&A.right>B.left&&A.top<B.bottom&&A.bottom>B.top) d.style.top=(B.bottom-caja.getBoundingClientRect().top+4+A.height/2)+"px";
+    }
   }
 }
 function pintarMarcas(caja){ pintarBase(caja); pintarJoins(caja); }
 const repintar=()=>st.cont.querySelectorAll(".va-pg").forEach(pintarMarcas);
 const boton=(txt,f,cls)=>{ const b=el("button","rl-btn"+(cls?" "+cls:""),txt); b.type="button"; b.onclick=f; return b; };
 function botones(){
-  const hay=!!st.m&&!st.sel;
-  st.mas.hidden=st.flot.hidden=!hay;
-  st.flot.textContent="Joins"+(st.m&&joins().length?" ("+joins().length+")":"");
+  st.flot.hidden=!st.m||!!st.sel;
+  const n=st.m?joins().length:0; st.flot.textContent=n?"Mis joins ("+n+")":"+ Join";
 }
 function barra(){
   st.barra?.remove(); st.barra=null; if(!st.sel) return;
-  const d=st.barra=el("div","rl-barra"), ok=boton("Guardar",pedirVolumen,"rl-mas"); ok.disabled=!st.sel.size;
-  d.append(el("span","",st.sel.size?"Líneas elegidas: "+st.sel.size:"Toca las líneas que grabaste"),boton("Cancelar",()=>seleccionar(false)),ok);
+  const d=st.barra=el("div","rl-barra"), ok=boton("Siguiente",pedirVolumen), t=el("span","",st.sel.size?st.sel.size+(st.sel.size===1?" línea elegida":" líneas elegidas"):"Toca las líneas que grabaste");
+  t.prepend(el("small","","Paso 1 de 2")); ok.disabled=!st.sel.size;
+  d.append(t,boton("Cancelar",()=>seleccionar(false),"rl-mas"),ok);
   st.cont.closest(".va-body").appendChild(d);
 }
 function seleccionar(si){ st.sel=si?new Map():null; botones(); barra(); repintar(); }
+/* al empezar un join: si en lo visible no hay líneas tuyas, va a la primera página que tenga */
+function nuevoJoin(){
+  seleccionar(true);
+  const v=st.cont.closest(".va-scroll").getBoundingClientRect();
+  if([...st.cont.querySelectorAll(".rl-sel")].some(e=>{ const r=e.getBoundingClientRect(); return r.bottom>v.top&&r.top<v.bottom; })) return;
+  const i=st.pags.findIndex((p,i)=>lineasMias(p,i+1).length); if(i>=0) st.cont.children[i].scrollIntoView();
+}
+function avisar(t){
+  const d=el("div","rl-barra",t); d.setAttribute("role","status"); st.cont.closest(".va-body").appendChild(d);
+  st.flot.hidden=true; setTimeout(()=>{ d.remove(); botones(); },1800);
+}
 function dialogo(titulo){
   document.getElementById("rlSel")?.remove();
   const o=el("div"), c=el("div"); o.id="rlSel"; c.setAttribute("role","dialog"); c.setAttribute("aria-label",titulo);
@@ -365,25 +439,28 @@ function pedirVolumen(){
   const rangos=[...new Set([...st.sel.values()].map(x=>volumen(st.G,x.color)?.v).filter(Boolean))];
   const i=el("input"), aviso=el("p"), ok=boton("Guardar Join "+n,()=>{
     const vol=i.value.trim(); if(!vol){ aviso.textContent="Escribe el volumen que usaste."; i.focus(); return; }
-    const pags=[...st.sel.values()].map(x=>x.pag);
-    if(!guardarJoins([...joins(),{n,vol,l:[...st.sel.keys()],t:[...st.sel.values()][0].t,pag:Math.min(...pags)}])){ aviso.textContent="Este navegador no dejó guardar (¿modo privado?)."; return; }
-    o.remove(); seleccionar(false);
-  },"rl-mas");
-  i.placeholder="Volumen que usaste"; i.inputMode="text"; i.maxLength=12; i.setAttribute("aria-label","Volumen que usaste");
+    const pags=[...new Set([...st.sel.values()].map(x=>x.pag))].sort((a,b)=>a-b);
+    if(!guardarJoins([...joins(),{id:azar(),mio:true,n,vol,l:[...st.sel.keys()],t:[...st.sel.values()].map(x=>x.t).join(" / "),c:volumen(st.G,[...st.sel.values()][0].color)?.c,pag:pags[0],pags:pags.join(", ")}])){ aviso.textContent="Este navegador no dejó guardar (¿modo privado?)."; return; }
+    o.remove(); seleccionar(false); avisar("Join "+n+" guardado");
+  });
+  i.placeholder="Ej. -8"; i.enterKeyHint="done"; i.onkeydown=e=>{ if(e.key==="Enter"){ e.preventDefault(); ok.click(); } }; i.inputMode="text"; i.maxLength=12; i.setAttribute("aria-label","Volumen que usaste");
   i.oninput=()=>{ const v=parseFloat(i.value), fuera=!isNaN(v)&&rangos.length&&!rangos.some(r=>{ const x=r.match(/-?\d+/g).map(Number); return v>=Math.min(...x)&&v<=Math.max(...x); });
     aviso.textContent=fuera?"Está fuera del rango. Igual puedes guardarlo.":""; };
-  c.append(el("p","",rangos.length?"Rango sugerido: "+rangos.join(" / "):""),i,aviso,ok); i.focus();
+  const chips=el("div","rl-chips"), nums=[...new Set(rangos.flatMap(r=>{ const x=r.match(/-?\d+/g).map(Number), a=Math.min(...x), b=Math.max(...x); return b-a<=8?Array.from({length:b-a+1},(_,k)=>a+k):x; }))];
+  for(const v of nums){ const b=el("button","",String(v)); b.type="button"; b.onclick=()=>{ i.value=v; aviso.textContent=""; i.focus(); }; chips.append(b); }
+  c.append(el("p","",rangos.length?"Paso 2 de 2: ¿qué volumen usaste? Tu rango: "+rangos.join(" / "):"Paso 2 de 2: ¿qué volumen usaste?"),chips,i,aviso,ok); i.focus();
 }
 function verJoins(){
   const {o,c}=dialogo("Mis joins"), caja=el("div","rl-lista"), js=joins();
-  if(!js.length) caja.append(el("p","","Aún no tienes joins. Toca «+ Join» junto a tu nombre y elige las líneas que grabaste."));
+  if(!js.length) caja.append(el("p","","Aún no tienes joins. Toca «+ Nuevo join» y elige las líneas que grabaste."));
   for(const j of js){
-    const fila=el("div","rl-j"), ir=el("button","",`Join ${j.n}, vol ${j.vol}, ${j.l.length} ${j.l.length===1?"línea":"líneas"} (pág. ${j.pag}): ${j.t.slice(0,40)}`), x=el("button","","Borrar");
+    const fila=el("div","rl-j"), ir=el("button"), x=el("button","","Borrar");
+    ir.append(marcaJoin(j.n,j.c),el("b","","Vol "+j.vol),el("small","",`Pág. ${j.pag}, ${j.l.length} ${j.l.length===1?"línea":"líneas"}: ${j.t.slice(0,40)}`));
     ir.type=x.type="button"; ir.onclick=()=>{ o.remove(); st.cont.children[j.pag-1]?.scrollIntoView(); };
     x.onclick=()=>{ if(x.textContent==="Borrar"){ x.textContent="¿Seguro?"; return; } guardarJoins(joins().filter(k=>k.n!==j.n)); o.remove(); botones(); repintar(); verJoins(); };
     fila.append(ir,x); caja.append(fila);
   }
-  c.append(caja,el("p","","Se guardan en este navegador por 2 meses."),boton("Cerrar",()=>o.remove()));
+  c.append(caja,el("p","","Se guardan en este navegador y en la base del equipo."),boton("+ Nuevo join",()=>{ o.remove(); nuevoJoin(); }),boton("Cerrar",()=>o.remove(),"rl-mas"));
 }
 /* Descarga: el PDF original más una capa con tus resaltados, notas y joins */
 function capa(caja,W,H){
@@ -392,12 +469,11 @@ function capa(caja,W,H){
   const fondo=(e,q)=>{ const c=getComputedStyle(e).backgroundColor; if(c!=="rgba(0, 0, 0, 0)"){ x.fillStyle=c; x.fillRect(q.left-o.left,q.top-o.top,q.width,q.height); } };
   for(const e of caja.querySelectorAll(".rl")){
     fondo(e,e.getBoundingClientRect());
-    const textos=e.matches(".rl-nota")?[...e.children]:e.matches(".rl-join")?[e.firstChild,e.firstElementChild]:[];
+    const textos=e.matches(".rl-nota,.rl-join")?[...e.children]:[];
     for(const t of textos){
-      let q; if(t.nodeType===3){ const g=document.createRange(); g.selectNode(t); q=g.getBoundingClientRect(); } else q=t.getBoundingClientRect();
-      const s=getComputedStyle(t.nodeType===3?e:t), X=q.left-o.left, Y=q.top-o.top, marca=t.classList?.contains("t");
-      if(marca){ x.fillStyle=`rgba(${t.style.getPropertyValue("--hl")},.68)`; x.beginPath(); x.moveTo(X-3,Y+4); x.lineTo(X+q.width*.4,Y+1); x.lineTo(X+q.width+4,Y+3); x.lineTo(X+q.width+1,Y+q.height-2); x.lineTo(X+q.width*.5,Y+q.height); x.lineTo(X-5,Y+q.height-3); x.fill(); }
-      x.fillStyle=claro&&!marca&&!e.matches(".rl-join")?"#241431":s.color; x.font=`${s.fontWeight} ${s.fontSize} ${s.fontFamily}`; x.textBaseline="middle";
+      const q=t.getBoundingClientRect(), s=getComputedStyle(t), X=q.left-o.left, Y=q.top-o.top, marca=t.matches(".t,.j");
+      if(marca){ x.fillStyle=`rgba(${t.style.getPropertyValue("--hl")},${t.matches(".j")?1:.68})`; x.beginPath(); x.moveTo(X-3,Y+4); x.lineTo(X+q.width*.4,Y+1); x.lineTo(X+q.width+4,Y+3); x.lineTo(X+q.width+1,Y+q.height-2); x.lineTo(X+q.width*.5,Y+q.height); x.lineTo(X-5,Y+q.height-3); x.fill(); }
+      x.fillStyle=claro&&!marca?"#241431":s.color; x.font=`${s.fontWeight} ${s.fontSize} ${s.fontFamily}`; x.textBaseline="middle";
       x.fillText(t.textContent,X+(marca?parseFloat(s.paddingLeft):0),Y+q.height/2);
     }
   }
@@ -426,12 +502,13 @@ async function exportar(blob){
 }
 window.TPHLineas={
   exportar,
-  iniciar(doc,cont,pie){
+  quien:()=>st?.m?.nombre||"",
+  iniciar(doc,cont,pie,actividad){
     const b=document.createElement("button"); b.type="button"; b.className="rl-btn"; b.textContent="Resaltar mis líneas";
-    pie.insertBefore(b,pie.querySelector(".va-zoom")); st={doc,cont,boton:b,m:null,pags:[],g:{}}; b.onclick=lista;
-    st.mas=boton("+ Join",()=>seleccionar(true),"rl-mas"); b.after(st.mas);
-    st.flot=boton("Joins",verJoins,"rl-mas rl-flot"); cont.closest(".va-body").appendChild(st.flot);
-    st.mas.hidden=st.flot.hidden=true; limpiarViejos();
+    pie.insertBefore(b,pie.querySelector(".va-zoom")); st={actividad:actividad||"",doc,cont,boton:b,m:null,pags:[],g:{}}; b.onclick=lista;
+    st.flot=boton("+ Join",()=>joins().length?verJoins():nuevoJoin(),"rl-flot"); cont.closest(".va-body").appendChild(st.flot);
+    st.flot.hidden=true;
+    cont.closest("#vaOverlay").addEventListener("keydown",e=>{ if(e.key==="Enter"&&st.sel?.size&&!document.getElementById("rlSel")&&!e.target.closest(".rl-barra")){ e.preventDefault(); pedirVolumen(); } }); limpiarViejos();
     const previo=miembros().find(m=>idM(m)===datos().ultimo); if(previo) elegir(previo);
     cont.addEventListener("click",e=>{
       if(!e.target.matches(".tl span")) return;
