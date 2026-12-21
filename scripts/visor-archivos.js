@@ -243,6 +243,14 @@
       const nz=Math.max(0,Math.min(ZOOMS.length-1,zi+(b.dataset.z==="+"?1:-1))); if(nz===zi) return;
       const f=scroll.scrollHeight?scroll.scrollTop/scroll.scrollHeight:0; zi=nz; armar(); scroll.scrollTop=f*scroll.scrollHeight;
     });
+    // Ctrl + rueda (o pellizco en el panel táctil): zoom solo del documento, no de toda la página
+    let giro=0;
+    ctx.body.closest("#vaOverlay").addEventListener("wheel",e=>{
+      if(!e.ctrlKey&&!e.metaKey) return;
+      e.preventDefault(); giro+=e.deltaMode?e.deltaY*40:e.deltaY;
+      if(Math.abs(giro)<50) return;
+      const b=ctx.body.querySelector('[data-z="'+(giro<0?"+":"-")+'"]'); giro=0; if(b) b.click();
+    },{passive:false});
     abierta.limpiar=()=>{ gen++; if(obs) obs.disconnect(); try{ doc.destroy(); }catch(e){} };
   }
 

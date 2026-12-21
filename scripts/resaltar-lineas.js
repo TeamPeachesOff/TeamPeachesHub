@@ -4,7 +4,12 @@ const css=`.va-pg{container-type:normal}.tl{position:absolute;inset:0;overflow:h
 .tl span,.tl br{color:transparent;position:absolute;white-space:pre;transform-origin:0 0;cursor:text}.tl ::selection{background:rgba(80,190,255,.45)}
 .rl{position:absolute;pointer-events:none;z-index:1}.rl.si{background:rgba(70,200,255,.26);box-shadow:inset 0 0 0 2px #5fd0ff}
 #vaOverlay .rl-btn{background:#EF0870;color:#fff;border:0;border-radius:999px;padding:8px 14px;font:700 13px inherit;cursor:pointer;display:flex;gap:8px;align-items:center}
-.rl-btn img{width:22px;height:22px;border-radius:50%;object-fit:cover}
+#vaOverlay .rl-btn.con{height:44px;padding:0 20px 0 0;gap:10px;font-size:16px;overflow:hidden}
+.rl-btn img{width:44px;height:44px;flex:none;border-radius:50%;object-fit:cover}
+.rl-vol{position:absolute;right:3px;bottom:-6px;z-index:3;background:#241431;color:#fff;border:1.5px solid;border-radius:99px;padding:0 6px;font:700 10px/15px sans-serif;white-space:nowrap}
+.rl{z-index:1}.rl.si{z-index:2}
+.rl-guia{flex:none;background:#2d1a3d;color:#fff;font-size:12px;padding:6px 12px;max-height:30vh;overflow:auto}.rl-guia summary{cursor:pointer;font-weight:700}
+.rl-guia span{display:inline-block;margin:4px 14px 0 0}.rl-guia i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px}
 #rlSel{position:fixed;inset:0;z-index:2000;background:rgba(0,0,0,.7);display:grid;place-items:center;padding:16px}
 #rlSel>div{background:#241431;color:#fff;border-radius:18px;width:min(560px,100%);max-height:80vh;display:flex;flex-direction:column;gap:10px;padding:14px}
 #rlSel input{background:#33203a;border:0;border-radius:12px;padding:10px;color:#fff;font:inherit}
@@ -48,19 +53,30 @@ async function leer(doc,n){
         else if(o!==O.closePath){ k+=o===O.curveTo?6:4; cur=c.slice(k-2,k); }
       } }
   });
+  // tramos de texto con su color de relleno
+  const colores=[]; let col=[0,0,0], junto="", porLetra=[]; const pc=[];
+  ops.fnArray.forEach((f,i)=>{ const a=ops.argsArray[i];
+    if(f===O.save) pc.push(col); else if(f===O.restore) col=pc.pop()||col; else if(f===O.setFillRGBColor) col=[a[0],a[1],a[2]];
+    else if(f===O.showText){ const t=a[0].map(g=>typeof g==="object"&&g?g.unicode:"").join(""); if(!t) return;
+      const u=colores[colores.length-1]; if(u&&dist(u.c,col)<2) u.t+=t; else colores.push({t,c:col});
+      for(const ch of t) if(!/\s/.test(ch)){ junto+=ch; porLetra.push(col); } }
+  });
+  let pos=0;
   const celdas=new Map(), lineas=[]; let ly=null;
   for(const it of tc.items){
     if(!it.str.trim()) continue;
     const t=U.transform(vp.transform,it.transform), x=t[4], y=t[5], alto=Math.hypot(t[2],t[3]);
     if(ly===null||Math.abs(y-ly)>3) lineas.push(it.str); else lineas[lineas.length-1]+=it.str; ly=y;
+    const clave=it.str.replace(/\s/g,""); let en=junto.indexOf(clave,pos); if(en<0) en=junto.indexOf(clave);
+    const color=en<0?null:porLetra[en]; if(en>=0) pos=en+clave.length;
     const cx=x+Math.min(it.width/2,5), cy=y-alto/3;
     const hs=H.filter(l=>cx>=l.a-2&&cx<=l.b+2).map(l=>l.y), vs=V.filter(l=>cy>=l.a-2&&cy<=l.b+2).map(l=>l.x);
     const r=[Math.max(...vs.filter(v=>v<cx)),Math.max(...hs.filter(v=>v<cy)),Math.min(...vs.filter(v=>v>cx)),Math.min(...hs.filter(v=>v>cy))];
     if(!r.every(Number.isFinite)) continue;
-    const key=r.map(v=>Math.round(v/4)).join(); const c=celdas.get(key)||{r,t:"",y};
+    const key=r.map(v=>Math.round(v/4)).join(); const c=celdas.get(key)||{r,t:"",y,color};
     c.t+=(c.t?(Math.abs(y-c.y)>3?" ":""):"")+it.str; c.y=y; celdas.set(key,c);
   }
-  return {w:vp.width,h:vp.height,celdas:[...celdas.values()],lineas};
+  return {w:vp.width,h:vp.height,celdas:[...celdas.values()],lineas,colores};
 }
 // "(S) Sopranos (G1): a, b" -> S:[a,b]
 function grupos(pags){
@@ -70,40 +86,84 @@ function grupos(pags){
   }
   return g;
 }
+const SEP="(?:\\s*[&,\\/+]\\s*|\\s+y\\s+|\\s+)", SERIE="[A-Z](?:"+SEP+"[A-Z])*";
 function letras(t){
-  const out=[]; const suelta=/^\s*[A-Z](\s*[&,\/+ ]\s*[A-Z])*\s*$/.test(t)?[t]:[];
-  for(const x of [...(t.match(/[(\[][A-Z](\s*(&|,|\/|\+|y)?\s*[A-Z])*\s*[)\]]/g)||[]),...suelta]) out.push(...x.match(/[A-Z]/g));
-  return out;
+  const x=t.match(new RegExp("[(\\[]\\s*"+SERIE+"\\s*[)\\]]","g"))||[];
+  if(new RegExp("^\\s*"+SERIE+"\\s*$").test(t)) x.push(t);
+  return x.flatMap(v=>v.match(/[A-Z]/g));
 }
-function marcar(p,m,g){
+/* Colores: el propio script dice qué volumen va con cada color */
+const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);
+const esStaff=c=>c[0]>200&&c[1]>120&&c[1]<200&&c[2]>180, esApoyo=c=>c[1]>150&&c[1]>c[0]*1.5&&c[1]>c[2]*1.5;
+function guia(pags){
+  const vol=[], texto=pags.map(p=>p.lineas.join(" ")).join(" ");
+  for(const p of pags) for(const l of p.colores){
+    const m=l.t.match(/Grupo\s*\d+\s*\(([^)]*)\)\s*:\s*(-?\d+\s*a\s*-?\d+)/i);
+    if(m && !vol.some(v=>v.n===m[1])) vol.push({n:m[1],v:m[2],c:l.c});
+  }
+  const rv=n=>{ const m=texto.match(new RegExp(n+"\\s*Reverb\\s*Character\\s*:\\s*(\\d+\\s*%)\\s*Reverb\\s*Amount\\s*:\\s*(\\d+\\s*%)","i")); return m?"Character "+m[1]+", Amount "+m[2]:null; };
+  const enc=pags.flatMap(p=>p.celdas).find(c=>/^\s*segundas/i.test(c.t));
+  return {x2:enc?enc.r[0]:null, vol, principal:rv("Voz\\s*Principal"), segunda:rv("Segundas\\s*Voces"), roles:/rosado/i.test(texto)};
+}
+const volumen=(G,c)=>c&&G.vol.find(v=>dist(v.c,c)<45);
+function roles(pags,m){
+  const r=new Set();
+  for(const p of pags) if(!p.celdas.length) for(const l of p.colores)
+    if(tiene(m,l.t)){ if(esStaff(l.c)) r.add("Staff a cargo"); if(esApoyo(l.c)) r.add("Voz de apoyo si el staff no graba a tiempo"); }
+  return [...r];
+}
+function marcar(p,m,g,x2){
   const mios=Object.keys(g).filter(k=>tiene(m,g[k]));
   const mia=c=>/\b(all|todos)\b/i.test(c.t)||tiene(m,c.t)||letras(c.t).some(l=>mios.includes(l));
   const lista=c=>Object.values(g).some(v=>nombres(v).some(n=>norm(c.t).includes(n)));
   const misma=(a,b)=>Math.min(a.r[3],b.r[3])-Math.max(a.r[1],b.r[1])>.5*Math.min(a.r[3]-a.r[1],b.r[3]-b.r[1]);
   const propias=p.celdas.filter(mia);
-  return p.celdas.map(c=>({c,si:propias.includes(c)||(!lista(c)&&propias.some(o=>misma(o,c)))}));
+  const enc=p.celdas.find(c=>/^\s*segundas/i.test(c.t));
+  const corte=enc?enc.r[0]:x2, es2=c=>corte!=null&&c.r[0]>=corte-3;
+  return p.celdas.map(c=>{
+    const si=propias.includes(c)||(!lista(c)&&propias.some(o=>misma(o,c)));
+    // la etiqueta va en la letra si canto la principal, o en mi casilla de segunda voz
+    const nota=si&&(es2(c)?(propias.includes(c)?2:0):(!lista(c)&&propias.some(o=>!es2(o)&&misma(o,c))&&letras(c.t).length+/\b(all|todos)\b/i.test(c.t)>0?1:0));
+    return {c,si,nota};
+  });
 }
 
 let st=null;
+function barraGuia(s){
+  const o=s.cont.closest("#vaOverlay"); o.querySelector(".rl-guia")?.remove(); if(!s.m) return;
+  const pie=s.boton.parentNode, d=document.createElement("details"); d.className="rl-guia"; d.open=innerWidth>700;
+  const fila=(t,color)=>{ const e=document.createElement("span"); if(color){ const i=document.createElement("i"); i.style.background="rgb("+color+")"; e.append(i); } e.append(t); d.append(e); };
+  d.innerHTML="<summary>Tu guía</summary>";
+  const mios=Object.keys(s.g).filter(k=>tiene(s.m,s.g[k]));
+  fila(mios.length?"Tu grupo: "+mios.join(", "):"No apareces en la lista de grupos de este script");
+  if(s.G.roles) roles(s.pags,s.m).forEach(r=>fila(r));
+  if(s.G.principal) fila("Reverb voz principal: "+s.G.principal);
+  if(s.G.segunda) fila("Reverb segundas voces: "+s.G.segunda);
+  s.G.vol.forEach(v=>fila("Vol "+v.v+" ("+v.n+")",v.c));
+  pie.before(d);
+}
 function pintarMarcas(caja){
   caja.querySelectorAll(".rl").forEach(e=>e.remove());
   if(!st||!st.m) return; const p=st.pags[caja.dataset.n-1]; if(!p) return;
   const cv=caja.querySelector("canvas"); if(!cv) return;
   const [r,gg,b]=cv.getContext("2d").getImageData(4,4,1,1).data, oscuro=r+gg+b<380;
-  for(const {c,si} of marcar(p,st.m,st.g)){
+  for(const {c,si,nota} of marcar(p,st.m,st.g,st.G.x2)){
     const d=document.createElement("div"); d.className="rl"+(si?" si":""); if(!si) d.style.background=oscuro?"rgba(0,0,0,.62)":"rgba(255,255,255,.7)";
     const [x0,y0,x1,y1]=c.r; d.style.cssText+=`;left:${x0/p.w*100}%;top:${y0/p.h*100}%;width:${(x1-x0)/p.w*100}%;height:${(y1-y0)/p.h*100}%`;
     caja.appendChild(d);
+    const v=nota&&volumen(st.G,c.color);
+    if(v){ const e=document.createElement("span"); e.className="rl-vol"; e.textContent=(nota===2?"2ª voz · ":"")+"Vol "+v.v; e.style.borderColor="rgb("+v.c+")"; d.appendChild(e); }
   }
 }
 async function analizar(){
   const s=st; s.lectura=s.lectura||Promise.all(Array.from({length:s.doc.numPages},(_,i)=>leer(s.doc,i+1)));
-  s.pags=await s.lectura; s.g=grupos(s.pags);
+  s.pags=await s.lectura; s.g=grupos(s.pags); s.G=guia(s.pags);
 }
 async function elegir(m){
   const s=st; s.m=m;
-  const b=s.boton; b.textContent=m?m.nombre:"Resaltar mis líneas";
+  const b=s.boton; b.textContent=m?m.nombre:"Resaltar mis líneas"; b.classList.toggle("con",!!m);
   if(m){ const i=new Image(); i.src=m.avatarUrl||LOGO_DEFAULT; i.alt=""; b.prepend(i); await analizar(); }
+  if(st===s) barraGuia(s);
   if(st===s) s.cont.querySelectorAll(".va-pg").forEach(pintarMarcas);
 }
 function lista(){
@@ -134,6 +194,6 @@ window.TPHLineas={
     await pdfjsLib.renderTextLayer({textContentSource:await pg.getTextContent(),container:d,viewport:vp}).promise;
     pintarMarcas(caja);
   },
-  _prueba:{leer,grupos,marcar,buscar}
+  _prueba:{leer,grupos,marcar,buscar,guia,roles,letras}
 };
 })();
