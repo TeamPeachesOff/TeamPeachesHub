@@ -264,6 +264,9 @@
   .vw-anim > :not(.hidden):not(#actividadesFeed):not(#miembrosFijas):not(#miembrosList):not(.mt-body){animation:vwItem .34s cubic-bezier(.22,1,.36,1) backwards;}
   .vw-anim #miembrosFijas > .section-label{animation:vwItem .34s cubic-bezier(.22,1,.36,1) backwards;animation-delay:70ms;}
   .vw-anim .avatar-row > :nth-child(-n+7),.vw-anim #actividadesFeed > :nth-child(-n+8),.vw-anim #miembrosList > :nth-child(-n+10){animation:vwItem .4s cubic-bezier(.22,1,.36,1) backwards;}
+  /* Los avatares solo crecen desde su centro: si subieran desde abajo, .avatar-row (con scroll) mostraría barras mientras dura la animación. */
+  @keyframes vwAvatar{from{opacity:0;transform:scale(.7)}to{opacity:1;transform:none}}
+  .vw-anim .avatar-row > :nth-child(-n+7){animation-name:vwAvatar;}
   .vw-anim .avatar-row > :nth-child(1){animation-delay:90ms}.vw-anim .avatar-row > :nth-child(2){animation-delay:130ms}.vw-anim .avatar-row > :nth-child(3){animation-delay:170ms}.vw-anim .avatar-row > :nth-child(4){animation-delay:210ms}.vw-anim .avatar-row > :nth-child(5){animation-delay:250ms}.vw-anim .avatar-row > :nth-child(6){animation-delay:290ms}.vw-anim .avatar-row > :nth-child(7){animation-delay:330ms}
   .vw-anim #actividadesFeed > :nth-child(1){animation-delay:70ms}.vw-anim #actividadesFeed > :nth-child(2){animation-delay:120ms}.vw-anim #actividadesFeed > :nth-child(3){animation-delay:170ms}.vw-anim #actividadesFeed > :nth-child(4){animation-delay:220ms}.vw-anim #actividadesFeed > :nth-child(5){animation-delay:270ms}.vw-anim #actividadesFeed > :nth-child(6){animation-delay:320ms}.vw-anim #actividadesFeed > :nth-child(7){animation-delay:370ms}.vw-anim #actividadesFeed > :nth-child(8){animation-delay:420ms}
   .vw-anim #miembrosList > :nth-child(1){animation-delay:150ms}.vw-anim #miembrosList > :nth-child(2){animation-delay:190ms}.vw-anim #miembrosList > :nth-child(3){animation-delay:230ms}.vw-anim #miembrosList > :nth-child(4){animation-delay:270ms}.vw-anim #miembrosList > :nth-child(5){animation-delay:310ms}.vw-anim #miembrosList > :nth-child(6){animation-delay:350ms}.vw-anim #miembrosList > :nth-child(7){animation-delay:390ms}.vw-anim #miembrosList > :nth-child(8){animation-delay:430ms}.vw-anim #miembrosList > :nth-child(9){animation-delay:470ms}.vw-anim #miembrosList > :nth-child(10){animation-delay:510ms}
@@ -9806,7 +9809,7 @@ document.getElementById("miembrosContarBtn").onclick=()=>{
     // Red de seguridad: si la página que se cargó es MÁS VIEJA que el service worker que la controla (pasaba tras subir cambios:
     // se veía la versión anterior hasta hacer «hard refresh»), se recarga una sola vez saltándose todo caché.
     // IMPORTANTE: BUILD debe ser igual a VERSION de sw.js (se suben juntos en cada despliegue).
-    const BUILD = "v5.28";
+    const BUILD = "v5.29";
     // El service worker se registra con la versión en la URL (sw.js?b=v5.27). Así, cuando sube BUILD, el navegador ve una URL NUEVA
     // y descarga el sw.js nuevo sí o sí; antes dependía de que el CDN de GitHub Pages no devolviera una copia vieja de sw.js (hasta ~10 min).
     const SW_URL = "sw.js?b=" + encodeURIComponent(BUILD);
