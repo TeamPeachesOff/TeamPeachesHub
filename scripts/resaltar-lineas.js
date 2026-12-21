@@ -4,15 +4,16 @@ const css=`.va-pg{container-type:normal}.tl{position:absolute;inset:0;overflow:h
 .tl span,.tl br{color:transparent;position:absolute;white-space:pre;transform-origin:0 0;cursor:text}.tl ::selection{background:rgba(80,190,255,.45)}
 .rl{position:absolute;pointer-events:none;z-index:1}.rl.si{background:rgba(70,200,255,.26);box-shadow:inset 0 0 0 2px #5fd0ff}
 #vaOverlay .rl-btn{background:#EF0870;color:#fff;border:0;border-radius:999px;padding:8px 14px;font:700 13px inherit;cursor:pointer;display:flex;gap:8px;align-items:center}
-#vaOverlay .rl-btn.con{height:44px;padding:0 20px 0 0;gap:10px;font-size:16px;overflow:hidden}
+#vaOverlay .rl-btn.con{height:44px;padding:0 20px 0 0;gap:10px;font-size:16px;font-weight:800;overflow:hidden}
 .rl-btn img{width:44px;height:44px;flex:none;border-radius:50%;object-fit:cover}
 .rl{z-index:1}.rl.si{z-index:2}
-.rl.rl-nota{z-index:3;box-sizing:border-box;background:#1d1129;color:#fff;border:0 solid;border-left-width:4px;border-radius:6px;padding:2px 5px;line-height:1.3;overflow:hidden}
-.rl-nota .t{font-weight:800;color:#8fdcff}.rl-nota .v{font-weight:800;font-size:1.1em}
-.rl-guia{flex:none;background:#2d1a3d;color:#fff;font-size:14px;padding:8px 12px;max-height:36vh;overflow:auto}.rl-guia summary{cursor:pointer;font-weight:800;font-size:15px}
-.rl-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin-top:8px}
-.rl-cards section{background:#1d1129;border-radius:10px;padding:8px 10px}.rl-cards h4{margin:0 0 4px;font-size:12px;color:#ff8fb1;text-transform:uppercase}
-.rl-cards p{margin:2px 0;font-weight:700}.rl-cards i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:7px}
+.rl.rl-nota{z-index:3;transform:translateY(-50%);display:flex;flex-direction:column;align-items:flex-end;white-space:nowrap;color:#e8e0f0;line-height:1.35;font-weight:500}
+.rl.rl-nota.seg{align-items:flex-start}
+.rl-nota .t{font-weight:800;color:#fff;border-radius:7px;padding:0 8px;margin-bottom:2px}.rl-nota .v{font-size:1.05em}
+#vaOverlay .rl-bola{position:absolute;right:22px;bottom:70px;z-index:5;width:52px;height:52px;border-radius:50%;border:2px solid #fff;background:#EF0870;display:grid;place-items:center;cursor:pointer;box-shadow:0 4px 16px rgba(239,8,112,.6)}
+.rl-bola svg{width:28px;height:28px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round}
+.rl-guia{position:absolute;right:22px;bottom:132px;z-index:5;background:#241431;color:#fff;border:1px solid #EF0870;border-radius:14px;padding:10px 16px;min-width:170px;max-width:260px;font-size:15px}
+.rl-guia h4{margin:4px 0 2px;font-size:11px;color:#ff8fb1;text-transform:uppercase}.rl-guia p{margin:2px 0;font-weight:700}
 #rlSel{position:fixed;inset:0;z-index:2000;background:rgba(0,0,0,.7);display:grid;place-items:center;padding:16px}
 #rlSel>div{background:#241431;color:#fff;border-radius:18px;width:min(560px,100%);max-height:80vh;display:flex;flex-direction:column;gap:10px;padding:14px}
 #rlSel input{background:#33203a;border:0;border-radius:12px;padding:10px;color:#fff;font:inherit}
@@ -76,18 +77,55 @@ async function leer(doc,n){
     const hs=H.filter(l=>cx>=l.a-2&&cx<=l.b+2).map(l=>l.y), vs=V.filter(l=>cy>=l.a-2&&cy<=l.b+2).map(l=>l.x);
     const r=[Math.max(...vs.filter(v=>v<cx)),Math.max(...hs.filter(v=>v<cy)),Math.min(...vs.filter(v=>v>cx)),Math.min(...hs.filter(v=>v>cy))];
     if(!r.every(Number.isFinite)) continue;
-    const key=r.map(v=>Math.round(v/4)).join(); const c=celdas.get(key)||{r,t:"",y,color};
+    const key=r.map(v=>Math.round(v/4)).join(); const c=celdas.get(key)||{r,t:"",y,color:[]}; if(color) c.color.push(color);
     c.t+=(c.t?(Math.abs(y-c.y)>3?" ":""):"")+it.str; c.y=y; celdas.set(key,c);
   }
   return {w:vp.width,h:vp.height,celdas:[...celdas.values()],lineas,colores};
 }
 // "(S) Sopranos (G1): a, b" -> S:[a,b]
 function grupos(pags){
-  const g={};
-  for(const p of pags) for(const t of [...p.lineas,...p.celdas.map(c=>c.t)]){
-    const m=t.match(/^\W*\(([A-Z])\)[^:]*:(.+)/); if(m) g[m[1]]=(g[m[1]]||"")+","+m[2];
-  }
+  const g={}, re=/\(([A-Z])\)\s*[A-Za-zÁ-ÿ ]+(?:\(G\d+\))?\s*:([^()\[\]⮚]*)/g;
+  for(const p of pags) for(const t of [...p.lineas,...p.celdas.map(c=>c.t)])
+    for(const m of t.matchAll(re)) g[m[1]]=(g[m[1]]||"")+","+m[2];
   return g;
+}
+/* Nombre del FX: primero el texto del PDF; si no está, se lee de las capturas (OCR) */
+let tess=null;
+function cargarOCR(){
+  return tess=tess||new Promise((ok,no)=>{ const e=document.createElement("script"); e.src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"; e.onload=()=>ok(window.Tesseract); e.onerror=()=>{ tess=null; no(); }; document.head.appendChild(e); });
+}
+const elegirFX=v=>v.find(x=>!x.includes("+"))||v[0]||null;   // el nombre individual antes que el combinado
+async function leerFX(doc){
+  const res={principal:null,segunda:null};
+  const escritos=[];
+  for(let n=1;n<=doc.numPages;n++){
+    const t=(await (await doc.getPage(n)).getTextContent()).items.map(i=>i.str+(i.hasEOL?"\n":"")).join("");
+    for(const m of t.matchAll(/\bFX(?:\s*de\s*audio)?\s*:[ \t]*([A-Za-z][A-Za-z +]{2,30})/gi)) escritos.push(m[1].trim().replace(/SuperStudio/i,"Super Studio"));
+  }
+  if(escritos.length) return {principal:escritos[0],segunda:escritos[1]||escritos[0]};
+  for(let n=1;n<=doc.numPages;n++){
+    const pg=await doc.getPage(n), vp=pg.getViewport({scale:2}), items=(await pg.getTextContent()).items;
+    const y=re=>{ const it=items.find(i=>re.test(i.str)); return it?pdfjsLib.Util.transform(vp.transform,it.transform)[5]:null; };
+    const a=y(/^\s*voz\s*principal\s*$/i), b=y(/^\s*segundas\s*voces\s*$/i); if(a==null||b==null) continue;
+    const cv=document.createElement("canvas"); cv.width=vp.width; cv.height=vp.height;
+    await pg.render({canvasContext:cv.getContext("2d"),viewport:vp}).promise;
+    const T=await cargarOCR(), ocr=await T.createWorker("eng");
+    try{
+      for(const [k,desde,hasta] of [["principal",a,b],["segunda",b,vp.height]]){
+        const c=document.createElement("canvas"); c.width=vp.width*.62; c.height=hasta-desde;
+        const x=c.getContext("2d"); x.filter="invert(1) grayscale(1)"; x.drawImage(cv,0,desde,c.width,c.height,0,0,c.width,c.height);
+        await ocr.setParameters({tessedit_pageseg_mode:"11"});
+        const {data}=await ocr.recognize(c);
+        const lineas=data.lines.map(l=>l.words.filter(w=>w.confidence>60).map(w=>w.text).join(" ").trim())
+          .filter(t=>/^[A-Za-z]{4,}([ +]+[A-Za-z]{3,})*( \+)?$/.test(t)&&!/audio|elige|mejor|sonido|voz|voces|segundas|principal|reverb|amount|character/i.test(t));
+        // "Classic +" y "Super Studio" vienen en dos renglones
+        const unidas=[]; for(const t of lineas) unidas.length&&unidas[unidas.length-1].endsWith("+")?unidas[unidas.length-1]+=" "+t:unidas.push(t);
+        res[k]=elegirFX(unidas);
+      }
+    }finally{ await ocr.terminate(); }
+    return res;
+  }
+  return res;
 }
 const SEP="(?:\\s*[&,\\/+]\\s*|\\s+y\\s+|\\s+)", SERIE="[A-Z](?:"+SEP+"[A-Z])*";
 function letras(t){
@@ -101,27 +139,22 @@ const esStaff=c=>c[0]>200&&c[1]>120&&c[1]<200&&c[2]>180, esApoyo=c=>c[1]>150&&c[
 function guia(pags){
   const vol=[], texto=pags.map(p=>p.lineas.join(" ")).join(" ");
   for(const p of pags) for(const l of p.colores){
-    const m=l.t.match(/Grupo\s*\d+\s*\(([^)]*)\)\s*:\s*(-?\d+\s*a\s*-?\d+)/i);
-    if(m && !vol.some(v=>v.n===m[1])) vol.push({n:m[1],v:m[2],c:l.c});
+    const m=l.t.match(/Grupo\s*(\d+)\s*\(([^)]*)\)\s*:\s*(-?\d+(?:\s*a\s*-?\d+)?)/i);
+    if(m && !vol.some(v=>v.n===m[2])) vol.push({g:m[1],n:m[2],v:m[3],c:l.c});
   }
-  const rv=n=>{ const m=texto.match(new RegExp(n+"\\s*Reverb\\s*Character\\s*:\\s*(\\d+\\s*%)\\s*Reverb\\s*Amount\\s*:\\s*(\\d+\\s*%)","i")); return m?"Character "+m[1]+", Amount "+m[2]:null; };
-  const enc=pags.flatMap(p=>p.celdas).find(c=>/^\s*segundas/i.test(c.t));
+  const NUM="(\\d+(?:\\s*(?:-|–|a)\\s*\\d+)?\\s*%?)";
+  const rv=n=>{ const m=texto.match(new RegExp(n+"\\s*Reverb\\s*Character\\s*:\\s*"+NUM+"\\s*Reverb\\s*Amount\\s*:\\s*"+NUM,"i")); return m?"Character "+m[1].trim()+", Amount "+m[2].trim():null; };
+  const enc=pags.flatMap(p=>p.celdas.filter(c=>c.r[0]>p.w*.45)).find(c=>/^\s*segundas/i.test(c.t));
   return {x2:enc?enc.r[0]:null, vol, principal:rv("Voz\\s*Principal"), segunda:rv("Segundas\\s*Voces"), roles:/rosado/i.test(texto)};
 }
-const volumen=(G,c)=>c&&G.vol.find(v=>dist(v.c,c)<45);
-function roles(pags,m){
-  const r=new Set();
-  for(const p of pags) if(!p.celdas.length) for(const l of p.colores)
-    if(tiene(m,l.t)){ if(esStaff(l.c)) r.add("Staff a cargo"); if(esApoyo(l.c)) r.add("Voz de apoyo si el staff no graba a tiempo"); }
-  return [...r];
-}
+const volumen=(G,cs)=>{ for(const c of cs||[]){ const v=G.vol.find(x=>dist(x.c,c)<45); if(v) return v; } };
 function marcar(p,m,g,x2){
   const mios=Object.keys(g).filter(k=>tiene(m,g[k]));
   const mia=c=>/\b(all|todos)\b/i.test(c.t)||tiene(m,c.t)||letras(c.t).some(l=>mios.includes(l));
   const lista=c=>Object.values(g).some(v=>nombres(v).some(n=>norm(c.t).includes(n)));
   const misma=(a,b)=>Math.min(a.r[3],b.r[3])-Math.max(a.r[1],b.r[1])>.5*Math.min(a.r[3]-a.r[1],b.r[3]-b.r[1]);
   const propias=p.celdas.filter(mia);
-  const enc=p.celdas.find(c=>/^\s*segundas/i.test(c.t));
+  const enc=p.celdas.find(c=>c.r[0]>p.w*.45&&/^\s*segundas/i.test(c.t));
   const corte=enc?enc.r[0]:x2, es2=c=>corte!=null&&c.r[0]>=corte-3;
   return p.celdas.map(c=>{
     const si=propias.includes(c)||(!lista(c)&&propias.some(o=>misma(o,c)));
@@ -133,28 +166,20 @@ function marcar(p,m,g,x2){
 
 let st=null;
 const el=(tag,cls,txt)=>{ const e=document.createElement(tag); if(cls) e.className=cls; if(txt!=null) e.textContent=txt; return e; };
-const siNo=v=>v===true||/^(true|si|sí|1|x)$/i.test(String(v||"").trim());
+const ICONO='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4.5" height="6" rx="2"/><rect x="16.500" y="14" width="4.500" height="6" rx="2"/></svg>';
 function barraGuia(s){
-  const o=s.cont.closest("#vaOverlay"); o.querySelector(".rl-guia")?.remove(); if(!s.m) return;
-  const d=el("details","rl-guia"); d.open=innerWidth>700; d.append(el("summary",null,"Tu guía"));
-  const caja=el("div","rl-cards"); d.append(caja);
-  const carta=(titulo,filas)=>{ const c=el("section"); c.append(el("h4",null,titulo)); filas.forEach(([t,color])=>{ const p=el("p",null,t); if(color){ const i=el("i"); i.style.background="rgb("+color+")"; p.prepend(i); } c.append(p); }); caja.append(c); };
+  const o=s.cont.closest("#vaOverlay"); o.querySelectorAll(".rl-bola,.rl-guia").forEach(e=>e.remove()); if(!s.m) return;
+  const bola=el("button","rl-bola"), d=el("div","rl-guia"); bola.type="button"; bola.innerHTML=ICONO; bola.setAttribute("aria-label","Ver mi grupo"); d.hidden=true;
+  d.append(el("h4",null,"Tu grupo"));
   const mios=Object.keys(s.g).filter(k=>tiene(s.m,s.g[k]));
-  const tu=mios.map(k=>{ const l=s.pags.flatMap(p=>p.lineas).find(x=>new RegExp("^\\W*\\("+k+"\\)[^:]*:").test(x)); return [l?l.split(":")[0].trim():k]; });
-  if(!tu.length) tu.push(["No apareces en la lista de grupos"]);
-  if(siNo(s.m.staff)||siNo(s.m.lider)||siNo(s.m.fundadora)) tu.push(["Eres staff"]);
-  if(s.G.roles){
-    const tramos=s.pags.filter(p=>!p.celdas.length).flatMap(p=>p.colores), limpio=t=>t.replace(/^[,\s]+|[,\s]+$/g,"");
-    for(const [nombre,es] of [["Marcado en rosa (staff)",esStaff],["Marcado en verde (apoyo)",esApoyo]]){
-      const q=[...new Set(tramos.filter(x=>es(x.c)&&mios.some(k=>s.g[k].includes(limpio(x.t)))).map(x=>limpio(x.t)))].filter(x=>x.length>2);
-      if(q.length) tu.push([nombre+": "+q.join(", ")]);
-    }
+  for(const k of mios){ const l=s.pags.flatMap(p=>p.lineas).find(x=>new RegExp("^\\W*\\("+k+"\\)[^:]*:").test(x)); d.append(el("p",null,l?l.split(":")[0].trim():k)); }
+  if(!mios.length) d.append(el("p",null,"No apareces en la lista"));
+  // en pantallas angostas las notas no caben completas: el resto va aquí
+  if(innerWidth<700) for(const [t,rv,fx] of [["Voz principal",s.G.principal,s.fx?.principal],["Segundas voces",s.G.segunda,s.fx?.segunda]]){
+    if(!rv&&!fx) continue; d.append(el("h4",null,t)); if(fx) d.append(el("p",null,"FX "+fx)); if(rv) d.append(el("p",null,rv));
   }
-  carta("Tu grupo",tu);
-  if(s.G.principal) carta("Reverb · voz principal",s.G.principal.split(", ").map(t=>[t]));
-  if(s.G.segunda) carta("Reverb · segundas voces",s.G.segunda.split(", ").map(t=>[t]));
-  if(s.G.vol.length) carta("Volumen",s.G.vol.map(v=>[v.v+"  ("+v.n+")",v.c]));
-  s.boton.parentNode.before(d);
+  bola.onclick=()=>{ d.hidden=!d.hidden; };
+  s.cont.closest(".va-body").append(d,bola);
 }
 function pintarMarcas(caja){
   caja.querySelectorAll(".rl").forEach(e=>e.remove());
@@ -170,22 +195,33 @@ function pintarMarcas(caja){
   }
   if(!notas.length) return;
   const W=caja.clientWidth, H=caja.clientHeight, izq=Math.min(...p.celdas.map(c=>c.r[0])), der=Math.max(...p.celdas.map(c=>c.r[2]));
-  const fs=Math.max(9,Math.min(15,W*.0145));
-  for(const {c,nota} of notas){
-    const v=volumen(st.G,c.color), seg=nota===2, ancho=(seg?p.w-der:izq)/p.w*W-8;
-    if(ancho<34) continue;
-    const rv=(seg?st.G.segunda:st.G.principal), lineas=[[seg?"2ª VOZ":"TU PARTE","t"]];
-    if(v) lineas.push([(ancho>80?"Vol ":"")+v.v,"v"]);
-    if(rv&&ancho>95) rv.split(", ").forEach(t=>lineas.push([t,""]));
-    const alto=(c.r[3]-c.r[1])/p.h*H, n=el("div","rl rl-nota");
-    lineas.slice(0,Math.max(2,Math.floor((alto-4)/(fs*1.3)))).forEach(([t,k])=>n.append(el("div",k,t)));
-    n.style.cssText=`top:${c.r[1]/p.h*100}%;width:${ancho}px;font-size:${fs}px;${seg?"right":"left"}:4px;border-color:rgb(${v?v.c:[95,208,255]})`;
+  const fs=Math.max(10,Math.min(15,W*.0145)), bloques=[], vista=caja.closest(".va-scroll"), aire=Math.max(0,((vista?vista.clientWidth:W)-W)/2);
+  for(const {c,nota} of notas.sort((x,y)=>x.nota-y.nota||x.c.r[1]-y.c.r[1])){
+    const v=volumen(st.G,c.color), seg=nota===2;
+    // lo que cabe: el margen de la hoja más el negro del lector
+    const libre=(seg?p.w-der:izq)/p.w*W+aire-(W<600?5:12), hueco=W<600?3:10;
+    const rv=(seg?st.G.segunda:st.G.principal), fx=seg?st.fx?.segunda:st.fx?.principal;
+    const lineas=[[seg?"2ª voz":v?"Grupo "+v.g:"Tu parte","t"]];
+    if(v) lineas.push([(libre>70?"Vol ":"")+v.v,"v"]);
+    if(libre>90){ if(fx) lineas.push(["FX "+fx,""]); if(rv) rv.split(", ").forEach(t=>lineas.push([t,""])); }
+    const color=v?v.c:[95,208,255], clave=JSON.stringify([seg,lineas,color]), u=bloques[bloques.length-1];
+    if(u&&u.clave===clave&&c.r[1]-u.y1<4) u.y1=Math.max(u.y1,c.r[3]);
+    else bloques.push({clave,seg,color,libre,hueco,lineas,y0:c.r[1],y1:c.r[3]});
+  }
+  for(const q of bloques){
+    const alto=(q.y1-q.y0)/p.h*H, n=el("div","rl rl-nota"+(q.seg?" seg":""));
+    let letra=Math.max(8,Math.min(fs,(alto-4)/(q.lineas.length*1.35)));
+    q.lineas.forEach(([t,k])=>{ const e=el("div",k,t); if(k==="t") e.style.background="rgba("+q.color+",.32)"; n.append(e); });
+    n.style.cssText=`top:${(q.y0+q.y1)/2/p.h*100}%;font-size:${letra}px;`+(q.seg?`left:calc(${der/p.w*100}% + ${q.hueco}px)`:`right:calc(${100-izq/p.w*100}% + ${q.hueco}px)`);
     caja.appendChild(n);
+    if(n.offsetWidth>q.libre) n.style.fontSize=Math.max(8,letra*q.libre/n.offsetWidth)+"px";
   }
 }
 async function analizar(){
   const s=st; s.lectura=s.lectura||Promise.all(Array.from({length:s.doc.numPages},(_,i)=>leer(s.doc,i+1)));
   s.pags=await s.lectura; s.g=grupos(s.pags); s.G=guia(s.pags);
+  // el OCR tarda: las notas salen ya y el FX se agrega al terminar
+  if(!s.lecturaFX) s.lecturaFX=leerFX(s.doc).then(fx=>{ s.fx=fx; if(st===s&&s.m){ barraGuia(s); s.cont.querySelectorAll(".va-pg").forEach(pintarMarcas); } }).catch(e=>console.warn("FX",e));
 }
 async function elegir(m){
   const s=st; s.m=m;
@@ -210,7 +246,7 @@ window.TPHLineas={
     const b=document.createElement("button"); b.type="button"; b.className="rl-btn"; b.textContent="Resaltar mis líneas";
     pie.insertBefore(b,pie.querySelector(".va-zoom")); st={doc,cont,boton:b,m:null,pags:[],g:{}}; b.onclick=lista;
     cont.addEventListener("click",e=>{
-      if(!e.target.closest(".tl")) return;
+      if(!e.target.matches(".tl span")) return;
       let t=String(getSelection()).trim();
       if(!t){ const r=document.caretRangeFromPoint?document.caretRangeFromPoint(e.clientX,e.clientY):null; const s=e.target.textContent||"", i=r?r.startOffset:0;
         t=s.slice(0,i).split(/[,:;]/).pop()+s.slice(i).split(/[,:;]/)[0]; }
@@ -222,6 +258,6 @@ window.TPHLineas={
     await pdfjsLib.renderTextLayer({textContentSource:await pg.getTextContent(),container:d,viewport:vp}).promise;
     pintarMarcas(caja);
   },
-  _prueba:{leer,grupos,marcar,buscar,guia,roles,letras}
+  _prueba:{leer,grupos,marcar,buscar,guia,letras,leerFX}
 };
 })();

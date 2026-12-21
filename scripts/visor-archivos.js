@@ -32,9 +32,9 @@
   #vaOverlay .va-btn:active{transform:scale(.96);}
   #vaOverlay .va-btn svg{width:18px;height:18px;fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;}
   #vaOverlay .va-body{position:relative;flex:1;min-height:0;display:flex;flex-direction:column;}
-  #vaOverlay .va-scroll{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;background:#0e0712;}
+  #vaOverlay .va-scroll{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;background:#000;}
   #vaOverlay .va-pages{width:max-content;min-width:100%;display:flex;flex-direction:column;align-items:center;gap:10px;padding:10px 0 24px;}
-  #vaOverlay .va-pg{display:flex;align-items:center;justify-content:center;position:relative;flex:none;background:#fff;overflow:hidden;}
+  #vaOverlay .va-pg{display:flex;align-items:center;justify-content:center;position:relative;flex:none;background:#000;}
   #vaOverlay .va-pg canvas{display:block;flex:none;}
   #vaOverlay .va-foot{flex-wrap:wrap;flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 12px calc(env(safe-area-inset-bottom,0px) + 6px);background:#241431;font-weight:700;font-size:13px;}
   #vaOverlay .va-zoom{display:flex;align-items:center;gap:2px;}
