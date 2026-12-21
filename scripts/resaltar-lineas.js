@@ -2,24 +2,27 @@
 (()=>{
 const css=`.va-pg{container-type:normal}.tl{position:absolute;inset:0;overflow:hidden;line-height:1;z-index:2}
 .tl span,.tl br{color:transparent;position:absolute;white-space:pre;transform-origin:0 0;cursor:text}.tl ::selection{background:rgba(80,190,255,.45)}
-.rl{position:absolute;pointer-events:none;z-index:1}.rl.si{background:rgba(70,200,255,.26);box-shadow:inset 0 0 0 2px #5fd0ff}
+.rl{position:absolute;pointer-events:none;z-index:1}.rl.si{background:rgba(70,200,255,.26)}
+.rl.rl-b{background:#5fd0ff}
 #vaOverlay .rl-btn{background:#EF0870;color:#fff;border:0;border-radius:999px;padding:8px 14px;font:700 13px inherit;cursor:pointer;display:flex;gap:8px;align-items:center}
 #vaOverlay .rl-btn.con{height:44px;padding:0 20px 0 0;gap:10px;font-size:16px;font-weight:800;overflow:hidden}
 .rl-btn img{width:44px;height:44px;flex:none;border-radius:50%;object-fit:cover}
-.rl{z-index:1}.rl.si{z-index:2}
+.rl{z-index:1}.rl.si,.rl.rl-b{z-index:2}
 .rl.rl-nota{z-index:3;transform:translateY(-50%);display:flex;flex-direction:column;align-items:flex-end;white-space:nowrap;color:#e8e0f0;line-height:1.35;font-weight:500}
 .rl.rl-nota.seg{align-items:flex-start}
-.rl-nota .t{font-weight:800;color:#fff;border-radius:7px;padding:0 8px;margin-bottom:2px}.rl-nota .v{font-size:1.05em}
-#vaOverlay .rl-bola{position:absolute;right:22px;bottom:70px;z-index:5;width:52px;height:52px;border-radius:50%;border:2px solid #fff;background:#EF0870;display:grid;place-items:center;cursor:pointer;box-shadow:0 4px 16px rgba(239,8,112,.6)}
-.rl-bola svg{width:28px;height:28px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round}
-.rl-guia{position:absolute;right:22px;bottom:132px;z-index:5;background:#241431;color:#fff;border:1px solid #EF0870;border-radius:14px;padding:10px 16px;min-width:170px;max-width:260px;font-size:15px}
-.rl-guia h4{margin:4px 0 2px;font-size:11px;color:#ff8fb1;text-transform:uppercase}.rl-guia p{margin:2px 0;font-weight:700}
-#rlSel{position:fixed;inset:0;z-index:2000;background:rgba(0,0,0,.7);display:grid;place-items:center;padding:16px}
-#rlSel>div{background:#241431;color:#fff;border-radius:18px;width:min(560px,100%);max-height:80vh;display:flex;flex-direction:column;gap:10px;padding:14px}
-#rlSel input{background:#33203a;border:0;border-radius:12px;padding:10px;color:#fff;font:inherit}
-#rlSel .g{overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
-#rlSel button{background:none;border:0;border-radius:14px;color:#fff;padding:8px 4px;cursor:pointer;font:600 12px inherit;overflow-wrap:anywhere}
-#rlSel button:hover{background:#3d2547}#rlSel .g img{width:60px;height:60px;border-radius:50%;object-fit:cover;display:block;margin:0 auto 6px}`;
+.rl-nota .v{font-size:1.05em}
+/* Etiqueta de grupo: trazo de subrayador (irregular, ligeramente torcido), no una píldora. El color llega en --hl */
+.rl-nota .t{position:relative;isolation:isolate;font-weight:800;color:#fff;padding:0 .6em;margin-bottom:2px;text-shadow:0 1px 2px rgba(0,0,0,.55)}
+.rl-nota .t::before,.rl-nota .t::after{content:"";position:absolute;z-index:-1;pointer-events:none}
+.rl-nota .t::before{left:-.4em;right:-.3em;top:.08em;bottom:-.1em;transform:rotate(-1.2deg);
+background:linear-gradient(100deg,rgba(var(--hl),.5),rgba(var(--hl),.72) 22%,rgba(var(--hl),.58) 64%,rgba(var(--hl),.74));
+clip-path:polygon(3% 24%,7% 12%,24% 15%,46% 9%,70% 14%,95% 7%,100% 18%,97% 42%,100% 64%,95% 91%,72% 95%,48% 89%,25% 96%,5% 93%,0 72%,3% 46%)}
+.rl-nota .t::after{left:.4em;right:.9em;top:.62em;bottom:-.04em;transform:rotate(.6deg);background:rgba(var(--hl),.2);
+clip-path:polygon(0 30%,24% 12%,58% 26%,92% 10%,100% 46%,90% 94%,56% 100%,26% 86%,4% 98%)}
+.rl-nota .t[data-v="1"]::before{transform:rotate(.9deg);clip-path:polygon(0 36%,5% 12%,28% 17%,55% 7%,84% 15%,100% 8%,96% 36%,100% 60%,97% 88%,76% 94%,50% 90%,26% 98%,6% 90%,3% 64%)}
+.rl-nota .t[data-v="1"]::after{transform:rotate(-.8deg);clip-path:polygon(3% 22%,30% 8%,62% 24%,94% 12%,100% 52%,88% 96%,52% 90%,22% 100%,0 66%)}
+.rl-nota .t[data-v="2"]::before{transform:rotate(-.5deg);clip-path:polygon(4% 14%,28% 8%,54% 17%,82% 6%,98% 16%,100% 44%,96% 68%,100% 92%,78% 96%,50% 90%,24% 98%,3% 92%,0 58%,2% 34%)}
+.rl-nota .t[data-v="2"]::after{transform:rotate(1deg);clip-path:polygon(0 26%,30% 14%,66% 30%,96% 10%,100% 60%,84% 100%,48% 88%,16% 98%,4% 70%)}`;
 document.head.appendChild(Object.assign(document.createElement("style"),{textContent:css}));
 
 const norm=s=>String(s||"").normalize("NFD").replace(/[^a-z0-9]/gi,"").toLowerCase();
@@ -181,17 +184,48 @@ function barraGuia(s){
   bola.onclick=()=>{ d.hidden=!d.hidden; };
   s.cont.closest(".va-body").append(d,bola);
 }
+/* Resaltado unido: donde dos celdas resaltadas se tocan no se dibuja el borde compartido,
+   solo el contorno exterior del conjunto (así la línea no se ve doble de gruesa). */
+const TOL=3, GROSOR=2;
+const sinCubrir=(a,b,cubren)=>{
+  let tramos=[[a,b]];
+  for(const [c0,c1] of cubren) tramos=tramos.flatMap(([s,e])=>c1<=s||c0>=e?[[s,e]]:[[s,Math.min(e,c0)],[Math.max(s,c1),e]]);
+  return tramos.filter(([s,e])=>e-s>1.5);
+};
+function contorno(rs){
+  const seg=[], ov=(a0,a1,b0,b1)=>Math.min(a1,b1)-Math.max(a0,b0)>1;
+  rs.forEach((r,i)=>{
+    const [x0,y0,x1,y1]=r, o=rs.filter((_,j)=>j!==i);
+    const arriba=o.filter(q=>q[1]<y0-TOL&&q[3]>=y0-TOL&&ov(q[0],q[2],x0,x1)).map(q=>[q[0],q[2]]);
+    const abajo=o.filter(q=>q[3]>y1+TOL&&q[1]<=y1+TOL&&ov(q[0],q[2],x0,x1)).map(q=>[q[0],q[2]]);
+    const izq=o.filter(q=>q[0]<x0-TOL&&q[2]>=x0-TOL&&ov(q[1],q[3],y0,y1)).map(q=>[q[1],q[3]]);
+    const der=o.filter(q=>q[2]>x1+TOL&&q[0]<=x1+TOL&&ov(q[1],q[3],y0,y1)).map(q=>[q[1],q[3]]);
+    for(const [a,b] of sinCubrir(x0,x1,arriba)) seg.push({k:"s",a,b,p:y0});
+    for(const [a,b] of sinCubrir(x0,x1,abajo)) seg.push({k:"i",a,b,p:y1});
+    for(const [a,b] of sinCubrir(y0,y1,izq)) seg.push({k:"l",a,b,p:x0});
+    for(const [a,b] of sinCubrir(y0,y1,der)) seg.push({k:"d",a,b,p:x1});
+  });
+  return seg;
+}
 function pintarMarcas(caja){
   caja.querySelectorAll(".rl").forEach(e=>e.remove());
   if(!st||!st.m) return; const p=st.pags[caja.dataset.n-1]; if(!p) return;
   const cv=caja.querySelector("canvas"); if(!cv) return;
   const [r,gg,b]=cv.getContext("2d").getImageData(4,4,1,1).data, oscuro=r+gg+b<380;
-  const notas=[];
+  const notas=[], mios=[];
   for(const {c,si,nota} of marcar(p,st.m,st.g,st.G.x2)){
     const d=document.createElement("div"); d.className="rl"+(si?" si":""); if(!si) d.style.background=oscuro?"rgba(0,0,0,.62)":"rgba(255,255,255,.7)";
     const [x0,y0,x1,y1]=c.r; d.style.cssText+=`;left:${x0/p.w*100}%;top:${y0/p.h*100}%;width:${(x1-x0)/p.w*100}%;height:${(y1-y0)/p.h*100}%`;
     caja.appendChild(d);
+    if(si) mios.push(c.r);
     if(nota) notas.push({c,nota});
+  }
+  for(const s of contorno(mios)){
+    const d=el("div","rl rl-b"), L=(s.k==="l"||s.k==="d")?"v":"h";
+    d.style.cssText=L==="h"
+      ?`left:${s.a/p.w*100}%;width:${(s.b-s.a)/p.w*100}%;height:${GROSOR}px;top:`+(s.k==="s"?`${s.p/p.h*100}%`:`calc(${s.p/p.h*100}% - ${GROSOR}px)`)
+      :`top:${s.a/p.h*100}%;height:${(s.b-s.a)/p.h*100}%;width:${GROSOR}px;left:`+(s.k==="l"?`${s.p/p.w*100}%`:`calc(${s.p/p.w*100}% - ${GROSOR}px)`);
+    caja.appendChild(d);
   }
   if(!notas.length) return;
   const W=caja.clientWidth, H=caja.clientHeight, izq=Math.min(...p.celdas.map(c=>c.r[0])), der=Math.max(...p.celdas.map(c=>c.r[2]));
@@ -211,7 +245,9 @@ function pintarMarcas(caja){
   for(const q of bloques){
     const alto=(q.y1-q.y0)/p.h*H, n=el("div","rl rl-nota"+(q.seg?" seg":""));
     let letra=Math.max(8,Math.min(fs,(alto-4)/(q.lineas.length*1.35)));
-    q.lineas.forEach(([t,k])=>{ const e=el("div",k,t); if(k==="t") e.style.background="rgba("+q.color+",.32)"; n.append(e); });
+    q.lineas.forEach(([t,k])=>{ const e=el("div",k,t);
+      if(k==="t"){ e.style.setProperty("--hl",q.color.map(Math.round).join(",")); e.dataset.v=String((parseInt(t.replace(/\D/g,""),10)||0)%3); }   // cada grupo con su propio trazo
+      n.append(e); });
     n.style.cssText=`top:${(q.y0+q.y1)/2/p.h*100}%;font-size:${letra}px;`+(q.seg?`left:calc(${der/p.w*100}% + ${q.hueco}px)`:`right:calc(${100-izq/p.w*100}% + ${q.hueco}px)`);
     caja.appendChild(n);
     if(n.offsetWidth>q.libre) n.style.fontSize=Math.max(8,letra*q.libre/n.offsetWidth)+"px";
