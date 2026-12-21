@@ -157,18 +157,27 @@ function guia(pags){
   return {x2:enc?enc.r[0]:null, vol, principal:rv("Voz\\s*Principal"), segunda:rv("Segundas\\s*Voces"), roles:/rosado/i.test(texto)};
 }
 const volumen=(G,cs)=>{ for(const c of cs||[]){ const v=G.vol.find(x=>dist(x.c,c)<45); if(v) return v; } };
+/* "todos cantan" es solo la etiqueta ([ALL], (Todos), o ALL al inicio); la palabra dentro de la letra no cuenta */
+const paraTodos=t=>/[\[(]\s*(all|todos)\s*[\])]|^\s*(all|todos)\s*(:|$)/i.test(t);
 function marcar(p,m,g,x2){
   const mios=Object.keys(g).filter(k=>tiene(m,g[k]));
-  const mia=c=>/\b(all|todos)\b/i.test(c.t)||tiene(m,c.t)||letras(c.t).some(l=>mios.includes(l));
+  const mia=c=>paraTodos(c.t)||tiene(m,c.t)||letras(c.t).some(l=>mios.includes(l));
   const lista=c=>Object.values(g).some(v=>nombres(v).some(n=>norm(c.t).includes(n)));
   const misma=(a,b)=>Math.min(a.r[3],b.r[3])-Math.max(a.r[1],b.r[1])>.5*Math.min(a.r[3]-a.r[1],b.r[3]-b.r[1]);
   const propias=p.celdas.filter(mia);
   const enc=p.celdas.find(c=>c.r[0]>p.w*.45&&/^\s*segundas/i.test(c.t));
   const corte=enc?enc.r[0]:x2, es2=c=>corte!=null&&c.r[0]>=corte-3;
+  // una segunda voz marcada solo para otras voces no es mía, aunque comparta mi fila
+  const tramos=t=>t.split(/(?=\((?:[A-Z]{1,2})(?:\s*[&,\/+]\s*[A-Z])*\)|\[[^\]]*\])/);
+  const ajena=c=>{
+    const ls=letras(c.t).filter(l=>g[l]); if(!es2(c)||!ls.length||paraTodos(c.t)) return false;
+    const enFila=propias.filter(o=>!es2(o)&&misma(o,c)).flatMap(o=>tramos(o.t).filter(t=>tiene(m,t)).flatMap(letras));
+    return !ls.some(l=>mios.includes(l)||enFila.includes(l));
+  };
   return p.celdas.map(c=>{
-    const si=propias.includes(c)||(!lista(c)&&propias.some(o=>misma(o,c)));
+    const si=propias.includes(c)||(!lista(c)&&!ajena(c)&&propias.some(o=>misma(o,c)));
     // la etiqueta va en la letra si canto la principal, o en mi casilla de segunda voz
-    const nota=si&&(es2(c)?(propias.includes(c)?2:0):(!lista(c)&&propias.some(o=>!es2(o)&&misma(o,c))&&letras(c.t).length+/\b(all|todos)\b/i.test(c.t)>0?1:0));
+    const nota=si&&(es2(c)?(propias.includes(c)?2:0):(!lista(c)&&propias.some(o=>!es2(o)&&misma(o,c))&&letras(c.t).length+paraTodos(c.t)>0?1:0));
     return {c,si,nota};
   });
 }
