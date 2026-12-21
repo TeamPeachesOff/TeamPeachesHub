@@ -6,10 +6,13 @@ const css=`.va-pg{container-type:normal}.tl{position:absolute;inset:0;overflow:h
 #vaOverlay .rl-btn{background:#EF0870;color:#fff;border:0;border-radius:999px;padding:8px 14px;font:700 13px inherit;cursor:pointer;display:flex;gap:8px;align-items:center}
 #vaOverlay .rl-btn.con{height:44px;padding:0 20px 0 0;gap:10px;font-size:16px;overflow:hidden}
 .rl-btn img{width:44px;height:44px;flex:none;border-radius:50%;object-fit:cover}
-.rl-vol{position:absolute;right:3px;bottom:-6px;z-index:3;background:#241431;color:#fff;border:1.5px solid;border-radius:99px;padding:0 6px;font:700 10px/15px sans-serif;white-space:nowrap}
 .rl{z-index:1}.rl.si{z-index:2}
-.rl-guia{flex:none;background:#2d1a3d;color:#fff;font-size:12px;padding:6px 12px;max-height:30vh;overflow:auto}.rl-guia summary{cursor:pointer;font-weight:700}
-.rl-guia span{display:inline-block;margin:4px 14px 0 0}.rl-guia i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px}
+.rl.rl-nota{z-index:3;box-sizing:border-box;background:#1d1129;color:#fff;border:0 solid;border-left-width:4px;border-radius:6px;padding:2px 5px;line-height:1.3;overflow:hidden}
+.rl-nota .t{font-weight:800;color:#8fdcff}.rl-nota .v{font-weight:800;font-size:1.1em}
+.rl-guia{flex:none;background:#2d1a3d;color:#fff;font-size:14px;padding:8px 12px;max-height:36vh;overflow:auto}.rl-guia summary{cursor:pointer;font-weight:800;font-size:15px}
+.rl-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin-top:8px}
+.rl-cards section{background:#1d1129;border-radius:10px;padding:8px 10px}.rl-cards h4{margin:0 0 4px;font-size:12px;color:#ff8fb1;text-transform:uppercase}
+.rl-cards p{margin:2px 0;font-weight:700}.rl-cards i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:7px}
 #rlSel{position:fixed;inset:0;z-index:2000;background:rgba(0,0,0,.7);display:grid;place-items:center;padding:16px}
 #rlSel>div{background:#241431;color:#fff;border-radius:18px;width:min(560px,100%);max-height:80vh;display:flex;flex-direction:column;gap:10px;padding:14px}
 #rlSel input{background:#33203a;border:0;border-radius:12px;padding:10px;color:#fff;font:inherit}
@@ -129,30 +132,55 @@ function marcar(p,m,g,x2){
 }
 
 let st=null;
+const el=(tag,cls,txt)=>{ const e=document.createElement(tag); if(cls) e.className=cls; if(txt!=null) e.textContent=txt; return e; };
+const siNo=v=>v===true||/^(true|si|sí|1|x)$/i.test(String(v||"").trim());
 function barraGuia(s){
   const o=s.cont.closest("#vaOverlay"); o.querySelector(".rl-guia")?.remove(); if(!s.m) return;
-  const pie=s.boton.parentNode, d=document.createElement("details"); d.className="rl-guia"; d.open=innerWidth>700;
-  const fila=(t,color)=>{ const e=document.createElement("span"); if(color){ const i=document.createElement("i"); i.style.background="rgb("+color+")"; e.append(i); } e.append(t); d.append(e); };
-  d.innerHTML="<summary>Tu guía</summary>";
+  const d=el("details","rl-guia"); d.open=innerWidth>700; d.append(el("summary",null,"Tu guía"));
+  const caja=el("div","rl-cards"); d.append(caja);
+  const carta=(titulo,filas)=>{ const c=el("section"); c.append(el("h4",null,titulo)); filas.forEach(([t,color])=>{ const p=el("p",null,t); if(color){ const i=el("i"); i.style.background="rgb("+color+")"; p.prepend(i); } c.append(p); }); caja.append(c); };
   const mios=Object.keys(s.g).filter(k=>tiene(s.m,s.g[k]));
-  fila(mios.length?"Tu grupo: "+mios.join(", "):"No apareces en la lista de grupos de este script");
-  if(s.G.roles) roles(s.pags,s.m).forEach(r=>fila(r));
-  if(s.G.principal) fila("Reverb voz principal: "+s.G.principal);
-  if(s.G.segunda) fila("Reverb segundas voces: "+s.G.segunda);
-  s.G.vol.forEach(v=>fila("Vol "+v.v+" ("+v.n+")",v.c));
-  pie.before(d);
+  const tu=mios.map(k=>{ const l=s.pags.flatMap(p=>p.lineas).find(x=>new RegExp("^\\W*\\("+k+"\\)[^:]*:").test(x)); return [l?l.split(":")[0].trim():k]; });
+  if(!tu.length) tu.push(["No apareces en la lista de grupos"]);
+  if(siNo(s.m.staff)||siNo(s.m.lider)||siNo(s.m.fundadora)) tu.push(["Eres staff"]);
+  if(s.G.roles){
+    const tramos=s.pags.filter(p=>!p.celdas.length).flatMap(p=>p.colores), limpio=t=>t.replace(/^[,\s]+|[,\s]+$/g,"");
+    for(const [nombre,es] of [["Marcado en rosa (staff)",esStaff],["Marcado en verde (apoyo)",esApoyo]]){
+      const q=[...new Set(tramos.filter(x=>es(x.c)&&mios.some(k=>s.g[k].includes(limpio(x.t)))).map(x=>limpio(x.t)))].filter(x=>x.length>2);
+      if(q.length) tu.push([nombre+": "+q.join(", ")]);
+    }
+  }
+  carta("Tu grupo",tu);
+  if(s.G.principal) carta("Reverb · voz principal",s.G.principal.split(", ").map(t=>[t]));
+  if(s.G.segunda) carta("Reverb · segundas voces",s.G.segunda.split(", ").map(t=>[t]));
+  if(s.G.vol.length) carta("Volumen",s.G.vol.map(v=>[v.v+"  ("+v.n+")",v.c]));
+  s.boton.parentNode.before(d);
 }
 function pintarMarcas(caja){
   caja.querySelectorAll(".rl").forEach(e=>e.remove());
   if(!st||!st.m) return; const p=st.pags[caja.dataset.n-1]; if(!p) return;
   const cv=caja.querySelector("canvas"); if(!cv) return;
   const [r,gg,b]=cv.getContext("2d").getImageData(4,4,1,1).data, oscuro=r+gg+b<380;
+  const notas=[];
   for(const {c,si,nota} of marcar(p,st.m,st.g,st.G.x2)){
     const d=document.createElement("div"); d.className="rl"+(si?" si":""); if(!si) d.style.background=oscuro?"rgba(0,0,0,.62)":"rgba(255,255,255,.7)";
     const [x0,y0,x1,y1]=c.r; d.style.cssText+=`;left:${x0/p.w*100}%;top:${y0/p.h*100}%;width:${(x1-x0)/p.w*100}%;height:${(y1-y0)/p.h*100}%`;
     caja.appendChild(d);
-    const v=nota&&volumen(st.G,c.color);
-    if(v){ const e=document.createElement("span"); e.className="rl-vol"; e.textContent=(nota===2?"2ª voz · ":"")+"Vol "+v.v; e.style.borderColor="rgb("+v.c+")"; d.appendChild(e); }
+    if(nota) notas.push({c,nota});
+  }
+  if(!notas.length) return;
+  const W=caja.clientWidth, H=caja.clientHeight, izq=Math.min(...p.celdas.map(c=>c.r[0])), der=Math.max(...p.celdas.map(c=>c.r[2]));
+  const fs=Math.max(9,Math.min(15,W*.0145));
+  for(const {c,nota} of notas){
+    const v=volumen(st.G,c.color), seg=nota===2, ancho=(seg?p.w-der:izq)/p.w*W-8;
+    if(ancho<34) continue;
+    const rv=(seg?st.G.segunda:st.G.principal), lineas=[[seg?"2ª VOZ":"TU PARTE","t"]];
+    if(v) lineas.push([(ancho>80?"Vol ":"")+v.v,"v"]);
+    if(rv&&ancho>95) rv.split(", ").forEach(t=>lineas.push([t,""]));
+    const alto=(c.r[3]-c.r[1])/p.h*H, n=el("div","rl rl-nota");
+    lineas.slice(0,Math.max(2,Math.floor((alto-4)/(fs*1.3)))).forEach(([t,k])=>n.append(el("div",k,t)));
+    n.style.cssText=`top:${c.r[1]/p.h*100}%;width:${ancho}px;font-size:${fs}px;${seg?"right":"left"}:4px;border-color:rgb(${v?v.c:[95,208,255]})`;
+    caja.appendChild(n);
   }
 }
 async function analizar(){
