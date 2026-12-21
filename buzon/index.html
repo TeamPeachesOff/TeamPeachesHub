@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Buzón de Quejas y Recomendaciones · Peaches Hub</title><link rel="icon" href="../icons/icon-192.png">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#1a1020;color:#fbeaf2;font:15px/1.45 "Open Sans",system-ui,sans-serif}
+main{max-width:620px;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 16px) 16px calc(env(safe-area-inset-bottom,0px) + 24px)}
+a{color:#ff8fb1;font-weight:700;text-decoration:none}h1{font-size:22px;margin:16px 0 4px}p{color:#c9a8bb;margin:0 0 16px}
+button,input,textarea{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none}button:disabled{opacity:.5}
+.tipos{display:flex;gap:8px;margin-bottom:12px}.tipos button{flex:1;padding:10px;border-radius:999px;background:#2a1830;font-weight:700}.tipos button[aria-pressed=true]{background:#EF0870;color:#fff}
+.caja{background:#2a1830;border-radius:16px;padding:12px;margin-bottom:12px;border:2px solid transparent}.caja.sobre{border-color:#ff8fb1}
+input[type=text],textarea{width:100%;background:none;border:0;outline:0;padding:4px}textarea{min-height:130px;resize:vertical}
+#lista{display:flex;flex-direction:column;gap:8px}.adj{display:flex;align-items:center;gap:10px;background:#33203a;border-radius:12px;padding:8px}
+.adj img{width:52px;height:52px;object-fit:cover;border-radius:8px}.adj audio{width:100%;height:36px}.adj div{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.adj button{font-size:22px;padding:0 6px}
+.barra{display:flex;gap:8px;margin-top:10px}.barra button{padding:8px 14px;border-radius:999px;background:#33203a;font-weight:700}#grabar.on{background:#e74c3c;color:#fff}
+#enviar{width:100%;padding:14px;border-radius:14px;background:#EF0870;color:#fff;font-weight:800}#estado{margin-top:10px;text-align:center}
+</style></head><body><main>
+<a href="../">‹ Volver a Peaches Hub</a>
+<h1>Buzón de Quejas y Recomendaciones</h1><p>Puede ser anónimo. Agrega las pruebas que necesites.</p>
+<div class="tipos"><button type="button" data-t="Queja" aria-pressed="true">Queja</button><button type="button" data-t="Recomendación" aria-pressed="false">Recomendación</button></div>
+<div class="caja"><input type="text" id="nombre" placeholder="Tu nombre (opcional)" autocomplete="off"></div>
+<div class="caja" id="caja">
+<textarea id="detalle" placeholder="Escribe tu mensaje. También puedes pegar o arrastrar imágenes y archivos aquí."></textarea>
+<div id="lista"></div>
+<div class="barra"><button type="button" id="adjuntar">Adjuntar</button><button type="button" id="grabar">Grabar audio</button></div>
+<input type="file" id="archivos" multiple hidden>
+</div>
+<button type="button" id="enviar">Enviar</button><div id="estado" role="status"></div>
+</main>
+<script>
+const API="https://script.google.com/macros/s/AKfycbwcnPM10DeRLE6ReNX_AqeViRfKkHjpflT-QCw05oW_L8n5ohrDhfR_iPuzTqYNrG8H4A/exec";
+const MAX=15*1024*1024, $=id=>document.getElementById(id);
+let adj=[], tipo="Queja", rec=null, pidiendo=false, enviando=false;
+const estado=t=>$("estado").textContent=t;
+function pintar(){
+  $("lista").replaceChildren(...adj.map(a=>{
+    const d=document.createElement("div"); d.className="adj";
+    const t=a.f.type, m=document.createElement(t.startsWith("audio/")?"audio":t.startsWith("image/")?"img":"div");
+    if(m.tagName==="DIV") m.textContent=a.f.name; else { m.src=a.vista; if(m.tagName==="AUDIO") m.controls=true; else m.alt=a.f.name; }
+    const x=document.createElement("button"); x.type="button"; x.textContent="×"; x.setAttribute("aria-label","Quitar "+a.f.name);
+    x.onclick=()=>{ if(enviando) return; URL.revokeObjectURL(a.vista); adj=adj.filter(o=>o!==a); pintar(); };
+    d.append(m); if(m.tagName==="IMG"){ const n=document.createElement("div"); n.textContent=a.f.name; d.append(n); } d.append(x); return d;
+  }));
+}
+function agregar(files){
+  if(enviando) return;
+  for(const f of files){ if(f.size>MAX){ estado(f.name+" pesa más de 15 MB y no se agregó."); continue; } adj.push({f,vista:URL.createObjectURL(f),url:null}); }
+  pintar();
+}
+document.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{ tipo=b.dataset.t; document.querySelectorAll("[data-t]").forEach(o=>o.setAttribute("aria-pressed",o===b)); });
+$("adjuntar").onclick=()=>$("archivos").click();
+$("archivos").onchange=e=>{ agregar(e.target.files); e.target.value=""; };
+document.addEventListener("paste",e=>{ if(e.clipboardData.files.length){ e.preventDefault(); agregar(e.clipboardData.files); } });
+["dragover","drop"].forEach(ev=>document.addEventListener(ev,e=>{ e.preventDefault(); $("caja").classList.toggle("sobre",ev==="dragover"); if(ev==="drop") agregar(e.dataTransfer.files); }));
+$("grabar").onclick=async()=>{
+  if(rec){ rec.stop(); return; }
+  if(pidiendo||enviando) return; pidiendo=true;
+  try{
+    const s=await navigator.mediaDevices.getUserMedia({audio:true}), partes=[];
+    rec=new MediaRecorder(s); rec.ondataavailable=e=>partes.push(e.data);
+    rec.onstop=()=>{ const t=rec.mimeType.split(";")[0]||"audio/webm"; s.getTracks().forEach(p=>p.stop()); rec=null;
+      $("grabar").textContent="Grabar audio"; $("grabar").classList.remove("on");
+      agregar([new File(partes,"audio-"+Date.now()+"."+(t.includes("mp4")?"m4a":t.includes("ogg")?"ogg":"webm"),{type:t})]); };
+    rec.start(); $("grabar").textContent="Detener grabación"; $("grabar").classList.add("on");
+  }catch(e){ rec=null; estado("No se pudo usar el micrófono. Revisa el permiso o adjunta el audio como archivo."); }
+  pidiendo=false;
+};
+async function post(data){
+  const c=new AbortController(), t=setTimeout(()=>c.abort(),120000);
+  try{ const r=await fetch(API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(Object.assign({token:""},data)),signal:c.signal}); return await r.json(); }
+  finally{ clearTimeout(t); }
+}
+const b64=f=>new Promise((ok,no)=>{ const r=new FileReader(); r.onload=()=>ok(r.result.split(",")[1]); r.onerror=no; r.readAsDataURL(f); });
+$("enviar").onclick=async()=>{
+  const detalle=$("detalle").value.trim();
+  if(rec){ estado("Detén la grabación antes de enviar."); return; }
+  if(!detalle&&!adj.length){ estado("Escribe un mensaje o adjunta algo."); return; }
+  enviando=true; $("enviar").disabled=true;
+  try{
+    for(const [i,a] of adj.entries()){
+      if(a.url) continue;
+      estado("Subiendo archivo "+(i+1)+" de "+adj.length+"…");
+      const r=await post({action:"uploadAdjunto",filename:a.f.name,base64Data:await b64(a.f)});
+      if(!r.ok) throw new Error("No se pudo subir "+a.f.name+". "+(r.error||""));
+      a.url=r.url;
+    }
+    estado("Enviando…");
+    const r=await post({action:"addQueja",data:{nombre:$("nombre").value.trim(),tipo,detalle:detalle||"(solo adjuntos)",adjuntoUrl:adj.map(a=>a.url).join(", ")}});
+    if(!r.ok) throw new Error(r.error||"El servidor rechazó el mensaje.");
+    adj=[]; pintar(); $("detalle").value=""; estado("Enviado, gracias.");
+  }catch(e){ estado((e.message||"Error de conexión")+" Tu mensaje sigue aquí, intenta de nuevo."); }
+  enviando=false; $("enviar").disabled=false;
+};
+</script></body></html>

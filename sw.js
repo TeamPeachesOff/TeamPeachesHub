@@ -4,11 +4,11 @@
  * - Las llamadas al servidor (Apps Script, Google login, GitHub API) NUNCA pasan por acá: los datos
  *   se guardan desde index.html (localStorage + IndexedDB), no desde el service worker.
  * Para forzar que todos reciban una versión nueva, sube el número de VERSION. */
-const VERSION = "v5.29"; // súbelo en CADA despliegue (dispara el aviso opcional «Hay una versión nueva»)
+const VERSION = "v5.32"; // súbelo en CADA despliegue (dispara el aviso opcional «Hay una versión nueva»)
 const SHELL_CACHE = "tph-shell-" + VERSION;
 const ASSET_CACHE = "tph-assets-v1";      // no se borra al cambiar VERSION (fotos/librerías)
 const MAX_ASSETS = 400;
-const SHELL = ["./", "./index.html", "./scripts/anuario.js?v=3.71", "./scripts/anuario-assets.js?v=1", "./styles/anuario.css?v=3.69", "./styles/anuario-fonts.css?v=1", "./styles/ui-consistency.css?v=4", "./scripts/rango-piano.js?v=14", "./scripts/compartir-faltas.js?v=2", "./scripts/reproducir-todo.js?v=18", "./scripts/visor-archivos.js?v=2", "./styles/rango-piano.css?v=14", "./manifest.json", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/icon-maskable-512.png", "./icons/apple-touch-icon.png"];
+const SHELL = ["./", "./index.html", "./scripts/anuario.js?v=3.71", "./scripts/anuario-assets.js?v=1", "./styles/anuario.css?v=3.69", "./styles/anuario-fonts.css?v=1", "./styles/ui-consistency.css?v=4", "./scripts/rango-piano.js?v=14", "./scripts/compartir-faltas.js?v=2", "./scripts/reproducir-todo.js?v=18", "./scripts/visor-archivos.js?v=3", "./styles/rango-piano.css?v=14", "./manifest.json", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/icon-maskable-512.png", "./icons/apple-touch-icon.png"];
 
 // Hosts que jamás se cachean (datos vivos / autenticación / escritura)
 const NO_CACHE_HOSTS = ["script.google.com", "script.googleusercontent.com", "accounts.google.com", "api.github.com", "oauth2.googleapis.com", "apis.google.com"];
@@ -56,7 +56,8 @@ async function navegacion_(req) {
   // Solo la página principal se guarda como "./index.html". Los iframes (módulos, diagnóstico) también son
   // navegaciones: antes pisaban index.html en el caché y, sin internet, la app abría el módulo en vez del Hub.
   const path = new URL(req.url).pathname;
-  const esShell = /\/(index\.html)?$/.test(path);
+  const raiz = new URL("./", self.location.href).pathname;
+  const esShell = path === raiz || path === raiz + "index.html";
   const clave = esShell ? "./index.html" : req;
   try {
     const ctrl = new AbortController();

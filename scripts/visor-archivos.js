@@ -34,10 +34,16 @@
   #vaOverlay .va-body{position:relative;flex:1;min-height:0;display:flex;flex-direction:column;}
   #vaOverlay .va-scroll{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;background:#0e0712;}
   #vaOverlay .va-pages{width:max-content;min-width:100%;display:flex;flex-direction:column;align-items:center;gap:10px;padding:10px 0 24px;}
-  #vaOverlay .va-pg{position:relative;flex:none;background:#fff;box-shadow:0 4px 18px rgba(0,0,0,.5);border-radius:3px;overflow:hidden;}
-  #vaOverlay .va-pg canvas{display:block;width:100%;height:100%;}
-  #vaOverlay .va-foot{flex:none;display:flex;align-items:center;justify-content:center;gap:12px;padding:8px 12px calc(env(safe-area-inset-bottom,0px) + 8px);background:#241431;font-weight:700;font-size:13px;}
-  #vaOverlay .va-foot span{min-width:72px;text-align:center;}
+  #vaOverlay .va-pg{display:flex;align-items:center;justify-content:center;position:relative;flex:none;background:#fff;box-shadow:0 4px 18px rgba(0,0,0,.5);border-radius:3px;overflow:hidden;}
+  #vaOverlay .va-pg canvas{display:block;flex:none;}
+  #vaOverlay .va-foot{flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 12px calc(env(safe-area-inset-bottom,0px) + 6px);background:#241431;font-weight:700;font-size:13px;}
+  #vaOverlay .va-zoom{display:flex;align-items:center;gap:2px;}
+  #vaOverlay .va-zoom span{min-width:46px;text-align:center;}
+  #vaOverlay .va-btn.va-ico{background:none;box-shadow:none;padding:0;width:38px;filter:drop-shadow(0 0 6px rgba(239,8,112,.8));}
+  #vaOverlay .va-ico svg{width:22px;height:22px;stroke-width:3;}
+  #vaOverlay .va-ico:disabled{opacity:.3;cursor:default;filter:none;}
+  #vaOverlay .va-x::before{content:"";width:26px;height:26px;background:#fff;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 5L19 19M19 5L5 19' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 5L19 19M19 5L5 19' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E") center/contain no-repeat;transition:transform .2s,background .2s;}
+  #vaOverlay .va-x:hover::before,#vaOverlay .va-x:focus-visible::before{transform:rotate(90deg) scale(1.15);background:#ff8fb1;}
   #vaOverlay .va-center{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:20px;text-align:center;}
   #vaOverlay .va-center audio{width:min(520px,92vw);}
   #vaOverlay .va-center video{max-width:100%;max-height:100%;background:#000;border-radius:10px;}
@@ -157,7 +163,7 @@
     o.setAttribute("aria-label",nom+(act?" - "+act:""));
     o.innerHTML='<div class="va-bar"><div class="va-title"></div>'
       +'<button type="button" class="va-btn" data-va="dl" aria-label="Descargar">'+SVG.dl+'Descargar</button>'
-      +'<button type="button" class="va-btn va-sec" data-va="x" aria-label="Cerrar">'+SVG.x+'</button></div>'
+      +'<button type="button" class="va-btn va-ico va-x" data-va="x" aria-label="Cerrar"></button></div>'
       +'<div class="va-body"></div>';
     const t=o.querySelector(".va-title"); t.textContent=nom; if(act){ const s=document.createElement("small"); s.textContent=act; t.appendChild(s); }
     document.body.appendChild(o);
@@ -193,8 +199,8 @@
     }
     if(!document.getElementById("vaOverlay")) return;   // la cerraron mientras cargaba
     ctx.body.innerHTML='<div class="va-scroll"><div class="va-pages"></div></div>'
-      +'<div class="va-foot"><button type="button" class="va-btn va-sec" data-z="-" aria-label="Alejar">'+SVG.minus+'</button><span data-pg></span>'
-      +'<button type="button" class="va-btn va-sec" data-z="+" aria-label="Acercar">'+SVG.plus+'</button></div>';
+      +'<div class="va-foot"><span data-pg></span><div class="va-zoom"><button type="button" class="va-btn va-ico" data-z="-" aria-label="Alejar">'+SVG.minus+'</button><span data-zl></span>'
+      +'<button type="button" class="va-btn va-ico" data-z="+" aria-label="Acercar">'+SVG.plus+'</button></div></div>';
     const scroll=ctx.body.querySelector(".va-scroll"), cont=ctx.body.querySelector(".va-pages"), lbl=ctx.body.querySelector("[data-pg]");
     const n=doc.numPages, ZOOMS=[0.6,0.8,1,1.25,1.5,2,3];
     let zi=2, gen=0, obs=null, ratio1=1.4142;
@@ -203,10 +209,10 @@
     async function pintar(i,g){
       if(hechas.get(i)===g) return;
       const pg=await doc.getPage(i); if(g!==gen||!cont.isConnected) return;
-      const w=ancho(), vp0=pg.getViewport({scale:1}), vp=pg.getViewport({scale:w/vp0.width});
+      const w=ancho(), h=w*ratio1, vp0=pg.getViewport({scale:1}), vp=pg.getViewport({scale:Math.min(w/vp0.width,h/vp0.height)});
       let dpr=Math.min(window.devicePixelRatio||1,2); while(vp.width*vp.height*dpr*dpr>16e6 && dpr>1) dpr-=.25;
       const cv=document.createElement("canvas"); cv.width=Math.floor(vp.width*dpr); cv.height=Math.floor(vp.height*dpr);
-      const caja=cont.children[i-1]; caja.style.width=w+"px"; caja.style.height=vp.height+"px";
+      const caja=cont.children[i-1]; cv.style.width=vp.width+"px"; cv.style.height=vp.height+"px";
       try{ await pg.render({canvasContext:cv.getContext("2d"),viewport:vp,transform:dpr!==1?[dpr,0,0,dpr,0,0]:null}).promise; }catch(e){ return; }
       if(g!==gen||!cont.isConnected) return;
       caja.replaceChildren(cv); hechas.set(i,g);
@@ -219,11 +225,14 @@
       obs=new IntersectionObserver(es=>{ es.forEach(e=>{ if(e.isIntersecting) pintar(+e.target.dataset.n,gen); }); },{root:scroll,rootMargin:"700px 0px"});
       Array.from(cont.children).forEach(c=>obs.observe(c));
       actualizarEtiqueta();
+      ctx.body.querySelector("[data-zl]").textContent=Math.round(ZOOMS[zi]*100)+"%";
+      ctx.body.querySelector('[data-z="-"]').disabled=zi===0;
+      ctx.body.querySelector('[data-z="+"]').disabled=zi===ZOOMS.length-1;
     }
     function actualizarEtiqueta(){
       const mitad=scroll.getBoundingClientRect().top+scroll.clientHeight/3; let act=1;
       for(const c of cont.children){ if(c.getBoundingClientRect().top<=mitad) act=+c.dataset.n; else break; }
-      lbl.textContent=act+" / "+n;
+      lbl.textContent="Página "+act+" de "+n;
     }
     try{ const p1=await doc.getPage(1), v=p1.getViewport({scale:1}); ratio1=v.height/v.width; }catch(e){}
     armar();
