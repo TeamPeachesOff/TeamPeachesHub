@@ -308,9 +308,9 @@ document.head.appendChild(Object.assign(document.createElement("style"),{textCon
 #rlSel .rl-dos{display:flex;gap:8px}#rlSel .rl-dos button{flex:1}
 #vaOverlay #rlSel .rl-btn.adl{background:#a6e8b8;color:#170b1f}
 .rl-sel.otra{border-color:rgba(255,255,255,.35);border-width:1px}
-.rl.rl-post{pointer-events:auto;z-index:7;transform:translate(-50%,-50%) rotate(-2deg);background:#a6e8b8;color:#170b1f;padding:5px 9px;font:900 12px/1.35 sans-serif;white-space:nowrap;box-shadow:2px 4px 8px rgba(0,0,0,.45)}
-.rl-post input{display:block;width:110px;font:700 12px sans-serif;border:0;border-bottom:1px solid #170b1f;background:transparent;color:#170b1f}
-.rl-post button{position:absolute;right:-9px;top:-9px;width:20px;height:20px;border-radius:50%;border:0;background:#170b1f;color:#fff;cursor:pointer;padding:0}
+.rl.rl-post{pointer-events:auto;z-index:7;transform:translate(-50%,-50%) rotate(-2deg);background:#a6e8b8;color:#170b1f;padding:8px 14px;font:900 18px/1.35 sans-serif;width:max-content;text-align:left;white-space:nowrap;box-shadow:2px 4px 8px rgba(0,0,0,.45)}
+.rl-post input{display:block;font:700 18px sans-serif;padding:0;border:0;border-bottom:1px solid #170b1f;background:transparent;color:#170b1f}
+.rl-post button{position:absolute;right:-12px;top:-12px;width:26px;height:26px;font-size:14px;border-radius:50%;border:0;background:#170b1f;color:#fff;cursor:pointer;padding:0}
 .rl-join .toca,.rl-post.toca{pointer-events:auto;cursor:pointer}.rl-join .j+.j{margin-top:4px}
 .rl.rl-foco{z-index:5;border:3px solid #EF0870;border-radius:6px;box-shadow:0 0 14px #EF0870}
 .rl-nav{position:absolute;z-index:19;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 62px);background:#241431;color:#fff;border:2px solid #EF0870;border-radius:22px;padding:4px 6px 2px;text-align:center;font:800 18px/1.25 sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.6);white-space:nowrap}
@@ -400,7 +400,7 @@ function pintarExtras(caja,p,n,js,fs){
   const post=(a,titulo,vol,borrar,j)=>{
     if(a.pag!==n) return;
     const d=el("div","rl rl-post"); d.style.left=a.x*100+"%"; d.style.top=a.y*100+"%"; d.append(el("div","",titulo));
-    if(borrar){ const i=el("input"), x=el("button","","✕"); i.value=a.txt; i.maxLength=30; i.placeholder="¿Qué adlib?"; i.oninput=()=>a.txt=i.value;
+    if(borrar){ const i=el("input"), x=el("button","","✕"); i.value=a.txt; i.maxLength=30; i.placeholder="¿Qué adlib?"; const ajustar=()=>i.style.width=Math.max(11,i.value.length+2)+"ch"; ajustar(); i.oninput=()=>{ a.txt=i.value; ajustar(); };
       i.onkeydown=e=>{ if(e.key==="Enter"){ e.preventDefault(); e.stopPropagation(); i.blur(); } }; x.type="button"; x.setAttribute("aria-label","Quitar post-it"); x.onclick=borrar; d.append(i,x); }
     else { if(a.txt) d.append(el("div","",a.txt)); d.append(el("div","","Vol "+vol)); tocable(d,j,q=>q.pag===a.pag&&q.x===a.x&&q.y===a.y); }
     caja.appendChild(d);
