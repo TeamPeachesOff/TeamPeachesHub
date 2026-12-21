@@ -75,12 +75,13 @@ async function leer(doc,n){
       for(const ch of t) if(!/\s/.test(ch)){ junto+=ch; porLetra.push(col); } }
   });
   let pos=0;
-  const celdas=new Map(), lineas=[]; let ly=null;
+  const celdas=new Map(), lineas=[], altos={}; let ly=null;
   for(const it of tc.items){
     if(!it.str.trim()) continue;
     const t=U.transform(vp.transform,it.transform), x=t[4], y=t[5], alto=Math.hypot(t[2],t[3]);
     if(ly===null||Math.abs(y-ly)>3) lineas.push(it.str); else lineas[lineas.length-1]+=it.str; ly=y;
     const clave=it.str.replace(/\s/g,""); let en=junto.indexOf(clave,pos); if(en<0) en=junto.indexOf(clave);
+    const k=Math.round(alto*2)/2; altos[k]=(altos[k]||0)+clave.length;
     const color=en<0?null:porLetra[en]; if(en>=0) pos=en+clave.length;
     const cx=x+Math.min(it.width/2,5), cy=y-alto/3;
     const hs=H.filter(l=>cx>=l.a-2&&cx<=l.b+2).map(l=>l.y), vs=V.filter(l=>cy>=l.a-2&&cy<=l.b+2).map(l=>l.x);
@@ -89,7 +90,7 @@ async function leer(doc,n){
     const key=r.map(v=>Math.round(v/4)).join(); const c=celdas.get(key)||{r,t:"",y,color:[]}; if(color) c.color.push(color);
     c.t+=(c.t?(Math.abs(y-c.y)>3?" ":""):"")+it.str; c.y=y; celdas.set(key,c);
   }
-  return {w:vp.width,h:vp.height,celdas:[...celdas.values()],lineas,colores};
+  return {w:vp.width,h:vp.height,celdas:[...celdas.values()],lineas,colores,altos};
 }
 // "(S) Sopranos (G1): a, b" -> S:[a,b]
 function grupos(pags){
@@ -318,9 +319,10 @@ document.head.appendChild(Object.assign(document.createElement("style"),{textCon
 #rlSel .rl-dos{display:flex;gap:8px}#rlSel .rl-dos button{flex:1}
 #vaOverlay #rlSel .rl-btn.adl{background:#a6e8b8;color:#170b1f}
 .rl-sel.otra{border-color:rgba(255,255,255,.35);border-width:1px}
-.rl.rl-post{touch-action:none;user-select:none;cursor:grab;pointer-events:auto;z-index:7;transform:translate(-50%,-50%) rotate(-2deg);background:#a6e8b8;color:#170b1f;padding:8px 14px;font:900 18px/1.35 sans-serif;width:max-content;text-align:left;white-space:nowrap;box-shadow:2px 4px 8px rgba(0,0,0,.45)}
-.rl-post input{display:block;font:700 18px sans-serif;padding:0;border:0;border-bottom:1px solid #170b1f;background:transparent;color:#170b1f}
-.rl-post button{position:absolute;right:-12px;top:-12px;width:26px;height:26px;font-size:14px;border-radius:50%;border:0;background:#170b1f;color:#fff;cursor:pointer;padding:0}
+.rl.rl-post{touch-action:none;user-select:none;cursor:grab;pointer-events:auto;z-index:7;transform:translate(-50%,-50%) rotate(-2deg);background:#a6e8b8;color:#170b1f;padding:.4em .7em;font-family:sans-serif;font-weight:700;line-height:1.3;width:max-content;text-align:left;white-space:nowrap;box-shadow:.15em .25em .5em rgba(0,0,0,.45)}
+.rl-post input{display:block;box-sizing:border-box;font-family:sans-serif;font-weight:700;line-height:1.3;height:1.4em;padding:0;border:0;border-radius:0;border-bottom:1px solid #170b1f;background:transparent;color:#170b1f;transform-origin:0 0}
+.rl-post button{position:absolute;right:-.7em;top:-.7em;width:1.4em;height:1.4em;font:700 1em/1.4em sans-serif;text-align:center;border-radius:50%;border:0;background:#170b1f;color:#fff;cursor:pointer;padding:0}
+.rl-post button::after{content:"";position:absolute;inset:-10px}
 .rl-join .toca,.rl-post.toca{pointer-events:auto;cursor:pointer}.rl-join .j+.j{margin-top:4px}
 .rl.rl-foco{z-index:5;border:3px solid #EF0870;border-radius:6px;box-shadow:0 0 14px #EF0870}
 .rl-nav{position:absolute;z-index:19;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 62px);background:#241431;color:#fff;border:2px solid #EF0870;border-radius:22px;padding:4px 6px 2px;text-align:center;font:800 18px/1.25 sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.6);white-space:nowrap}
@@ -426,11 +428,19 @@ function moverPost(id,i,pos){
   st.foco=null; navegador();
   guardarJoins(joins().map(j=>j.id===id?{...j,mv:Date.now(),a:j.a.map((q,k)=>k===i?{...q,...pos}:q)}:j)); repintar();
 }
+/* la letra más usada del script: el post-it usa esa misma, en proporción a la hoja */
+function letraScript(){
+  const t={}; for(const p of st.pags) for(const [k,v] of Object.entries(p.altos)) t[k]=(t[k]||0)+v;
+  return +(Object.entries(t).sort((a,b)=>b[1]-a[1])[0]?.[0]||11);
+}
 function pintarExtras(caja,p,n,js,fs){
+  const letra=letraScript()/p.w*caja.clientWidth;
   const post=(a,titulo,vol,borrar,j,idx)=>{
     if(a.pag!==n) return;
-    const d=el("div","rl rl-post"); d.style.left=a.x*100+"%"; d.style.top=a.y*100+"%"; d.append(el("div","",titulo));
-    if(borrar){ const i=el("input"), x=el("button","","✕"); i.value=a.txt; i.maxLength=30; i.placeholder="¿Qué adlib?"; const ajustar=()=>i.style.width=Math.max(11,i.value.length+2)+"ch"; ajustar(); i.oninput=()=>{ a.txt=i.value; ajustar(); };
+    const d=el("div","rl rl-post"); d.style.left=a.x*100+"%"; d.style.top=a.y*100+"%"; d.style.fontSize=letra+"px"; d.append(el("div","",titulo));
+    if(borrar){ const i=el("input"), x=el("button","","✕"); i.value=a.txt; i.maxLength=30; i.placeholder="¿Qué adlib?"; /* con menos de 16px el iPhone hace zoom solo al escribir: el campo va en 16px y se encoge a la medida */
+      const real=Math.max(16,letra), k=letra/real; i.style.fontSize=real+"px"; i.style.transform=`scale(${k})`;
+      const ajustar=()=>{ const c=Math.max(11,i.value.length+2); i.style.width=c+"ch"; i.style.margin=`0 calc(${c*(k-1)}ch) ${1.4*real*(k-1)}px 0`; }; ajustar(); i.oninput=()=>{ a.txt=i.value; ajustar(); };
       i.onkeydown=e=>{ if(e.key==="Enter"){ e.preventDefault(); e.stopPropagation(); i.blur(); } }; x.type="button"; x.setAttribute("aria-label","Quitar post-it"); x.onclick=borrar; d.append(i,x); }
     else { if(a.txt) d.append(el("div","",a.txt)); d.append(el("div","","Vol "+vol)); tocable(d,j,q=>q.pag===a.pag&&q.x===a.x&&q.y===a.y); }
     arrastrable(d,a,caja,pos=>{ if(borrar){ Object.assign(a,pos); repintar(); } else moverPost(j.id,idx,pos); });
