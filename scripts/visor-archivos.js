@@ -58,6 +58,17 @@
   @keyframes vaGira{to{transform:rotate(360deg)}}
   #vaToast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 74px);transform:translateX(-50%);z-index:99995;max-width:90vw;padding:10px 16px;border-radius:999px;background:rgba(36,20,49,.96);border:1px solid rgba(255,143,177,.4);color:#fff;font-weight:700;font-size:13px;box-shadow:0 6px 20px rgba(0,0,0,.5);}
 
+  /* encabezado: reproductor en la esquina, nombre al centro, Guardar y cerrar a la derecha */
+  #vaOverlay .va-bar{display:grid;grid-template-columns:minmax(max-content,1fr) minmax(0,auto) minmax(max-content,1fr);}
+  #vaOverlay .va-bar .va-mp{grid-area:1/1;justify-self:start;}
+  #vaOverlay .va-title{grid-area:1/2;text-align:center;}
+  #vaOverlay .va-acc{grid-area:1/3;justify-self:end;display:flex;gap:10px;}
+  #vaMenu{position:absolute;right:10px;z-index:6;width:250px;padding:6px;border-radius:16px;background:#2d1a3d;border:1px solid rgba(255,143,177,.25);box-shadow:0 16px 40px rgba(0,0,0,.55);}
+  #vaMenu button{display:block;width:100%;min-height:42px;padding:8px 12px;border:0;border-radius:10px;background:none;color:#fff;font-family:inherit;font-size:13.5px;font-weight:700;line-height:1.3;text-align:left;cursor:pointer;}
+  #vaMenu button:hover,#vaMenu button:focus-visible{background:rgba(239,8,112,.22);}
+  #vaMenu button:disabled{opacity:.4;cursor:default;background:none;}
+  #vaMenu small{display:block;font-weight:600;font-size:11.5px;color:#d9b9ca;}
+  #vaOverlay .va-body{isolation:isolate;}
   /* ---- mini reproductor (solo audio) en el encabezado del script ---- */
   #vaOverlay .va-mp{flex:none;position:relative;display:none;align-items:center;gap:8px;height:42px;padding:2px 10px 2px 2px;border-radius:14px;background:rgba(255,255,255,.08);cursor:pointer;-webkit-tap-highlight-color:transparent;}
   #vaOverlay .va-mp.on{display:flex;}
@@ -69,7 +80,7 @@
   #vaOverlay .va-mp-bar{position:absolute;left:0;bottom:0;height:3px;width:0;background:#fff;box-shadow:0 0 6px #EF0870;}
   #vaOverlay .va-mp-play{flex:none;width:30px;height:30px;border:none;border-radius:50%;background:linear-gradient(135deg,#EF0870,#ff4f98);display:grid;place-items:center;padding:0;cursor:pointer;box-shadow:0 3px 10px rgba(239,8,112,.45);}
   #vaOverlay .va-mp-play svg{width:14px;height:14px;fill:#fff;stroke:none;}
-  #vaOverlay .va-mp-n{position:absolute;top:-5px;left:-5px;min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:#fff;color:#EF0870;font-size:10px;font-weight:900;display:none;place-items:center;box-shadow:0 1px 4px rgba(0,0,0,.4);}
+  #vaOverlay .va-mp-n{position:absolute;z-index:2;top:-5px;left:-5px;min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:#fff;color:#EF0870;font-size:10px;font-weight:900;display:none;place-items:center;box-shadow:0 1px 4px rgba(0,0,0,.4);}
   #vaOverlay .va-mp.multi .va-mp-n{display:grid;}
   #vaMpCard{position:absolute;left:0;right:0;z-index:5;padding:10px 14px 10px;background:linear-gradient(180deg,#34194a,#241431);border-bottom:1px solid rgba(255,143,177,.25);border-radius:0 0 20px 20px;box-shadow:0 22px 44px rgba(0,0,0,.6);opacity:0;pointer-events:none;transform:scale(.12);transition:transform .34s cubic-bezier(.2,1.25,.35,1),opacity .18s ease;}
   #vaMpCard.open{opacity:1;pointer-events:auto;transform:scale(1);}
@@ -103,6 +114,15 @@
   #vaMpCard .va-mpc-q button.on{border-color:#fff;opacity:1;}
   #vaMpCard .va-mpc-q img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;}
   @media (max-width:480px){#vaOverlay .va-btn[data-va="dl"] span{display:none;}#vaOverlay .va-btn[data-va="dl"]{padding:0;width:38px;}}
+  #vaMpCard .va-vol{position:absolute;right:0;top:50%;transform:translateY(-50%);z-index:2;display:flex;align-items:center;justify-content:flex-end;height:40px;width:40px;border-radius:20px;overflow:hidden;transition:width .28s cubic-bezier(.3,1.3,.5,1),background .2s;}
+  #vaMpCard .va-vol.abierto{width:150px;background:#452660;box-shadow:0 6px 18px rgba(0,0,0,.4);}
+  #vaMpCard .va-vol input[type=range]{flex:none;width:96px;margin-right:4px;opacity:0;visibility:hidden;transition:opacity .2s,visibility .2s;}
+  #vaMpCard .va-vol.abierto input[type=range]{opacity:1;visibility:visible;}
+  #vaMpCard .va-vol button{flex:none;width:40px;height:40px;border:0;background:none;padding:0;display:grid;place-items:center;cursor:pointer;}
+  #vaMpCard .va-vol svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
+  @media (max-width:420px){#vaMpCard .va-vol.abierto{width:122px;}#vaMpCard .va-vol input[type=range]{width:68px;}}
+  @media (prefers-reduced-motion:reduce){#vaMpCard .va-vol{transition:none;}}
+  @media (min-width:700px){#vaMpCard{right:auto;width:489px;border-right:1px solid rgba(255,143,177,.25);border-radius:0 0 20px 0;}}
   @media (prefers-reduced-motion:reduce){#vaMpCard{transition:opacity .15s ease;transform:none;}}
   @media (prefers-reduced-motion:reduce){#vaOverlay{transition:none;}#vaOverlay .va-spin{animation:none;}}
   `;
@@ -160,7 +180,7 @@
   }
 
   /* ---------- descarga ---------- */
-  async function descargar(info,cl,blobListo){
+  async function descargar(info,cl,blobListo,original){
     const base=cl.ext||"";
     try{
       let blob=blobListo, autor="";
@@ -170,7 +190,7 @@
         if(!r.ok) throw new Error("http "+r.status);
         blob=await r.blob();
       }
-      if(cl.tipo==="pdf"&&window.TPHLineas&&window.TPHLineas.exportar){
+      if(!original&&cl.tipo==="pdf"&&window.TPHLineas&&window.TPHLineas.exportar){
         aviso("Preparando tu PDF…");
         try{ const nuevo=await window.TPHLineas.exportar(blob); if(nuevo!==blob){ blob=nuevo; autor=window.TPHLineas.quien(); } }catch(e){ console.warn(e); window.alert("No se pudieron agregar tus marcas; se descargará el PDF original."); }
       }
@@ -186,7 +206,7 @@
   }
 
   /* ---------- versión imprimible (fondo blanco, sin marcas) ---------- */
-  async function descargarImprimible(info,cl,blobListo,boton){
+  async function descargarImprimible(info,cl,blobListo,boton,conNotas){
     if(boton.disabled) return; boton.disabled=true;
     try{
       let blob=blobListo;
@@ -196,11 +216,39 @@
         if(!r.ok) throw new Error("http "+r.status);
         blob=await r.blob();
       }
+      let autor="";
+      if(conNotas){ aviso("Agregando tus anotaciones…"); const n=await window.TPHLineas.exportar(blob); if(n!==blob){ blob=n; autor=window.TPHLineas.quien(); } }
       const imp=await window.TPHLineas.imprimible(blob,(n,t)=>aviso("Preparando versión imprimible… "+n+" de "+t));
-      guardarBlob(imp,nombreArchivo({nombre:info.nombre,actividad:[info.actividad,"imprimible"].filter(Boolean).join(" - ")},"pdf"));
+      guardarBlob(imp,nombreArchivo({nombre:info.nombre,actividad:[info.actividad,autor,"imprimible"].filter(Boolean).join(" - ")},"pdf"));
       aviso("Versión imprimible lista");
-    }catch(e){ console.warn(e); window.alert("No se pudo preparar la versión imprimible. Puedes descargar el PDF normal con el botón Descargar."); }
+    }catch(e){ console.warn(e); window.alert("No se pudo preparar la versión imprimible. Puedes descargar el original desde Guardar."); }
     boton.disabled=false;
+  }
+
+  /* ---------- menú Guardar ---------- */
+  function cerrarMenu(){ const m=document.getElementById("vaMenu"); if(!m) return false; document.removeEventListener("pointerdown",m.fuera,true); m.remove(); return true; }
+  function menuGuardar(ctx,boton){
+    if(cerrarMenu()) return;
+    const {info,cl}=ctx, o=document.getElementById("vaOverlay"), m=document.createElement("div"); m.id="vaMenu";
+    const yo=(window.TPHLineas&&window.TPHLineas.quien())||"", falta="Elige tu nombre en «Resaltar mis líneas»";
+    function pinta(items){
+      m.innerHTML="";
+      items.forEach(([texto,nota,fn,no])=>{ const b=document.createElement("button"); b.type="button"; b.textContent=texto; b.disabled=!!no;
+        if(nota){ const s=document.createElement("small"); s.textContent=nota; b.appendChild(s); }
+        b.onclick=fn; m.appendChild(b); });
+    }
+    const imprimir=con=>{ cerrarMenu(); descargarImprimible(info,cl,ctx.blob,boton,con); };
+    pinta([
+      ["Descargar original","El PDF tal como se subió",()=>{ cerrarMenu(); descargar(info,cl,ctx.blob,true); }],
+      ["Descargar mi script",yo?"Con las marcas de "+yo:falta,()=>{ cerrarMenu(); descargar(info,cl,ctx.blob); },!yo],
+      ["Descargar para imprimir","Fondo blanco",()=>pinta([
+        ["Sin anotaciones","Solo el script",()=>imprimir(false)],
+        ["Con anotaciones",yo?"Con las marcas de "+yo:falta,()=>imprimir(true),!yo]])]
+    ]);
+    m.style.top=(o.querySelector(".va-bar").offsetHeight+4)+"px";
+    m.fuera=e=>{ if(!m.contains(e.target)&&!boton.contains(e.target)) cerrarMenu(); };
+    document.addEventListener("pointerdown",m.fuera,true);
+    o.appendChild(m);
   }
 
   /* ---------- PDF.js ---------- */
@@ -226,7 +274,7 @@
     abierta=null;
     o.classList.remove("in"); setTimeout(()=>o.remove(),180);
   }
-  function onKey(e){ if(e.key==="Escape"){ e.stopPropagation(); if(abierta&&abierta.mini&&abierta.mini.abierto()){ abierta.mini.cerrarTarjeta(); return; } cerrar(); } }
+  function onKey(e){ if(e.key==="Escape"){ e.stopPropagation(); if(cerrarMenu()) return; if(abierta&&abierta.mini&&abierta.mini.abierto()){ abierta.mini.cerrarTarjeta(); return; } cerrar(); } }
 
   function crearVentana(info,cl){
     cerrar(); const viejo=document.getElementById("vaOverlay"); if(viejo) viejo.remove();
@@ -234,18 +282,16 @@
     const nom=limpiarNombre(info.nombre)||"Archivo", act=limpiarNombre(info.actividad);
     o.setAttribute("aria-label",nom+(act?" - "+act:""));
     o.innerHTML='<div class="va-bar"><div class="va-title"></div>'
-      +(cl.tipo==="pdf"?'<button type="button" class="va-btn va-sec2" data-va="pr" aria-label="Descargar versión imprimible (fondo blanco, sin marcas)" title="Versión imprimible: fondo blanco, sin marcas">'+SVG.pr+'<span>Imprimible</span></button>':'')
-      +'<button type="button" class="va-btn" data-va="dl" aria-label="Descargar">'+SVG.dl+'<span>Descargar</span></button>'
-      +'<button type="button" class="va-btn va-ico va-x" data-va="x" aria-label="Cerrar"></button></div>'
+      +'<div class="va-acc"><button type="button" class="va-btn" data-va="dl" aria-label="Guardar">'+SVG.dl+'<span>Guardar</span></button>'
+      +'<button type="button" class="va-btn va-ico va-x" data-va="x" aria-label="Cerrar"></button></div></div>'
       +'<div class="va-body"></div>';
-    const t=o.querySelector(".va-title"); t.textContent=nom; if(act){ const s=document.createElement("small"); s.textContent=act; t.appendChild(s); }
+    const t=o.querySelector(".va-title"); t.textContent=act||nom;
     document.body.appendChild(o);
     requestAnimationFrame(()=>requestAnimationFrame(()=>o.classList.add("in")));
     document.addEventListener("keydown",onKey,true);
     o.querySelector('[data-va="x"]').onclick=cerrar;
     const ctx={info,cl,blob:null,body:o.querySelector(".va-body")};
-    o.querySelector('[data-va="dl"]').onclick=()=>descargar(info,cl,ctx.blob);
-    const pr=o.querySelector('[data-va="pr"]'); if(pr) pr.onclick=()=>descargarImprimible(info,cl,ctx.blob,pr);
+    const g=o.querySelector('[data-va="dl"]'); g.onclick=()=>cl.tipo==="pdf"?menuGuardar(ctx,g):descargar(info,cl,ctx.blob);
     abierta={limpiar:null,mini:null};
     if(cl.tipo==="pdf"){ try{ abierta.mini=montarMini(ctx,info.actividad); ctx.mini=abierta.mini; }catch(e){ console.warn("mini reproductor",e); } }
     return ctx;
@@ -413,7 +459,7 @@
     const card=document.createElement("div"); card.id="vaMpCard"; card.setAttribute("role","dialog"); card.setAttribute("aria-label","Reproductor");
     card.innerHTML='<div class="va-mpc-in"><div class="va-mpc-top"><div class="va-mpc-img"></div><div class="va-mpc-tt"><b></b><small></small></div></div>'
       +'<div class="va-mpc-seek"><span data-t="c">0:00</span><input type="range" min="0" max="1000" value="0" step="1" aria-label="Progreso del audio"><span data-t="d">0:00</span></div>'
-      +'<div class="va-mpc-row"><div class="va-mpc-q"></div><div class="va-mpc-ctl"><button type="button" data-c="prev" aria-label="Anterior">'+MP_IC.prev+'</button><button type="button" class="pl" data-c="play" aria-label="Reproducir">'+MP_IC.play+'</button><button type="button" data-c="next" aria-label="Siguiente">'+MP_IC.next+'</button></div></div></div>';
+      +'<div class="va-mpc-row"><div class="va-mpc-q"></div><div class="va-mpc-ctl"><button type="button" data-c="prev" aria-label="Anterior">'+MP_IC.prev+'</button><button type="button" class="pl" data-c="play" aria-label="Reproducir">'+MP_IC.play+'</button><button type="button" data-c="next" aria-label="Siguiente">'+MP_IC.next+'</button></div><div class="va-vol"><input type="range" min="0" max="100" value="100" aria-label="Volumen"><button type="button" aria-label="Volumen" aria-expanded="false"></button></div></div></div>';
     o.appendChild(card);
     const yt=document.createElement("div"); yt.style.cssText="position:fixed;left:-9999px;top:0;width:240px;height:135px;pointer-events:none;"; yt.innerHTML='<div></div>'; o.appendChild(yt);
 
@@ -423,6 +469,18 @@
 
     const items=[]; let idx=-1, playing=false, seeking=false, dur=0, cur=0, ytp=null, ytListo=false, ytPend=null, aud=null, timer=null, extraImg="";
     const titulosYT=new Map();
+    /* volumen: el botón despliega el slider; se cierra al tocar otra parte o tras 3 s sin usarlo */
+    const caja=$(".va-vol"), vb=caja.querySelector("button"), vr=caja.querySelector("input"); let vol=null, vt=0;
+    function iconoVol(){ const v=vol===null?100:vol; vr.style.setProperty("--p",v+"%");
+      vb.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/>'+(v===0?'<path d="M17 9l5 6M22 9l-5 6"/>':'<path d="M16.5 8.5a5 5 0 0 1 0 7"/>'+(v>50?'<path d="M19.5 5.5a9 9 0 0 1 0 13"/>':''))+'</svg>'; }
+    function aplicaVol(){ if(vol===null) return;
+      if(aud){ aud.volume=vol/100; aud.muted=vol===0; }
+      try{ if(ytp&&ytp.setVolume){ ytp.setVolume(vol); vol===0?ytp.mute():ytp.unMute(); } }catch(_){} }
+    function abreVol(si){ clearTimeout(vt); caja.classList.toggle("abierto",si); vb.setAttribute("aria-expanded",String(si)); if(si) vt=setTimeout(()=>abreVol(false),3000); }
+    vb.onclick=()=>abreVol(!caja.classList.contains("abierto"));
+    vr.oninput=()=>{ vol=+vr.value; iconoVol(); aplicaVol(); abreVol(true); };
+    card.addEventListener("pointerdown",e=>{ if(!caja.contains(e.target)) abreVol(false); });
+    iconoVol();
     function miniatura(it){ return it.t==="yt"?"https://i.ytimg.com/vi/"+it.id+"/hqdefault.jpg":""; }
     function ponerImg(cont,it,svgNota){
       cont.querySelectorAll("img").forEach(i=>i.remove());
@@ -462,7 +520,7 @@
       tiempo();
     }
     function reloj(on){ clearInterval(timer); timer=on?setInterval(lee,250):null; }
-    function enEstado(p){ playing=p; icono(); reloj(p); if(!p) lee(); }
+    function enEstado(p){ playing=p; aplicaVol(); icono(); reloj(p); if(!p) lee(); }
     function alTerminar(){ enEstado(false); if(idx<items.length-1) ir(idx+1,true); else { cur=0; tiempo(); } }
 
     function audioEl(){
@@ -527,7 +585,7 @@
     function posicion(){ card.style.top=bar.offsetHeight+"px"; const r=mini.getBoundingClientRect(), w=o.getBoundingClientRect(); card.style.transformOrigin=Math.round(r.left+r.width/2-w.left)+"px 0"; }
     function fuera(e){ if(!abierto) return; if(card.contains(e.target)||mini.contains(e.target)) return; cerrarTarjeta(); }
     function abrirTarjeta(){ if(abierto) return; posicion(); abierto=true; card.classList.add("open"); mini.setAttribute("aria-expanded","true"); document.addEventListener("pointerdown",fuera,true); lee(); }
-    function cerrarTarjeta(){ if(!abierto) return; abierto=false; card.classList.remove("open"); mini.setAttribute("aria-expanded","false"); document.removeEventListener("pointerdown",fuera,true); }
+    function cerrarTarjeta(){ if(!abierto) return; abreVol(false); abierto=false; card.classList.remove("open"); mini.setAttribute("aria-expanded","false"); document.removeEventListener("pointerdown",fuera,true); }
     mini.onclick=e=>{ if(e.target.closest(".va-mp-play")) return; abierto?cerrarTarjeta():abrirTarjeta(); };
     mini.onkeydown=e=>{ if((e.key==="Enter"||e.key===" ")&&e.target===mini){ e.preventDefault(); abierto?cerrarTarjeta():abrirTarjeta(); } };
     btnMini.onclick=e=>{ e.stopPropagation(); alternar(); };

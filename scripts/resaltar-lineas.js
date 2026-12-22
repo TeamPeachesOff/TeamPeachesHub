@@ -339,8 +339,12 @@ document.head.appendChild(Object.assign(document.createElement("style"),{textCon
 #rlSel .rl-dos{display:flex;gap:8px}#rlSel .rl-dos button{flex:1}
 #vaOverlay #rlSel .rl-btn.adl{background:#a6e8b8;color:#170b1f}
 .rl-sel.otra{border-color:rgba(255,255,255,.35);border-width:1px}
-.rl.rl-post{touch-action:none;user-select:none;cursor:grab;pointer-events:auto;z-index:7;transform:translate(-50%,-50%) rotate(-2deg);background:#a6e8b8;color:#170b1f;padding:.4em .7em;font-family:sans-serif;font-weight:700;line-height:1.3;width:max-content;text-align:left;white-space:nowrap;box-shadow:.15em .25em .5em rgba(0,0,0,.45)}
-.rl-post input{display:block;box-sizing:border-box;font-family:sans-serif;font-weight:700;line-height:1.3;height:1.4em;padding:0;border:0;border-radius:0;border-bottom:1px solid #170b1f;background:transparent;color:#170b1f;transform-origin:0 0}
+.rl.rl-post{touch-action:none;user-select:none;cursor:grab;pointer-events:auto;z-index:7;transform:translate(-50%,-50%) rotate(-2deg);background:#a6e8b8;color:#170b1f;padding:.4em .7em;font-family:inherit;font-weight:800;line-height:1.3;width:max-content;text-align:left;white-space:nowrap;box-shadow:.15em .25em .5em rgba(0,0,0,.45)}
+.rl-post input{display:block;box-sizing:border-box;font-family:inherit;font-weight:800;line-height:1.3;height:1.4em;padding:0;border:0;border-radius:0;border-bottom:1px solid #170b1f;background:transparent;color:#170b1f;transform-origin:0 0}
+/* número de join: mismo trazo de subrayador que los grupos de las notas laterales, en menta oscuro */
+.rl-post .t{position:relative;isolation:isolate;width:fit-content;margin:0 .1em .15em;padding:0 .5em;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.55)}
+.rl-post .t::before{content:"";position:absolute;z-index:-1;left:-.3em;right:-.2em;top:.05em;bottom:-.05em;transform:rotate(-1.2deg);background:rgb(var(--hl));
+clip-path:polygon(3% 24%,7% 12%,24% 15%,46% 9%,70% 14%,95% 7%,100% 18%,97% 42%,100% 64%,95% 91%,72% 95%,48% 89%,25% 96%,5% 93%,0 72%,3% 46%)}
 .rl-post button{position:absolute;right:-.7em;top:-.7em;width:1.4em;height:1.4em;font:700 1em/1.4em sans-serif;text-align:center;border-radius:50%;border:0;background:#170b1f;color:#fff;cursor:pointer;padding:0}
 .rl-post button::after{content:"";position:absolute;inset:-10px}
 .rl-join .toca,.rl-post.toca{pointer-events:auto;cursor:pointer}.rl-join .j+.j{margin-top:4px}
@@ -457,7 +461,7 @@ function pintarExtras(caja,p,n,js,fs){
   const letra=letraScript()/p.w*caja.clientWidth;
   const post=(a,titulo,vol,borrar,j,idx)=>{
     if(a.pag!==n) return;
-    const d=el("div","rl rl-post"); d.style.left=a.x*100+"%"; d.style.top=a.y*100+"%"; d.style.fontSize=letra+"px"; d.append(el("div","",titulo));
+    const d=el("div","rl rl-post"); d.style.left=a.x*100+"%"; d.style.top=a.y*100+"%"; d.style.fontSize=letra+"px"; const tit=el("div",j?"t":"",titulo); if(j) tit.style.setProperty("--hl","22,110,82"); d.append(tit);
     if(borrar){ const i=el("input"), x=el("button","","✕"); i.value=a.txt; i.maxLength=30; i.placeholder="¿Qué adlib?"; /* con menos de 16px el iPhone hace zoom solo al escribir: el campo va en 16px y se encoge a la medida */
       const real=Math.max(16,letra), k=letra/real; i.style.fontSize=real+"px"; i.style.transform=`scale(${k})`;
       const ajustar=()=>{ const c=Math.max(11,i.value.length+2); i.style.width=c+"ch"; i.style.margin=`0 calc(${c*(k-1)}ch) ${1.4*real*(k-1)}px 0`; }; ajustar(); i.oninput=()=>{ a.txt=i.value; ajustar(); };
