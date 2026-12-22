@@ -4853,7 +4853,7 @@ function openMemberModal(id,desdeAnuario){
   const boteDel=document.querySelector("[data-bote-borrar-ficha]"); if(boteDel) boteDel.onclick=()=>eliminarDelBote_(m.id);
   // v23: filtro Canto/Doblaje de la sección de Entregas de esta tarjeta -- cada pill es
   // independiente (no exclusivo), así que pueden quedar ambas prendidas, solo una, o ninguna.
-  // Filtro Canto/Doblaje: APAGADOS al abrir = no se muestra ninguna entrega. Al prender uno (o varios) salen solo esas categorías.
+  // Filtro Canto/Doblaje: PRENDIDOS al abrir = se ven todas las entregas (igual que los filtros de Actividades). Al apagar uno se oculta esa categoría.
   const aplicarFiltroEntregas_=()=>{
     const on=[...document.querySelectorAll("#meEntregasFiltro [data-me-filtro].on")].map(x=>x.dataset.meFiltro);
     document.querySelectorAll("[data-entregas-bloque]").forEach(bl=>bl.classList.toggle("hidden", !on.includes(bl.dataset.entregasBloque)));
@@ -5394,9 +5394,9 @@ function entregasDelMiembroHTML_(idMiembro){
   const CATS=[["canto","\u{1F3A4}","Canto"],["doblaje","\u{1F399}\uFE0F","Doblaje"],["otras","\u2728","Otras"]].filter(c=>porCategoria[c[0]].length);
   return `<div class="me-entregas">
     <div class="filter-pills me-filtro" id="meEntregasFiltro">
-      ${CATS.map(c=>`<button type="button" class="pill-toggle" data-me-filtro="${c[0]}" aria-pressed="false"><span>${c[1]} ${c[2]}</span><b class="me-n">${porCategoria[c[0]].length}</b></button>`).join("")}
+      ${CATS.map(c=>`<button type="button" class="pill-toggle on" data-me-filtro="${c[0]}" aria-pressed="true"><span>${c[1]} ${c[2]}</span><b class="me-n">${porCategoria[c[0]].length}</b></button>`).join("")}
     </div>
-    ${CATS.map(c=>`<div data-entregas-bloque="${c[0]}" class="hidden">${bloque(c[2],c[1],porCategoria[c[0]])}</div>`).join("")}
+    ${CATS.map(c=>`<div data-entregas-bloque="${c[0]}">${bloque(c[2],c[1],porCategoria[c[0]])}</div>`).join("")}
   </div>`;
 }
 
@@ -9815,7 +9815,7 @@ document.getElementById("miembrosContarBtn").onclick=()=>{
     // Red de seguridad: si la página que se cargó es MÁS VIEJA que el service worker que la controla (pasaba tras subir cambios:
     // se veía la versión anterior hasta hacer «hard refresh»), se recarga una sola vez saltándose todo caché.
     // IMPORTANTE: BUILD debe ser igual a VERSION de sw.js (se suben juntos en cada despliegue).
-    const BUILD = "v5.40";
+    const BUILD = "v5.61";
     // El service worker se registra con la versión en la URL (sw.js?b=v5.27). Así, cuando sube BUILD, el navegador ve una URL NUEVA
     // y descarga el sw.js nuevo sí o sí; antes dependía de que el CDN de GitHub Pages no devolviera una copia vieja de sw.js (hasta ~10 min).
     const SW_URL = "sw.js?b=" + encodeURIComponent(BUILD);
@@ -10042,7 +10042,7 @@ document.getElementById("miembrosContarBtn").onclick=()=>{
 <script src="scripts/rango-piano.js?v=14"></script>
 <script src="scripts/compartir-faltas.js?v=2"></script>
 <script src="scripts/reproducir-todo.js?v=18"></script>
-<script src="scripts/visor-archivos.js?v=9"></script>
-<script src="scripts/resaltar-lineas.js?v=23"></script>
+<script src="scripts/visor-archivos.js?v=12"></script>
+<script src="scripts/resaltar-lineas.js?v=27"></script>
 </body>
 </html>

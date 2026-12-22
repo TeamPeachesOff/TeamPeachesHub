@@ -104,15 +104,29 @@ let tess=null;
 function cargarOCR(){
   return tess=tess||new Promise((ok,no)=>{ const e=document.createElement("script"); e.src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"; e.onload=()=>ok(window.Tesseract); e.onerror=()=>{ tess=null; no(); }; document.head.appendChild(e); });
 }
-const elegirFX=v=>v.find(x=>!x.includes("+"))||v[0]||null;   // el nombre individual antes que el combinado
+/* El FX que se usa es el efecto completo ("Classic + Super Studio"). El nombre suelto ("Super Studio") que sale en otra captura
+   es solo una parte de ese mismo efecto, así que el combinado manda y el suelto solo se usa si no hay combinado. */
+const limpiarFX=s=>s.trim().replace(/\s+/g," ").replace(/\bsuper\s*studio\b/i,"Super Studio").replace(/\bclassic\b/i,"Classic");
+const elegirFX=v=>v.filter(x=>x.includes("+")).sort((a,b)=>b.length-a.length)[0]||v[0]||null;
+const contiene=(todo,parte)=>!!todo&&!!parte&&norm(todo).includes(norm(parte));
 async function leerFX(doc){
   const res={principal:null,segunda:null};
-  const escritos=[];
+  const escritos=[], generales=[];
   for(let n=1;n<=doc.numPages;n++){
     const t=(await (await doc.getPage(n)).getTextContent()).items.map(i=>i.str+(i.hasEOL?"\n":"")).join("");
-    for(const m of t.matchAll(/\bFX(?:\s*de\s*audio)?\s*:[ \t]*([A-Za-z][A-Za-z +]{2,30})/gi)) escritos.push(m[1].trim().replace(/SuperStudio/i,"Super Studio"));
+    for(const m of t.matchAll(/\bFX(?:\s*de\s*audio)?\s*:[ \t]*([A-Za-z][A-Za-z +]{2,30})/gi)) escritos.push(limpiarFX(m[1]));
+    // "Efecto general: Classic + super studio o Polish": la primera opción es el efecto completo
+    for(const m of t.matchAll(/\bEfecto\s+general\s*:[ \t]*([A-Za-z][A-Za-z +]{2,40}?)(?=\s+o\s|[\n.,;]|$)/gi)) generales.push(limpiarFX(m[1]));
   }
-  if(escritos.length) return {principal:escritos[0],segunda:escritos[1]||escritos[0]};
+  /* Reglas: 1) el TEXTO escrito en el PDF manda siempre sobre la imagen. 2) Si solo hay imagen: un icono con su nombre debajo
+     ("Classic + Super Studio") es el FX; un selector con varias opciones vale por la del centro (su nombre escrito debajo).
+     Cada voz (principal / segundas) se lee por separado: no se copia el de una en la otra. */
+  const comb=elegirFX(generales);
+  if(escritos[0]){ res.principal=escritos[0]; if(comb&&comb.includes("+")&&contiene(comb,res.principal)) res.principal=comb; }
+  if(escritos[1]){ res.segunda=escritos[1]; }
+  else if(escritos[0]) res.segunda=res.principal;   // un solo FX escrito: aplica a ambas
+  if(res.principal&&res.segunda) return res;
+  const faltan=["principal","segunda"].filter(k=>!res[k]);
   for(let n=1;n<=doc.numPages;n++){
     const pg=await doc.getPage(n), vp=pg.getViewport({scale:2}), items=(await pg.getTextContent()).items;
     const y=re=>{ const it=items.find(i=>re.test(i.str)); return it?pdfjsLib.Util.transform(vp.transform,it.transform)[5]:null; };
@@ -121,12 +135,12 @@ async function leerFX(doc){
     await pg.render({canvasContext:cv.getContext("2d"),viewport:vp}).promise;
     const T=await cargarOCR(), ocr=await T.createWorker("eng");
     try{
-      for(const [k,desde,hasta] of [["principal",a,b],["segunda",b,vp.height]]){
+      for(const [k,desde,hasta] of [["principal",a,b],["segunda",b,vp.height]]){ if(!faltan.includes(k)) continue;
         const c=document.createElement("canvas"); c.width=vp.width*.62; c.height=hasta-desde;
         const x=c.getContext("2d"); x.filter="invert(1) grayscale(1)"; x.drawImage(cv,0,desde,c.width,c.height,0,0,c.width,c.height);
         await ocr.setParameters({tessedit_pageseg_mode:"11"});
         const {data}=await ocr.recognize(c);
-        const lineas=data.lines.map(l=>l.words.filter(w=>w.confidence>60).map(w=>w.text).join(" ").trim())
+        const lineas=data.lines.map(l=>l.words.filter(w=>w.confidence>60||w.text==="+").map(w=>w.text).join(" ").trim())   // el "+" del efecto combinado se conserva aunque el OCR dude de él
           .filter(t=>/^[A-Za-z]{4,}([ +]+[A-Za-z]{3,})*( \+)?$/.test(t)&&!/audio|elige|mejor|sonido|voz|voces|segundas|principal|reverb|amount|character/i.test(t));
         // "Classic +" y "Super Studio" vienen en dos renglones
         const unidas=[]; for(const t of lineas) unidas.length&&unidas[unidas.length-1].endsWith("+")?unidas[unidas.length-1]+=" "+t:unidas.push(t);
@@ -629,8 +643,42 @@ async function exportar(blob){
   }finally{ Object.assign(s,{sel,adl,foco}); }
   return new Blob([await pdf.save()],{type:"application/pdf"});
 }
+/* Versión imprimible: los scripts están hechos para fondo negro. Se invierte la luminosidad de cada píxel (el tono se conserva:
+   rosa sigue siendo rosa) para que quede fondo blanco y letra oscura, sin marcas personales y sin gastar tinta en fondos. */
+function aBlanco(d){
+  const f=(p,q,t)=>{ t<0&&(t+=1); t>1&&(t-=1); return t<1/6?p+(q-p)*6*t:t<1/2?q:t<2/3?p+(q-p)*(2/3-t)*6:p; };
+  for(let i=0;i<d.length;i+=4){
+    const r=d[i]/255,g=d[i+1]/255,b=d[i+2]/255, mx=Math.max(r,g,b), mn=Math.min(r,g,b), l=(mx+mn)/2, c=mx-mn;
+    let L=1-l; if(L>.9) L=1;                        // los negros/casi negros del fondo pasan a blanco puro
+    if(c<.03){ d[i]=d[i+1]=d[i+2]=Math.round(L*255); continue; }   // grises
+    const sat=c/(1-Math.abs(2*l-1)); let h;
+    h=mx===r?((g-b)/c+(g<b?6:0)):mx===g?(b-r)/c+2:(r-g)/c+4; h/=6;
+    if(sat>.35) L*=.85;                              // colores vivos: un poco más oscuros para leerse sobre blanco (curva suave: no aplasta los bordes del texto)
+    const q=L<.5?L*(1+sat):L+sat-L*sat, p=2*L-q;
+    d[i]=Math.round(f(p,q,h+1/3)*255); d[i+1]=Math.round(f(p,q,h)*255); d[i+2]=Math.round(f(p,q,h-1/3)*255);
+  }
+}
+async function imprimible(blob,progreso){
+  if(!window.pdfjsLib) throw new Error("pdfjs");
+  const L=await cargarPdfLib(), src=await window.pdfjsLib.getDocument({data:new Uint8Array(await blob.arrayBuffer())}).promise, out=await L.PDFDocument.create();
+  try{
+    for(let n=1;n<=src.numPages;n++){
+      progreso&&progreso(n,src.numPages);
+      const pg=await src.getPage(n), v=pg.getViewport({scale:1}), vp=pg.getViewport({scale:Math.min(2.5,2600/Math.max(v.width,v.height))});
+      const cv=document.createElement("canvas"); cv.width=Math.round(vp.width); cv.height=Math.round(vp.height);
+      const x=cv.getContext("2d",{willReadFrequently:true}); x.fillStyle="#000"; x.fillRect(0,0,cv.width,cv.height);
+      await pg.render({canvasContext:x,viewport:vp}).promise;
+      const im=x.getImageData(0,0,cv.width,cv.height); aBlanco(im.data); x.putImageData(im,0,0);
+      const png=await new Promise(ok=>cv.toBlob(ok,"image/png"));   // PNG: el JPEG dejaba ruido alrededor de las letras
+      out.addPage([v.width,v.height]).drawImage(await out.embedPng(await png.arrayBuffer()),{x:0,y:0,width:v.width,height:v.height});
+      cv.width=cv.height=0;
+    }
+  }finally{ src.destroy&&src.destroy(); }
+  return new Blob([await out.save()],{type:"application/pdf"});
+}
 window.TPHLineas={
   exportar,
+  imprimible,
   quien:()=>st?.m?.nombre||"",
   iniciar(doc,cont,pie,actividad){
     const b=document.createElement("button"); b.type="button"; b.className="rl-btn"; b.textContent="Resaltar mis líneas";
