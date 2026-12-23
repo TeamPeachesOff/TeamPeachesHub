@@ -1,7 +1,7 @@
 /* Compartir Faltas: crea una imagen PNG (1408 px de ancho) para anunciar faltas y strikes, con el mismo estilo de los anuncios
  * de la patrona: fondo crema con puntitos, logo, fecha en letra de pincel, ramas de duraznos y el título «Strikes y faltas».
  * Cada miembro lleva su foto redonda con marquito blanco (sin VIP) y su conteo escrito a mano debajo del nombre.
- * Los adornos están en /faltas-assets/ (PNG con transparencia). Si alguno no carga, la imagen se hace igual, solo sin ese adorno.
+ * Los adornos están en /media/marca/faltas-assets/ (PNG con transparencia). Si alguno no carga, la imagen se hace igual, solo sin ese adorno.
  * Reutiliza de anuario.js: anuLoadImg_ (fotos con respaldo CORS) y anuEntregarPng_ (compartir/descargar). */
 (function(){
   "use strict";
@@ -43,7 +43,7 @@
     toast("Creando tu imagen… 🎨");
     const FD='"Kaushan Script","Caveat Brush","Segoe Script","Brush Script MT",cursive', FB='"Bree Serif","Georgia",serif';
     await Promise.all([fuente('64px "Kaushan Script"'),fuente('30px "Bree Serif"')]);
-    const base="faltas-assets/";
+    const base="media/marca/faltas-assets/";
     const [aLogo,aTitulo,aSup,aInf,...fotos]=await Promise.all([cargarLocal(base+"logo.png"),cargarLocal(base+"titulo.png"),cargarLocal(base+"rama-sup.png"),cargarLocal(base+"rama-inf.png"),...lista.map(x=>cargar(x.m.avatarUrl))]);
 
     /* medidas */

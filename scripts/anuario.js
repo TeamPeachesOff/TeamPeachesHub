@@ -82,8 +82,8 @@ function abrirModalAnuario(idActividad,titulo,nombreUsuario,detalle,link){
 }
 
 /* ---------- anuario v6: portada, índice, administración y meses ---------- */
-/* Los fondos viven en la carpeta Anuario/ del repo (anuario-fondo-vertical.webp / anuario-fondo-horizontal.webp). */
-const ANU_BG="Anuario/anuario-fondo-vertical.webp", ANU_BGH="Anuario/anuario-fondo-horizontal.webp";
+/* Los fondos viven en la carpeta media/anuario/ del repo (anuario-fondo-vertical.webp / anuario-fondo-horizontal.webp). */
+const ANU_BG="media/anuario/anuario-fondo-vertical.webp", ANU_BGH="media/anuario/anuario-fondo-horizontal.webp";
 const ANU_COLORES=["#f37021","#4a7bf7","#e8363d","#3e2468","#2e9e4f","#d6277f"];
 const TIPO_={canto:{t:"Canto",e:"🎤"},doblaje:{t:"Doblaje",e:"🎙️"}};
 const CH_L='<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -583,7 +583,7 @@ function anuDividir_(id,volver){
 }
 
 /* ---------- Imagen de respaldo y compartir (PNG) ---------- */
-const ANU_SHOW="https://raw.githubusercontent.com/TeamPeachesOff/TeamPeachesHub/main/Anuario/ShowPeaches.png";
+const ANU_SHOW="https://raw.githubusercontent.com/TeamPeachesOff/TeamPeachesHub/main/media/anuario/ShowPeaches.png";
 /* Foto del miembro; si no existe o no está vinculado → ShowPeaches (foto de todos) */
 const anuAv_=m=>(m&&m.avatarUrl)||ANU_SHOW;
 const ANU_SHARE_ICON='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.2 20c.1-7 4.3-10.8 11.8-10.8"/><path d="M12.6 3.6 19.4 9.2l-6.8 5.6"/><path d="M20.6 16.2v.01M17.6 19.6v.01" stroke-width="3.2"/></svg>';
@@ -976,13 +976,13 @@ function anuFonts_(){
 setTimeout(()=>anuFonts_(),300);
 
 
-/* ---------- Temas por año: Anuario/<año>/tema.json (si falta algo, se usa el diseño de 2026) ---------- */
+/* ---------- Temas por año: media/anuario/<año>/tema.json (si falta algo, se usa el diseño de 2026) ---------- */
 const ANU_TH_VARS={acento:"--anu-acc",acento2:"--anu-acc2",tinta:"--anu-ink",suave:"--anu-mut",tinte1:"--anu-t1",tinte2:"--anu-t2",titulo:"--anu-title",linea:"--anu-line",anioFuente:"--anu-yrfont",anioColor:"--anu-yrcolor",flechaFondo:"--anu-arrbg",flechaTexto:"--anu-arrfg"};
 const anuBgCss_=(v,h)=>`#anuarioBg{background-image:url("${v}")}@media (min-width:900px){#anuarioBg{background-image:url("${h}")}}`;
 const _anuTemas={};
 function anuTema_(anio){
-  return _anuTemas[anio]||(_anuTemas[anio]=fetch(`Anuario/${anio}/tema.json`).then(r=>r.ok?r.json():null)
-    .then(t=>t&&typeof t==="object"?Object.assign(t,{_b:`Anuario/${anio}/`}):null).catch(()=>null).then(t=>{ _anuTV[anio]=t; return t; }));
+  return _anuTemas[anio]||(_anuTemas[anio]=fetch(`media/anuario/${anio}/tema.json`).then(r=>r.ok?r.json():null)
+    .then(t=>t&&typeof t==="object"?Object.assign(t,{_b:`media/anuario/${anio}/`}):null).catch(()=>null).then(t=>{ _anuTV[anio]=t; return t; }));
 }
 /* ---------- Portada por CAPAS (tema.json → "capas"): cada elemento es una imagen suelta con su animación ---------- */
 function anuEscena_(){

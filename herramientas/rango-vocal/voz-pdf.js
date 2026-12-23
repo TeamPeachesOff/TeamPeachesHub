@@ -137,7 +137,7 @@
       flow.querySelectorAll('button.ibtn').forEach(b => { const s = document.createElement('span'); s.className = 'ipdf'; s.innerHTML = b.innerHTML; b.replaceWith(s); });
       flow.querySelectorAll('[id]').forEach(n => { if (n.id !== 'mapBox') n.removeAttribute('id'); });
       const cover = document.createElement('div'); cover.className = 'pdfx-cover';
-      cover.innerHTML = `<img src="../../Logos/PeachesLogo.jpeg" alt="" onerror="this.remove()"><div><div class="k">Team Peaches · Rango vocal</div><div class="t">Informe de tu voz</div><div class="m">${nombre ? esc(nombre) + ' · ' : ''}${esc(fecha)}</div></div>`;
+      cover.innerHTML = `<img src="../../media/marca/Logos/PeachesLogo.jpeg" alt="" onerror="this.remove()"><div><div class="k">Team Peaches · Rango vocal</div><div class="t">Informe de tu voz</div><div class="m">${nombre ? esc(nombre) + ' · ' : ''}${esc(fecha)}</div></div>`;
       flow.insertBefore(cover, flow.firstChild);
       await Promise.all([...flow.querySelectorAll('img')].map(im => im.complete ? 0 : new Promise(r => { im.onload = im.onerror = r; })));
       flow.querySelectorAll('svg').forEach(inlineSvg);

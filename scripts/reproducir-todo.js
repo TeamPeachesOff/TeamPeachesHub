@@ -825,11 +825,11 @@
     if(priv){
       const bar=document.createElement("div"); bar.className="pa-sbar pa-ebar pa-lock";
       bar.innerHTML=`<b>Esta canción es privada</b><small>BandLab puede pedirte iniciar sesión.</small><a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${IC.open} Reproducir en BandLab</a>`;
-      media.append(portada("BandLab","Logos/BandLabLogo.png"),bar);
+      media.append(portada("BandLab","media/marca/Logos/BandLabLogo.png"),bar);
     }else if(k.t==="ble"){
       const bar=document.createElement("div"); bar.className="pa-sbar pa-ebar";
       const f=document.createElement("iframe"); f.allow="autoplay; encrypted-media; fullscreen"; f.title="Reproductor de BandLab";
-      bar.appendChild(f); media.append(portada("BandLab","Logos/BandLabLogo.png"),bar); f.src=`https://www.bandlab.com/embed/?id=${k.id}`;
+      bar.appendChild(f); media.append(portada("BandLab","media/marca/Logos/BandLabLogo.png"),bar); f.src=`https://www.bandlab.com/embed/?id=${k.id}`;
     }else if(k.t==="audio"||k.t==="video"){
       nativo(k.t,k.src,"Avanza solo al terminar.");
     }else if(k.t==="yt"){
@@ -856,7 +856,7 @@
       }else frame(`https://drive.google.com/file/d/${k.id}/preview`);
     }else if(k.t==="smule"){
       if(k.id){
-        const cv=portada("Smule","Logos/SmuleLogo.png");
+        const cv=portada("Smule","media/marca/Logos/SmuleLogo.png");
         const bar=document.createElement("div"); bar.className="pa-sbar";
         const f=document.createElement("iframe"); f.allow="autoplay; encrypted-media"; f.setAttribute("scrolling","no"); f.title="Controles de Smule";
         bar.appendChild(f); media.append(cv,bar); f.src=`https://www.smule.com/sing-recording/${k.id}/frame/box`;
@@ -891,7 +891,7 @@
       m.innerHTML=`<div>Este video no se deja reproducir dentro del Hub</div><small>Existe, pero su dueño bloqueó la reproducción externa.</small>${ab}`; media.appendChild(m);
     }else if(ab&&/^https?:\/\/([\w-]+\.)*bandlab\.com\//i.test(url)){
       m.className="pa-msg pa-bl";
-      m.innerHTML=`<img src="Logos/BandLabLogo.png" alt="BandLab" onerror="this.remove()"><div>Esta canción se escucha en BandLab</div><small>Puede que te pida iniciar sesión.</small><a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${IC.open} Abrir en BandLab</a>`;
+      m.innerHTML=`<img src="media/marca/Logos/BandLabLogo.png" alt="BandLab" onerror="this.remove()"><div>Esta canción se escucha en BandLab</div><small>Puede que te pida iniciar sesión.</small><a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${IC.open} Abrir en BandLab</a>`;
       media.appendChild(m);
     }else{
       m.innerHTML=`<div>Este enlace no se puede reproducir dentro del Hub</div>${ab}`; media.appendChild(m);

@@ -379,7 +379,7 @@
     .md-back{background:none;color:var(--anu-mut,#6b5683);font-weight:800;font-size:14px;padding:6px 0;}
   
 
-/* ===== Temas por año (Anuario/<año>/tema.json). Sin tema: valores de siempre (2026) ===== */
+/* ===== Temas por año (media/anuario/<año>/tema.json). Sin tema: valores de siempre (2026) ===== */
 html[data-anu-th] .t-o{--ac:var(--anu-acc);--ac2:var(--anu-t1);}
 #anuarioBg2{position:fixed;inset:0;z-index:-1;opacity:0;pointer-events:none;transition:opacity .9s ease;background:#fcf5ef center top/cover no-repeat;background-image:var(--bgv);}
 @media (min-width:900px){#anuarioBg2{background-image:var(--bgh);}}
