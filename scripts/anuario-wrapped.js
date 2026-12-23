@@ -14,11 +14,20 @@
     const k=anuLinea_(w.nombre,w.detalle), x=(DB.entregas||[]).find(r=>anuLinea_(r.nombreUsuario,r.detalleEntrega)===k);
     return (x&&x.linkGrabacion)||"";
   }
+  /* portada de la actividad: la de la tarjeta del anuario; si no tiene, la de la actividad de esa entrega */
+  function imagenDe(e,w){
+    if(e.imagenUrl) return e.imagenUrl;
+    const acts=anuActsDe_(e,[w]);
+    return (acts.find(a=>a.imagenUrl)||{}).imagenUrl||"";
+  }
   function armar(e){
     const L=[["grupales","Grupal","canto"],["ganadorCanto","Mejor canción","canto"],["ganadorDoblaje","Mejor doblaje","doblaje"]]
-      .flatMap(([k,l,c])=>parseWinnerLines(e[k]).map(w=>({t:"best",l,c,w,m:anuMem_(w.nombre),link:linkDe(w),titulo:e.titulo||"Actividad"})));
+      .flatMap(([k,l,c])=>parseWinnerLines(e[k]).map(w=>({t:"best",l,c,w,m:anuMem_(w.nombre),link:linkDe(w),img:imagenDe(e,w),titulo:e.titulo||"Actividad"})));
     const men=parseWinnerLines(e.mencionesHonorificas);
-    if(men.length) L.push({t:"menciones",men});
+    men.forEach((w,i)=>{
+      const a=anuActsDe_(e,[w])[0];
+      L.push({t:"mencion",i,men,w,m:anuMem_(w.nombre),c:(a&&a.categoria)==="doblaje"?"doblaje":"canto",link:linkDe(w),img:imagenDe(e,w),titulo:e.titulo||"Actividad"});
+    });
     return L.length?[{t:"carga",titulo:e.titulo||"Actividad"},...L]:[];
   }
 
@@ -43,7 +52,8 @@
     el.play().catch(()=>{ if(!el.isConnected) return; el.muted=true; el.play().catch(()=>{}); botonSonido(box,()=>{ el.muted=false; el.play().catch(()=>{}); }); });
   }
   function portada(s){
-    return `<div class="wr-disco"><img class="anu-fb" src="${escAttr(anuAv_(s.m))}" alt=""></div>${EQ}`;
+    const av=anuAv_(s.m);
+    return `<div class="wr-disco"><img class="anu-fb" src="${escAttr(s.img||av)}" alt="" data-av="${escAttr(av)}" onerror="this.onerror=null;this.src=this.dataset.av"></div>${EQ}`;
   }
   /* Smule, BandLab y Drive: el servidor de la app a veces entrega el archivo directo (se pide una vez, durante «Preparando») */
   const resueltos=new Map();
@@ -80,7 +90,17 @@
       const bar=document.createElement("div"); bar.className="wr-smule";
       f.src=src; bar.appendChild(f); box.appendChild(bar);
       media=()=>bar.remove();
-      const n=document.createElement("p"); n.className="wr-nota"; n.textContent="Dale play abajo de la foto";
+      const n=document.createElement("p"); n.className="wr-nota"; n.textContent="Dale play abajo de la imagen. ¿Dice que no está lista? Ábrela con «Ver presentación» y vuelve en un minuto.";
+      box.after(n);
+      return;
+    }
+    if(tipo==="driveaudio"){
+      /* archivo de solo audio en Drive: reproductor alargado, imagen arriba y sus controles abajo, teñidos */
+      box.className="wr-frag wr-audio";
+      const bar=document.createElement("div"); bar.className="wr-dbar";
+      f.src=src; bar.appendChild(f); bar.insertAdjacentHTML("beforeend",'<i class="wr-tapon"></i>'); box.appendChild(bar);
+      media=()=>bar.remove();
+      const n=document.createElement("p"); n.className="wr-nota"; n.textContent="Dale play abajo de la imagen";
       box.after(n);
       return;
     }
@@ -91,8 +111,11 @@
     tapa.innerHTML=(miniatura?`<img src="${escAttr(miniatura)}" alt="" referrerpolicy="no-referrer">`:box.querySelector(".wr-disco")?.outerHTML||"")+`<span class="wr-ini">${ICO_PLAY}</span><small>Toca para iniciar</small>`;
     const im=tapa.querySelector(":scope>img"); if(im) im.onerror=()=>im.remove();
     box.appendChild(tapa);
+    const escalar=()=>{ const w=box.clientWidth, h=box.clientHeight; if(!w||!h||tipo!=="drive") return; const v=Math.max(w,640);
+      f.style.width=v+"px"; f.style.height=(v*h/w)+"px"; f.style.transform=`scale(${w/v})`; };
+    const ro=window.ResizeObserver?new ResizeObserver(escalar):null; ro?.observe(box); escalar();
     const mirar=setInterval(()=>{ if(document.activeElement===f){ clearInterval(mirar); tapa.classList.add("fuera"); } },200);
-    media=()=>{ clearInterval(mirar); tapa.remove(); f.remove(); };
+    media=()=>{ ro?.disconnect(); clearInterval(mirar); tapa.remove(); f.remove(); };
   }
 
   function ponerFragmento(box,s){
@@ -127,7 +150,17 @@
       const plataforma=r=>{
         if(!vigente()) return;
         const id=r.embedId||bl;
-        if(dr) incrustar(box,"drive",`https://drive.google.com/file/d/${dr}/preview`,`https://drive.google.com/thumbnail?id=${dr}&sz=w800`);
+        if(dr){
+          const src=`https://drive.google.com/file/d/${dr}/preview`, mini=`https://drive.google.com/thumbnail?id=${dr}&sz=w800`;
+          const video=()=>{ box.className="wr-frag wr-169"; incrustar(box,"drive",src,mini); };
+          if(s.c==="doblaje") video();
+          else{ /* en canto puede ser video o solo audio: los audios no tienen miniatura */
+            const prueba=new Image(); prueba.referrerPolicy="no-referrer";
+            prueba.onload=()=>vigente()&&video();
+            prueba.onerror=()=>vigente()&&incrustar(box,"driveaudio",src);
+            prueba.src=mini;
+          }
+        }
         else if(sm) incrustar(box,"smule",`https://www.smule.com/sing-recording/${sm}/frame/box`);
         else if(id&&!/[?&]sharedKey=/i.test(u)) incrustar(box,"bandlab",`https://www.bandlab.com/embed/?id=${encodeURIComponent(id)}&blur=false`);
       };
@@ -145,9 +178,18 @@
       <div class="wr-pulso">${EQ}</div>
       <p class="wr-sobre">${escHtml(s.titulo)}</p>
       <h2>Preparando la presentación...</h2></div>`;
-    if(s.t==="menciones") return `<div class="wr-menciones">
+    if(s.t==="mencion") return `<div class="wr-menciones">
       <h2>Menciones honoríficas</h2>
-      <ul>${s.men.map((w,i)=>`<li style="--i:${Math.min(i,8)}"><img class="anu-fb" src="${escAttr(anuAv_(anuMem_(w.nombre)))}" alt=""><b>${escHtml(limpio(w.nombre)||"Miembro")}</b><span>${escHtml(w.detalle||"")}</span></li>`).join("")}</ul></div>`;
+      ${s.men.length>1?`<div class="wr-fila">${s.men.map((w,i)=>`<button type="button" class="${i===s.i?"on":""}" style="--i:${Math.min(i,8)}" data-ir="${i}" aria-label="${escAttr(limpio(w.nombre))}"><img class="anu-fb" src="${escAttr(anuAv_(anuMem_(w.nombre)))}" alt=""></button>`).join("")}</div>`:""}
+      <div class="wr-quien wr-mq">
+        ${s.men.length>1?"":`<span class="wr-av"><span class="wr-aro"></span><img class="anu-fb" src="${escAttr(anuAv_(s.m))}" alt=""></span>`}
+        <b>${escHtml(limpio(s.w.nombre)||"Miembro")}</b>
+      </div>
+      <div class="wr-obra">
+        <div class="wr-frag"></div>
+        <h3>${escHtml(s.w.detalle||s.titulo)}</h3>
+        ${s.link?`<button type="button" class="wr-ver" data-ver>${ICO_PLAY}<span>Ver presentación</span></button>`:""}
+      </div></div>`;
     const nombre=limpio(s.w.nombre)||"Miembro", varios=nombre.split(/[,،]/).filter(n=>n.trim()).length;
     return `<div class="wr-duo">
       <div class="wr-quien">
@@ -165,13 +207,16 @@
   function pintar(){
     clearTimeout(timer); soltarMedia(); ov.classList.remove("wr-manual");
     const s=escenas[paso], total=escenas.length-1;
-    ov.dataset.tono=s.t==="best"?s.c:s.t;
+    ov.dataset.tono=s.t==="carga"?s.t:s.c;
+    ov.querySelector(".wr-atras").style.visibility=paso>1?"visible":"hidden";
     ov.querySelector(".wr-barras").innerHTML=escenas.slice(1).map((_,i)=>`<i class="${i+1<paso?"ya":i+1===paso?"va":""}"></i>`).join("");
     ov.querySelector(".wr-barras").style.visibility=paso&&total>0?"visible":"hidden";
     ov.querySelector(".wr-pista").style.visibility=paso?"visible":"hidden";
     const st=ov.querySelector(".wr-escena");
     st.innerHTML=escena(s);
-    if(s.t==="best"){
+    st.scrollTop=0;
+    st.querySelectorAll("[data-ir]").forEach(x=>x.onclick=ev=>{ ev.stopPropagation(); paso=escenas.findIndex(q=>q.t==="mencion"&&q.i===+x.dataset.ir); pintar(); });
+    if(s.t!=="carga"){
       ponerFragmento(st.querySelector(".wr-frag"),s);
       const b=st.querySelector("[data-ver]");
       if(b) b.onclick=ev=>{ ev.stopPropagation(); const url=s.link, n=limpio(s.w.nombre)+(s.w.detalle?" - "+s.w.detalle:""), t=s.titulo; cerrar(); window.TPHVisor?window.TPHVisor.abrir(url,n,t):window.open(url,"_blank","noopener"); };
@@ -179,9 +224,11 @@
     timer=setTimeout(avanzar,paso?DUR:CARGA);
   }
   function avanzar(){ if(!ov) return; if(++paso>=escenas.length) return cerrar(); pintar(); }
+  function atras(){ if(!ov||paso<=1) return; paso--; pintar(); }
   function teclas(ev){
     if(ev.key==="Escape"){ ev.preventDefault(); cerrar(); }
     else if(ev.key==="ArrowRight"){ ev.preventDefault(); avanzar(); }
+    else if(ev.key==="ArrowLeft"){ ev.preventDefault(); atras(); }
   }
   function cerrar(){
     if(!ov) return;
@@ -201,10 +248,11 @@
     ov.className="wr t-"+((anuP_()||{}).tema||"o");
     ov.setAttribute("role","dialog"); ov.setAttribute("aria-modal","true"); ov.setAttribute("aria-label","Presentación de "+(e.titulo||"la actividad"));
     ov.innerHTML=`<i class="wr-luz a"></i><i class="wr-luz b"></i><div class="wr-barras"></div><div class="wr-escena" aria-live="polite"></div>
-      <div class="wr-pie"><span class="wr-pista">Toca para avanzar</span><button type="button" class="wr-sig">Siguiente</button><button type="button" class="wr-saltar"><span>Saltar</span>${ICO_SKIP}</button></div>`;
+      <div class="wr-pie"><button type="button" class="wr-atras" aria-label="Anterior"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><span class="wr-pista">Toca para avanzar</span><button type="button" class="wr-sig">Siguiente</button><button type="button" class="wr-saltar"><span>Saltar</span>${ICO_SKIP}</button></div>`;
     ov.onclick=ev=>{ if(!ev.target.closest("button")&&paso) avanzar(); };
     ov.querySelector(".wr-saltar").onclick=cerrar;
     ov.querySelector(".wr-sig").onclick=avanzar;
+    ov.querySelector(".wr-atras").onclick=atras;
     document.body.appendChild(ov);
     document.documentElement.classList.add("wr-abierto");
     addEventListener("keydown",teclas,true);

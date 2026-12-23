@@ -38,10 +38,15 @@ html.wr-abierto,html.wr-abierto body{overflow:hidden;}
 .wr-eq i{width:5px;height:100%;border-radius:9px;background:currentColor;transform-origin:bottom;animation:wrEq .7s ease-in-out infinite;}
 .wr-eq i:nth-child(2){animation-delay:.15s;} .wr-eq i:nth-child(3){animation-delay:.3s;} .wr-eq i:nth-child(4){animation-delay:.45s;}
 .wr-ver{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:0 24px;border-radius:999px;background:var(--wr);color:#fff;font-weight:800;font-size:14.5px;box-shadow:0 10px 24px rgba(120,40,140,.3);cursor:pointer;}
-.wr-menciones ul{display:grid;gap:10px;max-width:460px;margin:22px auto 0;padding:0;list-style:none;}
-.wr-menciones li{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:12px;align-items:center;padding:8px 18px 8px 8px;border-radius:999px;background:#fff;box-shadow:0 6px 18px rgba(80,30,110,.1);text-align:left;animation:wrEntra .6s cubic-bezier(.22,1,.36,1) calc(var(--i)*.22s + .15s) both;}
-.wr-menciones li img{grid-row:span 2;width:46px;height:46px;border-radius:50%;object-fit:cover;}
-.wr-menciones li b{font-size:16px;overflow-wrap:anywhere;} .wr-menciones li span{font-size:13.5px;color:var(--anu-mut,#6b5683);overflow-wrap:anywhere;}
+.wr-menciones{display:grid;justify-items:center;gap:clamp(8px,1.8vh,16px);}
+.wr-fila{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:12px;}
+.wr-fila button{width:clamp(48px,8vh,66px);aspect-ratio:1;padding:3px;border-radius:50%;background:rgba(80,40,110,.14);opacity:.6;cursor:pointer;transition:transform .25s,opacity .25s;animation:wrSube .5s cubic-bezier(.2,.8,.2,1) calc(var(--i)*.08s) both;}
+.wr-fila button.on{opacity:1;transform:scale(1.2);background:conic-gradient(var(--wr),#ffb300,#ff8a7a,var(--wr));}
+.wr-fila img{width:100%;height:100%;border-radius:50%;object-fit:cover;border:3px solid #fff;}
+.wr-mq b{font:400 clamp(28px,6vw,42px)/1.05 var(--f-disp);color:var(--anu-ink,#2a1745);overflow-wrap:anywhere;}
+.wr-mq .wr-av{margin-top:0;}
+.wr-menciones .wr-obra{width:100%;}
+.wr-menciones h3{font-size:clamp(16px,4vw,20px);}
 .wr-pie{position:relative;display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;max-width:860px;margin:0 auto;}
 .wr-pista{font-size:12.5px;font-weight:700;color:var(--anu-mut,#6b5683);}
 .wr-saltar{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin-left:auto;padding:0 20px;border-radius:999px;background:#fff;color:var(--wr);font-weight:900;font-size:14px;box-shadow:0 6px 16px rgba(80,30,110,.14);cursor:pointer;}
@@ -94,3 +99,33 @@ html.wr-abierto,html.wr-abierto body{overflow:hidden;}
 @keyframes wrPlay{70%{box-shadow:0 0 0 18px rgba(255,255,255,0),0 10px 26px rgba(0,0,0,.35);}100%{box-shadow:0 0 0 0 rgba(255,255,255,0),0 10px 26px rgba(0,0,0,.35);}}
 .wr-smule::after{content:"";position:absolute;inset:0;background:var(--wr);mix-blend-mode:color;pointer-events:none;}
 .wr-frag .wr-smule iframe{filter:invert(1) hue-rotate(180deg);}
+
+.wr-atras{display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:50%;background:#fff;color:var(--wr);box-shadow:0 6px 16px rgba(80,30,110,.14);cursor:pointer;}
+/* solo los controles de Smule: con 40px no asoma la franja de arriba */
+.wr-frag.wr-consm{grid-template-rows:minmax(0,1fr) 40px;}
+.wr-smule{height:40px;}
+/* Drive se dibuja grande y se encoge (ver incrustar) */
+.wr-frag iframe.wr-emb{inset:auto;left:0;top:0;transform-origin:0 0;}
+/* pantallas grandes: todo un poco más grande */
+@media (min-width:1100px) and (min-height:700px){
+  .wr-escena>*{max-width:1060px;}
+  .wr-menciones{max-width:640px;}
+  .wr-duo .wr-av{width:clamp(176px,26vh,230px);}
+  .wr-duo .wr-169{max-width:560px;}
+  .wr-duo .wr-rola,.wr-duo .wr-consm{width:380px;} .wr-duo .wr-rola{height:auto;} .wr-duo .wr-consm{height:300px;}
+}
+
+/* reproductores de audio alargados (Drive y Smule) */
+.wr-frag.wr-audio,.wr-frag.wr-consm{width:min(100%,420px);aspect-ratio:auto;place-items:stretch center;border-radius:28px;}
+.wr-frag.wr-audio{height:clamp(270px,40vh,400px);grid-template-rows:minmax(0,1fr) 190px;}
+.wr-frag.wr-consm{height:clamp(200px,32vh,300px);}
+.wr-audio .wr-disco{align-self:center;width:auto;height:84%;max-height:none;box-shadow:0 10px 30px rgba(0,0,0,.35);}
+.wr-audio .wr-eq{bottom:204px;left:18px;}
+.wr-dbar{grid-row:2;position:relative;width:100%;height:190px;overflow:hidden;background:#d7d5d4;}
+.wr-frag .wr-dbar iframe{position:absolute;inset:0;width:100%;height:100%;pointer-events:auto;filter:invert(1) hue-rotate(180deg);}
+.wr-dbar::after{content:"";position:absolute;inset:0;background:var(--wr);mix-blend-mode:color;pointer-events:none;}
+/* tapa el botón de «abrir en Drive» de la esquina */
+.wr-tapon{position:absolute;top:0;right:0;width:66px;height:66px;background:#d7d5d4;}
+@media (min-width:1100px) and (min-height:700px){ .wr-duo .wr-consm,.wr-duo .wr-audio{width:420px;} .wr-duo .wr-audio{height:400px;} }
+/* en teléfonos, con reproductor alargado la foto se achica para que todo quepa */
+@media (max-width:759px){ .wr-duo:has(.wr-audio) .wr-av{width:clamp(88px,13vh,130px);margin-top:44px;} .wr-duo:has(.wr-audio){gap:10px;} }
