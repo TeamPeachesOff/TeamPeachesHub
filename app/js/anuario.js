@@ -514,31 +514,33 @@ async function anuSepararReal_(row,L,mover,resto,ancla,nombre){
   const orig=anuDatosDe_(row,L), quedar=anuDatosDe_(row,resto), idsAntes=new Set((DB.anuario||[]).map(r=>String(r.id)));
   const kMover=mover.map(i=>anuClaveLinea_(i.w)), kResto=resto.map(i=>anuClaveLinea_(i.w));
   const edit=async(data,msg)=>{ const r=await apiPost({action:"editAnuario",data},msg,true); return !!(r&&r.ok); };
-  const deshacer=async()=>{ try{ await cargarDatos();
-    for(const r of (DB.anuario||[]).filter(r=>!idsAntes.has(String(r.id)))) await apiPost({action:"deleteAnuario",id:r.id},"Deshaciendo...",true);
-    await edit(orig,"Restaurando tarjeta..."); await cargarDatos(); }catch(_){} };
+  const deshacer=async()=>{ try{ let bien=true; await cargarDatos();
+    for(const r of (DB.anuario||[]).filter(r=>!idsAntes.has(String(r.id)))) { const x=await apiPost({action:"deleteAnuario",id:r.id},"Deshaciendo...",true); if(!x||!x.ok) bien=false; }
+    if(!await edit(orig,"Restaurando tarjeta...")) bien=false; await cargarDatos(); return bien; }catch(_){ return false; } };
+  /* solo se promete que no cambió nada si el deshacer de verdad funcionó */
+  const fallo=async msg=>({ok:false,msg:(await deshacer())?msg:"No se pudo dividir ni deshacer todo. Revisa el Anuario antes de intentarlo otra vez"});
   /* 1) la original, sin las canciones que se van y con huella provisional */
   const huella=Object.assign({},quedar,{titulo:"__dividiendo__"+Date.now(),fechaInicio:"1900-01-01",fechaFin:"1900-01-01"});
-  if(!await edit(huella,"Dividiendo la tarjeta...")){ await deshacer(); return {ok:false,msg:"No se pudo preparar la división"}; }
+  if(!await edit(huella,"Dividiendo la tarjeta..."))return await fallo("No se pudo preparar la división");
   try{
     /* 2) la tarjeta nueva, con las canciones que se mueven */
     const items=mover.map(i=>({destino:anuDestino_(i.tipo==="mencion"?"mencion":i.tipo==="grupal"?"grupal":"mejor",i.tipo),nombreUsuario:i.w.nombre||"",detalle:i.w.detalle||"",link:i.w.link||""}));
     const ok=await anuEnviar_(items,ancla.id,nombre,"");
-    if(!ok){ await deshacer(); return {ok:false,msg:"No se pudo crear la tarjeta nueva"}; }
+    if(!ok)return await fallo("No se pudo crear la tarjeta nueva");
     /* 3) ¿quedó en una tarjeta APARTE de la original? (id distinto y con todas las canciones que se movieron) */
     const nueva=(DB.anuario||[]).find(r=>String(r.id)!==String(row.id)&&!idsAntes.has(String(r.id))&&kMover.every(k=>anuClavesDe_(r).has(k)));
-    if(!nueva){ await deshacer(); return {ok:false,msg:"El servidor volvió a unir las canciones en la misma tarjeta; todo quedó como estaba"}; }
+    if(!nueva)return await fallo("El servidor volvió a unir las canciones en la misma tarjeta; todo quedó como estaba");
     /* 4) devolverle a la original su nombre y fechas; y a la nueva, el nombre elegido */
-    if(!await edit(quedar,"Restaurando la tarjeta original...")){ await deshacer(); return {ok:false,msg:"No se pudo restaurar la tarjeta original"}; }
-    if(String(nueva.titulo||"").trim()!==nombre){ const d=anuDatosDe_(nueva,anuLineasDe_(nueva)); d.titulo=nombre; if(!await edit(d,"Nombrando la tarjeta nueva...")){ await deshacer(); return {ok:false,msg:"No se pudo nombrar la tarjeta nueva"}; } }
+    if(!await edit(quedar,"Restaurando la tarjeta original..."))return await fallo("No se pudo restaurar la tarjeta original");
+    if(String(nueva.titulo||"").trim()!==nombre){ const d=anuDatosDe_(nueva,anuLineasDe_(nueva)); d.titulo=nombre; if(!await edit(d,"Nombrando la tarjeta nueva..."))return await fallo("No se pudo nombrar la tarjeta nueva"); }
     /* 5) verificación final: recargar y comprobar las DOS tarjetas */
     await cargarDatos();
     const A=(DB.anuario||[]).find(r=>String(r.id)===String(row.id)), B=(DB.anuario||[]).find(r=>String(r.id)===String(nueva.id));
     const kA=A?anuClavesDe_(A):new Set(), kB=B?anuClavesDe_(B):new Set();
     const bien=A&&B&&String(A.id)!==String(B.id)&&kResto.every(k=>kA.has(k))&&kMover.every(k=>kB.has(k))&&!kMover.some(k=>kA.has(k))&&!kResto.some(k=>kB.has(k))&&String(B.titulo||"").trim()===nombre&&String(A.titulo||"").trim()===String(row.titulo||"").trim();
-    if(!bien){ await deshacer(); return {ok:false,msg:"No quedaron separadas correctamente; todo quedó como estaba"}; }
+    if(!bien)return await fallo("No quedaron separadas correctamente; todo quedó como estaba");
     return {ok:true};
-  }catch(err){ await deshacer(); return {ok:false,msg:"Error al dividir; todo quedó como estaba"}; }
+  }catch(err){ return await fallo("Error al dividir; todo quedó como estaba"); }
 }
 function anuDividir_(id,volver){
   if(!staffPin) return;

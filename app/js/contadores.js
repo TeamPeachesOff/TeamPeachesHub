@@ -80,7 +80,7 @@ async function guardarDiasSin_(cfg){
   renderDiasSin();
   closeModal("diasSinModal");
   const r=await apiPost({action:"guardarDiasSin",config:cfg||{}},null,true);
-  toast(r&&r.ok?"✅ Contador guardado":"⚠️ Guardado solo en este dispositivo (el backend aún no tiene guardarDiasSin)",3500);
+  toast(r&&r.ok?"✅ Contador guardado":"⚠️ Guardado solo en este dispositivo: "+((r&&r.error)||"el servidor no respondió"),3500);
 }
 document.getElementById("diasSinForm").addEventListener("submit",e=>{
   e.preventDefault();
@@ -329,7 +329,7 @@ async function guardarStreams_(lista, msgOk){
   renderProximoStream();
   renderTodoPreservandoScroll_(); // las tarjetas de las actividades incluidas muestran el stream igual que el propio
   const r=await apiPost({action:"guardarStreamAgenda",config:lista},null,true);
-  toast(r&&r.ok?msgOk:"⚠️ Guardado solo en este dispositivo (el backend aún no tiene guardarStreamAgenda)",3500);
+  toast(r&&r.ok?msgOk:"⚠️ Guardado solo en este dispositivo: "+((r&&r.error)||"el servidor no respondió"),3500);
 }
 document.getElementById("agendarStreamBtn").onclick=()=>abrirStreamAgendaModal();
 document.getElementById("proximoStream").onclick=abrirStreamInfoModal;
