@@ -165,12 +165,20 @@
   /* Con sesión iniciada: perfil (foto y nombre), sin aspecto de botón */
   #drawer #staffDrawerBtn.con-sesion{background:none;box-shadow:none;border:0;border-top:1px solid rgba(255,255,255,.12);border-radius:0;color:inherit;display:flex;align-items:center;gap:12px;padding:16px 6px 4px;width:100%;text-align:left;}
   body.anuario-mode #drawer #staffDrawerBtn.con-sesion{color:#2a1745;border-top-color:rgba(63,33,104,.18);}
-  .perfil-foto{width:88px;height:88px;border-radius:50%;object-fit:cover;flex:0 0 auto;}
+  #drawer #staffDrawerBtn img.perfil-foto{width:88px;height:88px;border-radius:50%;object-fit:cover;flex:0 0 auto;}
   .perfil-nombre{font-size:18px;font-weight:800;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
   .mi-tarjeta img.js-avatar{width:160px;height:160px;object-fit:cover;border:0;box-shadow:none;}
   .mi-boton svg,#hubTestsVoz svg{width:20px;height:20px;vertical-align:-4px;margin-right:8px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
   .mi-boton{display:block;width:100%;margin:8px 0;padding:11px;border-radius:12px;font-weight:800;}
-  .mi-acciones{display:flex;gap:10px;margin-top:16px;} .mi-acciones button{flex:1;justify-content:center;}
+  /* Mi tarjeta: accesos en cuadrícula pareja; con 3, el primero ocupa toda la fila */
+  .mi-tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:14px 0 8px;}
+  .mi-tiles>:first-child:nth-last-child(odd){grid-column:1 / -1;}
+  .mi-tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:68px;padding:10px 6px;border:0;border-radius:14px;background:rgba(255,255,255,.07);color:var(--text);font:inherit;font-size:13px;font-weight:800;text-decoration:none;cursor:pointer;}
+  .mi-tile svg{width:22px;height:22px;fill:none;stroke:var(--peach-1);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
+  .mi-tile:hover,.mi-tile[aria-expanded="true"]{background:rgba(239,8,112,.24);}
+  .mi-salir{display:block;margin:18px auto 0;padding:8px 18px;background:none;border:0;color:var(--text-dim);font:inherit;font-size:13px;font-weight:700;text-decoration:underline;cursor:pointer;}
+  /* la foto grande y su insignia VIP forman un solo bloque (si no, la insignia quedaba suelta) */
+  .mi-tarjeta .vip-wrap{margin-bottom:10px;} .mi-tarjeta .vip-wrap>img.js-avatar{margin:0;} .mi-tarjeta .vip-wrap>.vip-badge{right:8px;bottom:8px;max-width:38px;}
   .staff-bottom-group{margin-top:auto;display:flex;flex-direction:column;gap:10px;}
 
   main{max-width:640px;margin:0 auto;padding:16px 12px 60px;}

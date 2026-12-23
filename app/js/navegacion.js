@@ -336,17 +336,25 @@ const icono_=d=>`<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
 const ICO_PEND='<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18M8.5 15l2.5 2.5 4.5-4.5"/>';
 const ICO_VOZ='<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M8 21h8"/>';
 const ICO_EDITAR='<path d="M4 20l4-1L19 8a2.1 2.1 0 0 0-3-3L5 16zM14 7l3 3"/>';
+const ICO_STAFF='<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>';
 const MIS_REDES=[["usuarioDiscord","Discord"],["usuarioBandlab","BandLab"],["usuarioInstagram","Instagram"],["usuarioYoutube","YouTube"],["telefono","WhatsApp (con código de país)"]];
 function abrirMiTarjeta_(yo){
   openMemberModal(yo.id);
   const caja=document.getElementById("memberModalContent");
-  caja.querySelector(".member-modal-header").classList.add("mi-tarjeta");
-  caja.querySelector(".platform-row").insertAdjacentHTML("afterend",`<button type="button" class="btn-primary mi-boton" id="miEditar">${icono_(ICO_EDITAR)}Editar mis redes</button>
-    <div id="miForm" class="hidden">${MIS_REDES.map(([k,t])=>`<div class="form-group"><label>${t}</label><input type="text" autocomplete="off" data-red="${k}" value="${escAttr(yo[k]||"")}"></div>`).join("")}
+  const cabeza=caja.querySelector(".member-modal-header");
+  cabeza.classList.add("mi-tarjeta");
+  // Accesos propios juntos, justo debajo del nombre; "Cerrar sesión" queda aparte, al final.
+  const tile=(tag,attrs,ico,txt)=>`<${tag} class="mi-tile" ${attrs}>${icono_(ico)}<span>${txt}</span></${tag}>`;
+  cabeza.insertAdjacentHTML("afterend",`<div class="mi-tiles">
+    ${tile("button",'type="button" id="miPend"',ICO_PEND,"Mis pendientes")}
+    ${tile("a",'href="herramientas/rango-vocal/?mio=1"',ICO_VOZ,"Mi test de voz")}
+    ${tile("button",'type="button" id="miEditar" aria-expanded="false"',ICO_EDITAR,"Editar redes")}
+    ${staffPin?tile("button",'type="button" id="menuPanelStaff"',ICO_STAFF,"Panel de Staff"):""}
+  </div>
+  <div id="miForm" class="hidden">${MIS_REDES.map(([k,t])=>`<div class="form-group"><label>${t}</label><input type="text" autocomplete="off" data-red="${k}" value="${escAttr(yo[k]||"")}"></div>`).join("")}
     <button type="button" class="btn-primary mi-boton" id="miGuardar">Guardar mis redes</button></div>`);
-  caja.querySelector(".info-table").insertAdjacentHTML("afterend",'<a class="btn-primary mi-boton" href="herramientas/rango-vocal/?mio=1">'+icono_(ICO_VOZ)+'Ver mi test de voz</a>');
-  caja.insertAdjacentHTML("beforeend",`<div class="mi-acciones">${staffPin?'<button type="button" class="drawer-nav-btn" id="menuPanelStaff">Panel de Staff</button>':""}<button type="button" class="drawer-nav-btn" id="menuCerrarSesion">Cerrar sesión</button></div>`);
-  document.getElementById("miEditar").onclick=()=>document.getElementById("miForm").classList.toggle("hidden");
+  caja.insertAdjacentHTML("beforeend",'<button type="button" class="mi-salir" id="menuCerrarSesion">Cerrar sesión</button>');
+  document.getElementById("miEditar").onclick=e=>{ const oculto=document.getElementById("miForm").classList.toggle("hidden"); e.currentTarget.setAttribute("aria-expanded",String(!oculto)); };
   document.getElementById("miGuardar").onclick=async()=>{
     const data={}; caja.querySelectorAll("[data-red]").forEach(i=>data[i.dataset.red]=i.value.trim());
     const r=await apiPost({action:"editarMisRedes",data},"Guardando...");
@@ -354,7 +362,6 @@ function abrirMiTarjeta_(yo){
     toast("Redes guardadas"); await cargarDatos();
     const nuevo=miembroPorId_(yo.id); if(nuevo) abrirMiTarjeta_(nuevo);
   };
-  caja.querySelector(".info-table").insertAdjacentHTML("afterend",'<button type="button" class="btn-primary mi-boton" id="miPend">'+icono_(ICO_PEND)+'Mis pendientes</button>');
   document.getElementById("miPend").onclick=window.abrirPendientes_;
   enlazarMenuSesion_();
 }
