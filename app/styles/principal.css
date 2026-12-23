@@ -165,10 +165,10 @@
   /* Con sesión iniciada: perfil (foto y nombre), sin aspecto de botón */
   #drawer #staffDrawerBtn.con-sesion{background:none;box-shadow:none;border:0;border-top:1px solid rgba(255,255,255,.12);border-radius:0;color:inherit;display:flex;align-items:center;gap:12px;padding:16px 6px 4px;width:100%;text-align:left;}
   body.anuario-mode #drawer #staffDrawerBtn.con-sesion{color:#2a1745;border-top-color:rgba(63,33,104,.18);}
-  .perfil-foto{width:52px;height:52px;border-radius:50%;object-fit:cover;flex:0 0 auto;border:2px solid #ef0870;}
+  .perfil-foto{width:88px;height:88px;border-radius:50%;object-fit:cover;flex:0 0 auto;}
   .perfil-nombre{font-size:18px;font-weight:800;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-  .mi-tarjeta{background:radial-gradient(120% 100% at 50% 0,rgba(239,8,112,.45),rgba(106,61,143,.3) 55%,transparent 80%);border-radius:18px;padding:20px 8px 10px;}
-  .mi-tarjeta img.js-avatar{box-shadow:0 0 0 3px #ef0870,0 0 28px rgba(239,8,112,.65);}
+  .mi-tarjeta img.js-avatar{width:160px;height:160px;object-fit:cover;border:0;box-shadow:none;}
+  .mi-boton svg,#hubTestsVoz svg{width:20px;height:20px;vertical-align:-4px;margin-right:8px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
   .mi-boton{display:block;width:100%;margin:8px 0;padding:11px;border-radius:12px;font-weight:800;}
   .mi-acciones{display:flex;gap:10px;margin-top:16px;} .mi-acciones button{flex:1;justify-content:center;}
   .staff-bottom-group{margin-top:auto;display:flex;flex-direction:column;gap:10px;}

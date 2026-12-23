@@ -133,7 +133,7 @@ async function abrirAsignarTests_(){
   const filas=r.filas.map(f=>{
     const actual=String(f.idMiembro||""), sugerido=actual||String((miembros.find(m=>n(m.nombre)===n(f.Nombre))||{}).id||"");
     return `<div style="border-top:1px solid rgba(255,255,255,.12);padding:10px 0;text-align:left;">
-      <strong>${escHtml(f.Nombre||"Sin nombre")}</strong>, ${escHtml(f.Tesitura||"?")} <small>${escHtml(f.Fecha||"")}${actual?" ✅ asignada":""}</small>
+      <strong>${escHtml(f.Nombre||"Sin nombre")}</strong>, ${escHtml(f.Tesitura||"?")} <small>${escHtml(f.Fecha||"")}${actual?", asignada":""}</small>
       <div style="display:flex;gap:8px;margin-top:6px;"><select data-fila="${f._fila}" data-nombre="${escAttr(f.Nombre||"")}" style="flex:1;min-width:0;"><option value="">Sin asignar</option>${miembros.map(m=>`<option value="${escAttr(m.id)}"${String(m.id)===sugerido?" selected":""}>${escHtml(m.nombre||"")}</option>`).join("")}</select><button type="button" class="btn-small" data-asignar>Guardar</button></div></div>`;
   }).join("");
   document.getElementById("memberModalContent").innerHTML=`<h3>Tests de voz</h3>${filas||"<p>Todavía no hay pruebas.</p>"}`;
@@ -142,7 +142,7 @@ async function abrirAsignarTests_(){
     const s=b.previousElementSibling;
     const x=await apiPost({action:"asignarRangoVocal",data:{fila:Number(s.dataset.fila),nombre:s.dataset.nombre,idMiembro:s.value}},"Guardando...");
     if(!x.ok){ toast(x.error||"No se pudo guardar"); return; }
-    await cargarDatos(); toast("Guardado ✅"); abrirAsignarTests_();
+    await cargarDatos(); toast("Guardado"); abrirAsignarTests_();
   });
 }
 function abrirStaffHub(){
@@ -168,7 +168,7 @@ function abrirStaffHub(){
     <div class="section-label" style="text-align:left;">📖 Botón principal de Anuario</div>
     <div class="switch-pill" id="hubAnuModo" style="margin-bottom:8px;"><button type="button" data-val="enlace">🔗 Enlace</button><button type="button" data-val="hub">📖 AnuarioHub</button></div>
     <div style="display:flex;gap:8px;margin-bottom:8px;"><button class="drawer-nav-btn" id="hubAnuario" style="justify-content:center;flex:1;">📖 Abrir AnuarioHub</button><button class="drawer-nav-btn" id="hubAnuarioCfg" type="button" title="Configurar AnuarioHub" aria-label="Configurar AnuarioHub" style="flex:0 0 auto;width:46px;justify-content:center;"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-2.8 2.8-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21h-4v-.1a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1L4.200 17l.1-.1a1.700 1.700 0 0 0 .3-1.9 1.700 1.700 0 0 0-1.500-1H3v-4h.1a1.700 1.700 0 0 0 1.500-1 1.700 1.700 0 0 0-.3-1.900L4.200 7 7 4.200l.1.1a1.700 1.700 0 0 0 1.900.3 1.700 1.700 0 0 0 1-1.500V3h4v.1a1.700 1.700 0 0 0 1 1.500 1.700 1.700 0 0 0 1.900-.3l.1-.1L19.800 7l-.1.1a1.700 1.700 0 0 0-.3 1.900 1.700 1.700 0 0 0 1.500 1h.1v4h-.1a1.700 1.700 0 0 0-1.500 1z"/></svg></button></div><div id="hubAnuarioAnios" class="hidden" style="margin-bottom:10px;"></div>
-    <button class="drawer-nav-btn" id="hubTestsVoz" style="justify-content:center;width:100%;margin-bottom:8px;">🎤 Asignar tests de voz</button>
+    <button class="drawer-nav-btn" id="hubTestsVoz" style="justify-content:center;width:100%;margin-bottom:8px;">${icono_(ICO_VOZ)}Asignar tests de voz</button>
     <button class="drawer-nav-btn" id="hubDiasSin" style="justify-content:center;width:100%;margin-bottom:16px;">⏱️ Contador "Días sin…"</button>
     <div class="section-label" style="text-align:left;">🍑 Entregas</div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px;">
@@ -332,25 +332,29 @@ document.getElementById("staffDrawerBtn").onclick=()=>{
   mostrarViewGoogleLogin();
 };
 // Mi tarjeta: la ficha de miembro de siempre, más editar mis redes, Panel de Staff y cerrar sesión.
+const icono_=d=>`<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+const ICO_PEND='<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18M8.5 15l2.5 2.5 4.5-4.5"/>';
+const ICO_VOZ='<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M8 21h8"/>';
+const ICO_EDITAR='<path d="M4 20l4-1L19 8a2.1 2.1 0 0 0-3-3L5 16zM14 7l3 3"/>';
 const MIS_REDES=[["usuarioDiscord","Discord"],["usuarioBandlab","BandLab"],["usuarioInstagram","Instagram"],["usuarioYoutube","YouTube"],["telefono","WhatsApp (con código de país)"]];
 function abrirMiTarjeta_(yo){
   openMemberModal(yo.id);
   const caja=document.getElementById("memberModalContent");
   caja.querySelector(".member-modal-header").classList.add("mi-tarjeta");
-  caja.querySelector(".platform-row").insertAdjacentHTML("afterend",`<button type="button" class="btn-primary mi-boton" id="miEditar">✏️ Editar mis redes</button>
+  caja.querySelector(".platform-row").insertAdjacentHTML("afterend",`<button type="button" class="btn-primary mi-boton" id="miEditar">${icono_(ICO_EDITAR)}Editar mis redes</button>
     <div id="miForm" class="hidden">${MIS_REDES.map(([k,t])=>`<div class="form-group"><label>${t}</label><input type="text" autocomplete="off" data-red="${k}" value="${escAttr(yo[k]||"")}"></div>`).join("")}
     <button type="button" class="btn-primary mi-boton" id="miGuardar">Guardar mis redes</button></div>`);
-  caja.querySelector(".info-table").insertAdjacentHTML("afterend",'<a class="btn-primary mi-boton" href="herramientas/rango-vocal/?mio=1">🎤 Ver mi test de voz</a>');
+  caja.querySelector(".info-table").insertAdjacentHTML("afterend",'<a class="btn-primary mi-boton" href="herramientas/rango-vocal/?mio=1">'+icono_(ICO_VOZ)+'Ver mi test de voz</a>');
   caja.insertAdjacentHTML("beforeend",`<div class="mi-acciones">${staffPin?'<button type="button" class="drawer-nav-btn" id="menuPanelStaff">Panel de Staff</button>':""}<button type="button" class="drawer-nav-btn" id="menuCerrarSesion">Cerrar sesión</button></div>`);
   document.getElementById("miEditar").onclick=()=>document.getElementById("miForm").classList.toggle("hidden");
   document.getElementById("miGuardar").onclick=async()=>{
     const data={}; caja.querySelectorAll("[data-red]").forEach(i=>data[i.dataset.red]=i.value.trim());
     const r=await apiPost({action:"editarMisRedes",data},"Guardando...");
     if(!r.ok){ toast(r.error||"No se pudo guardar"); return; }
-    toast("Redes guardadas ✅"); await cargarDatos();
+    toast("Redes guardadas"); await cargarDatos();
     const nuevo=miembroPorId_(yo.id); if(nuevo) abrirMiTarjeta_(nuevo);
   };
-  caja.querySelector(".info-table").insertAdjacentHTML("afterend",'<button type="button" class="btn-primary mi-boton" id="miPend">📅 Mis pendientes</button>');
+  caja.querySelector(".info-table").insertAdjacentHTML("afterend",'<button type="button" class="btn-primary mi-boton" id="miPend">'+icono_(ICO_PEND)+'Mis pendientes</button>');
   document.getElementById("miPend").onclick=window.abrirPendientes_;
   enlazarMenuSesion_();
 }

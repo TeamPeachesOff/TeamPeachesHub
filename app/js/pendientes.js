@@ -19,7 +19,7 @@
   }
   const todas=()=>propias.concat(delTeam()).sort((a,b)=>(!!a.hecho-!!b.hecho)||((fecha(a.limite,1)||9e15)-(fecha(b.limite,1)||9e15)));
   function cuenta(t){
-    if(t.hecho) return "¡Hecho! ✅";
+    if(t.hecho) return "Hecho";
     const f=fecha(t.limite,true); if(!f) return "Sin fecha límite";
     let s=Math.floor((f-Date.now())/1000); if(s<0) return "Venció hace "+Math.ceil(-s/86400)+" d";
     const d=Math.floor(s/86400), p=n=>String(n).padStart(2,"0");
@@ -57,7 +57,7 @@
   function pintar(){
     const c=$("pdCuerpo"); if(!c) return;
     const l=todas(), sig=l.find(t=>!t.hecho&&fecha(t.limite,1)>Date.now()), pend=l.filter(t=>!t.hecho).length;
-    c.innerHTML=`<div class="pd-hero">${sig?`<p>Lo próximo que vence</p><h2>${h(sig.titulo)}</h2><b class="pd-t" data-fin="${h(sig.limite)}">${cuenta(sig)}</b>`:`<h2>Vas al día 🍑</h2>`}<p>${pend} pendiente${pend===1?"":"s"}</p></div>
+    c.innerHTML=`<div class="pd-hero">${sig?`<p>Lo próximo que vence</p><h2>${h(sig.titulo)}</h2><b class="pd-t" data-fin="${h(sig.limite)}">${cuenta(sig)}</b>`:`<h2>Vas al día</h2>`}<p>${pend} pendiente${pend===1?"":"s"}</p></div>
       <div class="pd-tabs">${[["lista","Lista"],["cron","Cronograma"],["cal","Calendario"]].map(([k,t])=>`<button data-vista="${k}" class="${vista===k?"on":""}">${t}</button>`).join("")}</div>
       <button class="pd-nuevo" data-nuevo>+ Nueva tarea</button>
       ${vista==="lista"?l.map(tarjeta).join("")||`<p class="pd-vacio">Crea tu primera tarea: qué grabar, con quién y para cuándo.</p>`:vista==="cron"?cronograma(l):calendario(l)}`;
@@ -117,9 +117,6 @@
     reloj=setInterval(()=>o.querySelectorAll(".pd-t").forEach(e=>e.textContent=cuenta({limite:e.dataset.fin,hecho:!!e.dataset.hecho})),1000);
   };
   window.pintarPendientesBtn_=function(){
-    let b=$("pendientesDrawerBtn"); const g=document.querySelector("#buzonDrawerBtn");
-    if(!b&&g){ b=document.createElement("button"); b.id="pendientesDrawerBtn"; b.className="drawer-nav-btn"; b.innerHTML='<span class="dn-tile">📅</span>Mis pendientes'; b.onclick=window.abrirPendientes_; g.before(b); }
-    if(b) b.classList.toggle("hidden",yo()===""||yo()===undefined);
     if(yo()===""||yo()===undefined) cerrar();
   };
 })();
