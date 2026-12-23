@@ -287,9 +287,13 @@ function anuEntregasHTML_(e,lineas){
   if(!grupos.length) return "";
   const total=grupos.reduce((n,g)=>n+g.es.length,0), varias=acts.length>1;
   const fila=r=>{ let m=null; try{ m=(typeof miembrosDeEntrega_==="function"&&miembrosDeEntrega_(r)||[])[0]||null; }catch(_){} return anuRowW_({nombre:r.nombreUsuario,detalle:r.detalleEntrega,link:r.linkGrabacion},m); };
-  return `<details class="act-ent"><summary class="act-sec act-tg"><span>📋 Actividades entregadas</span><small class="act-cnt">${total}</small><i class="act-chev" aria-hidden="true"></i></summary>`+grupos.map(g=>{ const x=TIPO_[g.a.categoria]||{t:"Especial",e:"✨"};
-    return `${varias?`<h4 class="act-sub"><span>${escHtml(g.a.titulo||"Actividad")}</span><small>${x.e} ${x.t} · ${g.es.length}</small></h4>`:""}<div class="act-list">${g.es.map(fila).join("")}</div>`; }).join("")+`</details>`;
+  return `<details class="act-ent"><summary class="act-sec act-tg"><span>Actividades entregadas</span><i class="act-chev" aria-hidden="true"></i></summary>`+grupos.map(g=>{ const x=TIPO_[g.a.categoria]||{t:"Especial",e:"✨"};
+    return `${varias?`<h4 class="act-sub"><span>${escHtml(g.a.titulo||"Actividad")}</span><small>${x.t}</small></h4>`:""}<div class="act-list">${g.es.map(fila).join("")}</div>`; }).join("")+`</details>`;
 }
+const ANU_PLAY_ICON='<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M7 5.5v13a1 1 0 0 0 1.5.85l10.4-6.5a1 1 0 0 0 0-1.7L8.5 4.65A1 1 0 0 0 7 5.5z"/></svg>';
+/* etiqueta de categoría de la página de la actividad: ícono de línea, sin emoji ni fondo */
+const ANU_ICO_TIPO_={canto:'<path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3zM19 10v2a7 7 0 0 1-14 0v-2M12 19v3"/>',doblaje:'<path d="M2 12h2M6 8v8M10 5v14M14 8v8M18 10v4M22 12h-2"/>'};
+const anuTagPg_=tp=>`<span class="anu-tag tg-${tp}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">${ANU_ICO_TIPO_[tp]||""}</svg>${(TIPO_[tp]||{t:"Especial"}).t}</span>`;
 function anuActHTML_(id){
   const e=(DB.anuario||[]).find(x=>String(x.id)===String(id)); if(!e) return "";
   const n=anuNorm_(e), f=anuFecha_(n.f), mens=parseWinnerLines(e.mencionesHonorificas), grup=parseWinnerLines(e.grupales);
@@ -300,12 +304,12 @@ function anuActHTML_(id){
   const bstHTML=lst=>`<div class="act-best">${lst.map(x=>{ const m=anuMem_(x.w.nombre), nm=String(x.w.nombre||"").replace(/@/g,"");
       const peachys=nm.split(/[,،]/).map(n=>n.trim()).filter(Boolean);
       const nombreHTML=peachys.length>3?`<div class="bst-peachys" data-peachys-toggle role="button" tabindex="0" aria-expanded="false"><span class="bst-count">${peachys.length} Peachys</span><span class="bst-full hidden">${escHtml(peachys.join(", "))}</span></div>`:`<b>${escHtml(nm||"Miembro")}</b>`;
-      return `<div class="bst"><span class="bst-l">${x.l}</span><button type="button" class="bst-av"${m?` data-miembro="${escAttr(m.id)}"`:""} aria-label="${escAttr(nm)}">${ANU_CROWN}<img class="anu-fb" src="${escAttr(anuAv_(m))}" alt=""></button>${nombreHTML}<small>${escHtml(x.w.detalle||"")}</small>${x.w.link?`<a class="md-play" href="${escAttr(x.w.link)}" target="_blank" rel="noopener">Ver presentación</a>`:""}</div>`; }).join("")}</div>`;
+      return `<div class="bst"><span class="bst-l">${x.l}</span><button type="button" class="bst-av"${m?` data-miembro="${escAttr(m.id)}"`:""} aria-label="${escAttr(nm)}">${ANU_CROWN}<img class="anu-fb" src="${escAttr(anuAv_(m))}" alt=""></button>${nombreHTML}<small>${escHtml(x.w.detalle||"")}</small>${x.w.link?`<a class="md-play" href="${escAttr(x.w.link)}" target="_blank" rel="noopener" data-visor aria-label="Ver presentación de ${escAttr(nm)}">${ANU_PLAY_ICON}</a>`:""}</div>`; }).join("")}</div>`;
   const fechaTxt=isNaN(f)?"":`${f.getDate()} de ${MESES_LARGO[f.getMonth()].toLowerCase()} ${f.getFullYear()}`;
-  return `<div class="act-pg"><div class="act-h"><div><h2>${escHtml(n.titulo)}</h2><div class="md-meta"><span>${fechaTxt}</span>${n.tipos.map(anuTag_).join("")}</div></div></div>
-    ${grupL.length?`<h3 class="act-sec">👥 Grupales</h3>${bstHTML(grupL)}`:""}
-    ${bestOnly.length?`<h3 class="act-sec">👑 Lo mejor de la actividad</h3>${bstHTML(bestOnly)}`:(grupL.length?"":`<p class="md-empty" style="text-align:center">Todavía sin ganadores asignados.</p>`)}
-    ${mens.length?`<h3 class="act-sec">🎖️ Menciones honoríficas</h3><div class="act-list">${mens.map(w=>anuRowW_(w)).join("")}</div>`:""}
+  return `<div class="act-pg"><div class="act-h"><div><h2>${escHtml(n.titulo)}</h2><div class="md-meta"><span>${fechaTxt}</span>${n.tipos.map(anuTagPg_).join("")}</div>${best.length||mens.length?`<button type="button" class="act-rep" data-wrapped="${escAttr(e.id)}">↻ Repetir presentación</button>`:""}</div></div>
+    ${grupL.length?`<h3 class="act-sec">Grupales</h3>${bstHTML(grupL)}`:""}
+    ${bestOnly.length?`<h3 class="act-sec">Lo mejor de la actividad</h3>${bstHTML(bestOnly)}`:(grupL.length?"":`<p class="md-empty" style="text-align:center">Todavía sin ganadores asignados.</p>`)}
+    ${mens.length?`<h3 class="act-sec">Menciones honoríficas</h3><div class="act-menc">${mens.map(w=>anuRowW_(w)).join("")}</div>`:""}
     ${anuEntregasHTML_(e,[...best.map(x=>x.w),...mens])}
     <div class="act-staff"><button type="button" class="shr" data-share-anuario="${escAttr(e.id)}">${ANU_SHARE_ICON}<span>Compartir</span></button><button type="button" data-edit-anuario="${escAttr(e.id)}">✏️ Editar</button>${anuPuedeDividir_(e)?`<button type="button" data-split-anuario="${escAttr(e.id)}">✂️ Dividir</button>`:""}<button type="button" class="del" data-delete-anuario="${escAttr(e.id)}">🗑️ Borrar tarjeta</button></div></div>`;
 }
@@ -841,7 +845,8 @@ function anuDet_(){
       if(anuS.fit&&anuS.fit.sig===sig) anuFitPon_(g,anuS.fit);   // misma visita (cambio de tamaño, refresco en segundo plano): se conserva la medida
       else { g.classList.add("fitting"); anuFit_(g,sig); } } }
   anuShineTint_(d);
-  d.querySelectorAll("[data-anuario]").forEach(t=>t.onclick=()=>anuOpenAct_(t.dataset.anuario));
+  d.querySelectorAll("[data-anuario]").forEach(t=>t.onclick=()=>{ anuOpenAct_(t.dataset.anuario); window.TPHWrapped?.abrir(t.dataset.anuario); });
+  d.querySelectorAll("[data-wrapped]").forEach(t=>t.onclick=()=>window.TPHWrapped?.abrir(t.dataset.wrapped));
   d.querySelectorAll("[data-miembro]").forEach(t=>t.onclick=()=>anuAbrirMiembro_(t.dataset.miembro));
   d.querySelectorAll("[data-peachys-toggle]").forEach(bt=>{ const alt=()=>{
     const card=bt.closest(".bst"), open=bt.getAttribute("aria-expanded")!=="true";
