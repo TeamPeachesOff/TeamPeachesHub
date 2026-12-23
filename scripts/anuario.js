@@ -896,6 +896,14 @@ function anuFit_(g,sig){
       fin(); })
     .catch(fin);
 }
+/* al cambiar el tamaño de la ventana se vuelve a medir: una medida vieja (zigzag de 2 columnas) encimaba las portadas al quedar en 1 */
+let anuRz_=0, anuAncho_=innerWidth, anuAlto_=innerHeight;
+addEventListener("resize",()=>{ clearTimeout(anuRz_); anuRz_=setTimeout(()=>{
+  const cambio=innerWidth!==anuAncho_||(anuDesk_()&&innerHeight!==anuAlto_); anuAncho_=innerWidth; anuAlto_=innerHeight; /* en celular la barra del navegador cambia el alto: no cuenta */
+  const g=document.querySelector("#anuDet .anu-grid"); if(!cambio||!g||!g.offsetParent) return;
+  anuS.fit=null; g.style.removeProperty("--cw"); g.style.removeProperty("--zo"); delete g.dataset.cols; delete g.dataset.zig; delete g.dataset.zz;
+  g.classList.add("fitting"); anuFit_(g,anuS.key+"|"+[...g.children].map(c=>c.dataset.anuario).join(",")+"|"+innerWidth+"x"+innerHeight);
+},150); });
 function anuDet_(){
   const p=anuP_(), d=$a("anuDet"); let h="";
   /* «enter» solo se pone cuando se ENTRA a una página distinta (un mes, Administradores, una actividad, otro año): ahí los elementos aparecen con animación.
@@ -910,7 +918,7 @@ function anuDet_(){
   d.innerHTML=h;
   { const g=d.querySelector(".anu-grid");
     if(!g||anuS.v!=="libro"||anuS.act) anuS.fit=null;                                   // salió de la página de un mes: la próxima vez se vuelve a medir
-    else { const sig=anuS.key+"|"+[...g.children].map(c=>c.dataset.anuario).join(",");
+    else { const sig=anuS.key+"|"+[...g.children].map(c=>c.dataset.anuario).join(",")+"|"+innerWidth+"x"+innerHeight;
       if(anuS.fit&&anuS.fit.sig===sig) anuFitPon_(g,anuS.fit);   // misma visita (cambio de tamaño, refresco en segundo plano): se conserva la medida
       else { g.classList.add("fitting"); anuFit_(g,sig); } } }
   anuShineTint_(d);

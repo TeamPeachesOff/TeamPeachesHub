@@ -828,7 +828,7 @@
 </style>
 <link rel="stylesheet" href="styles/anuario-fonts.css?v=1">
 <link rel="stylesheet" href="styles/anuario.css?v=3.70">
-<link rel="stylesheet" href="styles/anuario-wrapped.css?v=7">
+<link rel="stylesheet" href="styles/anuario-wrapped.css?v=8">
 <link rel="stylesheet" href="styles/rango-piano.css?v=14">
 <style>
 
@@ -2011,7 +2011,7 @@
   <div class="modal-box modal-box-wide"><button class="modal-close" data-close="faltantesModal">✕</button>
     <h3>❌ Poner falta a los que faltan</h3>
     <div id="faltantesInfo" style="font-size:13px;color:var(--text-dim);margin-bottom:10px;"></div>
-    <div id="faltantesLista" style="display:flex;flex-direction:column;gap:6px;max-height:50vh;overflow-y:auto;"></div>
+    <div id="faltantesLista" style="display:flex;flex-direction:column;gap:6px;"></div>
     <div class="modal-actions" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;">
       <button type="button" class="btn-small btn-update" id="faltantesCopiarBtn" style="flex:1 1 100%;">📋 Copiar users de los marcados</button>
       <button type="button" class="btn-small" id="faltantesTodosBtn" style="background:var(--card-bg-2);color:var(--text);flex:1;">Desmarcar todos</button>
@@ -2209,8 +2209,8 @@
 </div>
 
 <script src="scripts/anuario-assets.js?v=1"></script>
-<script src="scripts/anuario.js?v=3.78"></script>
-<script src="scripts/anuario-wrapped.js?v=7"></script>
+<script src="scripts/anuario.js?v=3.79"></script>
+<script src="scripts/anuario-wrapped.js?v=8"></script>
 <script>
 // Si el navegador restaura esta página desde su caché de "atrás/adelante" (bfcache), el DOM puede
 // quedar congelado a mitad de una actualización (ej. justo cuando un innerHTML se estaba
@@ -5604,6 +5604,7 @@ function renderPasarLista(){
 // marcados al momento de tocar "Confirmar faltas".
 let faltantesActividadActual_ = null;
 let faltantesSeleccionados_ = new Set();
+let faltantesForzados_ = new Set(), faltantesExentosAbierto_ = false;   // exentos marcados a mano (sí reciben falta)
 function ponerFaltaALosQueFaltan_(idActividad){
   return ponerFaltaMulti_([idActividad]);
 }
@@ -5615,7 +5616,8 @@ function ponerFaltaMulti_(idsActividades){
   if(!acts.length) return;
   faltantesActividadActual_ = { idActividad: acts.map(a=>a.id).join(","), ids: acts.map(a=>String(a.id)), titulo: acts.map(a=>a.titulo||"").join(" + ") };
   const r=calcFaltantes_();
-  if(!r.pendientes.length && !r.conPrevia.length){ toast(r.justificados.length ? `Nadie falta 🎉 (${r.justificados.length} justificado(s) quedaron exentos 🛡️)` : "Nadie falta: todos tienen una entrega asignada 🎉"); return; }
+  faltantesForzados_=new Set(); faltantesExentosAbierto_=false;
+  if(!r.pendientes.length && !r.conPrevia.length && !r.exentos.length){ toast(r.justificados.length ? `Nadie falta 🎉 (${r.justificados.length} justificado(s) quedaron exentos 🛡️)` : "Nadie falta: todos tienen una entrega asignada 🎉"); return; }
   pintarFaltantes_(true);
   openModal("faltantesModal");
 }
@@ -5648,26 +5650,34 @@ function calcFaltantes_(){
   const previas=faltasPreviasDe_(acts.map(a=>a.titulo||""));
   const orden=(a,b)=>(a.nombre||"").localeCompare(b.nombre||"");
   const justificados=[];   // con justificación vigente: exentos de la falta de Pasar Lista
+  const exentos=[];        // staff y justificados sin entrega: no llevan falta salvo que se marquen a mano
   const pendientes=(DB.miembros||[]).filter(m=>{
     if(!m.nombre || asignados.has(String(m.id)) || previas.has(String(m.id))) return false;
     if(!cats.some(c=> c===null || (c==="canto"?esTrue(m.canto):esTrue(m.doblaje)))) return false;
-    if(estaJustificado_(m)){ justificados.push(m); return false; }
+    if(esTrue(m.staff)){ exentos.push({m,motivo:"Staff"}); return false; }
+    if(estaJustificado_(m)){ justificados.push(m); exentos.push({m,motivo:"Justificado"}); return false; }
     return true;
   }).sort(orden);
   justificados.sort(orden);
   const conPrevia=(DB.miembros||[]).filter(m=>m.nombre && previas.has(String(m.id))).sort(orden);
-  return { pendientes, conPrevia, previas, justificados };
+  exentos.sort((a,b)=>orden(a.m,b.m));
+  return { pendientes, conPrevia, previas, justificados, exentos };
 }
 function pintarFaltantes_(reset){
   const r=calcFaltantes_(), f=faltantesActividadActual_;
   const ids=new Set(r.pendientes.map(m=>String(m.id)));
-  faltantesSeleccionados_ = reset ? ids : new Set([...faltantesSeleccionados_].filter(id=>ids.has(id)));
-  document.getElementById("faltantesInfo").textContent =
-    (r.pendientes.length ? `${r.pendientes.length} miembro(s) sin entrega en "${f.titulo}". Desmarcá a quien ya justificó antes de confirmar.` : `Nadie más falta en "${f.titulo}".`)
-    + (r.conPrevia.length ? ` ${r.conPrevia.length} ya tiene(n) su falta de esta actividad (no se les suma otra).` : "")
-    + (r.justificados.length ? ` 🛡️ ${r.justificados.length} justificado(s) exento(s): ${r.justificados.map(x=>x.nombre).join(", ")}.` : "");
-  renderFaltantesLista_(r.pendientes, r.conPrevia.map(m=>({m, regs:r.previas.get(String(m.id))})));
-  const hay=r.pendientes.length>0;
+  const idsEx=new Set(r.exentos.map(x=>String(x.m.id)));
+  faltantesForzados_=new Set([...faltantesForzados_].filter(id=>idsEx.has(id)));
+  faltantesSeleccionados_ = reset ? ids : new Set([...faltantesSeleccionados_].filter(id=>ids.has(id)||faltantesForzados_.has(id)));
+  const titulos=f.ids.map(id=>DB.actividades.find(x=>String(x.id)===String(id))).filter(Boolean).map(a=>a.titulo||"");
+  document.getElementById("faltantesInfo").innerHTML=`<div style="text-align:center;line-height:1.5;">
+    ${titulos.map(t=>`<div style="font-weight:800;color:var(--text);">${escHtml(t)}</div>`).join("")}
+    <div style="margin-top:12px;font-weight:900;font-size:15px;color:var(--peach-1);">Registro de faltas</div>
+    <div>No entregaron: <b>${r.pendientes.length}</b></div>
+    <div>Justificados: <b>${r.justificados.length}</b></div>
+    ${r.conPrevia.length?`<div>Ya tenían falta: <b>${r.conPrevia.length}</b></div>`:""}</div>`;
+  renderFaltantesLista_(r.pendientes, r.conPrevia.map(m=>({m, regs:r.previas.get(String(m.id))})), r.exentos);
+  const hay=r.pendientes.length>0||r.exentos.length>0;
   const tb=document.getElementById("faltantesTodosBtn"); tb.textContent="Desmarcar todos"; tb.disabled=!hay; tb.style.opacity=hay?"":".45";
   const cb=document.getElementById("faltantesConfirmarBtn"); cb.disabled=!hay; cb.style.opacity=hay?"":".45";
 }
@@ -5698,8 +5708,8 @@ function _ponerFaltaLegacy_(idActividad){
   document.getElementById("faltantesTodosBtn").textContent = "Desmarcar todos";
   openModal("faltantesModal");
 }
-function renderFaltantesLista_(faltantes, conPrevia){
-  conPrevia = conPrevia||[];
+function renderFaltantesLista_(faltantes, conPrevia, exentos){
+  conPrevia = conPrevia||[]; exentos = exentos||[];
   const cont=document.getElementById("faltantesLista");
   const badges=m=>`<div class="badges-row">
         ${esTrue(m.canto)?`<span class="badge badge-canto">${rolIco_("canto")} Canto</span>`:""}
@@ -5724,7 +5734,22 @@ function renderFaltantesLista_(faltantes, conPrevia){
       <button type="button" class="btn-small btn-danger" data-quitar-falta="${escAttr(m.id)}" style="flex-shrink:0;padding:7px 12px;">Quitar falta</button>
     </div>`).join("");
   }
+  if(exentos.length){
+    h += `<button type="button" data-exentos-ver aria-expanded="${faltantesExentosAbierto_}" style="display:block;width:100%;text-align:center;background:none;border:0;padding:12px 0;font-weight:800;color:var(--text-dim);cursor:pointer;">--- Exentos (${exentos.length}) ---</button>
+    <div data-exentos style="display:${faltantesExentosAbierto_?"flex":"none"};flex-direction:column;gap:6px;">${exentos.map(({m,motivo})=>`<label class="member-row" style="cursor:pointer;">
+      ${avatarImgTag(m)}
+      <div class="m-info" style="flex:1;"><div class="m-name">${escHtml(m.nombre||"")}</div>
+        <div style="font-size:11.5px;color:var(--text-dim);">${motivo}</div></div>
+      <input type="checkbox" data-exento="${escAttr(m.id)}" ${faltantesForzados_.has(String(m.id))?"checked":""} style="width:20px;height:20px;flex-shrink:0;accent-color:var(--peach-2);">
+    </label>`).join("")}</div>`;
+  }
   cont.innerHTML = h;
+  const ver=cont.querySelector("[data-exentos-ver]");
+  if(ver) ver.onclick=()=>{ faltantesExentosAbierto_=!faltantesExentosAbierto_; ver.setAttribute("aria-expanded",String(faltantesExentosAbierto_)); cont.querySelector("[data-exentos]").style.display=faltantesExentosAbierto_?"flex":"none"; };
+  cont.querySelectorAll("[data-exento]").forEach(chk=>chk.onchange=()=>{
+    const id=String(chk.dataset.exento);
+    if(chk.checked){ faltantesForzados_.add(id); faltantesSeleccionados_.add(id); } else { faltantesForzados_.delete(id); faltantesSeleccionados_.delete(id); }
+  });
   cont.querySelectorAll("[data-faltante]").forEach(chk=>chk.onchange=()=>{
     const id=String(chk.dataset.faltante);
     if(chk.checked) faltantesSeleccionados_.add(id); else faltantesSeleccionados_.delete(id);
@@ -5790,7 +5815,7 @@ document.getElementById("faltantesConfirmarBtn").onclick=async()=>{
     const antes=ids.length; ids=ids.filter(id=>!ya.has(String(id)));
     if(ids.length<antes) toast(`${antes-ids.length} ya tenía(n) falta de esta actividad: se omitieron`);
   }
-  { const antesJ=ids.length; ids=ids.filter(id=>{ const mm=miembroPorId_(id); return !(mm && estaJustificado_(mm)); });   // red de seguridad: jamás faltas a justificados vigentes
+  { const antesJ=ids.length; ids=ids.filter(id=>{ const mm=miembroPorId_(id); return faltantesForzados_.has(String(id)) || !(mm && estaJustificado_(mm)); });   // red de seguridad: jamás faltas a justificados vigentes
     if(ids.length<antesJ) toast(`${antesJ-ids.length} justificado(s) vigente(s): se omitieron 🛡️`); }
   if(!ids.length){ toast("No dejaste a nadie marcado."); return; }
   if(!await confirmarAccion(`Se le va a sumar UNA falta a ${ids.length} miembro(s) en "${faltantesActividadActual_.titulo}". ¿Continuar?`)) return;

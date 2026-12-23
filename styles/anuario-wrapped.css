@@ -184,3 +184,10 @@ html.wr-abierto,html.wr-abierto body{overflow:hidden;}
 /* menciones: la fila se queda y la elegida crece */
 .wr-fila button{transition:transform .55s cubic-bezier(.3,1.5,.5,1),margin .55s cubic-bezier(.22,1,.36,1),opacity .4s;}
 .wr-fila button.on{transform:scale(1.4);margin-inline:12px;}
+
+/* pie: anterior a la izquierda, saltar al centro, siguiente anclado a la derecha */
+.wr .wr-pie{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;}
+.wr .wr-pie .wr-atras{grid-area:1/1;justify-self:start;}
+.wr .wr-pie .wr-saltar{grid-area:1/2;justify-self:center;margin:0;}
+.wr .wr-pie .wr-sig{grid-area:1/3;justify-self:end;display:inline-block;}
+.wr .wr-pie .wr-pista{display:none;}

@@ -261,7 +261,9 @@
       });
     } else st.innerHTML=escena(s);
     colorear(st);
-    ov.querySelector(".wr-saltar span").textContent=paso===escenas.length-1?"Terminar":"Saltar";
+    const ultima=paso===escenas.length-1;
+    ov.querySelector(".wr-saltar").style.visibility=ultima?"hidden":"visible";
+    ov.querySelector(".wr-sig").textContent=ultima?"Terminar":"Siguiente";
     st.scrollTop=0;
     st.querySelectorAll("[data-ir]").forEach(x=>x.onclick=ev=>{ ev.stopPropagation(); paso=escenas.findIndex(q=>q.t==="mencion"&&q.i===+x.dataset.ir); pintar(); });
     if(s.t!=="carga"){
