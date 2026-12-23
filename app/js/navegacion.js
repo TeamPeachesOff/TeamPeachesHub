@@ -124,6 +124,27 @@ function mostrarVersionHub_(){
     fetch("sw.js",{cache:"no-store"}).then(r=>r.text()).then(t=>{ const m=/VERSION\s*=\s*"([^"]+)"/.exec(t); poner(m&&m[1]); }).catch(()=>poner(null));
   }
 }
+// Staff: asignar a cada persona una prueba de voz ya hecha.
+async function abrirAsignarTests_(){
+  const r=await apiPost({action:"listarRangosVocales"},"Cargando pruebas...");
+  if(!r.ok){ toast(r.error||"No se pudo cargar"); return; }
+  const n=s=>String(s||"").normalize("NFD").replace(/[^a-z0-9]/gi,"").toLowerCase();
+  const miembros=DB.miembros.slice().sort((a,b)=>String(a.nombre||"").localeCompare(String(b.nombre||"")));
+  const filas=r.filas.map(f=>{
+    const actual=String(f.idMiembro||""), sugerido=actual||String((miembros.find(m=>n(m.nombre)===n(f.Nombre))||{}).id||"");
+    return `<div style="border-top:1px solid rgba(255,255,255,.12);padding:10px 0;text-align:left;">
+      <strong>${escHtml(f.Nombre||"Sin nombre")}</strong>, ${escHtml(f.Tesitura||"?")} <small>${escHtml(f.Fecha||"")}${actual?" ✅ asignada":""}</small>
+      <div style="display:flex;gap:8px;margin-top:6px;"><select data-fila="${f._fila}" data-nombre="${escAttr(f.Nombre||"")}" style="flex:1;min-width:0;"><option value="">Sin asignar</option>${miembros.map(m=>`<option value="${escAttr(m.id)}"${String(m.id)===sugerido?" selected":""}>${escHtml(m.nombre||"")}</option>`).join("")}</select><button type="button" class="btn-small" data-asignar>Guardar</button></div></div>`;
+  }).join("");
+  document.getElementById("memberModalContent").innerHTML=`<h3>Tests de voz</h3>${filas||"<p>Todavía no hay pruebas.</p>"}`;
+  openModal("memberModal");
+  document.querySelectorAll("#memberModalContent [data-asignar]").forEach(b=>b.onclick=async()=>{
+    const s=b.previousElementSibling;
+    const x=await apiPost({action:"asignarRangoVocal",data:{fila:Number(s.dataset.fila),nombre:s.dataset.nombre,idMiembro:s.value}},"Guardando...");
+    if(!x.ok){ toast(x.error||"No se pudo guardar"); return; }
+    await cargarDatos(); toast("Guardado ✅"); abrirAsignarTests_();
+  });
+}
 function abrirStaffHub(){
   if(!staffPin){ toast("Activa el modo Staff primero"); return; }
   closeDrawer();
@@ -147,6 +168,7 @@ function abrirStaffHub(){
     <div class="section-label" style="text-align:left;">📖 Botón principal de Anuario</div>
     <div class="switch-pill" id="hubAnuModo" style="margin-bottom:8px;"><button type="button" data-val="enlace">🔗 Enlace</button><button type="button" data-val="hub">📖 AnuarioHub</button></div>
     <div style="display:flex;gap:8px;margin-bottom:8px;"><button class="drawer-nav-btn" id="hubAnuario" style="justify-content:center;flex:1;">📖 Abrir AnuarioHub</button><button class="drawer-nav-btn" id="hubAnuarioCfg" type="button" title="Configurar AnuarioHub" aria-label="Configurar AnuarioHub" style="flex:0 0 auto;width:46px;justify-content:center;"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-2.8 2.8-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21h-4v-.1a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1L4.200 17l.1-.1a1.700 1.700 0 0 0 .3-1.9 1.700 1.700 0 0 0-1.500-1H3v-4h.1a1.700 1.700 0 0 0 1.500-1 1.700 1.700 0 0 0-.3-1.900L4.200 7 7 4.200l.1.1a1.700 1.700 0 0 0 1.900.3 1.700 1.700 0 0 0 1-1.500V3h4v.1a1.700 1.700 0 0 0 1 1.500 1.700 1.700 0 0 0 1.900-.3l.1-.1L19.800 7l-.1.1a1.700 1.700 0 0 0-.3 1.900 1.700 1.700 0 0 0 1.500 1h.1v4h-.1a1.700 1.700 0 0 0-1.500 1z"/></svg></button></div><div id="hubAnuarioAnios" class="hidden" style="margin-bottom:10px;"></div>
+    <button class="drawer-nav-btn" id="hubTestsVoz" style="justify-content:center;width:100%;margin-bottom:8px;">🎤 Asignar tests de voz</button>
     <button class="drawer-nav-btn" id="hubDiasSin" style="justify-content:center;width:100%;margin-bottom:16px;">⏱️ Contador "Días sin…"</button>
     <div class="section-label" style="text-align:left;">🍑 Entregas</div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px;">
@@ -180,6 +202,7 @@ function abrirStaffHub(){
     <button class="btn-small btn-admin" id="hubEnlaces" style="width:100%;">⚙️ Editar Enlaces</button>
     <div id="hubVersion" style="text-align:center;margin:16px 0 4px;font-size:12px;font-weight:700;opacity:.6;">Versión …</div></div>`;
   openModal("memberModal");
+  document.getElementById("hubTestsVoz").onclick=abrirAsignarTests_;
   mostrarVersionHub_();
   cargarHubModulos();
   document.getElementById("hubCumple").onclick=()=>probarHub("testCumpleanos","Cumpleaños");
@@ -308,18 +331,46 @@ document.getElementById("staffDrawerBtn").onclick=()=>{
   if(sessionToken){ abrirMenuSesion_(); return; }
   mostrarViewGoogleLogin();
 };
+// Mi tarjeta: la ficha de miembro de siempre, más editar mis redes, Panel de Staff y cerrar sesión.
+const MIS_REDES=[["usuarioDiscord","Discord"],["usuarioBandlab","BandLab"],["usuarioInstagram","Instagram"],["usuarioYoutube","YouTube"],["telefono","WhatsApp (con código de país)"]];
+function abrirMiTarjeta_(yo){
+  openMemberModal(yo.id);
+  const caja=document.getElementById("memberModalContent");
+  caja.querySelector(".member-modal-header").classList.add("mi-tarjeta");
+  caja.querySelector(".platform-row").insertAdjacentHTML("afterend",`<button type="button" class="btn-primary mi-boton" id="miEditar">✏️ Editar mis redes</button>
+    <div id="miForm" class="hidden">${MIS_REDES.map(([k,t])=>`<div class="form-group"><label>${t}</label><input type="text" autocomplete="off" data-red="${k}" value="${escAttr(yo[k]||"")}"></div>`).join("")}
+    <button type="button" class="btn-primary mi-boton" id="miGuardar">Guardar mis redes</button></div>`);
+  caja.querySelector(".info-table").insertAdjacentHTML("afterend",'<a class="btn-primary mi-boton" href="herramientas/rango-vocal/?mio=1">🎤 Ver mi test de voz</a>');
+  caja.insertAdjacentHTML("beforeend",`<div class="mi-acciones">${staffPin?'<button type="button" class="drawer-nav-btn" id="menuPanelStaff">Panel de Staff</button>':""}<button type="button" class="drawer-nav-btn" id="menuCerrarSesion">Cerrar sesión</button></div>`);
+  document.getElementById("miEditar").onclick=()=>document.getElementById("miForm").classList.toggle("hidden");
+  document.getElementById("miGuardar").onclick=async()=>{
+    const data={}; caja.querySelectorAll("[data-red]").forEach(i=>data[i.dataset.red]=i.value.trim());
+    const r=await apiPost({action:"editarMisRedes",data},"Guardando...");
+    if(!r.ok){ toast(r.error||"No se pudo guardar"); return; }
+    toast("Redes guardadas ✅"); await cargarDatos();
+    const nuevo=miembroPorId_(yo.id); if(nuevo) abrirMiTarjeta_(nuevo);
+  };
+  caja.querySelector(".info-table").insertAdjacentHTML("afterend",'<button type="button" class="btn-primary mi-boton" id="miPend">📅 Mis pendientes</button>');
+  document.getElementById("miPend").onclick=window.abrirPendientes_;
+  enlazarMenuSesion_();
+}
+function enlazarMenuSesion_(){
+  const panel=document.getElementById("menuPanelStaff"); if(panel) panel.onclick=abrirStaffHub;
+  document.getElementById("menuCerrarSesion").onclick=()=>{ closeModal("memberModal"); cerrarSesionActual("Sesión cerrada","staff"); };
+}
 function abrirMenuSesion_(){
   const p=leerPerfil_();
+  const yo=p.id!==undefined&&p.id!=="" ? miembroPorId_(p.id) : null;
+  if(yo){ abrirMiTarjeta_(yo); return; }
   document.getElementById("memberModalContent").innerHTML=`<div style="text-align:center;">
-    ${/^https:/i.test(p.avatarUrl||"")?`<img src="${escAttr(p.avatarUrl)}" alt="" referrerpolicy="no-referrer" style="width:84px;height:84px;border-radius:50%;object-fit:cover;">`:""}
+    ${/^https:/i.test(p.avatarUrl||"")?`<img src="${escAttr(p.avatarUrl)}" alt="" referrerpolicy="no-referrer" style="display:block;margin:0 auto;width:96px;height:96px;border-radius:50%;object-fit:cover;">`:""}
     <h3>${escHtml(p.nombre||(staffPin?"Staff":"Mi perfil"))}</h3>
     <div style="display:flex;flex-direction:column;gap:10px;">
       ${staffPin?'<button class="drawer-nav-btn" id="menuPanelStaff" style="justify-content:center;">Panel de Staff</button>':""}
       <button class="drawer-nav-btn" id="menuCerrarSesion" style="justify-content:center;">Cerrar sesión</button>
     </div></div>`;
   openModal("memberModal");
-  const panel=document.getElementById("menuPanelStaff"); if(panel) panel.onclick=abrirStaffHub;
-  document.getElementById("menuCerrarSesion").onclick=()=>{ closeModal("memberModal"); cerrarSesionActual("Sesión cerrada","staff"); };
+  enlazarMenuSesion_();
 }
 function mostrarViewGoogleLogin(){
   document.querySelectorAll(".tab-btn").forEach(b=>b.classList.remove("active"));
@@ -361,6 +412,7 @@ async function manejarRespuestaGoogle(response){
     localStorage.setItem("tph_session_token", r.token);
     localStorage.setItem("tph_session_rol", rol);
     guardarPerfil_(r.perfil||null);
+    if(rol==="miembro") setCookieLarga_("tph_sesion_bak", r.token, 730);
     if (rol==="miembro") {
       document.getElementById("googleLoginMsg").textContent = "";
       toast("Sesión iniciada 🍑");
@@ -406,6 +458,7 @@ async function cerrarSesionActual(mensaje, cual){
     sessionToken = null; staffPin = null;
     localStorage.removeItem("tph_session_token"); localStorage.removeItem("tph_session_rol");
     guardarPerfil_(null);
+    borrarCookie_("tph_sesion_bak");
     enlacesStaff = null; // se borran de memoria: sin sesión activa, no deben quedar accesibles ni un momento más
     document.getElementById("staffStatusBadge").style.display="none";
     ["addActBtn","agendarStreamBtn","assignImagesBtn","importEntregasBtn","memberToolsRow1","memberToolsRow2","memberToolsRow3","memberToolsRow4","memberToolsToggle"].forEach(id=>document.getElementById(id).classList.add("hidden"));

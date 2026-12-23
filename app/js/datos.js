@@ -235,9 +235,11 @@ function pintarBotonSesion_(){
   const b=document.getElementById("staffDrawerBtn"); if(!b) return;
   if(!b.dataset.icono) b.dataset.icono=(b.querySelector("svg")||{}).outerHTML||"";
   const p=sessionToken?leerPerfil_():{};
-  const foto=/^https:/i.test(p.avatarUrl||"") ? `<img src="${escAttr(p.avatarUrl)}" alt="" referrerpolicy="no-referrer" style="width:28px;height:28px;border-radius:50%;object-fit:cover;margin-right:8px;flex:0 0 auto;">` : b.dataset.icono;
+  const foto=/^https:/i.test(p.avatarUrl||"") ? `<img src="${escAttr(p.avatarUrl)}" alt="" referrerpolicy="no-referrer" class="perfil-foto">` : b.dataset.icono;
   const texto=sessionToken ? (p.nombre || (staffPin?"Staff":"Mi perfil")) : "Iniciar sesión";
-  b.innerHTML=foto+`<span>${escHtml(texto)}</span>`;
+  if(window.pintarPendientesBtn_) window.pintarPendientesBtn_();
+  b.classList.toggle("con-sesion", !!sessionToken);
+  b.innerHTML=foto+`<span${sessionToken?' class="perfil-nombre"':""}>${escHtml(texto)}</span>`;
 }
 // Rol "optimista" a partir de lo guardado en este dispositivo (solo para mostrar la UI al instante; el servidor confirma después).
 function rolGuardadoOptimista_(){

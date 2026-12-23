@@ -2,6 +2,9 @@
 (async function restaurarSesion(){
   // 1) ROL PRIMERO (síncrono, sin red ni IndexedDB): se leen las credenciales guardadas y la insignia/botones del rol
   //    aparecen al instante. El servidor lo confirma (o lo corrige) cuando llega la respuesta real.
+  // Sesión de miembro: si el navegador vació localStorage, se recupera de la cookie de respaldo.
+  const respaldo = leerCookie_("tph_sesion_bak");
+  if (respaldo && !localStorage.getItem("tph_session_token")) { localStorage.setItem("tph_session_token", respaldo); localStorage.setItem("tph_session_rol", "miembro"); }
   const tokenGuardado = localStorage.getItem("tph_session_token");
   const rolGuardado = localStorage.getItem("tph_session_rol");
   if (tokenGuardado && (rolGuardado==="staff" || rolGuardado==="miembro")) {

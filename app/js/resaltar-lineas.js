@@ -372,12 +372,16 @@ function registros(){
   if(!st.m) return [];
   return (datos().por[idM(st.m)]||[]).map(j=>({...j,id:j.id||"v-"+idM(st.m)+"-"+j.n,mio:j.mio!==false,l:j.l.map(x=>x.replace(/^(\d+):[12]:/,"$1:"))}));
 }
-const joins=()=>registros().filter(j=>!j.del).sort((a,b)=>a.n-b.n);
+const conSesion=()=>typeof sessionToken!=="undefined"&&!!sessionToken;
+const miId=()=>(typeof leerPerfil_==="function"&&leerPerfil_().id)||"";
+const puedeEditar=()=>conSesion()&&!!st.m&&(!!staffPin||String(st.m.id)===String(miId()));
+const joins=()=>!conSesion()?[]:registros().filter(j=>!j.del).sort((a,b)=>a.n-b.n);
 function escribir(id,lista){
   const d=datos(); d.por[id]=lista; d.ultimo=id; d.exp=Date.now()+DIAS;
   try{ localStorage.setItem(clave(),JSON.stringify(d)); return true; }catch(e){ return false; }
 }
 function guardarJoins(lista){
+  if(!puedeEditar()){ toast(conSesion()?"Solo puedes modificar tus joins":"Inicia sesión para usar los joins"); return false; }
   const ahora=new Set(lista.map(j=>j.id));
   const borrados=registros().filter(j=>j.del||!ahora.has(j.id)).map(j=>({...j,del:true,pend:j.pend||!j.del}));
   const ok=escribir(idM(st.m),[...lista,...borrados]); if(ok) sincronizar(); return ok;
@@ -386,13 +390,13 @@ function guardarJoins(lista){
    lo creado en otros se toma del servidor. Sin conexión, todo sigue funcionando en local. */
 async function api(cuerpo){
   if(typeof APPS_SCRIPT_URL==="undefined") return null;
-  const r=await fetch(APPS_SCRIPT_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({...cuerpo,notrack:true})});
+  const r=await fetch(APPS_SCRIPT_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({...cuerpo,token:sessionToken||"",notrack:true})});
   const d=await r.json(); return d.ok?d:null;
 }
 let cola=Promise.resolve();
 const firma=j=>JSON.stringify([j.n,j.vol,j.l,j.a||[],!!j.del]);
 function sincronizar(){
-  const s=st, m=s&&s.m; if(!m) return;
+  const s=st, m=s&&s.m; if(!m||!conSesion()) return;
   cola=cola.then(async()=>{
     if(st!==s||s.m!==m) return;
     const base={pdf:clave().slice(PRE.length),usuario:idM(m)};
@@ -409,7 +413,7 @@ function sincronizar(){
     for(const x of remoto.values()) if(!x.del) final.push({...x,mio:false});
     escribir(base.usuario,final);
     if(final.map(firma).join()!==antes){ botones(); repintar(); }
-    if(subir.length&&await api({action:"guardarJoins",...base,actividad:s.actividad,joins:subir}))
+    if(subir.length&&puedeEditar()&&await api({action:"guardarJoins",...base,actividad:s.actividad,joins:subir}))
       escribir(base.usuario,(datos().por[base.usuario]||[]).map(j=>subir.some(k=>k.id===j.id)?{...j,pend:false}:j));
   }).catch(e=>console.warn("joins",e));
 }
@@ -574,6 +578,7 @@ function dialogo(titulo){
   st.cont.closest("#vaOverlay").appendChild(o); return {o,c};
 }
 function pedirVolumen(){
+  if(!puedeEditar()){ toast(conSesion()?"Solo puedes modificar tus joins":"Inicia sesión para usar los joins"); return; }
   const n=Math.max(0,...joins().map(j=>j.n))+1, {o,c}=dialogo("Guardar Join "+n), adl=st.adl;
   const colores=adl?st.pags.flatMap((p,i)=>lineasMias(p,i+1)).map(l=>l.c.color):[...st.sel.values()].map(x=>x.color);
   const rangos=[...new Set(colores.map(x=>volumen(st.G,x)?.v).filter(Boolean))];
@@ -692,7 +697,7 @@ window.TPHLineas={
     st.nav=el("div","rl-nav"); body.append(st.flot,st.nav); st.flot.hidden=st.nav.hidden=true;
     cont.closest("#vaOverlay").addEventListener("keydown",e=>{ if(e.key==="Enter"&&(st.sel?.size||st.adl?.length)&&!document.getElementById("rlSel")&&!e.target.closest(".rl-barra,.rl-post")){ e.preventDefault(); pedirVolumen(); } });
     limpiarViejos();
-    const previo=miembros().find(m=>idM(m)===datos().ultimo); if(previo) elegir(previo);
+    const previo=miembros().find(m=>conSesion()&&String(m.id)===String(miId()))||miembros().find(m=>idM(m)===datos().ultimo); if(previo) elegir(previo);
     cont.addEventListener("click",e=>{
       if(st.adl){ pegar(e); return; }
       if(st.foco){ st.foco=null; navegador(); repintar(); return; }

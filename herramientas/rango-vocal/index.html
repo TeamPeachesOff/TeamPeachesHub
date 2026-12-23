@@ -1161,7 +1161,9 @@ const nameBox = open => {   // el campo ocupa el mismo lugar que el botón, así
   $('#goTest').classList.toggle('gone', open); $('#nameForm').hidden = !open; $('#nameForm').classList.remove('falta');
   $('#userName').placeholder = '¿Cómo te llamas?';
 };
-$('#goTest').onclick = () => { nameBox(true); $('#userName').focus(); };
+// Con sesión iniciada en el Hub no se pide el nombre y la prueba queda en el perfil.
+function miPerfil() { try { const p = JSON.parse(localStorage.getItem('tph_perfil')); return localStorage.getItem('tph_session_token') && p && p.nombre && p.id !== '' ? p : null; } catch (e) { return null; } }
+$('#goTest').onclick = () => { const p = miPerfil(); if (p) { userName = p.nombre; go('test'); return; } nameBox(true); $('#userName').focus(); };
 $('#userName').oninput = () => $('#nameForm').classList.remove('falta');
 $('#nameForm').onsubmit = e => {
   e.preventDefault();
@@ -2032,6 +2034,14 @@ function verReplay(i, unir) {   // muestra el resultado guardado #i (desde «Ver
   if (view === 'result') { renderResults(); window.scrollTo(0, 0); } else go('result');
 }
 $('#replayGo').addEventListener('click', () => verReplay(+$('#replaySel').value));
+// «Ver mi test» desde la tarjeta de miembro (?mio=1). Espera a que cargue todo el script.
+if (new URLSearchParams(location.search).get('mio') === '1') window.addEventListener('load', async () => {
+  try {
+    const r = await fetch(APPS_SCRIPT_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'miRangoVocal', token: localStorage.getItem('tph_session_token') || '' }) });
+    const j = await r.json(), f = j.ok && j.filas[0] ? filaAResultado(j.filas[0]) : null;
+    if (f) { replayFilas = [f]; verReplay(0); } else alert(j.ok ? 'Todavía no tienes un test guardado.' : j.error);
+  } catch (e) { alert('No se pudo cargar tu test.'); }
+});
 /* Navegador de resultados guardados (solo staff, arriba del resultado ajeno): ‹ Nombre › para pasar de uno a otro. ⚠ = con avisos del motor actual. */
 function replayMarcaDe(rv, sexo, f) {   // ⚠ = se habría pedido repetir con las reglas actuales, o el tipo cambia con el motor actual
   if (!rv.val.ok) return true;
@@ -2527,7 +2537,7 @@ const RESULTADOS = [];
 const pendLeer = () => { try { return JSON.parse(localStorage.getItem(PEND_KEY) || '[]'); } catch (e) { return []; } };
 const pendGuardar = l => { try { localStorage.setItem(PEND_KEY, JSON.stringify(l.slice(-20))); } catch (e) {} };
 async function postRegistro(registro) {
-  const r = await fetch(APPS_SCRIPT_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'registrarRangoVocal', data: registro }), keepalive: true });
+  const r = await fetch(APPS_SCRIPT_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'registrarRangoVocal', data: registro, token: localStorage.getItem('tph_session_token') || '' }), keepalive: true });
   const j = await r.json();
   if (!j || !j.ok) throw new Error((j && j.error) || 'error');
 }
@@ -2603,7 +2613,8 @@ function guardarResultado() {
   };   // las notas van como número MIDI (60 = Do4); el servidor las convierte a nombre de nota
   const firma = JSON.stringify(datos);
   if (RESULTADOS.some(r => r.firma === firma)) return;   // volver a ver el mismo resultado no lo duplica
-  const registro = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), ...datos };
+  const yo = miPerfil();
+  const registro = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), ...datos, propio: yo && userName === yo.nombre ? yo.id : '' };
   RESULTADOS.push({ firma, registro });
   enviarResultado(registro);
 }
