@@ -5,8 +5,9 @@
   const DUR=10000, CARGA=2200;
   const ICO_SKIP='<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M2 6v12l6.5-6zm7 0v12l6.5-6zm7 0v12l6.5-6z"/></svg>';
   const ICO_PLAY='<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M7 5.5v13a1 1 0 0 0 1.5.85l10.4-6.5a1 1 0 0 0 0-1.7L8.5 4.65A1 1 0 0 0 7 5.5z"/></svg>';
+  const ICO_PAUSA='<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>';
   const EQ='<span class="wr-eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>';
-  let ov=null, timer=0, paso=0, escenas=[], media=null, antesFoco=null;
+  let ov=null, timer=0, paso=0, escenas=[], vigia=0, media=null, antesFoco=null;
 
   const limpio=v=>String(v||"").replace(/@/g,"").trim();
   function linkDe(w){
@@ -53,7 +54,7 @@
   }
   function portada(s){
     const av=anuAv_(s.m);
-    return `<div class="wr-disco"><img class="anu-fb" src="${escAttr(s.img||av)}" alt="" data-av="${escAttr(av)}" onerror="this.onerror=null;this.src=this.dataset.av"></div>${EQ}`;
+    return `<div class="wr-foto"><img class="anu-fb" src="${escAttr(s.img||av)}" alt="" data-av="${escAttr(av)}" onerror="this.onerror=null;this.src=this.dataset.av"></div>${EQ}`;
   }
   /* Smule, BandLab y Drive: el servidor de la app a veces entrega el archivo directo (se pide una vez, durante «Preparando») */
   const resueltos=new Map();
@@ -70,14 +71,28 @@
   const bandId=u=>/bandlab\.com/i.test(u)&&!/[?&]sharedKey=/i.test(u)?(String(u).match(/bandlab\.com\/(?:embed\/?\?(?:[^#]*&)?id=|(?:post|track|revisions?)\/)([\w-]+)/i)||[])[1]:"";
   const porServidor=u=>/smule\.com|bandlab\.com/i.test(u)||!!driveId(u);
 
+  const aviso=t=>{ ov.querySelector(".wr-nota").textContent=t; };
+  function detener(){ clearTimeout(timer); ov?.classList.add("wr-manual"); }
+  function controles(box,el){
+    const c=document.createElement("div"); c.className="wr-ctl";
+    c.innerHTML='<button type="button" aria-label="Pausar o reproducir"></button><input type="range" min="0" max="1000" value="0" aria-label="Progreso">';
+    const b=c.firstChild, r=c.lastChild, icono=()=>{ b.innerHTML=el.paused?ICO_PLAY:ICO_PAUSA; };
+    const pinta=()=>{ const p=el.duration?el.currentTime/el.duration:0; r.value=p*1000; r.style.setProperty("--p",p*100+"%"); };
+    b.onclick=()=>{ detener(); el.paused?el.play().catch(()=>{}):el.pause(); };
+    r.oninput=()=>{ detener(); if(el.duration){ el.currentTime=r.value/1000*el.duration; pinta(); } };
+    el.addEventListener("play",icono); el.addEventListener("pause",icono); el.addEventListener("timeupdate",pinta);
+    icono(); box.after(c);
+    return c;
+  }
   /* Reproductor propio: arranca a la mitad, con sonido */
   function nativo(box,url,video,alFallar){
     const el=document.createElement(video?"video":"audio");
     el.playsInline=true; el.preload="auto";
     el.addEventListener("loadedmetadata",()=>{ el.currentTime=desdeMedio(el.duration); tocar(el,box); },{once:true});
-    el.addEventListener("error",()=>{ if(!el.isConnected) return; el.remove(); box.querySelector(".wr-son")?.remove(); alFallar&&alFallar(); });
+    el.addEventListener("error",()=>{ if(!el.isConnected) return; el.remove(); box.querySelector(".wr-son")?.remove(); box.parentNode.querySelector(".wr-ctl")?.remove(); alFallar&&alFallar(); });
     el.src=url; box.appendChild(el);
-    media=()=>{ el.pause(); el.removeAttribute("src"); el.load(); };
+    const c=controles(box,el);
+    media=()=>{ c.remove(); el.pause(); el.removeAttribute("src"); el.load(); };
   }
   /* Reproductor de la plataforma: se toca play dentro. La escena no avanza sola para que se pueda escuchar entero. */
   function incrustar(box,tipo,src,miniatura){
@@ -90,8 +105,7 @@
       const bar=document.createElement("div"); bar.className="wr-smule";
       f.src=src; bar.appendChild(f); box.appendChild(bar);
       media=()=>bar.remove();
-      const n=document.createElement("p"); n.className="wr-nota"; n.textContent="Dale play abajo de la imagen. ¿Dice que no está lista? Ábrela con «Ver presentación» y vuelve en un minuto.";
-      box.after(n);
+      aviso("Dale play abajo de la imagen. ¿No está lista? Toca «Ver actividad» y vuelve en un minuto.");
       return;
     }
     if(tipo==="driveaudio"){
@@ -100,15 +114,14 @@
       const bar=document.createElement("div"); bar.className="wr-dbar";
       f.src=src; bar.appendChild(f); bar.insertAdjacentHTML("beforeend",'<i class="wr-tapon"></i>'); box.appendChild(bar);
       media=()=>bar.remove();
-      const n=document.createElement("p"); n.className="wr-nota"; n.textContent="Dale play abajo de la imagen";
-      box.after(n);
+      aviso("Dale play abajo de la imagen");
       return;
     }
     box.querySelector(".wr-eq")?.remove();
     f.className="wr-emb"; f.src=src; box.appendChild(f);
     /* portada propia encima: deja pasar el toque al play del reproductor (en el centro) y se quita al tocarlo */
     const tapa=document.createElement("div"); tapa.className="wr-tapa";
-    tapa.innerHTML=(miniatura?`<img src="${escAttr(miniatura)}" alt="" referrerpolicy="no-referrer">`:box.querySelector(".wr-disco")?.outerHTML||"")+`<span class="wr-ini">${ICO_PLAY}</span><small>Toca para iniciar</small>`;
+    tapa.innerHTML=(miniatura?`<img src="${escAttr(miniatura)}" alt="" referrerpolicy="no-referrer">`:box.querySelector(".wr-foto")?.outerHTML||"")+`<span class="wr-ini">${ICO_PLAY}</span><small>Toca para iniciar</small>`;
     const im=tapa.querySelector(":scope>img"); if(im) im.onerror=()=>im.remove();
     box.appendChild(tapa);
     const escalar=()=>{ const w=box.clientWidth, h=box.clientHeight; if(!w||!h||tipo!=="drive") return; const v=Math.max(w,640);
@@ -127,9 +140,10 @@
     if(esVideo||esAudio) nativo(box,u,esVideo);
     else if(yt){
       const f=document.createElement("iframe");
-      f.allow="autoplay; encrypted-media"; f.title="Fragmento";
+      f.allow="autoplay; encrypted-media"; f.title="Fragmento"; f.className="wr-yt";
+      const toco=setInterval(()=>{ if(document.activeElement===f){ clearInterval(toco); detener(); } },200);
       /* sin conocer la duración, el fragmento de YouTube arranca al minuto 1; con la API se corrige al punto medio */
-      f.src=`https://www.youtube.com/embed/${yt}?enablejsapi=1&autoplay=1&controls=0&playsinline=1&rel=0&start=60&origin=${encodeURIComponent(location.origin)}`;
+      f.src=`https://www.youtube.com/embed/${yt}?enablejsapi=1&autoplay=1&controls=1&playsinline=1&rel=0&start=60&origin=${encodeURIComponent(location.origin)}`;
       box.appendChild(f);
       let centrado=false, sonando=false;
       const enviar=(func,args=[])=>f.contentWindow?.postMessage(JSON.stringify({event:"command",func,args}),"https://www.youtube.com");
@@ -143,7 +157,7 @@
       addEventListener("message",oir);
       f.addEventListener("load",()=>f.contentWindow?.postMessage(JSON.stringify({event:"listening"}),"https://www.youtube.com"));
       const espera=setTimeout(()=>{ if(sonando||!f.isConnected) return; enviar("mute"); enviar("playVideo"); botonSonido(box,()=>{ enviar("unMute"); enviar("playVideo"); }); },2500);
-      media=()=>{ clearTimeout(espera); removeEventListener("message",oir); f.remove(); };
+      media=()=>{ clearInterval(toco); clearTimeout(espera); removeEventListener("message",oir); f.remove(); };
     }else if(porServidor(u)){
       const yo=paso, capa=ov;
       const vigente=()=>ov===capa&&paso===yo&&box.isConnected;
@@ -188,7 +202,7 @@
       <div class="wr-obra">
         <div class="wr-frag"></div>
         <h3>${escHtml(s.w.detalle||s.titulo)}</h3>
-        ${s.link?`<button type="button" class="wr-ver" data-ver>${ICO_PLAY}<span>Ver presentación</span></button>`:""}
+        ${s.link?`<button type="button" class="wr-ver" data-ver>${ICO_PLAY}<span>Ver actividad</span></button>`:""}
       </div></div>`;
     const nombre=limpio(s.w.nombre)||"Miembro", varios=nombre.split(/[,،]/).filter(n=>n.trim()).length;
     return `<div class="wr-duo">
@@ -201,11 +215,12 @@
       <div class="wr-obra">
         <div class="wr-frag"></div>
         <h3>${escHtml(s.w.detalle||s.titulo)}</h3>
-        ${s.link?`<button type="button" class="wr-ver" data-ver>${ICO_PLAY}<span>Ver presentación</span></button>`:""}
+        ${s.link?`<button type="button" class="wr-ver" data-ver>${ICO_PLAY}<span>Ver actividad</span></button>`:""}
       </div></div>`;
   }
   function pintar(){
-    clearTimeout(timer); soltarMedia(); ov.classList.remove("wr-manual");
+    clearTimeout(timer); clearInterval(vigia); soltarMedia(); ov.classList.remove("wr-manual"); aviso("");
+    ov.querySelector(".wr-lluvia").innerHTML=paso?Array.from({length:16},(_,i)=>`<i style="--x:${(i*37)%100}%;--d:${(i%7)*.13}s;--t:${2.4+(i%5)*.35}s;--s:${9+(i%4)*4}px"></i>`).join(""):"";
     const s=escenas[paso], total=escenas.length-1;
     ov.dataset.tono=s.t==="carga"?s.t:s.c;
     ov.querySelector(".wr-atras").style.visibility=paso>1?"visible":"hidden";
@@ -219,20 +234,27 @@
     if(s.t!=="carga"){
       ponerFragmento(st.querySelector(".wr-frag"),s);
       const b=st.querySelector("[data-ver]");
-      if(b) b.onclick=ev=>{ ev.stopPropagation(); const url=s.link, n=limpio(s.w.nombre)+(s.w.detalle?" - "+s.w.detalle:""), t=s.titulo; cerrar(); window.TPHVisor?window.TPHVisor.abrir(url,n,t):window.open(url,"_blank","noopener"); };
+      if(b) b.onclick=ev=>{ ev.stopPropagation();
+        detener(); soltarMedia(); aviso("");
+        const n=limpio(s.w.nombre)+(s.w.detalle?" - "+s.w.detalle:"");
+        window.TPHVisor?window.TPHVisor.abrir(s.link,n,s.titulo):window.open(s.link,"_blank","noopener");
+        /* al cerrar el visor se vuelve a la misma escena, sin avance automático */
+        vigia=setInterval(()=>{ if(!document.getElementById("vaOverlay")){ pintar(); detener(); } },300);
+      };
     }
     timer=setTimeout(avanzar,paso?DUR:CARGA);
   }
   function avanzar(){ if(!ov) return; if(++paso>=escenas.length) return cerrar(); pintar(); }
   function atras(){ if(!ov||paso<=1) return; paso--; pintar(); }
   function teclas(ev){
+    if(document.getElementById("vaOverlay")||ev.target.type==="range") return;
     if(ev.key==="Escape"){ ev.preventDefault(); cerrar(); }
     else if(ev.key==="ArrowRight"){ ev.preventDefault(); avanzar(); }
     else if(ev.key==="ArrowLeft"){ ev.preventDefault(); atras(); }
   }
   function cerrar(){
     if(!ov) return;
-    clearTimeout(timer); soltarMedia();
+    clearTimeout(timer); clearInterval(vigia); soltarMedia();
     removeEventListener("keydown",teclas,true);
     ov.remove(); ov=null;
     document.documentElement.classList.remove("wr-abierto");
@@ -248,8 +270,8 @@
     ov.className="wr t-"+((anuP_()||{}).tema||"o");
     ov.setAttribute("role","dialog"); ov.setAttribute("aria-modal","true"); ov.setAttribute("aria-label","Presentación de "+(e.titulo||"la actividad"));
     ov.innerHTML=`<i class="wr-luz a"></i><i class="wr-luz b"></i><div class="wr-barras"></div><div class="wr-escena" aria-live="polite"></div>
-      <div class="wr-pie"><button type="button" class="wr-atras" aria-label="Anterior"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><span class="wr-pista">Toca para avanzar</span><button type="button" class="wr-sig">Siguiente</button><button type="button" class="wr-saltar"><span>Saltar</span>${ICO_SKIP}</button></div>`;
-    ov.onclick=ev=>{ if(!ev.target.closest("button")&&paso) avanzar(); };
+      <div class="wr-lluvia" aria-hidden="true"></div><p class="wr-nota"></p><div class="wr-pie"><button type="button" class="wr-atras" aria-label="Anterior"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><span class="wr-pista">Toca para avanzar</span><button type="button" class="wr-sig">Siguiente</button><button type="button" class="wr-saltar"><span>Saltar</span>${ICO_SKIP}</button></div>`;
+    ov.onclick=ev=>{ if(!ev.target.closest("button,.wr-frag,.wr-ctl")&&paso) avanzar(); };
     ov.querySelector(".wr-saltar").onclick=cerrar;
     ov.querySelector(".wr-sig").onclick=avanzar;
     ov.querySelector(".wr-atras").onclick=atras;

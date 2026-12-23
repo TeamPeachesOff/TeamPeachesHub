@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Página no encontrada · Team Peaches</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-content:center;justify-items:center;gap:14px;padding:20px;text-align:center;font-family:system-ui,sans-serif;background:linear-gradient(#ffe3d1,#ffd1e6 60%,#e9d8ff);color:#3f2168}
+h1{margin:0;font-size:clamp(64px,20vw,130px);line-height:1;color:#f0287f;text-shadow:5px 5px 0 #ffb300}
+p{margin:0;font-weight:700}canvas{width:min(94vw,720px);aspect-ratio:2/1;background:#fffaf5;border-radius:24px;box-shadow:0 18px 40px #7a2a6a40;touch-action:none;cursor:pointer}
+a{padding:12px 24px;border-radius:999px;background:#3f2168;color:#fff;font-weight:800;text-decoration:none}
+</style></head><body>
+<h1>404</h1><p>Esta página se cayó del árbol.</p>
+<canvas width="600" height="300" aria-label="Juego: el durazno salta flores y notas musicales. Toca o presiona espacio para saltar"></canvas>
+<p id="m">Toca o presiona espacio para correr y saltar</p>
+<a href="/TeamPeachesHub/">Volver al Hub</a>
+<script>
+const c=document.querySelector("canvas"),x=c.getContext("2d"),m=document.getElementById("m"),S=250,W=600;
+c.width=W*2; c.height=600; x.scale(2,2); /* nítido en pantallas densas */
+let y=0,vy=0,obs=[],v=6,pts=0,best=0,on=false,t=0,antes=0,fin=0,sig=0;
+try{best=+localStorage.getItem("tph-durazno")||0}catch(e){}
+function salta(){ if(!on){ if(performance.now()-fin<500) return; on=true; obs=[]; v=6; pts=0; y=0; vy=0; sig=40; m.textContent="¡Corre, durazno!"; } if(y===0) vy=13.5; }
+addEventListener("keydown",e=>{ if(e.code==="Space"||e.code==="ArrowUp"){ e.preventDefault(); salta(); } });
+c.addEventListener("pointerdown",salta);
+const bola=(a,b,r,col)=>{ x.fillStyle=col; x.beginPath(); x.arc(a,b,r,0,7); x.fill(); };
+const ovalo=(a,b,rx,ry,g,col)=>{ x.fillStyle=col; x.beginPath(); x.ellipse(a,b,rx,ry,g,0,7); x.fill(); };
+const linea=(p,col,w)=>{ x.strokeStyle=col; x.lineWidth=w; x.lineCap="round"; x.lineJoin="round"; x.beginPath(); p.forEach((q,i)=>i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1])); x.stroke(); };
+const PETALOS=["#ff5fa2","#a970e0","#ffb300","#ff7a6b"];
+function flor(o){
+  const a=o.x+16,top=S-o.h+13,mece=Math.sin(t/14+o.f)*2;
+  linea([[a,S],[a-mece,S-o.h/2],[a+mece,top]],"#5aa35f",5);
+  ovalo(a-9,S-o.h*.3,10,4,.6,"#7fbf5a"); ovalo(a+9,S-o.h*.45,10,4,-.6,"#7fbf5a");
+  for(let i=0;i<6;i++){ const g=i*Math.PI/3+mece/8; ovalo(a+mece+Math.cos(g)*9,top+Math.sin(g)*9,9,6.5,g,PETALOS[o.c]); }
+  bola(a+mece,top,6,"#fff2a8"); bola(a+mece-2,top-1,1.2,"#3f2168"); bola(a+mece+2,top-1,1.2,"#3f2168");
+}
+function nota(o){
+  const a=o.x+9,b=S-o.lo-8+Math.sin(t/9+o.f)*3,col=PETALOS[o.c];
+  x.shadowColor=col; x.shadowBlur=14;
+  ovalo(a,b,9,7,-.4,col); linea([[a+8,b-2],[a+8,b-26]],col,3.5);
+  if(o.c%2){ ovalo(a+20,b-4,9,7,-.4,col); linea([[a+28,b-6],[a+28,b-30],[a+8,b-26]],col,4); }
+  else linea([[a+8,b-26],[a+17,b-19],[a+16,b-11]],col,3.5);
+  x.shadowBlur=0;
+}
+function durazno(){
+  const a=80,b=S-44-y,p=y?.6:on?Math.sin(t/4):0;
+  ovalo(a,S+3,26-y/9,4,0,"#7a2a6a22");
+  linea([[a-9,b+18],[a-9+p*12,b+32],[a-1+p*12,b+44-Math.max(0,p)*8]],"#8a3b5c",5);
+  linea([[a+9,b+18],[a+9-p*12,b+32],[a+17-p*12,b+44-Math.max(0,-p)*8]],"#8a3b5c",5);
+  bola(a-8,b,22,"#ff8a6b"); bola(a+8,b,22,"#ffa45c"); ovalo(a+12,b-11,6,4,-.6,"#ffffff66");
+  linea([[a,b-20],[a+3,b-30]],"#8a5a2b",4); ovalo(a+14,b-28,12,6,-.5,"#6fb04a");
+  bola(a+4,b-3,3.2,"#3f2168"); bola(a+18,b-3,3.2,"#3f2168"); bola(a+5,b-4,1,"#fff"); bola(a+19,b-4,1,"#fff");
+  bola(a-2,b+6,4,"#ff5c8a88"); bola(a+23,b+5,3,"#ff5c8a88");
+  linea([[a+8,b+6],[a+11,b+9],[a+15,b+6]],"#3f2168",2);
+}
+function fondo(){
+  const g=x.createLinearGradient(0,0,0,300); g.addColorStop(0,"#d9ccff"); g.addColorStop(.6,"#ffd6e8"); g.addColorStop(1,"#fff0dc");
+  x.fillStyle=g; x.fillRect(0,0,W,300);
+  bola(500,75,34,"#fff6c9");
+  for(let i=0;i<4;i++){ const a=((i*190-t*.6)%760+760)%760-80,b=55+(i%3)*24; bola(a,b,14,"#ffffffb0"); bola(a+17,b-7,18,"#ffffffb0"); bola(a+36,b,13,"#ffffffb0"); }
+  for(let i=0;i<5;i++) ovalo(((i*180-t*1.6)%900+900)%900-150,S+20,130,62+(i%2)*22,0,"#b9dca899");
+  x.fillStyle="#8fc96f"; x.fillRect(0,S,W,50); x.fillStyle="#7ab85c"; x.fillRect(0,S+14,W,36);
+  for(let i=0;i<16;i++){ const a=((i*47-t*v)%752+752)%752-60; bola(a,S+12+(i*13)%30,3,PETALOS[i%4]); }
+}
+function paso(ahora){
+  const k=Math.min(3,(ahora-antes)/16.7||1); antes=ahora;
+  t+=on?k:k*.2;
+  if(on){
+    pts+=k/6; v=Math.min(12,v+.0022*k); y=Math.max(0,y+vy*k); vy=y?vy-.65*k:0;
+    obs.forEach(o=>o.x-=v*k); obs=obs.filter(o=>o.x>-50);
+    if((sig-=k)<=0){
+      const c4=Math.random()*4|0, f=Math.random()*6;
+      if(pts>40&&Math.random()<.35){ const lo=Math.random()<.5?12:92; obs.push({x:W+20,n:1,lo,hi:lo+26,a:c4%2?38:18,c:c4,f}); }
+      else{ const h=34+Math.random()*26; obs.push({x:W+20,lo:0,hi:h,h,a:32,c:c4,f}); }
+      sig=(300+Math.random()*220)/v;
+    }
+    if(obs.some(o=>o.x+5<100&&o.x+o.a-5>64&&y<o.hi-8&&y+64>o.lo+8)){
+      on=false; fin=performance.now(); best=Math.max(best,pts|0);
+      try{localStorage.setItem("tph-durazno",best)}catch(e){}
+      m.textContent="¡Se hizo mermelada! Toca para intentar otra vez";
+    }
+  }
+  fondo(); obs.forEach(o=>o.n?nota(o):flor(o)); durazno();
+  x.fillStyle="#3f2168"; x.font="800 18px system-ui"; x.textAlign="right";
+  x.fillText((pts|0)+"   Récord "+best,W-20,30);
+  requestAnimationFrame(paso);
+}
+requestAnimationFrame(paso);
+</script></body></html>
