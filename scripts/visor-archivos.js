@@ -69,6 +69,8 @@
   #vaMenu button:disabled{opacity:.4;cursor:default;background:none;}
   #vaMenu small{display:block;font-weight:600;font-size:11.5px;color:#d9b9ca;}
   #vaOverlay .va-body{isolation:isolate;}
+  #vaOverlay .va-carg{animation:vaLate .7s ease-in-out infinite alternate;}
+  @keyframes vaLate{to{opacity:.35;}}
   /* ---- mini reproductor (solo audio) en el encabezado del script ---- */
   #vaOverlay .va-mp{flex:none;position:relative;display:none;align-items:center;gap:8px;height:42px;padding:2px 10px 2px 2px;border-radius:14px;background:rgba(255,255,255,.08);cursor:pointer;-webkit-tap-highlight-color:transparent;}
   #vaOverlay .va-mp.on{display:flex;}
@@ -494,7 +496,7 @@
     function pinta(){
       const it=items[idx]; if(!it) return;
       mini.classList.toggle("multi",items.length>1); card.classList.toggle("multi",items.length>1);
-      nMini.textContent=items.length>1?String(idx+1):"";
+      nMini.textContent=items.length>1?String(items.length):"";
       thMini.querySelectorAll("img,svg.n").forEach(e=>e.remove()); thMini.insertAdjacentHTML("afterbegin",NOTA); ponerImg(thMini,it);
       imgBig.querySelectorAll("img,svg.n").forEach(e=>e.remove()); imgBig.insertAdjacentHTML("afterbegin",NOTA); ponerImg(imgBig,it);
       tt.textContent=nombreDe(it); sub.textContent=(it.t==="yt"?"YouTube":"Audio")+(items.length>1?" · "+(idx+1)+" de "+items.length:"");
@@ -520,7 +522,9 @@
       tiempo();
     }
     function reloj(on){ clearInterval(timer); timer=on?setInterval(lee,250):null; }
-    function enEstado(p){ playing=p; aplicaVol(); icono(); reloj(p); if(!p) lee(); }
+    let cargando=false;
+    function carga(si){ cargando=si; [btnMini,cp].forEach(b=>b.classList.toggle("va-carg",si)); }
+    function enEstado(p){ carga(false); playing=p; aplicaVol(); icono(); reloj(p); if(!p) lee(); }
     function alTerminar(){ enEstado(false); if(idx<items.length-1) ir(idx+1,true); else { cur=0; tiempo(); } }
 
     function audioEl(){
@@ -531,8 +535,9 @@
       aud.addEventListener("error",()=>{ if(items[idx]&&items[idx].t==="audio"){ aviso("No se pudo reproducir este audio."); enEstado(false); } });
       return aud;
     }
-    async function ytEl(){
-      if(ytp) return ytp;
+    let ytProm=null;
+    function ytEl(){ if(!ytProm) ytProm=crearYT().catch(e=>{ ytProm=null; ytp=null; throw e; }); return ytProm; }
+    async function crearYT(){
       const lib=await cargarYT();
       return await new Promise((ok,mal)=>{
         try{
@@ -545,14 +550,14 @@
               else if(e.data===S.ENDED) alTerminar();
               else if(e.data===S.CUED){ lee(); }
             },
-            onError:()=>{ aviso("Este video no permite reproducirse aquí."); enEstado(false); if(idx<items.length-1) ir(idx+1,false); }
+            onError:()=>{ const it=items[idx]; if(it&&it.t==="yt") quitar(it.key); }
           }});
         }catch(e){ mal(e); }
       });
     }
     async function ir(i,auto){
       if(i<0||i>=items.length) return;
-      idx=i; cur=0; dur=0; const it=items[i]; pinta(); tiempo();
+      idx=i; cur=0; dur=0; const it=items[i]; pinta(); tiempo(); carga(!!auto);
       try{ if(aud&&it.t!=="audio") aud.pause(); }catch(_){}
       try{ if(ytp&&ytListo&&it.t!=="yt") ytp.pauseVideo(); }catch(_){}
       if(it.t==="audio"){
@@ -595,17 +600,36 @@
     rng.addEventListener("pointerup",()=>{ setTimeout(()=>{ seeking=false; },0); });
     window.addEventListener("resize",()=>{ if(abierto) posicion(); });
 
+    const malos=new Set();
+    function pintaPistas(){
+      q.innerHTML=""; items.forEach((it,i)=>{ const b=document.createElement("button"); b.type="button"; b.setAttribute("aria-label","Pista "+(i+1)); ponerImg(b,it); b.onclick=()=>ir(i,true); q.appendChild(b); });
+    }
+    function quitar(key){
+      const i=items.findIndex(x=>x.key===key); if(i<0) return;
+      const actual=i===idx, seguia=actual&&cargando;
+      malos.add(key); items.splice(i,1); pintaPistas(); aviso("Quité un enlace que no funciona.");
+      if(!items.length){ idx=-1; cargando=false; enEstado(false); cerrarTarjeta(); mini.classList.remove("on"); return; }
+      if(actual){ enEstado(false); ir(Math.min(i,items.length-1),seguia); } else { if(i<idx) idx--; pinta(); }
+    }
+    function probar(it){
+      if(it.t==="yt"){
+        fetch("https://www.youtube.com/oembed?format=json&url="+encodeURIComponent(it.src)).then(r=>{
+          if([400,401,403,404].includes(r.status)) return quitar(it.key);
+          return r.ok&&r.json().then(j=>{ if(j&&j.title){ titulosYT.set(it.key,j.title); if(items[idx]===it) pinta(); } });
+        }).catch(()=>{});
+      }else{
+        const a=new Audio(); a.preload="metadata"; a.onerror=()=>{ if(navigator.onLine) quitar(it.key); }; a.src=it.src;
+      }
+    }
     function agregar(urls,img){
       if(img&&!extraImg) extraImg=img;
       let nuevos=0;
-      (urls||[]).forEach(u=>{ const m=medioDe(u); if(m&&!items.some(x=>x.key===m.key)){ items.push(m); nuevos++; } });
+      (urls||[]).forEach(u=>{ const m=medioDe(u); if(m&&!malos.has(m.key)&&!items.some(x=>x.key===m.key)){ items.push(m); nuevos++; } });
       if(!nuevos) return;
       mini.classList.add("on");
-      q.innerHTML=""; items.forEach((it,i)=>{ const b=document.createElement("button"); b.type="button"; b.setAttribute("aria-label","Pista "+(i+1)); ponerImg(b,it); b.onclick=()=>ir(i,true); q.appendChild(b); });
+      pintaPistas();
       if(idx<0){ idx=0; pinta(); ir(0,false); if(items.some(x=>x.t==="yt")) cargarYT().catch(()=>{}); } else { pinta(); q.querySelectorAll("button").forEach((b,i)=>b.classList.toggle("on",i===idx)); }
-      /* títulos reales de YouTube (si el navegador deja consultarlos) */
-      items.forEach(it=>{ if(it.t==="yt"&&!titulosYT.has(it.key)&&!it.pidio){ it.pidio=true;
-        fetch("https://www.youtube.com/oembed?format=json&url="+encodeURIComponent(it.src)).then(r=>r.ok?r.json():null).then(j=>{ if(j&&j.title){ titulosYT.set(it.key,j.title); if(items[idx]===it) pinta(); } }).catch(()=>{}); } });
+      items.forEach(it=>{ if(!it.probado){ it.probado=true; probar(it); } });
     }
     const base=enlacesActividad(actTitulo); agregar(base.urls,base.img);
 

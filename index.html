@@ -651,13 +651,15 @@
   .me-entregas{margin-top:18px;}
   .me-title,.me-sub{font-weight:800;color:var(--peach-2);font-size:13px;}
   .me-sub{margin:14px 0 8px;}
-  .me-filtro{margin:0;display:flex;flex-wrap:wrap;gap:8px;}
-  .me-filtro .pill-toggle{display:inline-flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 10px 9px 16px;text-align:left;}
-  .me-n{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 7px;border-radius:999px;background:rgba(239,8,112,.16);color:inherit;font-size:12px;font-weight:800;line-height:1;}
-  .me-filtro .pill-toggle.on .me-n{background:rgba(255,255,255,.28);}
+  .me-filtro{margin:0;display:flex;justify-content:flex-end;gap:6px;}
+  .me-filtro .pill-toggle{flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;padding:4px 11px;font-size:11.5px;font-weight:700;background:none;color:var(--text-dim);border:1px solid rgba(255,143,177,.25);box-shadow:none;}
+  .me-filtro .pill-toggle.on{background:rgba(239,8,112,.22);color:#fff;border-color:var(--peach-1);}
+  .me-n{font-size:11px;font-weight:800;opacity:.65;}
   .me-sub-row{display:flex;align-items:center;justify-content:space-between;gap:10px;}
-  .me-lista{display:flex;flex-direction:column;gap:8px;}
-  .me-ent{display:flex;align-items:center;gap:10px;padding:9px 10px 9px 12px;border-radius:14px;background:linear-gradient(135deg,rgba(239,8,112,0.12),rgba(255,143,177,0.05));border:1px solid rgba(239,8,112,0.25);}
+  .me-lista{display:flex;flex-direction:column;}
+  .me-ent{display:flex;align-items:center;gap:12px;padding:10px 2px;border-bottom:1px solid rgba(255,255,255,.07);text-align:left;}
+  .me-ent:last-child{border-bottom:0;}
+  .me-entregas .pa-mem-all{display:flex;width:max-content;flex:none;margin:0 0 10px auto;padding:8px 16px;font-size:13px;}
   .me-ent-info{flex:1;min-width:0;}
   @media (max-width:420px){
     table.entregas-table tr[data-entrega-row]{grid-template-areas:"chk av who play" "chk av song play" "adm adm adm adm";}
@@ -4853,10 +4855,10 @@ function openMemberModal(id,desdeAnuario){
   const boteDel=document.querySelector("[data-bote-borrar-ficha]"); if(boteDel) boteDel.onclick=()=>eliminarDelBote_(m.id);
   // v23: filtro Canto/Doblaje de la sección de Entregas de esta tarjeta -- cada pill es
   // independiente (no exclusivo), así que pueden quedar ambas prendidas, solo una, o ninguna.
-  // Filtro Canto/Doblaje: PRENDIDOS al abrir = se ven todas las entregas (igual que los filtros de Actividades). Al apagar uno se oculta esa categoría.
+  // Filtro Canto/Doblaje: apagados al abrir = se ven todas. Al prender uno se ve solo esa categoría.
   const aplicarFiltroEntregas_=()=>{
     const on=[...document.querySelectorAll("#meEntregasFiltro [data-me-filtro].on")].map(x=>x.dataset.meFiltro);
-    document.querySelectorAll("[data-entregas-bloque]").forEach(bl=>bl.classList.toggle("hidden", !on.includes(bl.dataset.entregasBloque)));
+    document.querySelectorAll("[data-entregas-bloque]").forEach(bl=>bl.classList.toggle("hidden", on.length>0&&!on.includes(bl.dataset.entregasBloque)));
   };
   document.querySelectorAll("#meEntregasFiltro [data-me-filtro]").forEach(btn=>{
     btn.onclick=()=>{ btn.classList.toggle("on"); btn.setAttribute("aria-pressed",String(btn.classList.contains("on"))); aplicarFiltroEntregas_(); };
@@ -5394,7 +5396,7 @@ function entregasDelMiembroHTML_(idMiembro){
   const CATS=[["canto","\u{1F3A4}","Canto"],["doblaje","\u{1F399}\uFE0F","Doblaje"],["otras","\u2728","Otras"]].filter(c=>porCategoria[c[0]].length);
   return `<div class="me-entregas">
     <div class="filter-pills me-filtro" id="meEntregasFiltro">
-      ${CATS.map(c=>`<button type="button" class="pill-toggle on" data-me-filtro="${c[0]}" aria-pressed="true"><span>${c[1]} ${c[2]}</span><b class="me-n">${porCategoria[c[0]].length}</b></button>`).join("")}
+      ${CATS.map(c=>`<button type="button" class="pill-toggle" data-me-filtro="${c[0]}" aria-pressed="false"><span>${c[1]} ${c[2]}</span><b class="me-n">${porCategoria[c[0]].length}</b></button>`).join("")}
     </div>
     ${CATS.map(c=>`<div data-entregas-bloque="${c[0]}">${bloque(c[2],c[1],porCategoria[c[0]])}</div>`).join("")}
   </div>`;
@@ -5504,16 +5506,27 @@ function analizarNombres_(texto){
 function detectarMiembrosEnTexto_(texto){ return analizarNombres_(texto).ids; }
 // Sin dueño = no apunta a ninguna persona que exista (aunque guarde un id viejo).
 function sinDueno_(e){ return !miembrosDeEntrega_(e).length; }
+function idRoto_(id){ return /^SIN-ID/.test(id)||!miembroPorId_(id); }
+function porReparar_(e){ return sinDueno_(e)||idsDeEntrega_(e).some(idRoto_); }
+// ", " con espacio: así Sheets no convierte «13,8» en el número 13.8
+function unirIds_(ids){
+  if(ids.some(id=>/^SIN-ID/.test(id))){ toast("Hay un miembro sin id en la hoja Miembros: ponle uno antes de asignarlo"); throw new Error("miembro sin id"); }
+  return ids.join(", ");
+}
 // Compartido por los dos botones: muestra qué va a asignar antes de guardar. Nunca borra ids guardados.
 async function autoAsignar_(entregas){
   if(!(DB.miembros||[]).length){ toast("Todavía no cargan los miembros"); return null; }
   indiceNombres_=null;
   const asignaciones=[], vista=[]; let sinDetectar=0, parciales=0;
-  entregas.filter(sinDueno_).forEach(e=>{
+  entregas.filter(porReparar_).forEach(e=>{
     const r=analizarNombres_(e.nombreUsuario);
     if(!r.ids.length){ sinDetectar++; return; }
     if(r.sobran.length) parciales++;
-    asignaciones.push({id:e.id, idMiembro:[...new Set([...idsDeEntrega_(e),...r.ids])].join(",")});
+    // los ids rotos solo se quitan si se reconocieron todos los nombres
+    const viejos=idsDeEntrega_(e).filter(id=>!r.sobran.length?!idRoto_(id):true);
+    const nuevos=[...new Set([...viejos,...r.ids])];
+    if(nuevos.join()===idsDeEntrega_(e).join()){ sinDetectar++; return; }
+    asignaciones.push({id:e.id, idMiembro:nuevos.join(", ")});
     vista.push(`${e.nombreUsuario} → ${r.ids.map(id=>miembroPorId_(id).nombre).join(" + ")}`);
   });
   indiceNombres_=null;
@@ -5532,9 +5545,10 @@ function abrirPasarLista(){ renderPasarLista(); document.getElementById("pasarLi
 document.getElementById("pasarListaBtn").onclick=abrirPasarLista;
 
 function renderPasarLista(){
-  const huerfanas=DB.entregas.filter(e=>idsDeEntrega_(e).length&&sinDueno_(e)).length;
   const vacias=DB.entregas.filter(e=>!idsDeEntrega_(e).length).length;
-  document.getElementById("pasarListaMsg").textContent=`Revisión de ${DB.entregas.length} entregas: ${vacias} sin asignación guardada, ${huerfanas} ligadas a un miembro que ya no existe.`;
+  const sinId=(DB.miembros||[]).filter(m=>/^SIN-ID/.test(m.id)).map(m=>m.nombre);
+  const rotas=DB.entregas.filter(e=>idsDeEntrega_(e).some(idRoto_)).length;
+  document.getElementById("pasarListaMsg").textContent=(sinId.length?`⚠️ ${sinId.length} miembro(s) sin id propio en la hoja Miembros (ponles uno primero): ${sinId.join(", ")}. `:"")+`Revisión de ${DB.entregas.length} entregas: ${vacias} sin asignación, ${rotas} con algún id roto.`;
   const entregasPorActividad=new Map();
   DB.entregas.forEach(e=>{ const k=String(e.idActividad); if(!entregasPorActividad.has(k)) entregasPorActividad.set(k,[]); entregasPorActividad.get(k).push(e); });
   const actividadesConEntregas = DB.actividades.filter(a=>(entregasPorActividad.get(String(a.id))||[]).length)
@@ -5828,7 +5842,7 @@ document.getElementById("asignarGuardarBtn").onclick=async()=>{
   await guardarAsignacionEntrega_(asignarEntregaActual_, [...asignarSeleccionados_]);
 };
 async function guardarAsignacionEntrega_(idEntrega, ids){
-  const r=await apiPost({action:"asignarEntregas", asignaciones:[{id:idEntrega, idMiembro: ids.join(",")}]}, "Guardando asignación...");
+  const r=await apiPost({action:"asignarEntregas", asignaciones:[{id:idEntrega, idMiembro: unirIds_(ids)}]}, "Guardando asignación...");
   if(r.ok){ toast(ids.length?"Asignado ✅":"Marcada como sin asignar"); closeModal("asignarMiembrosModal"); await cargarDatos(); renderPasarLista();
     if(document.getElementById("asignarActividadModal").classList.contains("open")) renderAsignarActividad_(); }
   else toast("Error: "+(r.error||""));
@@ -5914,7 +5928,7 @@ document.getElementById("ee_guardarBtn").onclick = async ()=>{
     id, nombreUsuario:nombre,
     detalleEntrega: document.getElementById("ee_detalle").value.trim(),
     linkGrabacion: document.getElementById("ee_link").value.trim(),
-    idMiembro: ids.join(",")
+    idMiembro: unirIds_(ids)
   };
   btn.disabled = true;
   try{
@@ -8499,7 +8513,7 @@ document.getElementById("entregaForm").addEventListener("submit", async(e)=>{
     if(r.ok){
       let msg="Entrega registrada ✅";
       if(idsSel.length){
-        const ra=await apiPost({action:"asignarEntregas", asignaciones:[{id:data.id, idMiembro:idsSel.join(",")}]}, "Asignando...");
+        const ra=await apiPost({action:"asignarEntregas", asignaciones:[{id:data.id, idMiembro:unirIds_(idsSel)}]}, "Asignando...");
         msg = ra.ok ? "Entrega registrada y asignada ✅" : "Entrega registrada, pero no se pudo asignar: "+(ra.error||"");
       }
       toast(msg); closeModal("entregaFormModal"); await cargarDatos();
@@ -9842,7 +9856,7 @@ document.getElementById("miembrosContarBtn").onclick=()=>{
     // Red de seguridad: si la página que se cargó es MÁS VIEJA que el service worker que la controla (pasaba tras subir cambios:
     // se veía la versión anterior hasta hacer «hard refresh»), se recarga una sola vez saltándose todo caché.
     // IMPORTANTE: BUILD debe ser igual a VERSION de sw.js (se suben juntos en cada despliegue).
-    const BUILD = "v5.67";
+    const BUILD = "v5.69";
     // El service worker se registra con la versión en la URL (sw.js?b=v5.27). Así, cuando sube BUILD, el navegador ve una URL NUEVA
     // y descarga el sw.js nuevo sí o sí; antes dependía de que el CDN de GitHub Pages no devolviera una copia vieja de sw.js (hasta ~10 min).
     const SW_URL = "sw.js?b=" + encodeURIComponent(BUILD);
@@ -10068,7 +10082,7 @@ document.getElementById("miembrosContarBtn").onclick=()=>{
 </script>
 <script src="scripts/rango-piano.js?v=14"></script>
 <script src="scripts/compartir-faltas.js?v=2"></script>
-<script src="scripts/reproducir-todo.js?v=18"></script>
+<script src="scripts/reproducir-todo.js?v=19"></script>
 <script src="scripts/visor-archivos.js?v=16"></script>
 <script src="scripts/resaltar-lineas.js?v=28"></script>
 </body>

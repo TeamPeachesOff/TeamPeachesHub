@@ -276,17 +276,17 @@
       const h=tg.offsetHeight+"px"; if(b.style.getPropertyValue("--tgh")!==h) b.style.setProperty("--tgh",h);
     });
   }
-  /* tarjeta de miembro: el botón va justo después de los filtros Canto / Doblaje */
+  /* tarjeta de miembro: el botón va antes de los filtros Canto / Doblaje */
   let memId=null;
   try{ const o=window.openMemberModal; if(typeof o==="function"&&!o.__pa){ const w=function(id){ memId=id; return o.apply(this,arguments); }; w.__pa=1; window.openMemberModal=w; } }catch(_){}
   function syncMiembro(){
     const f=document.getElementById("meEntregasFiltro"); if(!f||memId==null) return;
-    const ya=f.querySelector(":scope > .pa-mem-all");
+    const ya=f.parentNode.querySelector(":scope > .pa-mem-all");
     if(ya){ if(ya.dataset.paMem===String(memId)) return; ya.remove(); }
     if(!itemsMiembro(memId,"ambas","canto","asc").length) return;
     const b=document.createElement("button"); b.type="button"; b.className="pa-mem-all"; b.dataset.paMem=String(memId);
     b.setAttribute("aria-label","Reproducir todas las entregas"); b.innerHTML=`Reproducir todo ${PLAY_SVG}`;
-    f.appendChild(b);
+    f.before(b);
   }
   let raf=0, tmr=0; const prog=()=>{ if(raf||tmr) return; tmr=setTimeout(()=>{ tmr=0; raf=requestAnimationFrame(()=>{ raf=0; sync(); syncMiembro(); }); },90); };
   /* ignora los cambios que ocurren dentro del propio reproductor / menús (cada segundo hay clases cambiando ahí) */
