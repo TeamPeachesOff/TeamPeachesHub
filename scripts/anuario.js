@@ -600,6 +600,30 @@ async function anuCompartir_(id){
   if(_anuBusy){ toast("Ya se está creando la imagen… ⏳"); return; }
   _anuBusy=true; try{ await anuCompartirImpl_(id); } catch(err){ toast("No se pudo crear la imagen ❌"); console.error(err); } finally{ _anuBusy=false; }
 }
+/* Color principal de una foto de perfil (mismo método que el Piano vocal). null si no hay color o no se puede leer. */
+const anuColoresCara_=new Map();
+function anuColorCara_(url){
+  if(!url) return Promise.resolve(null);
+  if(!anuColoresCara_.has(url)) anuColoresCara_.set(url,anuLoadImg_(url).then(im=>{
+    if(!im) return null;
+    try{
+      const S=32, cv=document.createElement("canvas"); cv.width=cv.height=S; const c=cv.getContext("2d",{willReadFrequently:true}); c.drawImage(im,0,0,S,S);
+      const px=c.getImageData(0,0,S,S).data, bins=Array.from({length:36},()=>({w:0,x:0,y:0,s:0}));
+      for(let i=0;i<px.length;i+=4){ if(px[i+3]<200) continue;
+        const r=px[i]/255,g=px[i+1]/255,b=px[i+2]/255, mx=Math.max(r,g,b), mn=Math.min(r,g,b), l=(mx+mn)/2, d=mx-mn; if(!d) continue;
+        const s=l>.5?d/(2-mx-mn):d/(mx+mn); if(s<.28||l<.16||l>.93) continue;
+        const h=60*(mx===r?(g-b)/d+(g<b?6:0):mx===g?(b-r)/d+2:(r-g)/d+4);
+        let w=s*s*(1-Math.abs(l-.5)*1.1); if(h>=6&&h<=50&&s<.78&&l>.3) w*=.18; /* la piel casi no cuenta */
+        const q=bins[Math.floor(h/10)%36], a=h*Math.PI/180; q.w+=w; q.x+=Math.cos(a)*w; q.y+=Math.sin(a)*w; q.s+=s*w; }
+      let k0=-1,m=0; for(let k=0;k<36;k++){ const v=bins[k].w+.6*(bins[(k+35)%36].w+bins[(k+1)%36].w); if(v>m){ m=v; k0=k; } }
+      if(k0<0) return null;
+      let X=0,Y=0,W=0,SA=0; for(const k of [35,0,1]){ const q=bins[(k0+k)%36]; X+=q.x; Y+=q.y; W+=q.w; SA+=q.s; }
+      const h=Math.round((Math.atan2(Y,X)*180/Math.PI+360)%360), s=Math.round(100*Math.min(.95,Math.max(.7,SA/W*1.12)));
+      return `hsl(${h},${s}%,60%)`;
+    }catch(_){ return null; }
+  }));
+  return anuColoresCara_.get(url);
+}
 /* Color que predomina en la portada sin contar los rosas. Devuelve [tono, saturación]; dorado si no hay otro color. */
 function anuColorPortada_(im){
   try{
@@ -633,6 +657,7 @@ async function anuCompartirImpl_(id){
   const people=[...best.map(b=>b.w),...mens].map(w=>anuMem_(w.nombre));
   const urlsAv=people.map(m=>m&&m.avatarUrl), cache=new Map(); const ld=u=>{ if(!u) return Promise.resolve(null); if(!cache.has(u)) cache.set(u,anuLoadImg_(u)); return cache.get(u); };
   const [bg,show,logo,...av]=await Promise.all([ld(ANU_BG),ld(ANU_SHOW),ld(ANU_LOGO),...urlsAv.map(ld)]);
+  const colores=await Promise.all(urlsAv.map(anuColorCara_));
   const cv=document.createElement("canvas"); cv.width=W; cv.height=H; const c=cv.getContext("2d");
   const cover=(im,x,y,w,h)=>{ const r=Math.max(w/im.width,h/im.height), sw=w/r, sh=h/r; c.drawImage(im,(im.width-sw)/2,(im.height-sh)/2,sw,sh,x,y,w,h); };
   const rr=(x,y,w,h,r)=>{ c.beginPath(); c.moveTo(x+r,y); c.arcTo(x+w,y,x+w,y+h,r); c.arcTo(x+w,y+h,x,y+h,r); c.arcTo(x,y+h,x,y,r); c.arcTo(x,y,x+w,y,r); c.closePath(); };
@@ -690,27 +715,25 @@ async function anuCompartirImpl_(id){
     if(im) cover(im,cx-r,cy-r,2*r,2*r); else { c.fillStyle="#ffb48a"; c.fillRect(cx-r,cy-r,2*r,2*r); c.font=`800 ${r}px ${FB}`; txt((nm||"?").charAt(0).toUpperCase(),cx,cy+r*.34,"#fff"); } c.restore();
     c.strokeStyle=ring; c.lineWidth=rw; c.beginPath(); c.arc(cx,cy,r+rw/2,0,7); c.stroke(); };
   best.forEach((b,i)=>{ const r=Math.floor(i/cols), k=i%cols, inRow=Math.min(cols,best.length-r*cols), cx=W/2+(k-(inRow-1)/2)*colW, top=y+r*bH(sz)+(tall?10:0);
-    c.font=`900 32px ${FB}`; c.letterSpacing="5px"; txt(b.l,cx,top+30,portada?tono(28,1,Math.min(sa,70)):"#d6277f"); c.letterSpacing="0px";
+    c.font=`400 56px ${FD}`; txt(b.l.charAt(0)+b.l.slice(1).toLowerCase(),cx,top+36,portada?tono(28,1,Math.min(sa,70)):"#d6277f");
     const cy=top+62+sz*.36+sz/2, nm=quien(b.w);
-    c.save(); c.shadowColor=portada?tono(45,.55):"rgba(240,40,127,.3)"; c.shadowBlur=34; c.shadowOffsetY=12; c.fillStyle=portada?tono(65,.45):"rgba(248,30,142,.3)"; c.beginPath(); c.arc(cx,cy,sz/2+18,0,7); c.fill(); c.restore();
-    face(av[i],cx,cy,sz/2,portada?tono(52):"#ffb300",11,nm);
-    c.strokeStyle="#fff"; c.lineWidth=6; c.beginPath(); c.arc(cx,cy,sz/2-2,0,7); c.stroke();
+    c.save(); c.shadowColor=colores[i]||"rgba(240,40,127,.3)"; c.shadowBlur=34; c.shadowOffsetY=12; c.fillStyle=colores[i]||"rgba(248,30,142,.3)"; c.beginPath(); c.arc(cx,cy,sz/2+18,0,7); c.fill(); c.restore();
+    face(av[i],cx,cy,sz/2,colores[i]||"#ffb300",14,nm);
     if(corona){ const cw=sz*.62, ch=cw*64/92; c.drawImage(corona,cx-cw/2,cy-sz/2-ch+sz*.09,cw,ch); }
     fit(nm,colW-30,56,FB,"800"); txt(ell(nm,colW-30),cx,cy+sz/2+64,"#2a1745");
     if(b.w.detalle){ c.font=`600 30px ${FB}`; lineas(clean(b.w.detalle),colW-40).forEach((l,q)=>txt(l,cx,cy+sz/2+104+q*32,"#6b5683")); } });
   /* menciones honoríficas */
-  if(tall&&nM){ const my=y+rowsB*bH(sz)+32; c.font=`400 80px ${FD}`; txt("Menciones honoríficas",W/2,my+62,"#f81e8e");
+  if(tall&&nM){ const my=y+rowsB*bH(sz)+32; c.font=`400 80px ${FD}`; txt("Menciones honoríficas",W/2,my+62,portada?tono(28,1,Math.min(sa,70)):"#f81e8e");
     const lim=mens.slice(0,nM), extra=mens.length-lim.length, pw=W-240, px=120, ph=rowH-16, r0=Math.min(54,ph/2-9);
     lim.forEach((w,i)=>{ const yy=my+96+i*rowH, cyy=yy+ph/2, idx=best.length+i;
       c.fillStyle="#fff"; c.save(); c.shadowColor="rgba(63,33,104,.14)"; c.shadowBlur=16; c.shadowOffsetY=5; rr(px,yy,pw,ph,ph/2); c.fill(); c.restore();
-      face(av[idx],px+ph/2,cyy,r0,"#a45fc7",6,clean(w.nombre));
+      face(av[idx],px+ph/2,cyy,r0,colores[idx]||"#a45fc7",8,clean(w.nombre));
       const tx=px+ph+10, mw=pw-ph-10-44, nm=quien(w);
       const hasD=!!w.detalle; fit(nm,mw,hasD?42:46,FB,"800"); txt(ell(nm,mw),tx,hasD?cyy-2:cyy+14,"#2a1745","left");
       if(hasD){ fit(w.detalle,mw,30,FB,"600"); txt(ell(clean(w.detalle),mw),tx,cyy+36,"#6b5683","left"); } });
     if(extra>0){ c.font=`800 28px ${FB}`; txt(`+${extra} más en el anuario`,W/2,my+96+lim.length*rowH+8,"#8a5fb8"); } }
   /* marquito interno del color de la portada */
-  if(portada){ c.save(); c.shadowColor="rgba(0,0,0,.28)"; c.shadowBlur=8; c.strokeStyle=tono(62); c.lineWidth=8; rr(64,64,W-128,H-128,46); c.stroke(); c.restore();
-    c.strokeStyle="rgba(255,255,255,.85)"; c.lineWidth=2; rr(75,75,W-150,H-150,36); c.stroke(); }
+  if(portada){ c.save(); c.shadowColor="rgba(0,0,0,.28)"; c.shadowBlur=8; c.strokeStyle=tono(62); c.lineWidth=8; rr(64,64,W-128,H-128,46); c.stroke(); c.restore(); }
   /* pie */
   if(portada){ /* las portadas ya traen el logo */ }
   else if(logo){ const lh=tall?96:52, lw=lh*logo.width/logo.height; c.drawImage(logo,W/2-lw/2,H-(tall?80:72)-lh,lw,lh); }

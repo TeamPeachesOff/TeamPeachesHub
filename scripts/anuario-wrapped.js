@@ -228,6 +228,14 @@
         ${s.link?`<button type="button" class="wr-ver" data-ver>${ICO_PLAY}<span>Ver actividad</span></button>`:""}
       </div></div>`;
   }
+  /* cada foto lleva el borde de su color principal */
+  function colorear(raiz){
+    raiz.querySelectorAll("img.anu-fb").forEach(img=>anuColorCara_(img.getAttribute("src")).then(col=>{
+      if(!col) return;
+      img.style.borderColor=col;
+      const aro=img.parentNode.querySelector(".wr-aro"); if(aro) aro.style.background=`conic-gradient(${col},#fff8,${col},${col})`;
+    }));
+  }
   function pintar(){
     clearTimeout(timer); clearInterval(vigia); soltarMedia(); ov.classList.remove("wr-manual"); aviso(""); ov.querySelector(".wr-reinicia").hidden=true;
     ov.querySelector(".wr-lluvia").innerHTML=paso?Array.from({length:paso===1?110:16},(_,i)=>`<i style="--x:${(i*37)%101}%;--d:${paso===1?(i%23)*.13:(i%7)*.13}s;--t:${2.4+(i%5)*.35}s;--s:${9+(i%4)*4}px"></i>`).join(""):"";
@@ -239,6 +247,7 @@
     ov.querySelector(".wr-pista").style.visibility=paso?"visible":"hidden";
     const st=ov.querySelector(".wr-escena");
     st.innerHTML=escena(s);
+    colorear(st);
     ov.querySelector(".wr-saltar span").textContent=paso===escenas.length-1?"Terminar":"Saltar";
     st.scrollTop=0;
     st.querySelectorAll("[data-ir]").forEach(x=>x.onclick=ev=>{ ev.stopPropagation(); paso=escenas.findIndex(q=>q.t==="mencion"&&q.i===+x.dataset.ir); pintar(); });

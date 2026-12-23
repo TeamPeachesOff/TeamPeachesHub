@@ -2,12 +2,12 @@
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Página no encontrada · Team Peaches</title>
 <style>
-*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-content:center;justify-items:center;gap:14px;padding:20px;text-align:center;font-family:system-ui,sans-serif;background:linear-gradient(#ffe3d1,#ffd1e6 60%,#e9d8ff);color:#3f2168}
+*{box-sizing:border-box}body{margin:0;transition:color 3s;min-height:100vh;display:grid;place-content:center;justify-items:center;gap:14px;padding:20px;text-align:center;font-family:system-ui,sans-serif;background:linear-gradient(#ffe3d1,#ffd1e6 60%,#e9d8ff);color:#3f2168}
 h1{margin:0;font-size:clamp(64px,20vw,130px);line-height:1;color:#f0287f;text-shadow:5px 5px 0 #ffb300}
 p{margin:0;font-weight:700}canvas{width:min(94vw,720px);aspect-ratio:2/1;background:#fffaf5;border-radius:24px;box-shadow:0 18px 40px #7a2a6a40;touch-action:none;cursor:pointer}
 a{padding:12px 24px;border-radius:999px;background:#3f2168;color:#fff;font-weight:800;text-decoration:none}
 button{padding:10px 20px;border:2px solid #3f2168;border-radius:999px;background:#fff9;color:#3f2168;font:800 15px system-ui;cursor:pointer}
-body.noche{background:linear-gradient(#140b35,#35195c);color:#fff}body.noche a{background:#f0287f}body.noche button{background:#ffffff18;color:#fff;border-color:#fff}
+body.noche{color:#fff}body.noche a{background:#f0287f}body.noche button{background:#ffffff18;color:#fff;border-color:#fff}
 </style></head><body>
 <h1>404</h1><p>Esta página se cayó del árbol.</p>
 <canvas width="600" height="300" aria-label="Juego: el durazno salta flores y notas musicales. Toca o presiona espacio para saltar"></canvas>
@@ -17,9 +17,11 @@ body.noche{background:linear-gradient(#140b35,#35195c);color:#fff}body.noche a{b
 <script>
 const c=document.querySelector("canvas"),x=c.getContext("2d"),m=document.getElementById("m"),S=250,W=600;
 c.width=W*2; c.height=600; x.scale(2,2); /* nítido en pantallas densas */
-let y=0,vy=0,obs=[],v=6,pts=0,best=0,on=false,t=0,antes=0,fin=0,sig=0,cola=0,serie=0,noche=matchMedia("(prefers-color-scheme: dark)").matches,hito=250;
+let y=0,vy=0,obs=[],v=6,pts=0,best=0,on=false,t=0,antes=0,fin=0,sig=0,cola=0,serie=0,oscuro=matchMedia("(prefers-color-scheme: dark)").matches;
+const CICLO=3600; /* cuadros corriendo para pasar de día a noche: un minuto */
+let reloj=oscuro?CICLO:0, hora=oscuro?1:0, pintado=-1;
 try{best=+localStorage.getItem("tph-durazno")||0}catch(e){}
-function salta(){ if(!on){ if(performance.now()-fin<500) return; on=true; obs=[]; v=6; pts=0; y=0; vy=0; sig=40; serie=0; hito=250; cola=0; m.textContent="¡Corre, durazno!"; } if(y===0) vy=13.5; else cola=10; /* toque un pelín antes de caer: salta al aterrizar */ }
+function salta(){ if(!on){ if(performance.now()-fin<500) return; on=true; obs=[]; v=6; pts=0; y=0; vy=0; sig=40; serie=0; cola=0; m.textContent="¡Corre, durazno!"; } if(y===0) vy=13.5; else cola=10; /* toque un pelín antes de caer: salta al aterrizar */ }
 addEventListener("keydown",e=>{ if(e.code==="Space"||e.code==="ArrowUp"){ e.preventDefault(); salta(); } });
 c.addEventListener("pointerdown",salta);
 const bola=(a,b,r,col)=>{ x.fillStyle=col; x.beginPath(); x.arc(a,b,r,0,7); x.fill(); };
@@ -34,18 +36,19 @@ function flor(o){
   bola(a+mece,top,6,"#fff2a8"); bola(a+mece-2,top-1,1.2,"#3f2168"); bola(a+mece+2,top-1,1.2,"#3f2168");
 }
 function nota(o){
-  const a=o.x+9,b=S-o.lo-8+Math.sin(t/9+o.f)*(o.lo>50?9:3),col=PETALOS[o.c];
+  const a=o.x+9, col=PETALOS[o.c];
   x.shadowColor=col; x.shadowBlur=14;
-  ovalo(a,b,9,7,-.4,col); linea([[a+8,b-2],[a+8,b-26]],col,3.5);
-  if(o.c%2){ ovalo(a+20,b-4,9,7,-.4,col); linea([[a+28,b-6],[a+28,b-30],[a+8,b-26]],col,4); }
-  else linea([[a+8,b-26],[a+17,b-19],[a+16,b-11]],col,3.5);
+  for(let h=o.lo+10,i=0;h<=150;h+=36,i++){ const b=S-h+Math.sin(t/9+o.f+i)*3, d=i%2?6:0;
+    ovalo(a+d,b,9,7,-.4,col); linea([[a+d+8,b-2],[a+d+8,b-24]],col,3.5); linea([[a+d+8,b-24],[a+d+17,b-17],[a+d+16,b-9]],col,3.5); }
   x.shadowBlur=0;
 }
 function durazno(){
   const a=82,b=S-40-y;
   ovalo(a,S+3,24-y/9,4,0,"#00000026");
-  [-1,1].forEach(l=>{ const f=t/3.2+(l>0?Math.PI:0), px=y?l*9-4:on?Math.cos(f)*11+l*4:l*9, py=y?b+32:S-4-(on?Math.max(0,Math.sin(f))*8:0);
-    linea([[a+l*8,b+18],[px+a,py]],"#c4526b",6); ovalo(a+px+4,py+1,8,4.5,0,"#5b2a86"); });
+  [-1,1].forEach(l=>{ const f=t/3.2+(l>0?Math.PI:0), sube=on&&!y?Math.max(0,-Math.sin(f)):0;
+    const cad=a+l*7, cy=b+18, px=y?cad-7:on?cad+Math.cos(f)*11:cad, py=y?b+30:S-4-sube*8;
+    const rx=(cad+px)/2+(y?8:3+sube*5), ry=(cy+py)/2-sube*2;
+    linea([[cad,cy],[rx,ry],[px,py]],l<0?"#a8405a":"#c4526b",6); ovalo(px+4,py+1,8,4.5,0,l<0?"#47206b":"#5b2a86"); });
   const g=x.createRadialGradient(a+8,b-10,3,a,b,30); g.addColorStop(0,"#ffd98a"); g.addColorStop(.55,"#ff9a6a"); g.addColorStop(1,"#f4567e");
   x.fillStyle=g; x.beginPath(); x.moveTo(a,b-19);
   x.bezierCurveTo(a+18,b-32,a+34,b-10,a+27,b+7); x.bezierCurveTo(a+21,b+22,a+8,b+25,a,b+23);
@@ -56,30 +59,38 @@ function durazno(){
   ovalo(a-6,b+8,5,3,0,"#ff3d7f66"); ovalo(a+22,b+8,4,3,0,"#ff3d7f66");
   x.strokeStyle="#3f2168"; x.lineWidth=2; x.beginPath(); x.arc(a+9,b+6,4,.2,Math.PI-.2); x.stroke();
 }
+/* mezcla dos colores #rrggbb según la hora (0 = día, 1 = noche) */
+const mez=(d,n)=>"#"+[1,3,5].map(i=>{ const p=parseInt(d.substr(i,2),16), q=parseInt(n.substr(i,2),16); return Math.round(p+(q-p)*hora).toString(16).padStart(2,"0"); }).join("");
 function fondo(){
-  const g=x.createLinearGradient(0,0,0,300); g.addColorStop(0,noche?"#140b35":"#d9ccff"); g.addColorStop(.6,noche?"#35195c":"#ffd6e8"); g.addColorStop(1,noche?"#6a2f6e":"#fff0dc");
+  const g=x.createLinearGradient(0,0,0,300); g.addColorStop(0,mez("#d9ccff","#140b35")); g.addColorStop(.6,mez("#ffd6e8","#35195c")); g.addColorStop(1,mez("#fff0dc","#6a2f6e"));
   x.fillStyle=g; x.fillRect(0,0,W,300);
-  bola(500,75,noche?26:34,noche?"#fdf3d0":"#fff6c9");
-  if(noche){ bola(512,67,22,"#241249"); for(let i=0;i<34;i++) bola((i*173)%W,12+(i*67)%170,.8+(i%3)*.5+Math.sin(t/12+i)*.4,"#fff"); }
-  /* notas de adorno que cruzan el cielo */
-  x.globalAlpha=.55; for(let i=0;i<5;i++){ const a=W+40-((t*(1.4+i*.2)+i*150)%(W+80)), b=50+(i*37)%90+Math.sin(t/14+i*2)*16; ovalo(a,b,5,4,-.4,PETALOS[i%4]); linea([[a+4,b-1],[a+4,b-15],[a+10,b-10]],PETALOS[i%4],2); } x.globalAlpha=1;
-  for(let i=0;i<4;i++){ const a=((i*190-t*.6)%760+760)%760-80,b=55+(i%3)*24; bola(a,b,14,noche?"#ffffff1c":"#ffffffb0"); bola(a+17,b-7,18,noche?"#ffffff1c":"#ffffffb0"); bola(a+36,b,13,noche?"#ffffff1c":"#ffffffb0"); }
-  for(let i=0;i<5;i++) ovalo(((i*180-t*1.6)%900+900)%900-150,S+20,130,62+(i%2)*22,0,noche?"#3f6b6a99":"#b9dca899");
-  x.fillStyle=noche?"#3f7a55":"#8fc96f"; x.fillRect(0,S,W,50); x.fillStyle=noche?"#2f6246":"#7ab85c"; x.fillRect(0,S+14,W,36);
+  bola(500,75,34-8*hora,mez("#fff6c9","#fdf3d0"));
+  x.globalAlpha=hora; bola(512,67,22,mez("#ffd6e8","#241249")); for(let i=0;i<34;i++) bola((i*173)%W,12+(i*67)%170,.8+(i%3)*.5+Math.sin(t/12+i)*.4,"#ffffff"); x.globalAlpha=1;
+  const nube="rgba(255,255,255,"+(.69-.58*hora)+")";
+  for(let i=0;i<4;i++){ const a=((i*190-t*.6)%760+760)%760-80,b=55+(i%3)*24; bola(a,b,14,nube); bola(a+17,b-7,18,nube); bola(a+36,b,13,nube); }
+  x.globalAlpha=.6; for(let i=0;i<5;i++) ovalo(((i*180-t*1.6)%900+900)%900-150,S+20,130,62+(i%2)*22,0,mez("#b9dca8","#3f6b6a")); x.globalAlpha=1;
+  x.fillStyle=mez("#8fc96f","#3f7a55"); x.fillRect(0,S,W,50); x.fillStyle=mez("#7ab85c","#2f6246"); x.fillRect(0,S+14,W,36);
   for(let i=0;i<16;i++){ const a=((i*47-t*v)%752+752)%752-60; bola(a,S+12+(i*13)%30,3,PETALOS[i%4]); }
+}
+function cielo(k){
+  if(on) reloj+=k;
+  const meta=(1-Math.cos(Math.PI*reloj/CICLO))/2, d=meta-hora;
+  hora+=Math.sign(d)*Math.min(Math.abs(d),k/300); /* sin saltos: el botón tarda unos 5 s */
+  const e=Math.round(hora*200)/200;
+  if(e!==pintado){ pintado=e; const h=hora; hora=e; document.body.style.background=`linear-gradient(${mez("#ffe3d1","#140b35")},${mez("#ffd1e6","#35195c")} 60%,${mez("#e9d8ff","#35195c")})`; hora=h; }
 }
 function paso(ahora){
   const k=Math.min(3,(ahora-antes)/16.7||1); antes=ahora;
-  t+=on?k:k*.2;
+  if(on) t+=k; /* parado no avanza nada */
+  cielo(k);
   if(on){
     pts+=k/6; v=Math.min(12,v+.0022*k); y=Math.max(0,y+vy*k); vy=y?vy-.65*k:0;
     obs.forEach(o=>o.x-=v*k); obs=obs.filter(o=>o.x>-50);
     if(cola>0){ cola-=k; if(y===0){ vy=13.5; cola=0; } }
-    if(pts>=hito){ noche=!noche; hito+=250; }
     if((sig-=k)<=0){
       const c4=Math.random()*4|0, f=Math.random()*6; let ancho=32;
       const r=Math.random();
-      if(pts>25&&r<.3){ const lo=Math.random()<.4?12:96; obs.push({x:W+20,n:1,lo,hi:lo+26,a:c4%2?38:18,c:c4,f}); }
+      if(pts>25&&r<.3){ const lo=68+Math.random()*34; obs.push({x:W+20,n:1,lo,hi:165,a:30,c:c4,f}); /* más alto que el salto: se pasan por debajo */ }
       else if(pts>40&&r<.55){ const n=Math.random()<.6?2:3; ancho=n*28+4; /* varias juntas: salto largo, más bajitas */
         for(let i=0;i<n;i++){ const h=30+Math.random()*10; obs.push({x:W+20+i*28,lo:0,hi:h,h,a:32,c:(c4+i)%4,f:f+i}); } }
       else{ const h=34+Math.random()*24; obs.push({x:W+20,lo:0,hi:h,h,a:32,c:c4,f}); }
@@ -93,11 +104,11 @@ function paso(ahora){
     }
   }
   fondo(); obs.forEach(o=>o.n?nota(o):flor(o)); durazno();
-  x.fillStyle=noche?"#fff":"#3f2168"; x.font="800 18px system-ui"; x.textAlign="right";
+  x.fillStyle=mez("#3f2168","#ffffff"); x.font="800 18px system-ui"; x.textAlign="right";
   x.fillText((pts|0)+"   Récord "+best,W-20,30);
-  x.textAlign="left"; const bt=noche?"Modo día":"Modo noche"; if(boton.textContent!==bt){ boton.textContent=bt; document.body.classList.toggle("noche",noche); }
+  x.textAlign="left"; const noche=hora>.45, bt=noche?"Modo día":"Modo noche"; if(boton.textContent!==bt){ boton.textContent=bt; document.body.classList.toggle("noche",noche); }
   requestAnimationFrame(paso);
 }
-const boton=document.getElementById("n"); boton.onclick=()=>{ noche=!noche; boton.blur(); };
+const boton=document.getElementById("n"); boton.onclick=()=>{ reloj=hora>.5?0:CICLO; boton.blur(); };
 requestAnimationFrame(paso);
 </script></body></html>
