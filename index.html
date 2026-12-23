@@ -2208,7 +2208,7 @@
 </div>
 
 <script src="scripts/anuario-assets.js?v=1"></script>
-<script src="scripts/anuario.js?v=3.71"></script>
+<script src="scripts/anuario.js?v=3.72"></script>
 <script>
 // Si el navegador restaura esta página desde su caché de "atrás/adelante" (bfcache), el DOM puede
 // quedar congelado a mitad de una actualización (ej. justo cuando un innerHTML se estaba
@@ -6047,10 +6047,22 @@ function renderListaPeriodos_(){
 document.getElementById("tmEntregasBtn").onclick = mostrarListaPeriodos_;
 document.getElementById("tmAnuarioBtn").onclick = mostrarAniosRanking_;
 
+/* Interruptores de años del AnuarioHub (Staff) */
+function pintarAniosHub_(c){
+  const todos=anuAniosTodos_();
+  c.innerHTML='<div style="font-size:12px;color:var(--text-dim);margin-bottom:4px;">Años que se muestran</div>'+todos.map(y=>`<label style="display:flex;justify-content:space-between;align-items:center;padding:8px 4px;font-weight:800;cursor:pointer;">${y}<input type="checkbox" role="switch" data-anio="${y}" ${anuAnioVisible_(y)?"checked":""} style="width:20px;height:20px;accent-color:#ef0870;"></label>`).join("");
+  c.querySelectorAll("[data-anio]").forEach(x=>x.onchange=async()=>{
+    const anios=[...c.querySelectorAll("[data-anio]:checked")].map(i=>Number(i.dataset.anio));
+    if(!anios.length){ x.checked=true; toast("Deja al menos un año visible"); return; }
+    const r=await apiPost({action:"guardarAnuarioAnios",anios},"Guardando...");
+    if(r.ok){ DB.anuarioAnios=r.anuarioAnios||anios; toast("Años del AnuarioHub guardados"); }
+    else{ x.checked=!x.checked; toast("No se guardó: falta actualizar Code.gs ("+(r.error||"")+")"); }
+  });
+}
 function anuRankAnios_(){
   const ys=new Set([2025,2026]);
   (DB.anuario||[]).forEach(e=>{ try{ const d=anuFechaTarjeta_(e); if(d&&!isNaN(d)) ys.add(d.getFullYear()); }catch(_){} });
-  return [...ys].sort((a,b)=>a-b);
+  return [...ys].filter(y=>anuAnioVisible_(y)).sort((a,b)=>a-b);
 }
 /* Botón cuadrado de un año: piezas de la portada de ese año (sin título ni durazno) + SOLO el año */
 function anuYearBtnHTML_(anio,t){
@@ -8724,7 +8736,7 @@ function abrirStaffHub(){
     </div>
     <div class="section-label" style="text-align:left;">📖 Botón principal de Anuario</div>
     <div class="switch-pill" id="hubAnuModo" style="margin-bottom:8px;"><button type="button" data-val="enlace">🔗 Enlace</button><button type="button" data-val="hub">📖 AnuarioHub</button></div>
-    <button class="drawer-nav-btn" id="hubAnuario" style="justify-content:center;width:100%;margin-bottom:8px;">📖 Abrir AnuarioHub</button>
+    <div style="display:flex;gap:8px;margin-bottom:8px;"><button class="drawer-nav-btn" id="hubAnuario" style="justify-content:center;flex:1;">📖 Abrir AnuarioHub</button><button class="drawer-nav-btn" id="hubAnuarioCfg" type="button" title="Configurar AnuarioHub" aria-label="Configurar AnuarioHub" style="flex:0 0 auto;width:46px;justify-content:center;"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-2.8 2.8-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21h-4v-.1a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1L4.200 17l.1-.1a1.700 1.700 0 0 0 .3-1.9 1.700 1.700 0 0 0-1.500-1H3v-4h.1a1.700 1.700 0 0 0 1.500-1 1.700 1.700 0 0 0-.3-1.900L4.200 7 7 4.200l.1.1a1.700 1.700 0 0 0 1.900.3 1.700 1.700 0 0 0 1-1.500V3h4v.1a1.700 1.700 0 0 0 1 1.500 1.700 1.700 0 0 0 1.900-.3l.1-.1L19.800 7l-.1.1a1.700 1.700 0 0 0-.3 1.900 1.700 1.700 0 0 0 1.500 1h.1v4h-.1a1.700 1.700 0 0 0-1.500 1z"/></svg></button></div><div id="hubAnuarioAnios" class="hidden" style="margin-bottom:10px;"></div>
     <button class="drawer-nav-btn" id="hubDiasSin" style="justify-content:center;width:100%;margin-bottom:16px;">⏱️ Contador "Días sin…"</button>
     <div class="section-label" style="text-align:left;">🍑 Entregas</div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px;">
@@ -8770,6 +8782,7 @@ function abrirStaffHub(){
     const r=await apiPost({action:"guardarAnuarioModo",modo:v},"Guardando...");
     if(r.ok){ DB.anuarioModo=r.anuarioModo; toast(v==="hub"?"El botón de Anuario abre el AnuarioHub 📖":"El botón de Anuario abre el enlace 🔗"); }
     else{ setSwitchPill("hubAnuModo",antes); toast("Error: "+(r.error||"")); } });
+  document.getElementById("hubAnuarioCfg").onclick=()=>{ const c=document.getElementById("hubAnuarioAnios"); c.classList.toggle("hidden"); pintarAniosHub_(c); };
   document.getElementById("hubAnuario").onclick=()=>{ closeModal("memberModal"); switchTab("anuario"); document.body.scrollTo({top:0}); };
   document.getElementById("hubDiasSin").onclick=()=>{ closeModal("memberModal"); abrirDiasSinModal(); };
   document.getElementById("hubEntregaSemanalCanto").onclick=()=>abrirEnlacePrivado("CFG_ENTREGA_SEMANAL_CANTO_LINK");
@@ -9856,7 +9869,7 @@ document.getElementById("miembrosContarBtn").onclick=()=>{
     // Red de seguridad: si la página que se cargó es MÁS VIEJA que el service worker que la controla (pasaba tras subir cambios:
     // se veía la versión anterior hasta hacer «hard refresh»), se recarga una sola vez saltándose todo caché.
     // IMPORTANTE: BUILD debe ser igual a VERSION de sw.js (se suben juntos en cada despliegue).
-    const BUILD = "v5.69";
+    const BUILD = "v5.70";
     // El service worker se registra con la versión en la URL (sw.js?b=v5.27). Así, cuando sube BUILD, el navegador ve una URL NUEVA
     // y descarga el sw.js nuevo sí o sí; antes dependía de que el CDN de GitHub Pages no devolviera una copia vieja de sw.js (hasta ~10 min).
     const SW_URL = "sw.js?b=" + encodeURIComponent(BUILD);

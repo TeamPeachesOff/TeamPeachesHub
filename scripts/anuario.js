@@ -185,11 +185,20 @@ function anuEsMensual_(e){
   if(ob(e.participacion)) return true;
   try{ return anuActsDe_(e,ANU_CAMPOS_.flatMap(k=>parseWinnerLines(e[k]))).some(a=>ob(a.participacion)); }catch(_){ return false; }
 }
+/* Años visibles: los define Staff (engrane junto a «Abrir AnuarioHub»). Sin configuración se ven todos.
+   Un año nuevo aparece solo en ese panel cuando tiene tarjetas; para listarlo antes, agrégalo a ANU_ANIOS_BASE_. */
+const ANU_ANIOS_BASE_=[2025,2026];
+function anuAnioVisible_(y){ const v=DB.anuarioAnios; return !Array.isArray(v)||v.map(Number).includes(Number(y)); }
+function anuAniosTodos_(){
+  const ys=new Set(ANU_ANIOS_BASE_);
+  (DB.anuario||[]).forEach(e=>{ const d=anuFechaTarjeta_(e); if(d&&!isNaN(d)) ys.add(d.getFullYear()); });
+  return [...ys].sort((a,b)=>a-b);
+}
 function anuBuild_(){
   const it=[]; (DB.anuario||[]).forEach(e=>{ const n=anuNorm_(e), d=anuFechaTarjeta_(e); if(!d) return;
     it.push({n,mensual:anuEsMensual_(n.e),anio:d.getFullYear(),mes:d.getMonth(),dia:d.getDate(),sem:["dom","lun","mar","mié","jue","vie","sáb"][d.getDay()],t:d.getTime()}); });
   const anios=[...new Set([2025,...it.map(x=>x.anio)])]; if(!it.length&&!anios.includes(new Date().getFullYear())) anios.push(new Date().getFullYear()); anios.sort((x,y)=>x-y);
-  anuS.per=anios.map(y=>{
+  anuS.per=anios.filter(y=>anuAnioVisible_(y)).map(y=>{
     const ms=y===2026?[...new Set([7,8,9,10,11,...it.filter(x=>x.anio===y).map(x=>x.mes)])].sort((a,b)=>a-b):Array.from({length:12},(_,i)=>i);
     const p={anio:y,titulo:String(y),tema:y===2026?"p":"o",admin:y===2025||y===2026};
     p.cuenta=ms.map(m=>({m,items:it.filter(x=>x.anio===y&&x.mes===m).sort((a,b)=>(b.mensual-a.mensual)||a.t-b.t||rankCategoria(a.n.e.categoria)-rankCategoria(b.n.e.categoria))})); p.n=p.cuenta.reduce((s,c)=>s+c.items.length,0); return p; });
