@@ -32,47 +32,110 @@
   const driveId=u=>(String(u).match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:[^#]*&)?id=)([\w-]+)/)||[])[1];
   const ext=u=>(String(u).split(/[?#]/)[0].match(/\.([a-z0-9]{2,5})$/i)||[])[1]?.toLowerCase()||"";
   const desdeMedio=d=>isFinite(d)&&d>DUR/1000?Math.max(0,d/2-DUR/2000):0;
-  function tocar(el){ el.play().catch(()=>{ el.muted=true; el.play().catch(()=>{}); }); }
+  /* Si el navegador no deja sonar solo, sigue en silencio y aparece «Activar sonido» */
+  function botonSonido(box,activar){
+    if(box.querySelector(".wr-son")) return;
+    const b=document.createElement("button"); b.type="button"; b.className="wr-son"; b.textContent="Toca para activar el sonido";
+    b.onclick=ev=>{ ev.stopPropagation(); activar(); b.remove(); };
+    box.appendChild(b);
+  }
+  function tocar(el,box){
+    el.play().catch(()=>{ if(!el.isConnected) return; el.muted=true; el.play().catch(()=>{}); botonSonido(box,()=>{ el.muted=false; el.play().catch(()=>{}); }); });
+  }
   function portada(s){
     return `<div class="wr-disco"><img class="anu-fb" src="${escAttr(anuAv_(s.m))}" alt=""></div>${EQ}`;
   }
+  /* Smule, BandLab y Drive: el servidor de la app a veces entrega el archivo directo (se pide una vez, durante «Preparando») */
+  const resueltos=new Map();
+  function resolver(u){
+    if(!resueltos.has(u)){
+      const clave=(typeof memberPin!=="undefined"&&memberPin)?memberPin:"";
+      resueltos.set(u,Promise.resolve().then(()=>apiPost({action:"resolverMedia",url:u,clave},"",true))
+        .then(r=>r&&r.ok&&/^https?:\/\//i.test(r.url||"")?{url:r.url,video:r.tipo==="video"}:{embedId:r&&r.embedId})
+        .catch(()=>({})));
+    }
+    return resueltos.get(u);
+  }
+  const smuleId=u=>(String(u).match(/smule\.com\/(?:c|sing-recording|recording\/[^\/?#]+)\/(\d+_\d+)/i)||[])[1];
+  const bandId=u=>/bandlab\.com/i.test(u)&&!/[?&]sharedKey=/i.test(u)?(String(u).match(/bandlab\.com\/(?:embed\/?\?(?:[^#]*&)?id=|(?:post|track|revisions?)\/)([\w-]+)/i)||[])[1]:"";
+  const porServidor=u=>/smule\.com|bandlab\.com/i.test(u)||!!driveId(u);
+
+  /* Reproductor propio: arranca a la mitad, con sonido */
+  function nativo(box,url,video,alFallar){
+    const el=document.createElement(video?"video":"audio");
+    el.playsInline=true; el.preload="auto";
+    el.addEventListener("loadedmetadata",()=>{ el.currentTime=desdeMedio(el.duration); tocar(el,box); },{once:true});
+    el.addEventListener("error",()=>{ if(!el.isConnected) return; el.remove(); box.querySelector(".wr-son")?.remove(); alFallar&&alFallar(); });
+    el.src=url; box.appendChild(el);
+    media=()=>{ el.pause(); el.removeAttribute("src"); el.load(); };
+  }
+  /* Reproductor de la plataforma: se toca play dentro. La escena no avanza sola para que se pueda escuchar entero. */
+  function incrustar(box,tipo,src,miniatura){
+    clearTimeout(timer);
+    ov.classList.add("wr-manual");
+    const f=document.createElement("iframe");
+    f.allow="autoplay; encrypted-media; clipboard-write"; f.title="Reproductor"; f.setAttribute("scrolling","no");
+    if(tipo==="smule"){
+      /* el recuadro de Smule se recorta a sus controles y se tiñe con el color de la escena; arriba queda la foto */
+      const bar=document.createElement("div"); bar.className="wr-smule";
+      f.src=src; bar.appendChild(f); box.appendChild(bar);
+      media=()=>bar.remove();
+      const n=document.createElement("p"); n.className="wr-nota"; n.textContent="Dale play abajo de la foto";
+      box.after(n);
+      return;
+    }
+    box.querySelector(".wr-eq")?.remove();
+    f.className="wr-emb"; f.src=src; box.appendChild(f);
+    /* portada propia encima: deja pasar el toque al play del reproductor (en el centro) y se quita al tocarlo */
+    const tapa=document.createElement("div"); tapa.className="wr-tapa";
+    tapa.innerHTML=(miniatura?`<img src="${escAttr(miniatura)}" alt="" referrerpolicy="no-referrer">`:box.querySelector(".wr-disco")?.outerHTML||"")+`<span class="wr-ini">${ICO_PLAY}</span><small>Toca para iniciar</small>`;
+    const im=tapa.querySelector(":scope>img"); if(im) im.onerror=()=>im.remove();
+    box.appendChild(tapa);
+    const mirar=setInterval(()=>{ if(document.activeElement===f){ clearInterval(mirar); tapa.classList.add("fuera"); } },200);
+    media=()=>{ clearInterval(mirar); tapa.remove(); f.remove(); };
+  }
+
   function ponerFragmento(box,s){
-    const u=s.link, x=ext(u), yt=youtubeId(u), dr=driveId(u);
+    const u=s.link, x=ext(u), yt=youtubeId(u), dr=driveId(u), sm=smuleId(u), bl=bandId(u);
     const esVideo=["mp4","webm","mov","m4v","ogv"].includes(x), esAudio=["mp3","wav","ogg","m4a","aac","flac","opus"].includes(x);
     const ancho=s.c==="doblaje"||esVideo||!!yt;
-    box.className="wr-frag "+(ancho?"wr-169":"wr-rola");
+    box.className="wr-frag "+(ancho?"wr-169":"wr-rola")+(sm?" wr-consm":"");
     box.innerHTML=portada(s);
-    if(esVideo||esAudio){
-      const el=document.createElement(esVideo?"video":"audio");
-      el.playsInline=true; el.preload="auto";
-      el.addEventListener("loadedmetadata",()=>{ el.currentTime=desdeMedio(el.duration); tocar(el); },{once:true});
-      el.addEventListener("error",()=>{ if(esVideo) el.remove(); });
-      el.src=u; box.appendChild(el);
-      media=()=>{ el.pause(); el.removeAttribute("src"); el.load(); };
-    }else if(yt){
+    if(esVideo||esAudio) nativo(box,u,esVideo);
+    else if(yt){
       const f=document.createElement("iframe");
       f.allow="autoplay; encrypted-media"; f.title="Fragmento";
       /* sin conocer la duración, el fragmento de YouTube arranca al minuto 1; con la API se corrige al punto medio */
       f.src=`https://www.youtube.com/embed/${yt}?enablejsapi=1&autoplay=1&controls=0&playsinline=1&rel=0&start=60&origin=${encodeURIComponent(location.origin)}`;
       box.appendChild(f);
-      let centrado=false;
+      let centrado=false, sonando=false;
       const enviar=(func,args=[])=>f.contentWindow?.postMessage(JSON.stringify({event:"command",func,args}),"https://www.youtube.com");
       const oir=ev=>{
         if(ev.source!==f.contentWindow) return;
         let d; try{ d=JSON.parse(ev.data); }catch(_){ return; }
         const dur=d?.info?.duration;
+        if(d?.info?.playerState===1) sonando=true;
         if(!centrado&&dur>0){ centrado=true; enviar("seekTo",[desdeMedio(dur),true]); enviar("playVideo"); }
       };
       addEventListener("message",oir);
       f.addEventListener("load",()=>f.contentWindow?.postMessage(JSON.stringify({event:"listening"}),"https://www.youtube.com"));
-      media=()=>{ removeEventListener("message",oir); f.remove(); };
-    }else if(dr){
-      /* Drive no deja arrancar desde el medio: se muestra su miniatura */
-      const im=new Image();
-      im.className="wr-mini"; im.alt=""; im.referrerPolicy="no-referrer";
-      im.onerror=()=>im.remove();
-      im.src=`https://drive.google.com/thumbnail?id=${dr}&sz=w800`;
-      box.appendChild(im);
+      const espera=setTimeout(()=>{ if(sonando||!f.isConnected) return; enviar("mute"); enviar("playVideo"); botonSonido(box,()=>{ enviar("unMute"); enviar("playVideo"); }); },2500);
+      media=()=>{ clearTimeout(espera); removeEventListener("message",oir); f.remove(); };
+    }else if(porServidor(u)){
+      const yo=paso, capa=ov;
+      const vigente=()=>ov===capa&&paso===yo&&box.isConnected;
+      const plataforma=r=>{
+        if(!vigente()) return;
+        const id=r.embedId||bl;
+        if(dr) incrustar(box,"drive",`https://drive.google.com/file/d/${dr}/preview`,`https://drive.google.com/thumbnail?id=${dr}&sz=w800`);
+        else if(sm) incrustar(box,"smule",`https://www.smule.com/sing-recording/${sm}/frame/box`);
+        else if(id&&!/[?&]sharedKey=/i.test(u)) incrustar(box,"bandlab",`https://www.bandlab.com/embed/?id=${encodeURIComponent(id)}&blur=false`);
+      };
+      resolver(u).then(r=>{
+        if(!vigente()) return;
+        if(r.url) nativo(box,r.url,r.video,()=>plataforma({}));
+        else plataforma(r);
+      });
     }
   }
 
@@ -100,7 +163,7 @@
       </div></div>`;
   }
   function pintar(){
-    clearTimeout(timer); soltarMedia();
+    clearTimeout(timer); soltarMedia(); ov.classList.remove("wr-manual");
     const s=escenas[paso], total=escenas.length-1;
     ov.dataset.tono=s.t==="best"?s.c:s.t;
     ov.querySelector(".wr-barras").innerHTML=escenas.slice(1).map((_,i)=>`<i class="${i+1<paso?"ya":i+1===paso?"va":""}"></i>`).join("");
@@ -133,13 +196,15 @@
     cerrar();
     escenas=armar(e); if(!escenas.length) return;
     paso=0; antesFoco=document.activeElement;
+    escenas.forEach(x=>{ if(x.link&&porServidor(x.link)) resolver(x.link); });
     ov=document.createElement("div");
     ov.className="wr t-"+((anuP_()||{}).tema||"o");
     ov.setAttribute("role","dialog"); ov.setAttribute("aria-modal","true"); ov.setAttribute("aria-label","Presentación de "+(e.titulo||"la actividad"));
     ov.innerHTML=`<i class="wr-luz a"></i><i class="wr-luz b"></i><div class="wr-barras"></div><div class="wr-escena" aria-live="polite"></div>
-      <div class="wr-pie"><span class="wr-pista">Toca para avanzar</span><button type="button" class="wr-saltar"><span>Saltar</span>${ICO_SKIP}</button></div>`;
+      <div class="wr-pie"><span class="wr-pista">Toca para avanzar</span><button type="button" class="wr-sig">Siguiente</button><button type="button" class="wr-saltar"><span>Saltar</span>${ICO_SKIP}</button></div>`;
     ov.onclick=ev=>{ if(!ev.target.closest("button")&&paso) avanzar(); };
     ov.querySelector(".wr-saltar").onclick=cerrar;
+    ov.querySelector(".wr-sig").onclick=avanzar;
     document.body.appendChild(ov);
     document.documentElement.classList.add("wr-abierto");
     addEventListener("keydown",teclas,true);
