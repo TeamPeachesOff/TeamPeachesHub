@@ -174,9 +174,13 @@ html.wr-abierto,html.wr-abierto body{overflow:hidden;}
   .wr[data-tono="doblaje"] .wr-duo .wr-quien{order:2;}
 }
 /* pantalla de carga */
-.wr-cartel{width:min(78vw,400px);max-height:34vh;object-fit:cover;border-radius:26px;box-shadow:0 22px 50px rgba(120,40,120,.3);rotate:-2deg;}
+.wr-cartel{max-width:min(78vw,400px);max-height:34vh;border-radius:26px;box-shadow:0 22px 50px rgba(120,40,120,.3);rotate:-2deg;}
 .wr-elenco{display:flex;justify-content:center;min-height:56px;padding-left:14px;}
 .wr-elenco img{width:56px;height:56px;margin-left:-14px;border-radius:50%;object-fit:cover;border:3px solid #fff;animation:wrPop .6s cubic-bezier(.2,1.6,.4,1) calc(.3s + var(--i)*.18s) both;}
 .wr-carga p{margin:0;font-weight:800;font-size:13px;color:var(--anu-mut,#6b5683);}
 .wr-llena{width:min(70vw,280px);height:10px;border-radius:9px;background:linear-gradient(90deg,var(--wr),#ffb300);animation:wrLlena 3.1s ease-in-out both;}
 @keyframes wrLlena{from{clip-path:inset(0 100% 0 0 round 9px);}to{clip-path:inset(0 0 0 0 round 9px);}}
+
+/* menciones: la fila se queda y la elegida crece */
+.wr-fila button{transition:transform .55s cubic-bezier(.3,1.5,.5,1),margin .55s cubic-bezier(.22,1,.36,1),opacity .4s;}
+.wr-fila button.on{transform:scale(1.4);margin-inline:12px;}

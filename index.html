@@ -828,7 +828,7 @@
 </style>
 <link rel="stylesheet" href="styles/anuario-fonts.css?v=1">
 <link rel="stylesheet" href="styles/anuario.css?v=3.70">
-<link rel="stylesheet" href="styles/anuario-wrapped.css?v=6">
+<link rel="stylesheet" href="styles/anuario-wrapped.css?v=7">
 <link rel="stylesheet" href="styles/rango-piano.css?v=14">
 <style>
 
@@ -2210,7 +2210,7 @@
 
 <script src="scripts/anuario-assets.js?v=1"></script>
 <script src="scripts/anuario.js?v=3.78"></script>
-<script src="scripts/anuario-wrapped.js?v=6"></script>
+<script src="scripts/anuario-wrapped.js?v=7"></script>
 <script>
 // Si el navegador restaura esta página desde su caché de "atrás/adelante" (bfcache), el DOM puede
 // quedar congelado a mitad de una actualización (ej. justo cuando un innerHTML se estaba
@@ -4857,10 +4857,10 @@ function openMemberModal(id,desdeAnuario){
   const boteDel=document.querySelector("[data-bote-borrar-ficha]"); if(boteDel) boteDel.onclick=()=>eliminarDelBote_(m.id);
   // v23: filtro Canto/Doblaje de la sección de Entregas de esta tarjeta -- cada pill es
   // independiente (no exclusivo), así que pueden quedar ambas prendidas, solo una, o ninguna.
-  // Filtro Canto/Doblaje: apagados al abrir = se ven todas. Al prender uno se ve solo esa categoría.
+  // Filtro Canto/Doblaje: apagados al abrir = no se ve ninguna. Al prender uno se ve solo esa categoría.
   const aplicarFiltroEntregas_=()=>{
     const on=[...document.querySelectorAll("#meEntregasFiltro [data-me-filtro].on")].map(x=>x.dataset.meFiltro);
-    document.querySelectorAll("[data-entregas-bloque]").forEach(bl=>bl.classList.toggle("hidden", on.length>0&&!on.includes(bl.dataset.entregasBloque)));
+    document.querySelectorAll("[data-entregas-bloque]").forEach(bl=>bl.classList.toggle("hidden", !on.includes(bl.dataset.entregasBloque)));
   };
   document.querySelectorAll("#meEntregasFiltro [data-me-filtro]").forEach(btn=>{
     btn.onclick=()=>{ btn.classList.toggle("on"); btn.setAttribute("aria-pressed",String(btn.classList.contains("on"))); aplicarFiltroEntregas_(); };
@@ -10097,7 +10097,7 @@ document.getElementById("miembrosContarBtn").onclick=()=>{
 </script>
 <script src="scripts/rango-piano.js?v=14"></script>
 <script src="scripts/compartir-faltas.js?v=2"></script>
-<script src="scripts/reproducir-todo.js?v=19"></script>
+<script src="scripts/reproducir-todo.js?v=20"></script>
 <script src="scripts/visor-archivos.js?v=16"></script>
 <script src="scripts/resaltar-lineas.js?v=28"></script>
 </body>

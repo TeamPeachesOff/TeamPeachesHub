@@ -119,6 +119,11 @@
   .pa-root.fakefs{overflow:hidden;}
   /* Drive necesita más alto que 16:9 para mostrar sus controles sin recortarse (sobre todo en teléfono) */
   .pa-player.drv{min-height:min(300px,70vh);}
+  /* pantalla completa: el video empieza debajo de Rotar y Salir, para no tapar los botones de Drive o YouTube */
+  .pa-root.fakefs .pa-player .pa-media,.pa-player:fullscreen .pa-media{top:calc(56px + env(safe-area-inset-top,0px));}
+  .pa-player:-webkit-full-screen .pa-media{top:calc(56px + env(safe-area-inset-top,0px));}
+  .pa-drvlink{display:block;margin:8px auto 0;width:max-content;padding:8px 16px;border-radius:999px;background:rgba(255,255,255,.12);color:#fff;font-size:12.5px;font-weight:800;text-decoration:none;}
+  .pa-drvlink[hidden],.pa-root.mini .pa-drvlink{display:none;}
   /* Smule: portada de la actividad arriba y, debajo, solo la barra de controles de su reproductor */
   /* reproductores de solo sonido (Smule y BandLab): misma caja 16:9 que el video; portada arriba y reproductor pegado abajo.
      En teléfono, BandLab necesita un mínimo de alto para que quepa su reproductor. */
@@ -761,6 +766,8 @@
     if(curRO){ try{ curRO.disconnect(); }catch(_){} curRO=null; }
     media.innerHTML=""; note.textContent=""; prog.hidden=true; time.hidden=true; cur=null; onMsg=null; setPlaying(false);
     q(".pa-player").classList.toggle("drv",k.t==="drive");
+    { let l=q(".pa-drvlink"); if(!l){ l=document.createElement("a"); l.className="pa-drvlink"; l.target="_blank"; l.rel="noopener noreferrer"; l.textContent="¿No carga? Abrir en Drive"; q(".pa-player").after(l); }
+      l.hidden=k.t!=="drive"; if(k.t==="drive") l.href="https://drive.google.com/file/d/"+k.id+"/view"; }
     q(".pa-player").classList.toggle("smu",k.t==="smule"&&!!k.id);
     const priv=k.t==="bandlab"&&/[?&]sharedKey=/i.test(url);   /* BandLab privado (con clave): no se incrusta */
     const dAud=k.t==="drive"&&driveAudio(k.id);

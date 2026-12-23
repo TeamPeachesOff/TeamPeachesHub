@@ -246,7 +246,20 @@
     ov.querySelector(".wr-barras").style.visibility=paso&&total>0?"visible":"hidden";
     ov.querySelector(".wr-pista").style.visibility=paso?"visible":"hidden";
     const st=ov.querySelector(".wr-escena");
-    st.innerHTML=escena(s);
+    /* entre menciones no se borra todo: la fila se queda y el contenido nuevo sale de la foto elegida */
+    if(s.t==="mencion"&&s.men.length>1&&st.querySelector(".wr-menciones .wr-fila")){
+      const tmp=document.createElement("div"); tmp.innerHTML=escena(s);
+      const fila=st.querySelector(".wr-fila");
+      fila.querySelectorAll("button").forEach((b,i)=>b.classList.toggle("on",i===s.i));
+      const foto=fila.children[s.i].getBoundingClientRect(), quieto=matchMedia("(prefers-reduced-motion:reduce)").matches;
+      [".wr-mq",".wr-obra"].forEach((sel,n)=>{
+        const el=tmp.querySelector(sel); st.querySelector(sel).replaceWith(el);
+        el.style.animation="none"; el.querySelectorAll(".wr-frag").forEach(f=>f.style.animation="none");
+        if(quieto) return;
+        const r=el.getBoundingClientRect(), dx=(foto.left+foto.width/2)-(r.left+r.width/2);
+        el.animate([{opacity:0,transform:`translate(${dx*.7}px,-36px) scale(.6)`},{opacity:1,transform:"none"}],{duration:550,delay:n*70,easing:"cubic-bezier(.22,1,.36,1)",fill:"backwards"});
+      });
+    } else st.innerHTML=escena(s);
     colorear(st);
     ov.querySelector(".wr-saltar span").textContent=paso===escenas.length-1?"Terminar":"Saltar";
     st.scrollTop=0;
