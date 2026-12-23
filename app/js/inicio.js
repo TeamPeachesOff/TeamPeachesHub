@@ -4,9 +4,9 @@
   //    aparecen al instante. El servidor lo confirma (o lo corrige) cuando llega la respuesta real.
   const tokenGuardado = localStorage.getItem("tph_session_token");
   const rolGuardado = localStorage.getItem("tph_session_rol");
-  if (tokenGuardado && rolGuardado==="staff") {
+  if (tokenGuardado && (rolGuardado==="staff" || rolGuardado==="miembro")) {
     sessionToken = tokenGuardado;
-    staffPin = tokenGuardado;
+    if (rolGuardado==="staff") staffPin = tokenGuardado;
   }
   restaurarMemberClave_();
   aplicarUIRol_(rolGuardadoOptimista_());

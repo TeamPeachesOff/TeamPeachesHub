@@ -560,7 +560,7 @@ async function apiPost(payload, msg, silencioso){
     if(el) el.textContent = "Tardando más de lo normal — el servidor puede estar \"despertando\". Un momento más...";
   }, 8000);
   try{
-    payload.token=sessionToken||"";
+    payload.token=(payload.action==="addQueja" && !staffPin) ? "" : (sessionToken||""); // el buzón de un miembro va sin su sesión
     // Antes, si el fetch fallaba (sin internet) o el servidor respondía con algo que no era JSON
     // (por ejemplo una página de error HTML de Apps Script cuando la operación tarda demasiado y
     // se corta a los ~6 minutos), esta función lanzaba una excepción sin capturar. Eso significa

@@ -163,7 +163,8 @@ function aplicarDatosCargados_(datos, esCache, sinRepintar){
   nivel = DB.nivel || "publico";
   staffPin = (nivel==="staff") ? sessionToken : null;
   if (!esCache) {
-    if (nivel==="publico" && sessionToken) {
+    if (sessionToken && DB.sesion) guardarPerfil_(DB.sesion);
+    if (sessionToken && (nivel==="publico" || DB.sesion===null)) {
       // La sesión guardada ya no sirve (venció o fue revocada desde "AccesoAutorizado"): se limpia
       // para no seguir mandando un token muerto en cada request. También se borra el cache local:
       // no tiene sentido dejar datos de staff/miembro (teléfonos, links privados) guardados en el
@@ -171,6 +172,7 @@ function aplicarDatosCargados_(datos, esCache, sinRepintar){
       sessionToken = null;
       localStorage.removeItem("tph_session_token");
       localStorage.removeItem("tph_session_rol");
+      guardarPerfil_(null);
       borrarCacheDatos();
     }
     if (memberPin && nivel!=="miembro") {
@@ -221,10 +223,25 @@ function aplicarUIRol_(nivelUI){
   ["addActBtn","agendarStreamBtn","assignImagesBtn","importEntregasBtn"].forEach(id=>document.getElementById(id).classList.toggle("hidden", !esStaff));
   document.getElementById("miembrosBoteBtn").classList.toggle("hidden", !esStaff); // El Bote: solo modo Staff
   actualizarVisibilidadBackToTop();
+  pintarBotonSesion_();
+}
+function leerPerfil_(){ try{ return JSON.parse(localStorage.getItem("tph_perfil"))||{}; }catch(e){ return {}; } }
+function guardarPerfil_(p){
+  try{ if(p) localStorage.setItem("tph_perfil", JSON.stringify(p)); else localStorage.removeItem("tph_perfil"); }catch(e){}
+  pintarBotonSesion_();
+}
+// Botón de la barra lateral: "Iniciar sesión", o la foto y el nombre de quien ya entró.
+function pintarBotonSesion_(){
+  const b=document.getElementById("staffDrawerBtn"); if(!b) return;
+  if(!b.dataset.icono) b.dataset.icono=(b.querySelector("svg")||{}).outerHTML||"";
+  const p=sessionToken?leerPerfil_():{};
+  const foto=/^https:/i.test(p.avatarUrl||"") ? `<img src="${escAttr(p.avatarUrl)}" alt="" referrerpolicy="no-referrer" style="width:28px;height:28px;border-radius:50%;object-fit:cover;margin-right:8px;flex:0 0 auto;">` : b.dataset.icono;
+  const texto=sessionToken ? (p.nombre || (staffPin?"Staff":"Mi perfil")) : "Iniciar sesión";
+  b.innerHTML=foto+`<span>${escHtml(texto)}</span>`;
 }
 // Rol "optimista" a partir de lo guardado en este dispositivo (solo para mostrar la UI al instante; el servidor confirma después).
 function rolGuardadoOptimista_(){
-  if(sessionToken) return "staff";
+  if(sessionToken) return localStorage.getItem("tph_session_rol")==="miembro" ? "miembro" : "staff";
   if(memberPin) return "miembro";
   return "publico";
 }

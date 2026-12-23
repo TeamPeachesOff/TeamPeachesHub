@@ -305,9 +305,22 @@ function mostrarViewMiembros(){
 }
 document.getElementById("staffDrawerBtn").onclick=()=>{
   closeDrawer();
-  if(staffPin){ abrirStaffHub(); return; }
+  if(sessionToken){ abrirMenuSesion_(); return; }
   mostrarViewGoogleLogin();
 };
+function abrirMenuSesion_(){
+  const p=leerPerfil_();
+  document.getElementById("memberModalContent").innerHTML=`<div style="text-align:center;">
+    ${/^https:/i.test(p.avatarUrl||"")?`<img src="${escAttr(p.avatarUrl)}" alt="" referrerpolicy="no-referrer" style="width:84px;height:84px;border-radius:50%;object-fit:cover;">`:""}
+    <h3>${escHtml(p.nombre||(staffPin?"Staff":"Mi perfil"))}</h3>
+    <div style="display:flex;flex-direction:column;gap:10px;">
+      ${staffPin?'<button class="drawer-nav-btn" id="menuPanelStaff" style="justify-content:center;">Panel de Staff</button>':""}
+      <button class="drawer-nav-btn" id="menuCerrarSesion" style="justify-content:center;">Cerrar sesión</button>
+    </div></div>`;
+  openModal("memberModal");
+  const panel=document.getElementById("menuPanelStaff"); if(panel) panel.onclick=abrirStaffHub;
+  document.getElementById("menuCerrarSesion").onclick=()=>{ closeModal("memberModal"); cerrarSesionActual("Sesión cerrada","staff"); };
+}
 function mostrarViewGoogleLogin(){
   document.querySelectorAll(".tab-btn").forEach(b=>b.classList.remove("active"));
   document.getElementById("viewActividades").classList.add("hidden"); document.getElementById("viewAnuario").classList.add("hidden"); document.getElementById("viewMiembros").classList.add("hidden"); document.getElementById("viewMundo").classList.add("hidden"); document.getElementById("viewMemberPin").classList.add("hidden"); actualizarVisibilidadBackToTop();
@@ -343,9 +356,20 @@ async function manejarRespuestaGoogle(response){
   document.getElementById("googleLoginMsg").textContent = "Verificando...";
   const r = await apiPost({action:"loginGoogle", credential: response.credential}, "Iniciando sesión...");
   if (r.ok) {
+    const rol = r.rol==="miembro" ? "miembro" : "staff";
     sessionToken = r.token;
     localStorage.setItem("tph_session_token", r.token);
-    localStorage.setItem("tph_session_rol", "staff");
+    localStorage.setItem("tph_session_rol", rol);
+    guardarPerfil_(r.perfil||null);
+    if (rol==="miembro") {
+      document.getElementById("googleLoginMsg").textContent = "";
+      toast("Sesión iniciada 🍑");
+      borrarCacheDatos();
+      switchTab("actividades");
+      await cargarDatos();
+      aplicarUIRol_(nivel);
+      return;
+    }
     document.getElementById("googleLoginMsg").textContent = "";
     toast("Modo Staff activado 🛠️");
     document.getElementById("staffStatusBadge").style.display="flex";
@@ -381,6 +405,7 @@ async function cerrarSesionActual(mensaje, cual){
   if(cual==="staff"){
     sessionToken = null; staffPin = null;
     localStorage.removeItem("tph_session_token"); localStorage.removeItem("tph_session_rol");
+    guardarPerfil_(null);
     enlacesStaff = null; // se borran de memoria: sin sesión activa, no deben quedar accesibles ni un momento más
     document.getElementById("staffStatusBadge").style.display="none";
     ["addActBtn","agendarStreamBtn","assignImagesBtn","importEntregasBtn","memberToolsRow1","memberToolsRow2","memberToolsRow3","memberToolsRow4","memberToolsToggle"].forEach(id=>document.getElementById(id).classList.add("hidden"));
@@ -403,7 +428,9 @@ document.getElementById("staffStatusBadge").onclick=async()=>{
 };
 document.getElementById("memberStatusBadge").onclick=async()=>{
   if(staffPin){ toast("El modo miembro viene incluido con Staff. Sal de Staff primero 🍑"); return; }
-  if(await confirmarAccion("¿Deseas salir del modo miembro?")) cerrarSesionActual("Saliste del modo miembro","miembro");
+  if(!await confirmarAccion("¿Deseas salir del modo miembro?")) return;
+  if(sessionToken){ limpiarMemberClave_("logout de sesión de Google"); cerrarSesionActual("Saliste del modo miembro","staff"); }
+  else cerrarSesionActual("Saliste del modo miembro","miembro");
 };
 
 // Saca los hashtags (#loQueSea) que ya estén escritos dentro de la Descripción. No hay columna
