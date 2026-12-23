@@ -652,14 +652,14 @@
   .me-title,.me-sub{font-weight:800;color:var(--peach-2);font-size:13px;}
   .me-sub{margin:14px 0 8px;}
   .me-filtro{margin:0;display:flex;justify-content:flex-end;gap:6px;}
-  .me-filtro .pill-toggle{flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;padding:4px 11px;font-size:11.5px;font-weight:700;background:none;color:var(--text-dim);border:1px solid rgba(255,143,177,.25);box-shadow:none;}
+  .me-filtro .pill-toggle{flex:1 1 0;justify-content:center;display:inline-flex;align-items:center;gap:6px;padding:4px 11px;font-size:11.5px;font-weight:700;background:none;color:var(--text-dim);border:1px solid rgba(255,143,177,.25);box-shadow:none;}
   .me-filtro .pill-toggle.on{background:rgba(239,8,112,.22);color:#fff;border-color:var(--peach-1);}
   .me-n{font-size:11px;font-weight:800;opacity:.65;}
   .me-sub-row{display:flex;align-items:center;justify-content:space-between;gap:10px;}
   .me-lista{display:flex;flex-direction:column;}
   .me-ent{display:flex;align-items:center;gap:12px;padding:10px 2px;border-bottom:1px solid rgba(255,255,255,.07);text-align:left;}
   .me-ent:last-child{border-bottom:0;}
-  .me-entregas .pa-mem-all{display:flex;width:max-content;flex:none;margin:0 0 10px auto;padding:8px 16px;font-size:13px;}
+  .me-entregas .pa-mem-all{display:flex;width:100%;flex:none;margin:0 0 10px;padding:8px 16px;font-size:13px;}
   .me-ent-info{flex:1;min-width:0;}
   @media (max-width:420px){
     table.entregas-table tr[data-entrega-row]{grid-template-areas:"chk av who play" "chk av song play" "adm adm adm adm";}
@@ -2209,7 +2209,7 @@
 </div>
 
 <script src="scripts/anuario-assets.js?v=1"></script>
-<script src="scripts/anuario.js?v=3.75"></script>
+<script src="scripts/anuario.js?v=3.77"></script>
 <script src="scripts/anuario-wrapped.js?v=5"></script>
 <script>
 // Si el navegador restaura esta página desde su caché de "atrás/adelante" (bfcache), el DOM puede

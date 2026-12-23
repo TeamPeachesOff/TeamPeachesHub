@@ -2,7 +2,7 @@
    Escenas: preparando → cada mejor (10 s, con fragmento) → menciones (10 s) → queda la página de la actividad. «Saltar» la muestra ya. */
 (function(){
   "use strict";
-  const DUR=10000, CARGA=2200;
+  const DUR=10000, CARGA=3200;
   const ICO_SKIP='<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M2 6v12l6.5-6zm7 0v12l6.5-6zm7 0v12l6.5-6z"/></svg>';
   const ICO_PLAY='<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M7 5.5v13a1 1 0 0 0 1.5.85l10.4-6.5a1 1 0 0 0 0-1.7L8.5 4.65A1 1 0 0 0 7 5.5z"/></svg>';
   const ICO_PAUSA='<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>';
@@ -21,6 +21,7 @@
     const acts=anuActsDe_(e,[w]);
     return (acts.find(a=>a.imagenUrl)||{}).imagenUrl||"";
   }
+  const nombreDe=w=>limpio(w.nombre).split(/[,،]/).map(n=>n.trim()).filter(Boolean).map(n=>(anuMem_(n)||{}).nombre||n).join(", ")||"Miembro";
   function armar(e){
     const L=[["grupales","Grupal","canto"],["ganadorCanto","Mejor canción","canto"],["ganadorDoblaje","Mejor doblaje","doblaje"]]
       .flatMap(([k,l,c])=>parseWinnerLines(e[k]).map(w=>({t:"best",l,c,w,m:anuMem_(w.nombre),link:linkDe(w),img:imagenDe(e,w),titulo:e.titulo||"Actividad"})));
@@ -98,7 +99,12 @@
   function incrustar(box,tipo,src,miniatura){
     clearTimeout(timer);
     ov.classList.add("wr-manual");
-    const f=document.createElement("iframe");
+    const f=document.createElement("iframe"), escenaActual=escenas[paso], yo=paso;
+    /* si el reproductor ni siquiera carga, se reinicia solo una vez (lo que pasa dentro de él no se puede leer) */
+    let cargo=false; f.addEventListener("load",()=>{ cargo=true; });
+    setTimeout(()=>{ if(!cargo&&f.isConnected&&paso===yo&&!escenaActual.reintento){ escenaActual.reintento=true; pintar(); } },12000);
+    ov.querySelector(".wr-reinicia").hidden=false;
+    box.ondblclick=()=>pintar();
     f.allow="autoplay; encrypted-media; clipboard-write"; f.title="Reproductor"; f.setAttribute("scrolling","no");
     if(tipo==="smule"){
       /* el recuadro de Smule se recorta a sus controles y se tiñe con el color de la escena; arriba queda la foto */
@@ -188,26 +194,30 @@
 
   /* ---------- escenas ---------- */
   function escena(s){
-    if(s.t==="carga") return `<div class="wr-carga">
-      <div class="wr-pulso">${EQ}</div>
-      <p class="wr-sobre">${escHtml(s.titulo)}</p>
-      <h2>Preparando la presentación...</h2></div>`;
+    if(s.t==="carga"){
+      const gente=[...new Map(escenas.filter(q=>q.m).map(q=>[q.m.id,q.m])).values()].slice(0,8), img=(escenas.find(q=>q.img)||{}).img;
+      return `<div class="wr-carga">
+      ${img?`<img class="wr-cartel" src="${escAttr(img)}" alt="" onerror="this.remove()">`:""}
+      <h2>${escHtml(s.titulo)}</h2>
+      <div class="wr-elenco">${gente.map((m,i)=>`<img class="anu-fb" style="--i:${i}" src="${escAttr(anuAv_(m))}" alt="">`).join("")}</div>
+      <p>Preparando la presentación</p><span class="wr-llena"></span></div>`;
+    }
     if(s.t==="mencion") return `<div class="wr-menciones">
       <h2>Menciones honoríficas</h2>
-      ${s.men.length>1?`<div class="wr-fila">${s.men.map((w,i)=>`<button type="button" class="${i===s.i?"on":""}" style="--i:${Math.min(i,8)}" data-ir="${i}" aria-label="${escAttr(limpio(w.nombre))}"><img class="anu-fb" src="${escAttr(anuAv_(anuMem_(w.nombre)))}" alt=""></button>`).join("")}</div>`:""}
+      ${s.men.length>1?`<div class="wr-fila">${s.men.map((w,i)=>`<button type="button" class="${i===s.i?"on":""}" style="--i:${Math.min(i,8)}" data-ir="${i}" aria-label="${escAttr(nombreDe(w))}"><img class="anu-fb" src="${escAttr(anuAv_(anuMem_(w.nombre)))}" alt=""></button>`).join("")}</div>`:""}
       <div class="wr-quien wr-mq">
         ${s.men.length>1?"":`<span class="wr-av"><span class="wr-aro"></span><img class="anu-fb" src="${escAttr(anuAv_(s.m))}" alt=""></span>`}
-        <b>${escHtml(limpio(s.w.nombre)||"Miembro")}</b>
+        <b>${escHtml(nombreDe(s.w))}</b>
       </div>
       <div class="wr-obra">
         <div class="wr-frag"></div>
         <h3>${escHtml(s.w.detalle||s.titulo)}</h3>
         ${s.link?`<button type="button" class="wr-ver" data-ver>${ICO_PLAY}<span>Ver actividad</span></button>`:""}
       </div></div>`;
-    const nombre=limpio(s.w.nombre)||"Miembro", varios=nombre.split(/[,،]/).filter(n=>n.trim()).length;
+    const nombre=nombreDe(s.w), varios=nombre.split(/[,،]/).filter(n=>n.trim()).length;
     return `<div class="wr-duo">
       <div class="wr-quien">
-        <span class="wr-sobre">${s.l}</span>
+        <span class="wr-premio">${s.l}</span>
         <span class="wr-av">${ANU_CROWN}<span class="wr-aro"></span><img class="anu-fb" src="${escAttr(anuAv_(s.m))}" alt=""></span>
         <h2>${varios>3?`${varios} Peachys`:escHtml(nombre)}</h2>
         ${varios>3?`<p class="wr-nombres">${escHtml(nombre)}</p>`:""}
@@ -219,8 +229,8 @@
       </div></div>`;
   }
   function pintar(){
-    clearTimeout(timer); clearInterval(vigia); soltarMedia(); ov.classList.remove("wr-manual"); aviso("");
-    ov.querySelector(".wr-lluvia").innerHTML=paso?Array.from({length:16},(_,i)=>`<i style="--x:${(i*37)%100}%;--d:${(i%7)*.13}s;--t:${2.4+(i%5)*.35}s;--s:${9+(i%4)*4}px"></i>`).join(""):"";
+    clearTimeout(timer); clearInterval(vigia); soltarMedia(); ov.classList.remove("wr-manual"); aviso(""); ov.querySelector(".wr-reinicia").hidden=true;
+    ov.querySelector(".wr-lluvia").innerHTML=paso?Array.from({length:paso===1?110:16},(_,i)=>`<i style="--x:${(i*37)%101}%;--d:${paso===1?(i%23)*.13:(i%7)*.13}s;--t:${2.4+(i%5)*.35}s;--s:${9+(i%4)*4}px"></i>`).join(""):"";
     const s=escenas[paso], total=escenas.length-1;
     ov.dataset.tono=s.t==="carga"?s.t:s.c;
     ov.querySelector(".wr-atras").style.visibility=paso>1?"visible":"hidden";
@@ -229,6 +239,7 @@
     ov.querySelector(".wr-pista").style.visibility=paso?"visible":"hidden";
     const st=ov.querySelector(".wr-escena");
     st.innerHTML=escena(s);
+    ov.querySelector(".wr-saltar span").textContent=paso===escenas.length-1?"Terminar":"Saltar";
     st.scrollTop=0;
     st.querySelectorAll("[data-ir]").forEach(x=>x.onclick=ev=>{ ev.stopPropagation(); paso=escenas.findIndex(q=>q.t==="mencion"&&q.i===+x.dataset.ir); pintar(); });
     if(s.t!=="carga"){
@@ -236,7 +247,7 @@
       const b=st.querySelector("[data-ver]");
       if(b) b.onclick=ev=>{ ev.stopPropagation();
         detener(); soltarMedia(); aviso("");
-        const n=limpio(s.w.nombre)+(s.w.detalle?" - "+s.w.detalle:"");
+        const n=nombreDe(s.w)+(s.w.detalle?" - "+s.w.detalle:"");
         window.TPHVisor?window.TPHVisor.abrir(s.link,n,s.titulo):window.open(s.link,"_blank","noopener");
         /* al cerrar el visor se vuelve a la misma escena, sin avance automático */
         vigia=setInterval(()=>{ if(!document.getElementById("vaOverlay")){ pintar(); detener(); } },300);
@@ -270,11 +281,12 @@
     ov.className="wr t-"+((anuP_()||{}).tema||"o");
     ov.setAttribute("role","dialog"); ov.setAttribute("aria-modal","true"); ov.setAttribute("aria-label","Presentación de "+(e.titulo||"la actividad"));
     ov.innerHTML=`<i class="wr-luz a"></i><i class="wr-luz b"></i><div class="wr-barras"></div><div class="wr-escena" aria-live="polite"></div>
-      <div class="wr-lluvia" aria-hidden="true"></div><p class="wr-nota"></p><div class="wr-pie"><button type="button" class="wr-atras" aria-label="Anterior"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><span class="wr-pista">Toca para avanzar</span><button type="button" class="wr-sig">Siguiente</button><button type="button" class="wr-saltar"><span>Saltar</span>${ICO_SKIP}</button></div>`;
+      <div class="wr-lluvia" aria-hidden="true"></div><p class="wr-nota"></p><button type="button" class="wr-reinicia" hidden>¿Se trabó? Reiniciar reproductor</button><div class="wr-pie"><button type="button" class="wr-atras" aria-label="Anterior"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><span class="wr-pista">Toca para avanzar</span><button type="button" class="wr-sig">Siguiente</button><button type="button" class="wr-saltar"><span>Saltar</span>${ICO_SKIP}</button></div>`;
     ov.onclick=ev=>{ if(!ev.target.closest("button,.wr-frag,.wr-ctl")&&paso) avanzar(); };
     ov.querySelector(".wr-saltar").onclick=cerrar;
     ov.querySelector(".wr-sig").onclick=avanzar;
     ov.querySelector(".wr-atras").onclick=atras;
+    ov.querySelector(".wr-reinicia").onclick=pintar;
     document.body.appendChild(ov);
     document.documentElement.classList.add("wr-abierto");
     addEventListener("keydown",teclas,true);
