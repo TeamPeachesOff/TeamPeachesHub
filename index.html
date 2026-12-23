@@ -2228,7 +2228,7 @@ window.addEventListener("pageshow", function(e){
   }
 });
 // FIX (la app "te movía" de donde estabas al volver de otra app en el celular, o al terminar
-// una carga de datos en segundo plano): renderActividades/rendermedia/anuario/renderMiembros
+// una carga de datos en segundo plano): renderActividades/renderAnuario/renderMiembros
 // reconstruyen su sección entera con innerHTML, y aunque el contenido termine siendo prácticamente
 // el mismo, ese reemplazo puede correr el scroll (sobre todo si algo cambió de alto arriba de
 // donde estabas viendo). Acá se guarda la posición exacta ANTES de reconstruir y se restaura
@@ -7179,7 +7179,7 @@ function listarCarpetaRepo_(carpeta){
           const d = await r.json();
           const pref = "/"+carpeta+"/";
           items = (d.files||[]).filter(f=>f.name.indexOf(pref)===0 && f.name.indexOf("/",pref.length)===-1)
-            .map(f=>{ const n=f.name.slice(pref.length); return {name:n, url:MC_RAW_BASE+encodeURIComponent(carpeta)+"/"+encodeURIComponent(n)}; });
+            .map(f=>{ const n=f.name.slice(pref.length); return {name:n, url:MC_RAW_BASE+carpeta.split("/").map(encodeURIComponent).join("/")+"/"+encodeURIComponent(n)}; });
         }
       }catch(e){}
     }
