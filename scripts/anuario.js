@@ -207,8 +207,12 @@ const anuP_=()=>anuS.per[anuS.pi];
 const anuRows_=p=>[...(p.admin?[{k:"admin",b:"00",t:"Administradores",n:1}]:[]),...p.cuenta.map(c=>({k:p.anio+"-"+c.m,b:pad(c.m+1),t:MESES_LARGO[c.m],n:c.items.length}))];
 const anuFirst_=()=>(anuRows_(anuP_()).find(r=>r.n)||{}).k||null;
 function anuWinBadges_(e){
-  const b=parseWinnerLines(e.ganadorCanto).length+parseWinnerLines(e.ganadorDoblaje).length, m=parseWinnerLines(e.mencionesHonorificas).length, g=parseWinnerLines(e.grupales).length;
-  return (b||m||g)?`<span class="anu-win">${b?`<i class="w1">👑 ${b} ${b===1?"Mejor":"Mejores"}</i>`:""}${m?`<i class="w2">🎖️ ${m} ${m===1?"Mención":"Menciones"}</i>`:""}${g?`<i class="w3">👥 ${g} ${g===1?"Grupal":"Grupales"}</i>`:""}</span>`:"";
+  // mismas medallas SVG que las tarjetas de miembro
+  const n=k=>parseWinnerLines(e[k]).length, col=id=>MEDALLAS_DEF.find(d=>d.id===id).color;
+  const chips=[["ganadorCanto",medallaSvg_(col("mejorCancion"),15),"Mejor canción","Mejores canciones"],["ganadorDoblaje",medallaSvg_(col("mejorDoblaje"),15),"Mejor doblaje","Mejores doblajes"],
+    ["mencionesHonorificas",medallaSvg_(col("mencion"),15),"Mención","Menciones"],["grupales",rolIco_("canto"),"Grupal","Grupales"]]
+    .filter(c=>n(c[0])).map(c=>`<i>${c[1]} ${n(c[0])} ${n(c[0])===1?c[2]:c[3]}</i>`).join("");
+  return chips?`<span class="anu-win">${chips}</span>`:"";
 }
 /* ---------- Brillo de cristal de las portadas: toma el color principal de cada portada, muy aclarado ----------
    Se lee un puñado de píldoras de la imagen (ponderando los tonos más vivos); el brillo queda casi blanco con ese matiz.
