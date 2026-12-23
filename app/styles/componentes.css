@@ -1,0 +1,500 @@
+
+  #searchMiembros{width:100%;padding:12px 14px;border-radius:12px;border:1px solid rgba(255,255,255,0.1);background:var(--card-bg-2);color:var(--text);font-size:14px;display:block;}
+  .search-row{display:flex;align-items:center;gap:10px;margin-bottom:14px;}
+  .search-row #searchMiembros{flex:1;margin-bottom:0;}
+  /* Caja de búsqueda de Miembros: lupa personalizada (SVG) a la izquierda, filtro anclado a la derecha (mismo trazo). */
+  .miembros-searchbox{flex:1;min-width:0;display:flex;align-items:center;gap:8px;padding:0 6px 0 12px;border-radius:12px;border:1px solid rgba(255,255,255,0.1);background:var(--card-bg-2);}
+  .miembros-searchbox:focus-within{border-color:rgba(239,8,112,0.45);}
+  .miembros-searchbox #searchMiembros{flex:1;min-width:0;width:auto;padding:12px 0;border:none;background:none;border-radius:0;}
+  .miembros-searchbox #searchMiembros:focus{outline:none;}
+  .ms-icon{width:19px;height:19px;flex-shrink:0;fill:none;stroke:var(--peach-1);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 4px rgba(255,143,177,.45));}
+  #miembrosFiltroBtn{position:relative;flex-shrink:0;width:34px;height:34px;border-radius:10px;background:none;display:flex;align-items:center;justify-content:center;}
+  #miembrosFiltroBtn:active{transform:scale(.9);}
+  #miembrosFiltroBtn.on{background:rgba(239,8,112,.18);}
+  #miembrosFiltroBtn.on::after{content:"";position:absolute;top:5px;right:5px;width:7px;height:7px;border-radius:50%;background:var(--peach-2);}
+  .orden-titulo{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:18px 0 8px;font-weight:800;font-size:14px;color:var(--peach-2);}
+  .orden-titulo span{font-size:12px;font-weight:800;color:var(--text-dim);background:var(--card-bg-2);padding:2px 10px;border-radius:999px;}
+  .orden-grupo{display:flex;flex-direction:column;gap:8px;}
+  .mes-fila{display:flex;align-items:center;gap:10px;}
+  .mes-dia{flex:0 0 30px;text-align:right;font-weight:800;font-size:15px;color:var(--peach-1);font-variant-numeric:tabular-nums;}
+  .mes-fila .member-row{flex:1;min-width:0;}
+  .miembros-contar{margin-top:26px;padding-top:14px;border-top:1px solid rgba(255,255,255,0.12);text-align:center;display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:4px;}
+  .miembros-contar button{background:none;color:var(--peach-1);font-weight:800;font-size:14px;padding:8px 14px;}
+  /* El Bote: papelera de miembros (solo Staff). Mismo aspecto que «Contar miembros». */
+  .miembros-contar button.hidden{display:none !important;}
+  .bote-info{font-size:12.5px;color:var(--text-dim);line-height:1.45;margin:0 0 12px;}
+  .bote-fila{display:flex;align-items:center;gap:8px;background:var(--card-bg);border-radius:14px;padding:8px 10px;margin-bottom:10px;}
+  .bote-fila .member-row{flex:1;min-width:0;background:none;padding:2px;}
+  .bote-fila .bote-meta{font-size:11.5px;color:var(--text-dim);margin-top:2px;}
+  .bote-fila .bote-motivo{font-size:12px;color:#e6ccf7;margin-top:3px;overflow-wrap:anywhere;}
+  .bote-acciones{flex:0 0 auto;display:flex;gap:6px;margin-left:auto;}
+  .bote-icono{width:34px;height:34px;padding:0;border-radius:10px;display:flex;align-items:center;justify-content:center;flex:0 0 34px;}
+  .bote-icono svg{width:18px;height:18px;display:block;}
+  .bote-icono.rest{background:rgba(239,8,112,0.22);color:var(--peach-1);}
+  .bote-icono.borrar{background:rgba(231,76,60,0.2);color:var(--red);}
+  .bote-banner{background:rgba(164,95,199,0.22);color:#e6ccf7;border:1px solid rgba(164,95,199,0.45);padding:8px;border-radius:10px;font-weight:800;text-align:center;margin-bottom:12px;font-size:13px;}
+  .bote-banner small{display:block;font-weight:600;opacity:.85;margin-top:2px;overflow-wrap:anywhere;}
+  .bote-banner-fila{display:flex;align-items:center;gap:8px;margin-bottom:12px;}
+  .bote-banner-fila .bote-banner{flex:1;margin-bottom:0;}
+  .orden-opcion{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:12px 14px;border-radius:12px;background:var(--card-bg-2);color:var(--text);font-weight:700;font-size:14px;margin-bottom:8px;}
+  .orden-opcion.sel{background:linear-gradient(90deg,var(--peach-2),var(--peach-1));color:#fff;}
+  .conteo-fila{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid rgba(255,255,255,0.07);font-size:14px;}
+  .conteo-fila strong{color:var(--peach-1);}
+  .conteo-click{cursor:pointer;transition:background .15s;}
+  .conteo-click:active,.conteo-click:hover{background:rgba(255,255,255,0.06);}
+  /* v23: botón "Chambeadores" a la izquierda de la barra de búsqueda de Miembros -- mismo
+     tamaño/comportamiento que #mundoPeachesBtn (a la derecha) para que ambos se vean parejos,
+     pero con su propia identidad dorada (trofeo) en vez de reusar el rosa de la familia. */
+  /* FIX: el fondo dorado original (mismo tono que el emoji 🏆) hacía que el botón se "fundiera"
+     con el ícono y no se distinguiera del resto -- ahora el círculo es oscuro con un anillo dorado
+     grueso y brillo hacia afuera, así el trofeo amarillo contrasta contra el fondo en vez de
+     perderse en un dorado sobre dorado. */
+  #chambeadoresTrofeoBtn{width:44px;height:44px;flex-shrink:0;border-radius:50%;background:radial-gradient(circle at 30% 30%,#3a2c12,#1a1020 75%);border:2.5px solid #ffd700;font-size:21px;display:flex;align-items:center;justify-content:center;box-shadow:0 0 12px rgba(255,193,7,0.85),0 0 2px rgba(255,215,0,0.9);transition:transform .15s;}
+  #chambeadoresTrofeoBtn:active{transform:scale(0.9);}
+  #mundoPeachesBtn{width:44px;height:44px;flex-shrink:0;object-fit:contain;cursor:pointer;filter:drop-shadow(0 0 7px rgba(255,143,177,0.75));transition:transform .15s;}
+  #mundoPeachesBtn:active{transform:scale(0.9);}
+  .section-label{font-weight:800;color:var(--peach-2);margin:16px 0 10px;font-size:14px;text-align:center;}
+
+  /* ---- Mundo Peaches (globo 3D) ---- */
+  #viewMundo{position:fixed;inset:0;z-index:250;background:#050912;display:flex;flex-direction:column;padding:0;}
+  .mundo-topbar{display:flex;align-items:center;gap:10px;padding:12px 14px;background:rgba(10,14,25,0.85);z-index:5;}
+  .mundo-back-btn{flex-shrink:0;padding:10px 14px;border-radius:12px;background:var(--card-bg-2);color:var(--text);font-weight:700;font-size:13px;}
+  .mundo-topbar input{flex:1;min-width:0;padding:10px 12px;border-radius:12px;border:1px solid rgba(255,255,255,0.12);background:rgba(255,255,255,0.06);color:#fff;font-size:13.5px;}
+  .mundo-zoom-btns{flex-shrink:0;display:flex;gap:6px;}
+  .mundo-zoom-btns button{width:38px;height:38px;border-radius:12px;background:var(--card-bg-2);color:var(--text);font-weight:700;font-size:18px;line-height:1;display:flex;align-items:center;justify-content:center;}
+  .mundo-resultados{position:absolute;top:62px;left:14px;right:14px;z-index:6;background:var(--card-bg);border-radius:14px;max-height:50vh;overflow-y:auto;box-shadow:0 8px 24px rgba(0,0,0,0.5);}
+  .mundo-resultado-item{display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid rgba(255,255,255,0.06);cursor:pointer;}
+  .mundo-resultado-item:last-child{border-bottom:none;}
+  .mundo-resultado-item img{width:34px;height:34px;border-radius:50%;object-fit:cover;}
+  .mundo-resultado-item .mr-name{font-size:13.5px;font-weight:700;}
+  .mundo-resultado-item .mr-city{font-size:11.5px;color:var(--text-dim);}
+  /* z-index:0 (antes "auto") es la parte clave: position:relative por sí solo NO crea un
+     contexto de apilamiento propio, así que los pines del globo (que globe.gl posiciona con
+     z-index inline, para el efecto de profundidad 3D — el más cercano a la cámara encima de los
+     demás) terminaban compitiendo directo contra .mundo-topbar/.mundo-resultados en el contexto
+     del padre #viewMundo, y con z-index altos ganaban y tapaban la barra de búsqueda y sus
+     resultados. Con z-index:0 explícito, #globeContainer SÍ crea su propio contexto de
+     apilamiento: todos los pines (sin importar qué z-index les ponga globe.gl) quedan atrapados
+     adentro de él, y la barra de búsqueda / resultados (z-index:5 y 6, fuera de ese contexto)
+     siempre se pintan por encima.*/
+  #globeContainer{flex:1;position:relative;z-index:0;touch-action:none;}
+  .mundo-loading{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);color:var(--text-dim);font-size:14px;z-index:4;}
+  /* Wrapper que le entregamos a globe.gl (ver crearPinMiembro): sin tamaño ni transform propio a
+     propósito, para que el style.transform inline que three.js le pisa en cada frame (para
+     centrarlo en su posición de pantalla) nunca choque con nuestro offset — ese vive en el hijo
+     .mundo-avatar-pin de acá abajo, que three.js jamás toca. */
+  .mundo-pin-wrap{width:0;height:0;pointer-events:none;}
+  /* El offset (--off-x/--off-y) va DESPUÉS del scale en la lista de transform a propósito: así el
+     offset queda multiplicado por --zoom-scale — se separan al hacer zoom in, se juntan al hacer
+     zoom out. (Antes estaba en el orden opuesto — offset en píxeles físicos constantes, sin
+     relación con el zoom — y quedó exactamente al revés de lo pedido.) */
+  .mundo-avatar-pin{width:28px;height:28px;border-radius:50%;overflow:hidden;border:2px solid var(--peach-1);box-shadow:0 0 10px rgba(255,143,177,0.7);cursor:pointer;transform:translate(-50%,-50%) scale(var(--zoom-scale,1)) translate(var(--off-x,0px),var(--off-y,0px));transition:transform .12s;touch-action:none;-webkit-user-select:none;user-select:none;pointer-events:auto;}
+  .mundo-avatar-pin img{width:100%;height:100%;object-fit:cover;display:block;-webkit-user-drag:none;pointer-events:none;}
+  .mundo-avatar-pin.pressing{transform:translate(-50%,-50%) scale(calc(var(--zoom-scale,1) * 1.25)) translate(var(--off-x,0px),var(--off-y,0px));}
+  .mundo-avatar-tip{position:absolute;bottom:-20px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:10.5px;background:rgba(0,0,0,0.7);color:#fff;padding:2px 6px;border-radius:6px;pointer-events:none;}
+  /* Capa de cometas: vive encima del canvas WebGL del globo pero nunca intercepta toques/drag
+     (pointer-events:none), así nunca compite con el tap/drag de los pines o la cámara. */
+  #cometasOverlay{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:3;}
+  /* Antes esta clase no existía en el CSS: el JS creaba el <div class="mundo-cometa"> pero sin
+     ningún estilo era un div de 0x0 invisible — los cometas nunca se veían. */
+  .mundo-cometa{position:absolute;top:0;left:0;width:70px;height:2.5px;border-radius:999px;
+    background:linear-gradient(90deg,rgba(255,255,255,0) 0%,rgba(255,255,255,0.55) 45%,#fff 78%,var(--peach-1) 100%);
+    box-shadow:0 0 10px 1.5px rgba(255,255,255,0.65),0 0 18px 3px rgba(255,143,177,0.35);
+    opacity:0;will-change:left,top,opacity;}
+  @keyframes mundoCometaVuelo{
+    0%{ left:var(--x1); top:var(--y1); opacity:0; }
+    10%{ opacity:1; }
+    82%{ opacity:1; }
+    100%{ left:var(--x2); top:var(--y2); opacity:0; }
+  }
+  .vip-wrap{position:relative;display:inline-block;line-height:0;flex:none;vertical-align:baseline;}
+  .vip-wrap>img{display:block;}
+  .vip-badge{position:absolute;right:-3px;bottom:-3px;width:32%;min-width:15px;max-width:26px;height:auto;pointer-events:none;filter:drop-shadow(0 1px 2px rgba(0,0,0,.45));}
+  .vip-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0;}
+  .vip-tabs .btn-small{flex:1 1 auto;}
+  .vip-tabs .btn-small.vip-on{outline:2px solid var(--peach-2);}
+  .vip-panel{margin-top:6px;font-size:13px;}
+  .vip-panel ol{margin:6px 0 8px;padding-left:20px;color:var(--text-dim);}
+  .vip-panel textarea{width:100%;min-height:130px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;box-sizing:border-box;}
+  .vip-panel label.vip-chk{display:flex;gap:8px;align-items:center;margin:8px 0;cursor:pointer;}
+  .avatar-row{display:flex;gap:12px;overflow-x:auto;padding-bottom:8px;justify-content:center;flex-wrap:wrap;}
+  .member-avatar-item{flex:0 0 auto;width:78px;text-align:center;cursor:pointer;}
+  .member-avatar-item img{width:64px;height:64px;border-radius:50%;object-fit:cover;border:2px solid var(--peach-2);margin:0 auto;}
+  .member-avatar-item.reina img{border-color:var(--gold);}
+  /* La foto siempre es un bloque (con o sin insignia VIP) para que el nombre quede a la MISMA altura; el nombre usa el mismo peso/color que en la lista de miembros. */
+  .member-avatar-item>img,.member-avatar-item>.vip-wrap{display:block;width:fit-content;margin:0 auto;}
+  .member-avatar-item .vip-wrap>img{display:block;}
+  .member-avatar-item .m-name{font-weight:700;font-size:12px;line-height:1.25;margin-top:6px;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+
+  #miembrosList{display:flex;flex-direction:column;gap:10px;}
+  .member-row{display:flex;align-items:center;gap:12px;background:var(--card-bg);padding:10px 12px;border-radius:14px;cursor:pointer;}
+  .member-row img{width:46px;height:46px;border-radius:50%;object-fit:cover;}
+  .member-row .m-info{flex:1;min-width:0;}
+  .member-row .m-name{font-weight:700;font-size:14px;}
+  .badges-row{display:flex;gap:6px;margin-top:3px;flex-wrap:wrap;}
+  .badge{padding:2px 8px;border-radius:999px;font-size:10.5px;font-weight:700;}
+  .badge-staff{background:rgba(164,95,199,0.25);color:#d9b6f5;}
+  .badge-canto{background:rgba(155,66,193,0.22);color:#c77dff;}
+  .badge-doblaje{background:rgba(255,0,106,0.18);color:#ff7eae;}
+  .badge-reina{background:rgba(255,215,0,0.22);color:var(--gold);}
+  .badge-conserje{background:rgba(217,119,6,0.18);color:#e0a458;}
+  .badge-inactivo{background:rgba(160,160,170,0.18);color:#a0a0aa;}
+  /* Iconos de rol (como en las actividades) */
+  .rol-ico{display:inline-block;width:1.2em;height:1.2em;vertical-align:-.22em;margin-right:2px;}
+  .rol-ico svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round;display:block;}
+  .rol-ico svg .f{fill:currentColor;}
+  .rol-canto{color:#B200FE;} .rol-doblaje{color:#FF006A;} .rol-zzz{color:#a0a0aa;}
+  /* Reinas y staff: al pasar el mouse sobre su foto aparecen sus roles bajo el nombre (el espacio ya está reservado: no mueve nada) */
+  .member-avatar-item .m-roles{display:flex;flex-wrap:wrap;justify-content:center;gap:1px 6px;margin-top:2px;opacity:0;transform:translateY(-4px);transition:opacity .22s ease,transform .22s ease;pointer-events:none;}
+  .member-avatar-item .m-roles .badge{font-size:10.5px;line-height:1.3;white-space:nowrap;}
+  @media (hover:hover){.member-avatar-item:hover .m-roles{opacity:1;transform:none;}}
+  @media (prefers-reduced-motion:reduce){.member-avatar-item .m-roles{transition:none;}}
+  /* Roles (Canto, Doblaje, Inactivo, Staff, Líder…): solo el texto con su color, sin fondo de insignia */
+  .badge[class]{background:none;padding:0;}
+  .badges-row{gap:4px 12px;}
+  /* Miembros en compu: 2 columnas dentro del mismo ancho */
+  @media (min-width:700px){#miembrosList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px;}}
+
+  .center-screen{max-width:340px;margin:60px auto;text-align:center;padding:0 16px;}
+  #memberPinInput{width:100%;text-align:center;font-size:24px;letter-spacing:8px;padding:14px;border-radius:12px;border:1px solid rgba(255,255,255,0.15);background:var(--card-bg-2);color:var(--text);margin:16px 0;}
+  #memberPinMsg{font-size:13px;color:var(--red);min-height:18px;}
+  #googleLoginMsg{font-size:13px;color:var(--red);min-height:18px;}
+  #googleSignInBtn, #googleSignInBtn iframe{color-scheme:light;}
+  #staffStatusBadge{display:none;position:fixed;bottom:14px;right:14px;width:38px;height:38px;background:rgba(239,8,112,0.35);color:#fff;border-radius:50%;font-size:18px;z-index:60;box-shadow:0 4px 14px rgba(0,0,0,0.4);cursor:pointer;align-items:center;justify-content:center;}
+  /* Discreto a propósito: modo Miembro es solo lectura, no necesita tanta prominencia como Staff.
+     Es solo el emoji, sin texto, para que pase desapercibido. */
+  /* Badge "Sin registro" (modo sin contar estadísticas). Mismo diseño que los demás badges; va
+     ENCIMA del de Miembro (sube con ".elevado" cuando ese badge está visible, igual que el botón de
+     instalar) y, si no hay badge de Miembro, baja a la esquina. */
+  #noTrackBadge{display:none;position:fixed;bottom:14px;left:14px;width:38px;height:38px;background:rgba(239,8,112,0.35);color:#fff;border-radius:50%;font-size:18px;z-index:60;box-shadow:0 4px 14px rgba(0,0,0,0.4);cursor:pointer;align-items:center;justify-content:center;transition:bottom .4s ease;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation;}
+  #noTrackBadge.elevado{bottom:60px;}
+  .logo{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation;cursor:default;}
+  #memberStatusBadge{display:none;position:fixed;bottom:14px;left:14px;width:38px;height:38px;background:rgba(239,8,112,0.35);color:#fff;border-radius:50%;font-size:18px;z-index:60;box-shadow:0 4px 14px rgba(0,0,0,0.4);cursor:pointer;align-items:center;justify-content:center;}
+
+  /* z-index 260: tiene que quedar POR ENCIMA de #viewMundo (250) — antes estaba en 200, por debajo,
+     así que cualquier modal (ej. tarjeta de miembro) que se abriera desde el globo quedaba tapado
+     por el fondo opaco del globo en vez de mostrarse encima. Esto es lo que causaba que la tarjeta
+     "se abriera pero afuera del mapa": técnicamente sí se abría, solo que detrás de la vista Mundo. */
+  /* align-items:center en vez de flex-start — antes la tarjeta quedaba pegada arriba y dejaba una
+     franja grande del fondo oscuro (rgba(0,0,0,0.6)) vacía debajo, que sobre todo con la vista
+     Mundo detrás (ya de por sí oscura) se veía como "un bloque negro debajo de la tarjeta". */
+  .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:260;display:none;align-items:center;justify-content:center;padding:30px 12px;overflow-y:auto;}
+  .modal-overlay.open{display:flex;}
+  .modal-box{position:relative;background:var(--card-bg);border-radius:18px;padding:20px;width:100%;max-width:440px;max-height:85vh;overflow-y:auto;-webkit-overflow-scrolling:touch;}
+  .modal-box h3{margin-top:0;color:var(--peach-2);}
+  .modal-close{position:absolute;top:14px;right:16px;background:rgba(255,255,255,0.08);color:var(--text-dim);font-size:18px;width:30px;height:30px;border-radius:50%;z-index:10;}
+  /* ===== X de cerrar ÚNICA para todo el Hub (la del piano vocal): una X marcada con brillo rosa, sin botón ===== */
+  .modal-close{top:8px!important;right:8px!important;width:44px!important;height:44px!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;font-size:0!important;line-height:0!important;color:#fff!important;text-shadow:none!important;opacity:1!important;display:grid!important;place-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent;}
+  .modal-close::before,.search-bar #searchClearBtn::before{content:"";display:block;width:26px;height:26px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 5L19 19M19 5L5 19' fill='none' stroke='%23000' stroke-width='3.6' stroke-linecap='round'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 5L19 19M19 5L5 19' fill='none' stroke='%23000' stroke-width='3.6' stroke-linecap='round'/%3E%3C/svg%3E") center/contain no-repeat;filter:drop-shadow(0 0 5px rgba(239,8,112,.9)) drop-shadow(0 0 12px rgba(239,8,112,.45));transition:transform .28s cubic-bezier(.3,1.5,.5,1),background-color .2s;}
+  .modal-close:hover::before,.modal-close:focus-visible::before,.search-bar #searchClearBtn:hover::before{transform:rotate(90deg) scale(1.15);background:#ff8fb1;}
+  .ico-back{display:inline-block;width:14px;height:14px;margin:-2px 6px 0 -2px;vertical-align:middle;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;}
+  /* anillo de enfoque único (teclado / lector): mismo color en toda la app */
+  button:focus-visible,a:focus-visible,[role=button]:focus-visible,summary:focus-visible{outline:2px solid var(--peach-1);outline-offset:2px;}
+  input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--peach-1);outline-offset:1px;}
+  .modal-close:focus-visible{outline:none;}
+  .modal-close:active::before,.search-bar #searchClearBtn:active::before{transform:rotate(90deg) scale(.88);}
+  .anu-light .modal-close{color:var(--anu-acc,#3f2168)!important;}
+  .search-bar #searchClearBtn{width:30px;height:30px;padding:0!important;font-size:0!important;color:#fff!important;place-items:center;-webkit-tap-highlight-color:transparent;}
+  .search-bar #searchClearBtn:not(.hidden){display:grid;}
+  .search-bar #searchClearBtn::before{width:16px;height:16px;filter:drop-shadow(0 0 4px rgba(239,8,112,.9));}
+  /* --- Modal de Minecraft (Peachesland) --- todo escopado a #minecraftModal para no afectar
+     ningún otro modal ni reusar accidentalmente nombres de clase de otra sección.
+     El carrusel "sangra" hasta los bordes del modal (mismo ancho que le resta el padding) y usa
+     relación 21:9 con una viñeta sutil + resplandor rosado — se ve como una pantalla de cine, no
+     como una fotito de perfil. Sin barra de progreso: se veía "lageada" y le restaba foco a la
+     imagen/video en sí. */
+  #minecraftModal .mc-carousel{position:relative;width:calc(100% + 40px);margin:0 -20px 16px;aspect-ratio:21/9;background:#000;overflow:hidden;border-radius:18px 18px 0 0;box-shadow:0 20px 50px -16px rgba(0,0,0,0.75), 0 0 34px -8px rgba(239,8,112,0.28);}
+  #minecraftModal .mc-carousel::after{content:"";position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 60px 12px rgba(0,0,0,0.35);}
+  /* Cada foto/video vive en su propio "slide" absoluto dentro del carrusel. El de arriba
+     (mc-pos-current) ocupa el centro; al avanzar, el nuevo entra desde la derecha (mc-pos-enter →
+     mc-pos-current) mientras el anterior se desliza afuera por la izquierda (mc-pos-exit), y
+     recién quedando fuera de la vista se saca del DOM. Es el mismo mecanismo para foto y video. */
+  #minecraftModal .mc-slide{position:absolute;inset:0;transition:transform .45s cubic-bezier(.4,0,.2,1);}
+  #minecraftModal .mc-slide img, #minecraftModal .mc-slide video{width:100%;height:100%;object-fit:cover;display:block;}
+  #minecraftModal .mc-slide.mc-pos-enter{transform:translateX(100%);}
+  #minecraftModal .mc-slide.mc-pos-current{transform:translateX(0%);}
+  #minecraftModal .mc-slide.mc-pos-exit{transform:translateX(-100%);}
+  #minecraftModal .mc-carousel-placeholder{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--text-dim);font-size:12.5px;text-align:center;padding:20px;line-height:1.5;z-index:1;}
+  #minecraftModal .mc-info-box{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--card-bg-2);border-radius:12px;padding:12px 14px;margin-bottom:10px;}
+  /* Servidor y Puerto van en una fila flexible: si el ancho del modal alcanza para los dos
+     (desktop / modal ancho), quedan lado a lado en la misma línea; si no entran (pantallas
+     angostas), el navegador los baja a líneas separadas solo. */
+  #minecraftModal .mc-info-row{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:10px;}
+  #minecraftModal .mc-info-row .mc-info-box{flex:1 1 210px;margin-bottom:0;}
+  /* Scrollbar oculta SOLO en este modal (look más limpio) — el scroll sigue funcionando si el
+     contenido llega a ser más alto que la ventana, solo que sin la barra visible. */
+  #minecraftModal .modal-box-wide{scrollbar-width:none;-ms-overflow-style:none;}
+  #minecraftModal .modal-box-wide::-webkit-scrollbar{display:none;}
+  #minecraftModal .mc-info-label{font-size:10.5px;color:var(--text-dim);text-transform:uppercase;letter-spacing:.05em;margin-bottom:3px;}
+  #minecraftModal .mc-info-value{font-size:15px;font-weight:700;color:var(--text);word-break:break-all;}
+  #minecraftModal .mc-copy-btn{flex-shrink:0;background:rgba(255,255,255,0.08);color:var(--text-dim);width:38px;height:38px;border-radius:50%;font-size:16px;display:flex;align-items:center;justify-content:center;}
+  #minecraftModal .mc-copy-btn:hover{background:rgba(255,255,255,0.16);color:var(--text);}
+  #minecraftModal .mc-open-btn{display:block;width:100%;text-align:center;margin-top:14px;padding:14px;border-radius:12px;font-weight:800;font-size:15px;background:linear-gradient(90deg,#2ecc71,#27ae60);color:#fff;}
+  #minecraftModal .mc-open-btn:hover{filter:brightness(1.08);}
+  #minecraftModal .mc-note{font-size:11.5px;color:var(--text-dim);text-align:center;margin-top:8px;line-height:1.5;}
+  /* Switch Bedrock/Java: deliberadamente NO usa .tab-btn (esa clase tiene un manejador global en
+     el script que reescribe el onclick de TODO elemento con esa clase para las pestañas
+     principales Actividades/Anuario — por eso "se bugeaba" al tocar Bedrock). Es un switch
+     booleano real: los dos botones ocupan el 100% de la altura del contenedor (sin aire arriba/
+     abajo) y un thumb deslizante marca cuál de los dos está prendido, nunca los dos a la vez. */
+  #minecraftModal .mc-switch{position:relative;display:flex;background:var(--card-bg-2);border-radius:14px;padding:4px;margin-bottom:16px;height:50px;}
+  #minecraftModal .mc-switch-thumb{position:absolute;top:4px;left:4px;width:calc(50% - 4px);height:calc(100% - 8px);border-radius:10px;background:linear-gradient(90deg,var(--peach-2),var(--peach-1));transition:transform .25s ease;}
+  #minecraftModal .mc-switch-thumb.mc-java{transform:translateX(100%);}
+  #minecraftModal .mc-switch-opt{position:relative;z-index:1;flex:1;height:100%;display:flex;align-items:center;justify-content:center;background:none;color:var(--text-dim);font-weight:700;font-size:14px;transition:color .2s;}
+  #minecraftModal .mc-switch-opt.active{color:#fff;}
+  .form-group{margin-bottom:12px;}
+  .form-group label{display:block;font-size:12.5px;color:var(--text-dim);margin-bottom:5px;font-weight:600;}
+  .form-group input, .form-group textarea, .form-group select{width:100%;padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,0.12);background:var(--card-bg-2);color:var(--text);font-family:inherit;font-size:13.5px;}
+  .form-group textarea{min-height:120px;resize:none;overflow:hidden;}
+  /* Se pega al fondo del modal (sticky) durante el scroll, en vez de quedarse en el flujo normal
+     del formulario. Antes, en formularios largos (como el de actividad, que creció con toda la
+     sección de Discord), el botón Guardar podía terminar justo en el borde de corte del
+     overflow-y:auto del modal, mostrando solo una franja clicable ("hitbox pedacito") o quedando
+     tapado por el borde redondeado inferior. Con sticky queda siempre 100% visible y clicable,
+     sin importar qué tan largo sea el formulario. Los márgenes negativos lo estiran hasta los
+     bordes del modal-box (que tiene padding:20px) para que no le queden huecos a los lados/abajo.*/
+  .modal-actions{display:flex;gap:10px;margin:16px -20px -20px;padding:12px 20px 20px;position:sticky;bottom:-20px;background:var(--card-bg);border-radius:0 0 18px 18px;box-shadow:0 -8px 14px -6px rgba(0,0,0,0.35);}
+  .modal-actions button{flex:1;padding:12px;border-radius:12px;font-weight:800;}
+  .upload-status{font-size:12px;color:var(--text-dim);margin-top:4px;}
+  .js-check-entrega{appearance:none;-webkit-appearance:none;width:20px;height:20px;border-radius:6px;border:2px solid var(--peach-1);background:var(--card-bg-2);cursor:pointer;position:relative;}
+  .js-check-entrega:checked{background:linear-gradient(90deg,var(--peach-2),var(--peach-1));border-color:var(--peach-2);}
+  .js-check-entrega:checked::after{content:"✓";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;}
+  .regalito-btn{display:block;width:100%;margin-bottom:8px;background:linear-gradient(90deg,rgba(239,8,112,0.55),rgba(255,143,177,0.55));color:#fff;border:1px solid rgba(239,8,112,0.5);}
+  /* Módulos (carpeta modulos/): botones arriba de "Enviar regalito". Solo existen si el staff activó el módulo. */
+  #modulosBar{display:flex;flex-direction:column;gap:8px;margin-bottom:8px;}
+  #modulosBar:empty{display:none;margin:0;}
+  /* v3.64: sin el aro interior blanco (hacía doble línea junto al borde dorado) y barrido de brillo con transform */
+  .modulo-btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:12px;font-size:14px;font-weight:800;color:#fff;cursor:pointer;border:1px solid rgba(255,215,0,0.55);background:linear-gradient(90deg,#EF0870,#ff8fb1);box-shadow:0 4px 18px rgba(239,8,112,0.35);position:relative;overflow:hidden;isolation:isolate;}
+  #viewActividades .modulo-btn{padding:12px;font-size:14px;}
+  .modulo-btn::after{content:"";position:absolute;top:-10%;bottom:-10%;left:0;width:46%;background:linear-gradient(100deg,rgba(255,255,255,0) 0%,rgba(255,255,255,0.05) 28%,rgba(255,255,255,0.2) 50%,rgba(255,255,255,0.05) 72%,rgba(255,255,255,0) 100%);transform:translate3d(-140%,0,0) skewX(-20deg);animation:moduloBrillo 4.5s ease-in-out infinite;pointer-events:none;will-change:transform;backface-visibility:hidden;}
+  @keyframes moduloBrillo{0%,60%{transform:translate3d(-140%,0,0) skewX(-20deg)}100%{transform:translate3d(320%,0,0) skewX(-20deg)}}
+  .modulo-btn:hover{filter:brightness(1.08);}
+  .modulo-btn .mb-tag{font-size:10px;font-weight:800;letter-spacing:.06em;padding:2px 8px;border-radius:99px;background:rgba(255,215,0,0.9);color:#3a0a1f;}
+  #moduloOverlay{position:fixed;inset:0;z-index:9500;background:#180E1D;display:none;}
+  /* PERF: con el módulo abierto la app de atrás no se pinta ni anima (antes seguía gastando CPU/GPU debajo del iframe). */
+  body.modulo-abierto > *:not(#moduloOverlay){visibility:hidden !important;}
+  body.modulo-abierto *{animation-play-state:paused !important;}
+  #moduloOverlay.open{display:block;}
+  #moduloOverlay iframe{width:100%;height:100%;border:0;display:block;background:#180E1D;}
+  /* Panel de Staff: botones sin fondo; solo se resalta al pasar el mouse / tocar */
+  .hub-staff :is(.drawer-nav-btn,.btn-small){background:transparent;transition:background .18s ease;}
+  .hub-staff :is(.drawer-nav-btn,.btn-small):hover,.hub-staff :is(.drawer-nav-btn,.btn-small):active{background:rgba(239,8,112,0.18);}
+  /* Pruebas de Discord: los 3 en una sola línea, sin borde de color */
+  .hub-staff .hub-discord .btn-small{flex:1 1 auto;min-width:0;border:0;white-space:nowrap;padding:8px 6px;font-size:12px;}
+  .hub-mod{display:flex;align-items:center;gap:10px;background:var(--card-bg-2);padding:10px 12px;border-radius:12px;margin-bottom:8px;text-align:left;}
+  .hub-mod .hm-ic{font-size:22px;flex:none;}
+  .hub-mod .hm-tx{flex:1;min-width:0;}
+  .hub-mod .hm-tx b{display:block;font-size:14px;}
+  .hub-mod .hm-tx small{display:block;color:var(--text-dim);font-size:11.5px;margin-top:2px;}
+  .hub-mod .hm-sw{flex:none;width:46px;height:26px;border-radius:99px;background:rgba(255,255,255,0.16);position:relative;border:none;cursor:pointer;transition:.2s;}
+  .hub-mod .hm-sw::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.2s;}
+  .hub-mod .hm-sw.on{background:var(--peach-2,#EF0870);}
+  .hub-mod .hm-sw.on::after{left:23px;}
+  .hub-mod .hm-sw[disabled]{opacity:.5;cursor:default;}
+  .hub-mod-vacio{font-size:12.5px;color:var(--text-dim);text-align:left;padding:4px 2px 10px;}
+  .custom-btn-row{background:var(--card-bg-2);border:1px solid rgba(255,255,255,0.1);border-radius:12px;padding:10px;margin-bottom:8px;}
+  .custom-btn-row input{width:100%;margin-bottom:6px;}
+
+  .member-modal-header{display:flex;flex-direction:column;align-items:center;text-align:center;padding-top:6px;}
+  .member-modal-header img{width:90px;height:90px;border-radius:50%;object-fit:cover;margin-bottom:10px;border:3px solid var(--peach-2);}
+  .member-modal-header .mm-name-row{display:flex;align-items:center;gap:8px;}
+  .edit-pencil{background:rgba(164,95,199,0.25);color:#d9b6f5;padding:5px 9px;border-radius:10px;font-size:12px;font-weight:700;}
+  .expelled-banner{background:var(--red);color:#fff;padding:8px;border-radius:10px;font-weight:800;text-align:center;margin-bottom:12px;font-size:13px;}
+  .info-table{width:100%;margin-top:14px;font-size:13.5px;}
+  .info-table td{padding:6px 0;border-bottom:1px solid rgba(255,255,255,0.06);}
+  .info-table td:first-child{color:var(--text-dim);width:50%;}
+  .platform-row{display:flex;gap:26px;margin-top:14px;flex-wrap:wrap;justify-content:center;}
+  .platform-btn{flex:none;display:flex;align-items:center;justify-content:center;padding:0;background:none;}
+  .platform-btn img{width:34px;height:34px;object-fit:contain;}
+  .platform-btn span{display:none;}
+  .castigos-box{margin-top:16px;background:var(--card-bg-2);border-radius:12px;padding:12px;}
+  .castigos-box .ct-title{font-weight:800;color:var(--peach-2);margin-bottom:8px;font-size:13px;}
+  .castigos-box .ct-row{display:flex;justify-content:space-between;font-size:13.5px;padding:3px 0;}
+  .admin-strike-btns{display:flex;gap:6px;margin-top:12px;}
+  .admin-strike-btns button{flex:1;padding:8px 4px;border-radius:10px;font-weight:700;font-size:11px;text-align:center;line-height:1.3;}
+  .btn-falta{background:rgba(241,196,15,0.2);color:var(--yellow);}
+  .btn-strike{background:rgba(231,76,60,0.2);color:var(--red);}
+  .btn-strike-permanente{background:rgba(120,20,20,0.4);color:#ff6b6b;border:1px solid rgba(255,107,107,0.4);}
+  .hc-demo{font-size:12px;color:var(--text-dim);background:rgba(255,255,255,0.06);border-radius:10px;padding:8px 10px;margin-bottom:10px;}
+  .hc-list{display:flex;flex-direction:column;gap:10px;max-height:52vh;overflow-y:auto;}
+  .hc-item{display:flex;gap:10px;align-items:flex-start;}
+  .hc-item .hc-main{flex:1;min-width:0;}
+  .hc-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-weight:800;font-size:14px;}
+  .hc-head .hc-fecha{font-weight:600;font-size:12.5px;color:var(--text-dim);white-space:nowrap;}
+  .hc-motivo{margin-top:5px;background:var(--card-bg-2);border-radius:10px;padding:9px 11px;font-size:13px;line-height:1.4;word-break:break-word;}
+  .hc-item.auto .hc-motivo{border-left:3px solid var(--peach-2);}
+  .hc-item input[type=checkbox]{width:20px;height:20px;margin-top:2px;flex-shrink:0;accent-color:var(--peach-2);}
+  .btn-reset-castigos{width:100%;margin-top:8px;padding:9px;border-radius:10px;font-weight:700;font-size:12.5px;background:rgba(255,255,255,0.08);color:var(--text-dim);}
+  /* Badge «Justificado» (turquesa: icono fuerte + texto suavecito, como los demás badges) */
+  .badge-justificado{background:rgba(20,210,190,0.16);color:#8fe6db;}
+  .rol-just{color:#14d9c3;}
+  #memberModal.anu-light .badge-justificado{background:#d3f5f0;color:#0b6b62;}
+  #memberModal.anu-light .rol-just{color:#0aa595;}
+  .castigos-botones{display:flex;gap:8px;margin-top:8px;}
+  .castigos-botones .btn-reset-castigos{flex:1;width:auto;margin-top:0;}
+  /* Secciones dentro de la misma tarjeta del miembro (Historial / Justificaciones): botón « igual al de Rango vocal */
+  .sec-back{position:absolute;top:8px;left:8px;width:44px;height:44px;padding:0;background:transparent;display:grid;place-items:center;z-index:11;-webkit-tap-highlight-color:transparent;}
+  .sec-back svg{width:26px;height:26px;fill:none;stroke:#fff;stroke-width:4.2;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 5px rgba(239,8,112,.9)) drop-shadow(0 0 12px rgba(239,8,112,.45));transition:transform .28s cubic-bezier(.3,1.5,.5,1),stroke .2s;}
+  .sec-back:hover svg,.sec-back:focus-visible svg{transform:translateX(-3px);stroke:#ff8fb1;}
+  .sec-back:active svg{transform:translateX(-3px) scale(.9);}
+  #memberModal.anu-light .sec-back svg{stroke:var(--anu-acc,#3f2168);filter:none;}
+  .sec-head{text-align:center;padding:6px 38px 0;}
+  .sec-head h3{margin:0 0 2px;font-size:18px;}
+  .sec-sub{font-size:13px;color:var(--text-dim);text-align:center;margin-bottom:12px;word-break:break-word;}
+  .sec-anim-fwd{animation:secFwd .32s cubic-bezier(.2,.9,.3,1) both;}
+  .sec-anim-back{animation:secBack .32s cubic-bezier(.2,.9,.3,1) both;}
+  @keyframes secFwd{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:none}}
+  @keyframes secBack{from{opacity:0;transform:translateX(-24px)}to{opacity:1;transform:none}}
+  .just-nota{font-size:12.5px;line-height:1.4;color:var(--text-dim);margin-bottom:12px;}
+  .just-nueva{width:100%;padding:11px;border-radius:12px;font-weight:800;font-size:14px;color:#06201d;background:linear-gradient(90deg,#0fb8a6,#2be3cf);box-shadow:0 4px 14px rgba(20,210,190,.28);margin-bottom:14px;}
+  .just-item{display:flex;gap:10px;align-items:center;background:var(--card-bg-2);border-radius:12px;padding:10px 12px;margin-bottom:8px;border-left:3px solid transparent;}
+  .just-item.vig{border-left-color:#14d9c3;}
+  .just-item.venc{opacity:.6;}
+  .just-item .ji-main{flex:1;min-width:0;}
+  .just-item .ji-rango{font-weight:700;font-size:13.5px;line-height:1.35;}
+  .just-estado{display:inline-block;padding:2px 8px;border-radius:999px;font-size:10.5px;font-weight:800;margin-bottom:4px;}
+  .just-estado.vig{background:rgba(20,210,190,.18);color:#8fe6db;}
+  .just-estado.prog{background:rgba(255,200,87,.16);color:#ffd27a;}
+  .just-estado.venc{background:rgba(160,160,170,.18);color:#a0a0aa;}
+  .just-del{flex:0 0 auto;width:36px;height:36px;border-radius:10px;background:rgba(255,80,100,.14);font-size:15px;display:grid;place-items:center;}
+  .jn-hasta-row{display:flex;gap:8px;align-items:stretch;}
+  .jn-hasta-row input{flex:1;min-width:0;}
+  .just-indef{flex:0 0 auto;padding:0 12px;border-radius:12px;font-weight:800;font-size:12.5px;background:rgba(255,255,255,.08);color:var(--text-dim);border:1px solid transparent;transition:background .2s,color .2s;}
+  .just-indef.on{background:rgba(20,210,190,.2);color:#8fe6db;border-color:rgba(20,217,195,.6);}
+  .jn-hasta-row input:disabled{opacity:.35;}
+  @media (prefers-reduced-motion:reduce){.sec-anim-fwd,.sec-anim-back{animation:none;}}
+
+  /* ===== Entrada animada de la tarjeta de miembro (solo al ABRIR; no al volver de una sección ni al refrescar con la tarjeta abierta) ===== */
+  #memberModal.mm-entra{animation:mmFondo .3s ease-out backwards;}
+  @keyframes mmFondo{from{opacity:0}to{opacity:1}}
+  #memberModal.mm-entra .modal-box{animation:mmCaja .6s cubic-bezier(.2,1.12,.3,1) backwards;}
+  @keyframes mmCaja{0%{opacity:0;transform:translateY(40px) scale(.86)}55%{opacity:1}100%{opacity:1;transform:none}}
+  #memberModal.mm-entra .member-modal-header{position:relative;isolation:isolate;}
+  #memberModal.mm-entra .member-modal-header::before{content:"";position:absolute;z-index:-1;top:calc(var(--mm-cy,51px) - 100px);left:var(--mm-cx,50%);width:200px;height:200px;margin-left:-100px;border-radius:50%;background:radial-gradient(circle,rgba(239,8,112,.5),rgba(255,143,177,.16) 45%,transparent 68%);pointer-events:none;animation:mmBrillo 1.3s ease-out .05s both;}
+  @keyframes mmBrillo{0%{opacity:0;transform:scale(.3)}40%{opacity:1}100%{opacity:.0;transform:scale(1.25)}}
+  #memberModal.mm-entra .member-modal-header>:nth-child(1){animation:mmAvatar .75s cubic-bezier(.2,1.4,.35,1) .14s backwards;}
+  @keyframes mmAvatar{0%{opacity:0;transform:scale(.3) rotate(-14deg)}60%{opacity:1}100%{opacity:1;transform:none}}
+  #memberModal.mm-entra .member-modal-header>:nth-child(2){animation:mmSube .5s cubic-bezier(.2,.9,.3,1.1) .3s backwards;}
+  #memberModal.mm-entra .member-modal-header>:nth-child(3){animation:mmSube .5s cubic-bezier(.2,.9,.3,1.1) .38s backwards;}
+  #memberModal.mm-entra .badges-row .badge{animation:mmPop .45s cubic-bezier(.2,1.5,.4,1) backwards;}
+  #memberModal.mm-entra .badges-row .badge:nth-child(1){animation-delay:.42s;} #memberModal.mm-entra .badges-row .badge:nth-child(2){animation-delay:.49s;}
+  #memberModal.mm-entra .badges-row .badge:nth-child(3){animation-delay:.56s;} #memberModal.mm-entra .badges-row .badge:nth-child(4){animation-delay:.63s;}
+  #memberModal.mm-entra .badges-row .badge:nth-child(n+5){animation-delay:.7s;}
+  @keyframes mmSube{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+  @keyframes mmPop{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:none}}
+  #memberModal.mm-entra #memberModalContent>:not(.member-modal-header){animation:mmSube .5s cubic-bezier(.2,.9,.3,1.1) .5s backwards;}
+  #memberModal.mm-entra #memberModalContent>:nth-child(n+3):not(.member-modal-header){animation-delay:.6s;}
+  #memberModal.mm-entra #memberModalContent>:nth-child(n+4):not(.member-modal-header){animation-delay:.7s;}
+  #memberModal.mm-entra #memberModalContent>:nth-child(n+5):not(.member-modal-header){animation-delay:.8s;}
+  #memberModal.mm-entra #memberModalContent>:nth-child(n+6):not(.member-modal-header){animation-delay:.9s;}
+  #memberModal.mm-entra .info-table tr{animation:mmFila .45s cubic-bezier(.2,.9,.3,1) backwards;}
+  #memberModal.mm-entra .info-table tr:nth-child(1){animation-delay:.55s;} #memberModal.mm-entra .info-table tr:nth-child(2){animation-delay:.62s;}
+  #memberModal.mm-entra .info-table tr:nth-child(3){animation-delay:.69s;} #memberModal.mm-entra .info-table tr:nth-child(4){animation-delay:.76s;}
+  @keyframes mmFila{from{opacity:0;transform:translateX(-18px)}to{opacity:1;transform:none}}
+  #memberModal.mm-entra .platform-btn{animation:mmPop .45s cubic-bezier(.2,1.5,.4,1) backwards;}
+  #memberModal.mm-entra .platform-btn:nth-child(1){animation-delay:.8s;} #memberModal.mm-entra .platform-btn:nth-child(2){animation-delay:.87s;}
+  #memberModal.mm-entra .platform-btn:nth-child(3){animation-delay:.94s;} #memberModal.mm-entra .platform-btn:nth-child(4){animation-delay:1.01s;}
+  #memberModal.mm-entra .platform-btn:nth-child(n+5){animation-delay:1.08s;}
+  /* chispitas que salen del avatar */
+  .mm-chispas{position:absolute;left:var(--mm-cx,50%);top:var(--mm-cy,51px);width:0;height:0;z-index:2;pointer-events:none;}
+  .mm-chispas i{position:absolute;left:-3.5px;top:-3.5px;width:7px;height:7px;border-radius:50%;background:var(--c,#ff8fb1);opacity:0;animation:mmChispa .95s cubic-bezier(.1,.7,.3,1) var(--d,.3s) forwards;}
+  .mm-chispas i:nth-child(3n){width:4px;height:4px;left:-2px;top:-2px;} .mm-chispas i:nth-child(4n){border-radius:2px;transform:rotate(45deg);}
+  @keyframes mmChispa{0%{opacity:0;transform:translate(0,0) scale(.3)}15%{opacity:1}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(1)}}
+  @media (prefers-reduced-motion:reduce){#memberModal.mm-entra,#memberModal.mm-entra *,#memberModal.mm-entra *::before,.mm-chispas{animation:none !important;}.mm-chispas{display:none;}}
+
+  .winners-block{background:var(--card-bg-2);border-radius:12px;padding:14px;margin-top:10px;}
+  .win-group{margin-bottom:14px;}
+  .win-group:last-child{margin-bottom:0;}
+  .win-group-title{font-weight:800;color:var(--peach-2);font-size:13px;margin-bottom:6px;}
+  .win-row{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:8px 10px;font-size:13.5px;border-radius:10px;margin-bottom:6px;}
+  .win-row-text{line-height:1.5;}
+  .win-row:last-child{margin-bottom:0;}
+  .win-row.win-cancion{background:linear-gradient(90deg,rgba(239,8,112,0.22),rgba(255,143,177,0.12));border:1px solid rgba(239,8,112,0.35);}
+  .win-row.win-doblaje{background:linear-gradient(90deg,rgba(93,173,226,0.22),rgba(93,173,226,0.1));border:1px solid rgba(93,173,226,0.35);}
+  .win-row.win-mencion{background:rgba(255,215,0,0.12);border:1px solid rgba(255,215,0,0.3);}
+  .win-listen{background:var(--gold);color:#3d1f2a;padding:6px 12px;border-radius:999px;font-size:12px;font-weight:800;white-space:nowrap;box-shadow:0 2px 8px rgba(255,215,0,0.3);flex-shrink:0;margin-top:2px;}
+  .anuario-pill-group{display:flex;gap:8px;margin:10px 0;}
+  .anuario-pill{flex:1;padding:10px;border-radius:999px;background:var(--card-bg-2);color:var(--text-dim);font-weight:700;font-size:13px;text-align:center;}
+  .anuario-pill.selected{background:linear-gradient(90deg,var(--peach-2),var(--peach-1));color:#fff;}
+  .anuario-dest-btns{display:flex;flex-direction:column;gap:8px;margin-top:12px;}
+  .anuario-dest-btns button{padding:12px;border-radius:12px;font-weight:800;background:var(--card-bg-2);color:var(--text);}
+  .anuario-dest-btns button:hover:not(:disabled){background:rgba(255,215,0,0.15);color:var(--gold);}
+
+  .toast{position:fixed;bottom:70px;left:50%;transform:translateX(-50%);background:rgba(34,24,40,.94);color:#fff;padding:10px 18px;border:1px solid rgba(255,255,255,.12);border-radius:999px;font-size:13px;z-index:2147483647;box-shadow:0 6px 20px rgba(0,0,0,.24);backdrop-filter:blur(8px);opacity:0;transition:opacity .25s;text-align:center;max-width:85vw;}
+  .toast.show{opacity:1;}
+  .empty-state{text-align:center;color:var(--text-dim);padding:40px 10px;font-size:14px;}
+  /* Separador de año entre actividades: es un <button> (no solo decorativo) que expande/colapsa
+     las actividades de ese año bajo demanda — ver attachYearToggleEvents(). El año en curso nunca
+     lleva rótulo (queda implícito arriba de todo, como ya era). */
+  .year-divider{display:flex;align-items:center;gap:10px;width:100%;background:none;margin:26px 2px 16px;padding:0;color:inherit;}
+  /* 2px y no 1px: con el zoom del navegador distinto de 100% una línea de 1px cae entre dos píxeles y en algunos años desaparecía */
+  .year-divider::before,.year-divider::after{content:"";flex:1;height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,rgba(239,8,112,0.3));}
+  .year-divider::after{background:linear-gradient(90deg,rgba(239,8,112,0.3),transparent);}
+  .year-divider-pill{flex-shrink:0;display:flex;align-items:center;gap:7px;font-size:12px;font-weight:800;letter-spacing:.06em;color:var(--text-dim);background:var(--card-bg-2);padding:4px 14px;border-radius:999px;border:1px solid rgba(239,8,112,0.25);transition:background .15s,color .15s;}
+  .year-divider:hover .year-divider-pill{background:rgba(239,8,112,0.18);color:var(--text);}
+  .year-divider-arrow{font-size:9px;display:inline-block;transition:transform .2s;}
+  .year-divider.open .year-divider-arrow{transform:rotate(180deg);}
+  .year-divider-count{font-weight:700;color:var(--peach-1);font-size:11px;}
+  .year-group.hidden{display:none;}
+
+  /* ---------- Asignar Imágenes (modo staff) ---------- */
+  .assign-img-btn{display:block;width:100%;margin:26px 0 10px;padding:16px;border-radius:16px;background:linear-gradient(90deg,var(--peach-2),var(--peach-1));color:#fff;font-weight:800;font-size:15px;text-align:center;box-shadow:0 6px 18px rgba(239,8,112,0.25);}
+  .assign-cat-choice{display:flex;flex-direction:column;gap:10px;margin-top:14px;}
+  .assign-cat-choice button{padding:16px;border-radius:14px;background:var(--card-bg-2);color:var(--text);font-weight:800;font-size:15px;}
+  .assign-nav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;}
+  .assign-nav button{flex-shrink:0;width:40px;height:40px;border-radius:12px;background:var(--card-bg-2);color:var(--text);font-weight:700;font-size:16px;}
+  .assign-nav button:disabled{opacity:.35;}
+  .assign-counter{font-weight:800;color:var(--peach-2);font-size:14px;text-align:center;flex:1;}
+  .assign-progress{font-size:11.5px;color:var(--text-dim);text-align:center;margin-bottom:14px;}
+  .assign-card{background:var(--card-bg-2);border-radius:16px;padding:14px;margin-bottom:14px;}
+  .assign-card-img{width:100%;aspect-ratio:1/1;max-height:220px;border-radius:12px;overflow:hidden;background:var(--card-bg);display:flex;align-items:center;justify-content:center;margin-bottom:12px;}
+  .assign-card-img img{width:100%;height:100%;object-fit:contain;}
+  .assign-card-img .assign-noimg{color:var(--text-dim);font-size:13px;text-align:center;padding:10px;}
+  .assign-card-title{font-weight:800;font-size:15.5px;margin-bottom:4px;}
+  .assign-card-dates{font-size:12.5px;color:var(--text-dim);margin-bottom:8px;}
+  .assign-dropzone{border:2px dashed rgba(255,255,255,0.18);border-radius:14px;padding:22px 12px;text-align:center;color:var(--text-dim);font-size:13px;font-weight:600;transition:background .15s,border-color .15s;cursor:pointer;}
+  .assign-dropzone.dragover{background:rgba(239,8,112,0.12);border-color:var(--peach-2);color:var(--text);}
+  .assign-status{text-align:center;font-size:12.5px;margin-top:8px;min-height:16px;color:var(--text-dim);}
+  .assign-actions{display:flex;gap:8px;margin-top:14px;}
+  .assign-actions button{flex:1;}
+  .assign-skip-btn{background:var(--card-bg-2);color:var(--text-dim);}
+
+  /* ---------- Importar entregas desde Excel (modo staff) ---------- */
+  .assign-import-row{display:flex;gap:10px;margin:26px 0 10px;}
+  .assign-import-row .assign-img-btn{margin:0;flex:1;}
+  .import-entregas-btn{display:block;flex:1;margin:0;padding:16px 10px;border-radius:16px;background:linear-gradient(90deg,rgba(46,204,113,0.85),rgba(120,224,143,0.85));color:#fff;font-weight:800;font-size:15px;text-align:center;box-shadow:0 6px 18px rgba(46,204,113,0.25);}
+  .import-anio-choice{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;}
+  .import-anio-choice button{flex:1 1 30%;min-width:80px;padding:14px 6px;border-radius:14px;background:var(--card-bg-2);color:var(--text);font-weight:800;font-size:15px;}
+  .import-resumen{font-size:12.5px;color:var(--text-dim);margin-bottom:12px;}
+  .import-grupo-card{background:var(--card-bg-2);border-radius:14px;padding:12px;margin-bottom:10px;}
+  .import-grupo-titulo{font-weight:800;font-size:14px;margin-bottom:2px;}
+  .import-grupo-meta{font-size:11.5px;color:var(--text-dim);margin-bottom:8px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;}
+  .import-match-ok{color:#2ecc71;font-weight:700;}
+  .import-match-no{color:var(--red,#e74c3c);font-weight:700;}
+  .import-grupo-select{width:100%;padding:9px 10px;border-radius:10px;background:var(--card-bg);color:var(--text);border:1px solid rgba(255,255,255,0.12);font-size:13px;}
+
+  /* ---------- Importar entregas pegando una tabla tipo Excel (modo staff) ---------- */
+  #importPegarModal .modal-box{overflow-x:hidden;}
+  #importPegarModal .modal-box.modal-box-wide{max-width:min(1100px,96vw);}
+  .paste-ayuda{font-size:12.5px;color:var(--text-dim);margin:0 0 12px;line-height:1.45;}
+  table.paste-table{width:100%;table-layout:fixed;border-collapse:collapse;}
+  table.paste-table th{text-align:left;vertical-align:bottom;padding:4px 4px 8px;font-size:12px;line-height:1.25;color:var(--peach-2);font-weight:800;white-space:normal;overflow-wrap:break-word;word-break:normal;}
+  table.paste-table th small{display:block;font-weight:600;font-size:10.5px;color:var(--text-dim);margin-top:2px;}
+  table.paste-table td{padding:3px;vertical-align:top;}
+  table.paste-table th:nth-child(1),table.paste-table td:nth-child(1){width:34%;}
+  table.paste-table th:nth-child(2),table.paste-table td:nth-child(2){width:44%;}
+  table.paste-table th:nth-child(3),table.paste-table td:nth-child(3){width:22%;}
+  .paste-cell{display:block;width:100%;box-sizing:border-box;min-height:38px;padding:8px;border-radius:9px;border:1px solid rgba(255,255,255,0.12);background:var(--card-bg-2);color:var(--text);font-family:inherit;font-size:13px;line-height:1.3;resize:none;overflow:hidden;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;}
+  input.paste-cell{text-overflow:ellipsis;white-space:nowrap;overflow:hidden;height:38px;}
+  .paste-cell:focus{outline:none;border-color:var(--peach-1);}
+  .paste-count{font-size:12px;color:var(--text-dim);margin-top:10px;}
+
+  /* ---------- Botón flotante "subir" (por tramos: header de año en año) ---------- */
+  /* Mismo diseño que los badges flotantes (#staffStatusBadge / #memberStatusBadge) y el botón de instalar:
+     38px, círculo, rgba(239,8,112,0.35), misma sombra, esquina a 14px. Igual que "Instalar app" con el badge
+     de Miembro, sube (".elevado", bottom:60px = 14 + 38 + 8) cuando el badge de Staff está visible en la misma
+     esquina, y baja a su esquina cuando no hay badge. */
+  .back-to-top-btn{position:fixed;right:14px;bottom:14px;width:38px;height:38px;padding:0;margin:0;border-radius:50%;background:rgba(239,8,112,0.35);color:#fff;font-size:15px;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(0,0,0,0.4);z-index:150;border:none;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:transform .15s ease,opacity .15s ease,bottom .4s ease;}
+  .back-to-top-btn span{display:block;transform:translateY(-1px);}
+  .back-to-top-btn.elevado{bottom:60px;}
+  .back-to-top-btn:active{transform:scale(0.92);}

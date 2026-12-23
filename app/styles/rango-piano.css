@@ -1,0 +1,396 @@
+/* ============ Rango vocal en piano (vista nueva de "Ordenar miembros") ============
+ * Todo está escopado a #rangoPianoModal / .rp-*  → no toca ningún estilo existente. */
+
+#rangoPianoModal{
+  --kw:clamp(26px,2.3vw,42px);            /* ancho de una tecla blanca (88 teclas = 52 blancas) */
+  --rp-bg:#1a1020; --rp-card:#2a1830; --rp-card2:#33203a;
+  --rp-pink:#EF0870; --rp-peach:#ff8fb1; --rp-dim:#c9a8bb;
+  z-index:255;                             /* debajo de la ficha de miembro (260) para poder abrirla encima */
+  padding:0; align-items:stretch; justify-content:stretch;
+  background:var(--rp-bg); overflow:hidden;
+}
+#rangoPianoModal .rp-box{
+  display:flex; flex-direction:column; width:100%; height:100%; min-height:0;
+  background:radial-gradient(120% 60% at 50% 0%,rgba(239,8,112,.16),transparent 62%),var(--rp-bg);
+  color:#fbeaf2; animation:rpIn .38s cubic-bezier(.2,1.1,.3,1) both;
+}
+@keyframes rpIn{0%{opacity:0;transform:translateY(18px) scale(.985)}100%{opacity:1;transform:none}}
+
+/* ---------- Cabecera ---------- */
+#rangoPianoModal .rp-head{
+  display:flex; flex-wrap:wrap; align-items:center; gap:10px 16px;
+  padding:calc(env(safe-area-inset-top,0px) + 14px) 18px 14px;
+  background:#180E1D;                                   /* mismo fondo y línea rosa que el encabezado de la página principal */
+  border-bottom:1px solid rgba(239,8,112,.25);
+  position:relative; z-index:8;
+}
+#rangoPianoModal .rp-title{display:flex;align-items:center;gap:12px;min-width:0;flex:1 1 260px;}
+#rangoPianoModal .rp-ico{font-size:24px;line-height:1;}
+#rangoPianoModal .rp-title h3{margin:0;font-size:19px;font-weight:800;letter-spacing:.5px;
+  background:linear-gradient(90deg,#EF0870,#ffffff);-webkit-background-clip:text;background-clip:text;color:transparent;}
+#rangoPianoModal .rp-info{margin:2px 0 0;font-size:12.5px;color:var(--rp-dim);font-weight:600;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:min(60vw,640px);}
+#rangoPianoModal .rp-info b{color:#fff;}
+#rangoPianoModal .rp-ctrls{display:flex;flex-wrap:wrap;align-items:center;gap:10px;}
+#rangoPianoModal button{font-family:inherit;cursor:pointer;border:0;}
+
+/* Selector de orden (segmentado) */
+#rangoPianoModal .rp-seg{display:flex;gap:6px;padding:4px;border-radius:999px;background:var(--rp-card);}
+#rangoPianoModal .rp-seg button{padding:8px 16px;border-radius:999px;background:transparent;color:var(--rp-dim);
+  font-weight:600;font-size:14px;white-space:nowrap;transition:background .2s,color .2s,transform .12s;}
+#rangoPianoModal .rp-seg button:active{transform:scale(.95);}
+#rangoPianoModal .rp-seg button.on{background:linear-gradient(90deg,var(--rp-pink),var(--rp-peach));color:#fff;}
+
+/* Botón de sonido */
+#rangoPianoModal .rp-snd{width:38px;height:38px;border-radius:50%;background:rgba(0,0,0,.32);color:#fff;font-size:17px;flex:none;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.1);transition:background .2s,transform .12s,opacity .2s;}
+#rangoPianoModal .rp-snd:active{transform:scale(.9);}
+#rangoPianoModal .rp-snd.off{opacity:.55;}
+
+/* Botón C / Do (interruptor estilizado) */
+#rangoPianoModal .rp-switch{position:relative;display:grid;grid-template-columns:1fr 1fr;align-items:center;
+  width:96px;height:38px;padding:0;border-radius:999px;background:rgba(0,0,0,.32);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.1),0 4px 12px rgba(0,0,0,.3);overflow:hidden;}
+#rangoPianoModal .rp-switch .rp-sw-l{position:relative;z-index:2;text-align:center;font-weight:900;font-size:14px;
+  color:var(--rp-dim);transition:color .25s;pointer-events:none;}
+#rangoPianoModal .rp-switch .rp-sw-thumb{position:absolute;z-index:1;top:3px;left:3px;width:calc(50% - 3px);height:32px;
+  border-radius:999px;background:linear-gradient(135deg,var(--rp-pink),var(--rp-peach));
+  box-shadow:0 3px 12px rgba(239,8,112,.55);transition:transform .3s cubic-bezier(.3,1.4,.5,1);}
+#rangoPianoModal .rp-switch[data-n="EN"] .rp-sw-l:first-child,
+#rangoPianoModal .rp-switch[data-n="ES"] .rp-sw-l:nth-child(2){color:#fff;}
+#rangoPianoModal .rp-switch[data-n="ES"] .rp-sw-thumb{transform:translateX(100%);}
+
+/* Cerrar: solo una X marcada, sin botón */
+#rangoPianoModal .rp-x{position:relative;width:44px;height:44px;flex:none;padding:0;background:transparent;display:grid;place-items:center;
+  -webkit-tap-highlight-color:transparent;}
+#rangoPianoModal .rp-x svg{width:26px;height:26px;fill:none;stroke:#fff;stroke-width:3.6;stroke-linecap:round;
+  filter:drop-shadow(0 0 6px rgba(239,8,112,.9)) drop-shadow(0 0 14px rgba(239,8,112,.45));
+  transition:transform .28s cubic-bezier(.3,1.5,.5,1),stroke .2s,filter .2s;}
+#rangoPianoModal .rp-x:hover svg,#rangoPianoModal .rp-x:focus-visible svg{transform:rotate(90deg) scale(1.15);stroke:#ff8fb1;}
+#rangoPianoModal .rp-x:active svg{transform:rotate(90deg) scale(.88);}
+
+/* Botón Referencia (solo en el orden por tipo de voz) */
+#rangoPianoModal .rp-ref{display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 16px 0 12px;border-radius:999px;
+  background:rgba(0,0,0,.32);color:var(--rp-dim);font-weight:800;font-size:13px;white-space:nowrap;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.1);transition:background .2s,color .2s,transform .12s,box-shadow .2s;}
+#rangoPianoModal .rp-ref i{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.25);transition:background .2s,box-shadow .2s;}
+#rangoPianoModal .rp-ref.on{background:linear-gradient(90deg,var(--rp-pink),var(--rp-peach));color:#fff;box-shadow:0 4px 14px rgba(239,8,112,.4);}
+#rangoPianoModal .rp-ref.on i{background:#fff;box-shadow:0 0 8px #fff;}
+#rangoPianoModal .rp-ref:active{transform:scale(.95);}
+#rangoPianoModal:not([data-ord="voz"]) .rp-ref{display:none;}
+
+/* ---------- Área con scroll vertical + horizontal ---------- */
+#rangoPianoModal .rp-scroll{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
+  scrollbar-color:var(--rp-pink) #2a1830;scrollbar-width:thin;}
+#rangoPianoModal .rp-scroll::-webkit-scrollbar{width:10px;height:10px;}
+#rangoPianoModal .rp-scroll::-webkit-scrollbar-track{background:#22122b;}
+#rangoPianoModal .rp-scroll::-webkit-scrollbar-thumb{background:linear-gradient(var(--rp-pink),var(--rp-peach));border-radius:8px;}
+#rangoPianoModal .rp-stage{position:relative;width:calc(var(--kw) * 52 + 32px);padding:0 16px 56px;}
+
+/* ---------- Piano ---------- */
+#rangoPianoModal .rp-piano-wrap{position:sticky;top:0;z-index:6;margin:0 -16px;padding:14px 16px 12px;
+  background:linear-gradient(180deg,var(--rp-bg) 82%,rgba(26,16,32,0));}
+#rangoPianoModal .rp-piano{position:relative;width:calc(var(--kw) * 52);height:calc(var(--kw) * 4.3);
+  padding-top:0;border-radius:6px 6px 14px 14px;
+  background:linear-gradient(180deg,#0c060f,#241228);
+  box-shadow:0 0 0 2px #0c060f,0 16px 36px rgba(0,0,0,.55),0 0 40px rgba(239,8,112,.14);}
+#rangoPianoModal .rp-w,#rangoPianoModal .rp-b{position:absolute;top:0;box-sizing:border-box;-webkit-user-select:none;user-select:none;}
+#rangoPianoModal .rp-w{width:var(--kw);height:100%;
+  background:linear-gradient(180deg,#fffafd 0%,#f4ebf1 70%,#e3d6e0 100%);
+  border:1px solid #b9a5b4;border-top:0;border-radius:0 0 7px 7px;
+  box-shadow:inset 0 -6px 8px rgba(120,80,110,.18);
+  display:flex;align-items:flex-end;justify-content:center;padding-bottom:7px;transition:transform .12s;}
+#rangoPianoModal .rp-b{width:calc(var(--kw) * .62);height:62%;z-index:2;
+  background:linear-gradient(180deg,#3a2c42 0%,#15101a 70%,#07040a 100%);
+  border-radius:0 0 5px 5px;box-shadow:0 5px 8px rgba(0,0,0,.6),inset 0 -4px 5px rgba(255,255,255,.1),inset 1px 0 0 rgba(255,255,255,.06);
+  display:flex;align-items:flex-end;justify-content:center;padding-bottom:5px;transition:transform .12s;}
+#rangoPianoModal .rp-n{position:relative;z-index:3;font-size:calc(var(--kw) * .27);font-weight:800;color:#6e5a6a;
+  line-height:1;pointer-events:none;letter-spacing:-.2px;}
+#rangoPianoModal .rp-b .rp-n{color:#cdb8c8;font-size:calc(var(--kw) * .27);writing-mode:vertical-rl;transform:rotate(180deg);letter-spacing:.3px;}
+#rangoPianoModal .rp-w.c .rp-n{color:var(--rp-pink);font-size:calc(var(--kw) * .3);}
+/* tecla dentro del rango seleccionado */
+#rangoPianoModal .rp-w.on::after,#rangoPianoModal .rp-b.on::after{content:"";position:absolute;inset:0;border-radius:inherit;
+  background:var(--vc);opacity:.88;pointer-events:none;animation:rpKey .35s ease both;}
+#rangoPianoModal .rp-b.on::after{opacity:.95;}
+#rangoPianoModal .rp-w.on .rp-n{color:#1a1020;}
+#rangoPianoModal .rp-b.on .rp-n{color:#fff;}
+#rangoPianoModal .rp-w.on{transform:translateY(2px);}
+#rangoPianoModal .rp-b.on{transform:translateY(1px);}
+@keyframes rpKey{0%{opacity:0}100%{opacity:.88}}
+/* tecla pulsada (suena) */
+#rangoPianoModal .rp-w.hit{transform:translateY(3px);filter:brightness(.93);}
+#rangoPianoModal .rp-b.hit{transform:translateY(2px);filter:brightness(1.5);}
+#rangoPianoModal .rp-piano,#rangoPianoModal .rp-piano [data-m]{touch-action:none;}
+#rangoPianoModal .rp-piano [data-m]{cursor:pointer;}
+
+/* ---------- Filas: una por miembro con notas exactas ---------- */
+#rangoPianoModal{--rp-namew:150px;}
+#rangoPianoModal .rp-lanes{position:relative;width:calc(var(--kw) * 52);padding:4px 0 10px;
+  }
+/* sin fondo, sombreado ni guías: solo la franja de color */
+#rangoPianoModal .rp-row{position:relative;display:flex;align-items:center;justify-content:space-between;height:30px;margin-top:6px;--s:0;--n:52;cursor:pointer;outline:none;}
+/* franja con el rango REAL de la persona, alineada con las teclas; su color sale de la foto de perfil */
+#rangoPianoModal .rp-band{position:absolute;top:1px;bottom:1px;left:calc(var(--kw) * var(--s));width:calc(var(--kw) * var(--n));max-width:calc(var(--kw) * 52);
+  border-radius:999px;background:var(--vc);transition:background .5s,box-shadow .25s,filter .2s;
+  box-shadow:0 3px 14px -5px var(--vc);}
+#rangoPianoModal .rp-band::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:linear-gradient(180deg,rgba(255,255,255,.34),rgba(255,255,255,0) 55%,rgba(0,0,0,.1));}
+#rangoPianoModal .rp-row:hover .rp-band,#rangoPianoModal .rp-row:focus-visible .rp-band{filter:brightness(1.1);}
+#rangoPianoModal .rp-row.sel .rp-band{filter:brightness(1.12);box-shadow:0 0 0 2px #fff,0 0 18px var(--vc);}
+/* dentro de la franja: tipo de voz anclado al extremo izquierdo y tesitura al extremo derecho DE LA BARRA (no se deslizan).
+   Si no hay espacio, el JS (ajustarEtiquetas) oculta la que estorbe en vez de solaparla. */
+#rangoPianoModal .rp-band{display:flex;align-items:center;justify-content:space-between;gap:10px;}
+#rangoPianoModal .rp-vt{flex:0 1 auto;min-width:0;padding-left:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  font-weight:900;font-size:11.5px;line-height:28px;color:#1a1020;transition:opacity .15s;}
+#rangoPianoModal .rp-t{flex:none;padding-right:14px;white-space:nowrap;font-weight:900;font-size:12px;line-height:28px;
+  color:#1a1020;font-variant-numeric:tabular-nums;transition:opacity .15s;}
+#rangoPianoModal .rp-vt.oc,#rangoPianoModal .rp-t.oc{opacity:0;}
+/* semitonos que cubre: pegado al borde derecho de la ventana (igual que la cantidad en el encabezado de tipo de voz) */
+#rangoPianoModal .rp-st{position:sticky;right:16px;z-index:3;flex:none;min-width:26px;box-sizing:border-box;text-align:center;font-style:normal;font-size:12px;font-weight:900;
+  color:#fff;padding:4px 9px;border-radius:999px;background:rgba(26,16,32,.85);font-variant-numeric:tabular-nums;pointer-events:none;}
+/* nombre: fijo a la izquierda de la ventana */
+#rangoPianoModal .rp-line{position:sticky;left:16px;z-index:3;box-sizing:border-box;height:100%;width:var(--rp-namew);
+  display:flex;align-items:center;pointer-events:none;}
+#rangoPianoModal .rp-l{display:flex;align-items:center;gap:8px;min-width:0;max-width:100%;padding:3px 12px 3px 4px;border-radius:999px;
+  background:rgba(26,16,32,.72);box-shadow:0 2px 8px rgba(0,0,0,.35);}
+#rangoPianoModal .rp-row{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;}
+#rangoPianoModal .rp-row img.js-avatar{width:24px;height:24px;border-radius:50%;object-fit:cover;flex:none;display:block;
+  box-shadow:0 0 0 2px var(--vc);transition:box-shadow .5s;}
+#rangoPianoModal .rp-row .vip-wrap{flex:none;}
+#rangoPianoModal .rp-cn{font-weight:800;font-size:12.5px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+
+/* ---------- Encabezados de grupo / letra / vacío ---------- */
+#rangoPianoModal .rp-g{position:relative;}
+#rangoPianoModal .rp-group{position:relative;display:flex;justify-content:space-between;align-items:flex-start;width:calc(var(--kw) * 52);
+  margin-top:14px;height:30px;transition:height .28s ease;}
+#rangoPianoModal .rp-lanes:not(.noref) .rp-g.ex:not(.cerr) .rp-group{height:var(--hx);}
+#rangoPianoModal .rp-gb,#rangoPianoModal .rp-gc{cursor:pointer;-webkit-user-select:none;user-select:none;}
+#rangoPianoModal .rp-gb{position:sticky;left:16px;z-index:4;align-self:flex-start;padding:6px 14px;border-radius:12px;background-color:var(--vc);
+  background-image:linear-gradient(180deg,rgba(255,255,255,.34),rgba(0,0,0,.14));color:#1a1020;font-size:14px;font-weight:900;box-shadow:0 6px 16px rgba(0,0,0,.4);
+  transition:filter .2s,opacity .2s;}
+/* cantidad de personas: pegada al borde derecho de la ventana */
+#rangoPianoModal .rp-gc{position:sticky;right:16px;z-index:4;align-self:flex-start;font-style:normal;font-size:12px;font-weight:900;color:#fff;
+  padding:6px 11px;border-radius:999px;background:rgba(26,16,32,.85);box-shadow:inset 0 0 0 1px var(--vc);}
+#rangoPianoModal .rp-g.cerr .rp-gb{filter:saturate(.45);opacity:.7;}
+#rangoPianoModal .rp-g.cerr .rp-row{display:none;}
+/* rango de referencia del tipo de voz (discreto). Los subtipos están ocultos hasta tocar la línea principal */
+#rangoPianoModal .rp-refs{display:contents;}
+#rangoPianoModal .rp-lanes.noref .rp-refs{display:none;}
+#rangoPianoModal .rp-rb{position:absolute;left:calc(var(--kw) * var(--s));width:calc(var(--kw) * var(--n));border-radius:3px;background:var(--vc);pointer-events:none;}
+#rangoPianoModal .rp-rb.main{height:5px;opacity:.5;pointer-events:auto;cursor:pointer;}
+#rangoPianoModal .rp-rb.main::before{content:"";position:absolute;left:0;right:0;top:-9px;bottom:-9px;}   /* zona de toque más grande que la línea */
+#rangoPianoModal .rp-rb.sub{height:3px;opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s;}
+#rangoPianoModal .rp-rt{position:absolute;left:calc(var(--kw) * (var(--s) + var(--n)) + 8px);white-space:nowrap;pointer-events:none;line-height:16px;font-weight:800;color:var(--vc);}
+#rangoPianoModal .rp-rt.flip{left:auto;right:calc(100% - var(--kw) * var(--s) + 8px);}
+#rangoPianoModal .rp-rt.main{font-size:11px;opacity:.8;pointer-events:auto;cursor:pointer;}
+#rangoPianoModal .rp-rt.sub{font-size:10px;opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s;}
+#rangoPianoModal .rp-g.ex:not(.cerr) .rp-rb.sub{opacity:.3;visibility:visible;}
+#rangoPianoModal .rp-g.ex:not(.cerr) .rp-rt.sub{opacity:.55;visibility:visible;}
+#rangoPianoModal .rp-g.cerr .rp-rb.sub,#rangoPianoModal .rp-g.cerr .rp-rt.sub{opacity:0;visibility:hidden;}
+#rangoPianoModal .rp-letter{position:sticky;left:16px;display:flex;align-items:center;gap:10px;width:min(calc(100vw - 48px),calc(var(--kw) * 52));
+  margin-top:16px;font-weight:900;font-size:15px;color:var(--rp-peach);}
+#rangoPianoModal .rp-letter::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,rgba(255,143,177,.4),transparent);}
+#rangoPianoModal .rp-empty{position:sticky;left:16px;width:min(calc(100vw - 48px),560px);margin-top:28px;padding:22px 20px;border-radius:16px;
+  background:var(--rp-card);border:1px dashed rgba(255,143,177,.4);color:var(--rp-dim);font-weight:700;line-height:1.6;font-size:14px;}
+#rangoPianoModal .rp-empty b{color:#fff;}
+
+/* Pantallas bajas (celular en horizontal): el piano deja de ser fijo para no tapar la lista */
+@media (max-height:560px){
+  #rangoPianoModal .rp-piano-wrap{position:relative;}
+}
+@media (max-width:640px){
+  #rangoPianoModal .rp-head{gap:8px 8px;padding-left:14px;padding-right:6px;}
+  #rangoPianoModal .rp-title{flex:1 1 0;order:0;min-width:0;}
+  #rangoPianoModal .rp-x{order:1;}
+  #rangoPianoModal .rp-ctrls{order:2;width:100%;justify-content:flex-start;gap:8px;}
+  #rangoPianoModal .rp-seg button{padding:8px 11px;font-size:13px;}
+  #rangoPianoModal .rp-ref{padding:0 12px 0 10px;font-size:12px;}
+  #rangoPianoModal .rp-info{max-width:calc(100vw - 80px);}
+}
+@media (prefers-reduced-motion:reduce){
+  #rangoPianoModal .rp-box,#rangoPianoModal .rp-w.on::after,#rangoPianoModal .rp-b.on::after{animation:none;}
+  #rangoPianoModal *{transition:none !important;}
+}
+
+/* =====================================================================
+ * TEMA «RANGO VOCAL» (Herramientas): el piano usa la misma paleta, tipografía y estilo plano de herramientas/rango-vocal/.
+ * Va al final para ganar a las reglas de arriba (sin brillos, sin degradados, tonos apagados, esquinas de 6–10 px).
+ * ===================================================================== */
+#rangoPianoModal{
+  --rp-bg:#180e1d; --rp-card:#33203a; --rp-card2:#33203a; --rp-pink:#ff8fb1; --rp-peach:#ff8fb1; --rp-dim:#c9a8bb;
+  --rp-line:#3b2646; --rp-line2:#5e3f68; --rp-ink:#fbeaf2; --rp-aink:#2A0E1D; --rp-kw:#f1e4ec; --rp-kb:#140a18;
+  --rp-fd:"Space Grotesk","Inter",system-ui,sans-serif; --rp-fb:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  font-family:var(--rp-fb);
+}
+#rangoPianoModal .rp-box{background:radial-gradient(1000px 520px at 50% -120px,#3a1836 0%,transparent 70%) var(--rp-bg);}
+#rangoPianoModal .rp-head{background:transparent;border-bottom:1px solid var(--rp-line);}
+#rangoPianoModal .rp-ico{display:block;width:34px;height:34px;flex:none;}
+#rangoPianoModal .rp-ico img{display:block;width:100%;height:100%;border-radius:23%;box-shadow:0 0 0 1.5px rgba(255,143,177,.4);}
+#rangoPianoModal .rp-title h3{font:700 22px/1.1 var(--rp-fd);letter-spacing:-.01em;background:none;-webkit-background-clip:border-box;background-clip:border-box;color:var(--rp-ink);}
+#rangoPianoModal .rp-info{font:500 12.5px var(--rp-fb);color:var(--rp-dim);}
+#rangoPianoModal .rp-info b{color:var(--rp-ink);font-weight:600;}
+#rangoPianoModal button{font-family:var(--rp-fb);}
+
+/* controles: planos, con borde, como los .btn de Rango vocal */
+#rangoPianoModal .rp-seg{gap:0;padding:0;border-radius:10px;background:transparent;border:1px solid var(--rp-line2);overflow:hidden;}
+#rangoPianoModal .rp-seg button{padding:0 14px;min-height:38px;border-radius:0;font:600 14px var(--rp-fb);color:var(--rp-ink);}
+#rangoPianoModal .rp-seg button+button{border-left:1px solid var(--rp-line2);}
+#rangoPianoModal .rp-seg button:hover{background:var(--rp-card);}
+#rangoPianoModal .rp-seg button.on{background:var(--rp-pink);color:var(--rp-aink);}
+#rangoPianoModal .rp-ref{height:40px;padding:0 14px 0 12px;border-radius:10px;background:transparent;color:var(--rp-ink);font:600 14px var(--rp-fb);box-shadow:none;border:1px solid var(--rp-line2);}
+#rangoPianoModal .rp-ref:hover{background:var(--rp-card);}
+#rangoPianoModal .rp-ref i{background:var(--rp-line2);}
+#rangoPianoModal .rp-ref.on{background:var(--rp-pink);color:var(--rp-aink);box-shadow:none;border-color:var(--rp-pink);}
+#rangoPianoModal .rp-ref.on i{background:var(--rp-aink);box-shadow:none;}
+#rangoPianoModal .rp-snd{width:40px;height:40px;border-radius:10px;background:transparent;box-shadow:none;border:1px solid var(--rp-line2);}
+#rangoPianoModal .rp-snd:hover{background:var(--rp-card);}
+#rangoPianoModal .rp-switch{width:92px;height:40px;border-radius:10px;background:transparent;box-shadow:none;border:1px solid var(--rp-line2);}
+#rangoPianoModal .rp-switch .rp-sw-l{font:700 14px var(--rp-fb);color:var(--rp-ink);}
+#rangoPianoModal .rp-switch .rp-sw-thumb{top:2px;left:2px;width:calc(50% - 2px);height:34px;border-radius:7px;background:var(--rp-pink);box-shadow:none;}
+#rangoPianoModal .rp-switch[data-n="EN"] .rp-sw-l:first-child,
+#rangoPianoModal .rp-switch[data-n="ES"] .rp-sw-l:nth-child(2){color:var(--rp-aink);}
+
+/* scroll fino y plano */
+#rangoPianoModal .rp-scroll{scrollbar-color:var(--rp-line2) transparent;}
+#rangoPianoModal .rp-scroll::-webkit-scrollbar-track{background:transparent;}
+#rangoPianoModal .rp-scroll::-webkit-scrollbar-thumb{background:var(--rp-line2);border-radius:8px;}
+
+/* teclado: plano, como el de «Tu mapa vocal» */
+#rangoPianoModal .rp-piano-wrap{background:linear-gradient(180deg,var(--rp-bg) 84%,rgba(24,14,29,0));}
+#rangoPianoModal .rp-piano{height:calc(var(--kw) * 3.6);border-radius:4px;background:var(--rp-kb);box-shadow:0 0 0 1px var(--rp-line2);}
+#rangoPianoModal .rp-w{background:var(--rp-kw);border:0;border-right:1px solid #d3c1cc;border-radius:0 0 3px 3px;box-shadow:none;padding-bottom:6px;}
+#rangoPianoModal .rp-b{width:calc(var(--kw) * .6);height:60%;background:var(--rp-kb);border-radius:0 0 3px 3px;box-shadow:none;padding-bottom:4px;}
+#rangoPianoModal .rp-n{font:600 calc(var(--kw) * .27)/1 var(--rp-fb);color:#8b7685;letter-spacing:0;}
+#rangoPianoModal .rp-b .rp-n{color:#a893a3;font-weight:600;}
+#rangoPianoModal .rp-w.c .rp-n{color:#c23d72;font-weight:700;font-size:calc(var(--kw) * .3);}
+#rangoPianoModal .rp-w.on::after,#rangoPianoModal .rp-b.on::after{opacity:.8;}
+#rangoPianoModal .rp-w.hit{filter:brightness(.9);}
+#rangoPianoModal .rp-b.hit{filter:brightness(1.8);}
+
+/* líneas de octava muy tenues detrás de las filas (cada Do) */
+#rangoPianoModal .rp-lanes{background-image:linear-gradient(90deg,rgba(255,255,255,.055) 1px,transparent 1px);background-size:calc(var(--kw) * 7) 100%;background-position:calc(var(--kw) * 2) 0;}
+
+/* franjas: tono apagado + letra clara, esquinas suaves (como las barras de registros) */
+#rangoPianoModal .rp-band{border-radius:6px;background:var(--vc);background:color-mix(in srgb,var(--vc) 58%,#180e1d);box-shadow:none;}
+#rangoPianoModal .rp-band::after{display:none;}
+#rangoPianoModal .rp-row:hover .rp-band,#rangoPianoModal .rp-row:focus-visible .rp-band{filter:brightness(1.18);}
+#rangoPianoModal .rp-row.sel .rp-band{filter:none;box-shadow:0 0 0 2px var(--rp-pink);}
+#rangoPianoModal .rp-vt{font:600 11.5px/28px var(--rp-fb);color:#fff;}
+#rangoPianoModal .rp-t{font:700 12px/28px var(--rp-fb);color:#fff;}
+#rangoPianoModal .rp-st{font:700 12px var(--rp-fb);color:var(--rp-ink);background:transparent;border:1px solid var(--rp-line2);border-radius:6px;padding:3px 8px;}
+#rangoPianoModal .rp-l{border-radius:8px;background:rgba(24,14,29,.82);box-shadow:none;padding:3px 10px 3px 4px;}
+#rangoPianoModal .rp-cn{font:600 12.5px var(--rp-fb);}
+#rangoPianoModal .rp-row img.js-avatar{box-shadow:0 0 0 2px var(--vc);}
+
+/* encabezado de cada tipo de voz: texto con marca de color, sin relleno */
+#rangoPianoModal .rp-gb{padding:5px 12px 5px 10px;border-radius:0 8px 8px 0;background:rgba(24,14,29,.88);background-image:none;border-left:3px solid var(--vc);
+  color:var(--rp-ink);font:700 15px var(--rp-fd);box-shadow:none;}
+#rangoPianoModal .rp-gc{font:700 12px var(--rp-fb);color:var(--rp-ink);padding:5px 10px;border-radius:6px;background:rgba(24,14,29,.88);box-shadow:inset 0 0 0 1px var(--rp-line2);}
+#rangoPianoModal .rp-g.cerr .rp-gb{filter:none;opacity:.55;}
+#rangoPianoModal .rp-rb{border-radius:2px;}
+#rangoPianoModal .rp-rb.main{opacity:.55;}
+#rangoPianoModal .rp-rt{font-family:var(--rp-fb);}
+#rangoPianoModal .rp-letter{font:700 15px var(--rp-fd);color:var(--rp-pink);}
+#rangoPianoModal .rp-letter::after{background:var(--rp-line);}
+#rangoPianoModal .rp-empty{background:var(--rp-card);border:1px dashed var(--rp-line2);font-family:var(--rp-fb);font-weight:500;}
+#rangoPianoModal .rp-empty b{font-weight:700;}
+@media (max-width:640px){
+  #rangoPianoModal .rp-seg button{padding:0 11px;font-size:13px;}
+  #rangoPianoModal .rp-ref{font-size:13px;padding:0 10px;}
+}
+
+/* =====================================================================
+ * CABECERA SIMPLE: «<» (solo si se abrió desde Herramientas) · info · sonido · ⋮ · X
+ * ===================================================================== */
+#rangoPianoModal .rp-head{flex-wrap:nowrap;gap:4px;padding:calc(env(safe-area-inset-top,0px) + 8px) max(8px,env(safe-area-inset-right,0px)) 8px max(8px,env(safe-area-inset-left,0px));}
+#rangoPianoModal .rp-info{flex:1 1 0;min-width:0;margin:0;padding:0 8px;max-width:none;text-align:center;}
+#rangoPianoModal .rp-info:empty{visibility:hidden;}
+#rangoPianoModal .rp-ctrls{flex-wrap:nowrap;gap:0;width:auto;order:0;}
+#rangoPianoModal .rp-back{display:none;position:relative;width:44px;height:44px;flex:none;padding:0;background:transparent;place-items:center;-webkit-tap-highlight-color:transparent;}
+#rangoPianoModal.rp-fromtools .rp-back{display:grid;}
+#rangoPianoModal:not(.rp-fromtools) .rp-info{text-align:left;}
+#rangoPianoModal .rp-back svg{width:26px;height:26px;fill:none;stroke:#fff;stroke-width:4.2;stroke-linecap:round;stroke-linejoin:round;
+  filter:drop-shadow(0 0 5px rgba(239,8,112,.9)) drop-shadow(0 0 12px rgba(239,8,112,.45));transition:transform .28s cubic-bezier(.3,1.5,.5,1),stroke .2s;}
+#rangoPianoModal .rp-back:hover svg,#rangoPianoModal .rp-back:focus-visible svg{transform:translateX(-3px);stroke:#ff8fb1;}
+#rangoPianoModal .rp-back:active svg{transform:translateX(-3px) scale(.9);}
+#rangoPianoModal .rp-snd,#rangoPianoModal .rp-dots{width:44px;height:44px;flex:none;padding:0;border:0;border-radius:10px;background:transparent;box-shadow:none;display:grid;place-items:center;color:var(--rp-ink);-webkit-tap-highlight-color:transparent;}
+#rangoPianoModal .rp-snd:hover,#rangoPianoModal .rp-dots:hover{background:rgba(255,255,255,.06);}
+#rangoPianoModal .rp-snd svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
+#rangoPianoModal .rp-snd svg path:first-child{fill:currentColor;}
+#rangoPianoModal .rp-snd.off{opacity:.6;}
+#rangoPianoModal .rp-dots svg{width:22px;height:22px;fill:currentColor;}
+#rangoPianoModal .rp-dots[aria-expanded="true"]{color:var(--rp-pink);}
+#rangoPianoModal .rp-menuwrap{position:relative;}
+#rangoPianoModal .rp-menu{position:absolute;right:0;top:calc(100% + 6px);z-index:30;min-width:230px;padding:6px;background:#33203a;border:1px solid var(--rp-line2);border-radius:12px;box-shadow:0 8px 24px #0008;}
+#rangoPianoModal .rp-menu[hidden]{display:none;}
+#rangoPianoModal .rp-mrow{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:8px 10px;font:500 14px var(--rp-fb);color:var(--rp-ink);}
+#rangoPianoModal .rp-mrow.rp-mcol{flex-direction:column;align-items:stretch;gap:8px;}
+#rangoPianoModal:not([data-ord="voz"]) .rp-mref{display:none;}
+#rangoPianoModal .rp-menu .rp-seg{width:100%;}
+#rangoPianoModal .rp-menu .rp-seg button{flex:1;padding:0 8px;min-height:36px;font-size:13px;}
+#rangoPianoModal .rp-menu .rp-switch{height:36px;width:84px;}
+#rangoPianoModal .rp-menu .rp-switch .rp-sw-thumb{height:30px;}
+#rangoPianoModal .rp-sw2{position:relative;width:44px;height:26px;padding:0;border-radius:99px;border:1px solid var(--rp-line2);background:transparent;flex:none;}
+#rangoPianoModal .rp-sw2 i{position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:var(--rp-line2);transition:transform .2s,background .2s;}
+#rangoPianoModal .rp-sw2[aria-pressed="true"]{background:var(--rp-pink);border-color:var(--rp-pink);}
+#rangoPianoModal .rp-sw2[aria-pressed="true"] i{transform:translateX(18px);background:var(--rp-aink);}
+/* cantidad de personas por tipo de voz: solo número con color, suelto */
+#rangoPianoModal .rp-gc{background:none;box-shadow:none;border-radius:0;padding:5px 4px;font:700 15px var(--rp-fd);color:color-mix(in srgb,var(--vc) 70%,#fff);}
+@media (max-width:640px){
+  #rangoPianoModal .rp-head{padding-left:max(4px,env(safe-area-inset-left,0px));padding-right:max(4px,env(safe-area-inset-right,0px));}
+  #rangoPianoModal .rp-info{max-width:none;font-size:12px;}
+}
+
+/* =====================================================================
+ * AJUSTES: animación de apertura · semitonos sueltos · redondeado de la app (12px / 16px) · encabezado con foto
+ * ===================================================================== */
+/* semitonos: número suelto, en blanco, sin cuadro */
+#rangoPianoModal .rp-st{background:none;border:0;border-radius:0;padding:0 2px;color:#fff;font:700 13px var(--rp-fb);}
+
+/* redondeado igual al resto del Hub: 12px en botones/barras, 16px en paneles */
+#rangoPianoModal .rp-seg,#rangoPianoModal .rp-snd,#rangoPianoModal .rp-dots,#rangoPianoModal .rp-switch{border-radius:12px;}
+#rangoPianoModal .rp-seg button.on{border-radius:0;}
+#rangoPianoModal .rp-menu{border-radius:16px;}
+#rangoPianoModal .rp-menu .rp-switch .rp-sw-thumb{border-radius:9px;}
+#rangoPianoModal .rp-band{border-radius:12px;}
+#rangoPianoModal .rp-l{border-radius:12px;}
+#rangoPianoModal .rp-gb{border-radius:0 12px 12px 0;}
+#rangoPianoModal .rp-empty{border-radius:16px;}
+#rangoPianoModal .rp-row.sel .rp-band{box-shadow:0 0 0 2px var(--rp-pink);}
+
+/* encabezado: foto + nombre + rango */
+#rangoPianoModal .rp-who{display:inline-flex;align-items:center;gap:10px;max-width:100%;text-align:left;}
+#rangoPianoModal .rp-who img{width:38px;height:38px;border-radius:50%;object-fit:cover;flex:none;box-shadow:0 0 0 2.5px var(--vc);}
+#rangoPianoModal .rp-wt{display:flex;flex-direction:column;min-width:0;line-height:1.15;}
+#rangoPianoModal .rp-wt strong{font:700 17px var(--rp-fd);color:color-mix(in srgb,var(--vc) 55%,#fff);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+#rangoPianoModal .rp-wt small{font:500 12.5px var(--rp-fb);color:var(--rp-dim);margin-top:2px;}
+#rangoPianoModal .rp-info{overflow:visible;}
+
+/* animación al abrir el piano (se repite cada vez que se abre) */
+@keyframes rpFade{from{opacity:0}to{opacity:1}}
+@keyframes rpRise{0%{opacity:0;transform:translateY(46px) scale(.95)}60%{opacity:1}100%{opacity:1;transform:none}}
+@keyframes rpHead{from{opacity:0;transform:translateY(-14px)}to{opacity:1;transform:none}}
+@keyframes rpKeys{from{opacity:0;transform:translateY(-22px)}to{opacity:1;transform:none}}
+@keyframes rpRow{from{opacity:0;transform:translateX(-18px)}to{opacity:1;transform:none}}
+#rangoPianoModal.open{animation:rpFade .25s ease both;}
+#rangoPianoModal.open .rp-box{animation:rpRise .55s cubic-bezier(.22,1.15,.36,1) both;}
+#rangoPianoModal.open .rp-head{animation:rpHead .5s .15s cubic-bezier(.22,1,.36,1) both;}
+#rangoPianoModal.open .rp-piano-wrap{animation:rpKeys .6s .22s cubic-bezier(.22,1,.36,1) both;}
+#rangoPianoModal.rp-intro .rp-row,#rangoPianoModal.rp-intro .rp-group,#rangoPianoModal.rp-intro .rp-letter{animation:rpRow .5s cubic-bezier(.22,1,.36,1) both;animation-delay:calc(.34s + var(--i,0) * 28ms);}
+#rangoPianoModal .rp-row:nth-child(1),#rangoPianoModal .rp-g:nth-child(1){--i:1}
+#rangoPianoModal .rp-row:nth-child(2),#rangoPianoModal .rp-g:nth-child(2){--i:2}
+#rangoPianoModal .rp-row:nth-child(3),#rangoPianoModal .rp-g:nth-child(3){--i:3}
+#rangoPianoModal .rp-row:nth-child(4),#rangoPianoModal .rp-g:nth-child(4){--i:4}
+#rangoPianoModal .rp-row:nth-child(5),#rangoPianoModal .rp-g:nth-child(5){--i:5}
+#rangoPianoModal .rp-row:nth-child(6),#rangoPianoModal .rp-g:nth-child(6){--i:6}
+#rangoPianoModal .rp-row:nth-child(7),#rangoPianoModal .rp-g:nth-child(7){--i:7}
+#rangoPianoModal .rp-row:nth-child(8),#rangoPianoModal .rp-g:nth-child(8){--i:8}
+#rangoPianoModal .rp-row:nth-child(9),#rangoPianoModal .rp-g:nth-child(9){--i:9}
+#rangoPianoModal .rp-row:nth-child(10),#rangoPianoModal .rp-g:nth-child(10){--i:10}
+#rangoPianoModal .rp-row:nth-child(11),#rangoPianoModal .rp-g:nth-child(11){--i:11}
+#rangoPianoModal .rp-row:nth-child(12),#rangoPianoModal .rp-g:nth-child(12){--i:12}
+#rangoPianoModal .rp-row:nth-child(13),#rangoPianoModal .rp-g:nth-child(13){--i:13}
+#rangoPianoModal .rp-row:nth-child(14),#rangoPianoModal .rp-g:nth-child(14){--i:14}
+@media (prefers-reduced-motion:reduce){
+  #rangoPianoModal.open,#rangoPianoModal.open *{animation:none !important;}
+}

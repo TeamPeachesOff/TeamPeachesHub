@@ -1,5 +1,5 @@
 const assert=require('assert'),fs=require('fs');
-const h=fs.readFileSync(__dirname+'/../index.html','utf8');
+const h=fs.readdirSync(__dirname+'/../app/js').map(f=>fs.readFileSync(__dirname+'/../app/js/'+f,'utf8')).join('\n');
 const saca=(a,b)=>h.slice(h.indexOf(a),h.indexOf(b,h.indexOf(a)));
 const DB={bote:[],entregas:[{nombreUsuario:'wagnercito',idMiembro:'1'}],miembros:[
  {id:'1',nombre:'Wagner',usuarioSmule:'WagnerObando'},{id:'2',nombre:'Don Cazador',usuarioSmule:'Cazador_07'},
