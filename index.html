@@ -5423,58 +5423,107 @@ function separarNombresTexto_(texto){
     .split(/\s*(?:,|\/|;|\n|\s+y\s+|\s+e\s+|&|\s+-\s+|-)\s*/i)
     .map(s=>s.trim()).filter(Boolean);
 }
-// Seguridad contra falsos positivos (ej. "QaiTK" quedando como "Warupi"): con nombres cortos el parecido
-// por bigramas es muy frágil (1 letra distinta ya baja a ~75%), así que:
-//  1) nombres de 5 letras o menos: solo coincidencia EXACTA (ignorando mayúsculas/tildes/símbolos);
-//  2) si dos miembros distintos quedan casi empatados (menos de 10 puntos de diferencia), es ambiguo y NO se asigna.
-// Lo que no se asigna aquí queda "sin detectar" para asignarlo a mano.
-function mejorMiembroParaTexto_(texto, umbral){
-  umbral = umbral===undefined?0.75:umbral;
-  const nt=normalizarTexto_(texto); if(!nt) return null;
-  const puntajes=[];
-  // Incluye a quienes están en El Bote: sus grabaciones siguen ligándose a su persona.
-  [...(DB.miembros||[]), ...(DB.bote||[])].forEach(m=>{
-    let sc=0;
-    [m.usuarioSmule, m.nombre].forEach(campo=>{
-      if(!campo) return;
-      const score=similitud_(texto, campo);
-      if(score>sc) sc=score;
-    });
-    if(sc>0) puntajes.push({m,sc});
-  });
-  puntajes.sort((x,y)=>y.sc-x.sc);
-  const a=puntajes[0], b=puntajes[1];
-  if(!a || a.sc<umbral) return null;
-  if(a.sc<1 && nt.length<=5) return null;
-  if(b && b.sc>=umbral && (a.sc-b.sc)<0.1) return null;
-  return a.m;
+/* ---------- Detección de personas en el texto de una entrega ----------
+   Busca, en este orden de confianza: user de Smule, apodos y asignaciones anteriores, otras redes y nombre.
+   Si dos personas empatan, no asigna (mejor a mano que mal). */
+function claveNombre_(s){ return String(s||"").normalize("NFKD").replace(/\p{M}/gu,"").toLowerCase().replace(/[^\p{L}\p{N}]/gu,""); }
+function userDeRed_(v){
+  let s=String(v||"").trim();
+  if(/\.(com|me|gg|be)\/|^https?:/i.test(s)) s=s.split(/[?#]/)[0].replace(/\/+$/,"").split("/").pop();
+  return s.replace(/^@/,"");
 }
-
-// Para el texto COMPLETO de una entrega (puede traer varios nombres pegados), devuelve la lista
-// de ids de Miembro detectados, sin duplicados. Lo que no llega al umbral se deja afuera a
-// propósito — así entregas de gente que ya no está en el team simplemente quedan sin asignar,
-// en vez de forzar una coincidencia mala.
-// FIX: separarNombresTexto_ solo parte por coma/"y"/"e"/&/guion — un dúo pegado con un simple
-// espacio (ej. "just_an_NPC Adiee_1", "EROZAKY TozkalnTheHell") viajaba como UN SOLO bloque
-// gigante que jamás llegaba al 80% de parecido contra ningún miembro individual, y la entrega
-// quedaba "Sin asignar" completa aunque cada nombre por separado sí existiera en el team. Ahora,
-// si un trozo no matchea completo Y tiene espacios adentro, se reintenta partiéndolo también por
-// espacios sueltos como plan B (nunca como primer intento, para no romper nombres reales con
-// espacio como "Don Cazador" cuando SÍ matchean completos contra el campo "nombre").
-function detectarMiembrosEnTexto_(texto, umbral){
-  umbral = umbral===undefined?0.75:umbral;
-  const ids=new Set();
-  separarNombresTexto_(texto).forEach(tok=>{
-    const m=mejorMiembroParaTexto_(tok, umbral);
-    if(m){ ids.add(String(m.id)); return; }
-    if(/\s/.test(tok)){
-      tok.split(/\s+/).filter(Boolean).forEach(sub=>{
-        const m2=mejorMiembroParaTexto_(sub, umbral);
-        if(m2) ids.add(String(m2.id));
-      });
-    }
+let indiceNombres_=null;
+function crearIndiceNombres_(){
+  const idx=new Map();   // clave -> {p: prioridad, ids}
+  const meter=(texto,id,p)=>{
+    const k=claveNombre_(texto); if(k.length<2) return;
+    const sinNum=k.replace(/\d+$/,"");
+    [[k,p],[sinNum.length>=5&&sinNum!==k?sinNum:"",p-0.5]].forEach(([c,pr])=>{
+      if(!c) return; const a=idx.get(c);
+      if(!a||pr>a.p) idx.set(c,{p:pr,ids:new Set([id])}); else if(pr===a.p) a.ids.add(id);
+    });
+  };
+  const todos=[...(DB.miembros||[]),...(DB.bote||[])];
+  todos.forEach(m=>{
+    const id=String(m.id); if(/^SIN-ID/.test(id)) return;
+    meter(userDeRed_(m.usuarioSmule),id,5);
+    apodosDe_(m).split(/[,;\/|\n]+/).forEach(a=>meter(a,id,4));
+    [m.usuarioInstagram,m.usuarioBandlab,m.usuarioYoutube,m.usuarioDiscord].forEach(u=>meter(userDeRed_(u).replace(/#\d+$/,""),id,3));
+    meter(m.nombre,id,3);
   });
-  return [...ids];
+  // aprende de lo ya asignado: un solo nombre escrito y una sola persona
+  const validos=new Set(todos.map(m=>String(m.id)));
+  (DB.entregas||[]).forEach(e=>{
+    const ids=idsDeEntrega_(e), t=String(e.nombreUsuario||"").trim();
+    if(ids.length===1&&validos.has(ids[0])&&!/[\s,;\/&+|]/.test(t)) meter(t,ids[0],2);
+  });
+  return idx;
+}
+function idExacto_(clave){ const a=indiceNombres_.get(clave); return a&&a.ids.size===1?[...a.ids][0]:null; }
+function idParecido_(clave){
+  if(clave.length<6) return null;   // nombres cortos: solo exactos
+  const mejor=new Map();
+  indiceNombres_.forEach((a,k)=>{
+    if(a.ids.size!==1||k.length<5) return;
+    let sc=similitud_(clave,k);
+    // el nombre completo va dentro de lo escrito, ej. "soyfulanito"
+    if(clave.includes(k)&&k.length/clave.length>=0.6) sc=Math.max(sc,0.85);
+    const id=[...a.ids][0]; if(sc>(mejor.get(id)||0)) mejor.set(id,sc);
+  });
+  const [x,y]=[...mejor].sort((m,n)=>n[1]-m[1]);
+  return x&&x[1]>=0.8&&(!y||x[1]-y[1]>=0.1)?x[0]:null;
+}
+// Devuelve {ids, sobran}: personas detectadas y pedazos del texto que no se reconocieron.
+function analizarNombres_(texto){
+  indiceNombres_=indiceNombres_||crearIndiceNombres_();
+  const ids=new Set(), sobran=[];
+  String(texto||"").normalize("NFKC").split(/\s*(?:[,;\/|&+•·\n]|\s-\s|\s(?:y|e|and|con|ft\.?|feat\.?|x|vs)\s)\s*/i).forEach(trozo=>{
+    const pal=trozo.split(/\s+/).flatMap(p=>{
+      const partes=p.split("-").filter(Boolean);   // "Cami-Wagner": se separa solo si cada parte es alguien
+      return partes.length>1&&!idExacto_(claveNombre_(p))&&partes.every(q=>idExacto_(claveNombre_(q)))?partes:[p];
+    }).map(p=>p.replace(/^@/,"")).filter(p=>claveNombre_(p));
+    let i=0, resto=[];
+    const soltar=()=>{
+      if(!resto.length) return;
+      const junto=idParecido_(claveNombre_(resto.join("")));
+      if(junto) ids.add(junto);
+      else resto.forEach(p=>{
+        const id=idParecido_(claveNombre_(p)); if(id) ids.add(id); else sobran.push(p);
+      });
+      resto=[];
+    };
+    while(i<pal.length){
+      let n=Math.min(4,pal.length-i), id=null;
+      for(;n>0;n--){ id=idExacto_(claveNombre_(pal.slice(i,i+n).join(""))); if(id) break; }
+      if(id){ soltar(); ids.add(id); i+=n; } else resto.push(pal[i++]);
+    }
+    soltar();
+  });
+  return {ids:[...ids], sobran};
+}
+function detectarMiembrosEnTexto_(texto){ return analizarNombres_(texto).ids; }
+// Sin dueño = no apunta a ninguna persona que exista (aunque guarde un id viejo).
+function sinDueno_(e){ return !miembrosDeEntrega_(e).length; }
+// Compartido por los dos botones: muestra qué va a asignar antes de guardar. Nunca borra ids guardados.
+async function autoAsignar_(entregas){
+  if(!(DB.miembros||[]).length){ toast("Todavía no cargan los miembros"); return null; }
+  indiceNombres_=null;
+  const asignaciones=[], vista=[]; let sinDetectar=0, parciales=0;
+  entregas.filter(sinDueno_).forEach(e=>{
+    const r=analizarNombres_(e.nombreUsuario);
+    if(!r.ids.length){ sinDetectar++; return; }
+    if(r.sobran.length) parciales++;
+    asignaciones.push({id:e.id, idMiembro:[...new Set([...idsDeEntrega_(e),...r.ids])].join(",")});
+    vista.push(`${e.nombreUsuario} → ${r.ids.map(id=>miembroPorId_(id).nombre).join(" + ")}`);
+  });
+  indiceNombres_=null;
+  if(!asignaciones.length){ toast(sinDetectar?"No reconocí a nadie, asígnalas a mano":"No hay entregas sin asignar 🎉"); return null; }
+  const muestra=vista.slice(0,25).join("  |  ")+(vista.length>25?`  |  …y ${vista.length-25} más`:"");
+  if(!await confirmarAccion(`Voy a asignar ${asignaciones.length} (${parciales} con algún nombre sin reconocer, ${sinDetectar} sin detectar): ${muestra}. ¿Guardar?`)) return null;
+  const r=await apiPost({action:"asignarEntregas", asignaciones}, "Asignando automáticamente...");
+  if(!r.ok){ toast("Error: "+(r.error||"")); return null; }
+  const msg=`✅ ${asignaciones.length} asignada(s), ${parciales} incompletas, ${sinDetectar} sin detectar.`;
+  toast(msg); await cargarDatos(); return msg;
 }
 
 /* ---------- 🗒️ Pasar Lista ---------- */
@@ -5483,6 +5532,9 @@ function abrirPasarLista(){ renderPasarLista(); document.getElementById("pasarLi
 document.getElementById("pasarListaBtn").onclick=abrirPasarLista;
 
 function renderPasarLista(){
+  const huerfanas=DB.entregas.filter(e=>idsDeEntrega_(e).length&&sinDueno_(e)).length;
+  const vacias=DB.entregas.filter(e=>!idsDeEntrega_(e).length).length;
+  document.getElementById("pasarListaMsg").textContent=`Revisión de ${DB.entregas.length} entregas: ${vacias} sin asignación guardada, ${huerfanas} ligadas a un miembro que ya no existe.`;
   const entregasPorActividad=new Map();
   DB.entregas.forEach(e=>{ const k=String(e.idActividad); if(!entregasPorActividad.has(k)) entregasPorActividad.set(k,[]); entregasPorActividad.get(k).push(e); });
   const actividadesConEntregas = DB.actividades.filter(a=>(entregasPorActividad.get(String(a.id))||[]).length)
@@ -5491,7 +5543,7 @@ function renderPasarLista(){
   if(!actividadesConEntregas.length){ cont.innerHTML=`<div class="empty-state">Todavía no hay entregas registradas.</div>`; return; }
   cont.innerHTML = actividadesConEntregas.map(a=>{
     const entregas = entregasPorActividad.get(String(a.id))||[];
-    const sinAsignar = entregas.filter(e=>!idsDeEntrega_(e).length).length;
+    const sinAsignar = entregas.filter(sinDueno_).length;
     const abierta = pasarListaAbiertas_.has(String(a.id));
     return `<div class="pl-act-card">
       <div class="pl-act-head" data-pl-toggle="${escAttr(a.id)}">
@@ -5794,7 +5846,7 @@ function renderAsignarActividad_(){
   if(!asignarActividadActual_) return;
   const a = DB.actividades.find(x=>String(x.id)===asignarActividadActual_);
   const entregas = DB.entregas.filter(e=>String(e.idActividad)===asignarActividadActual_);
-  const sinAsignar = entregas.filter(e=>!idsDeEntrega_(e).length).length;
+  const sinAsignar = entregas.filter(sinDueno_).length;
   document.getElementById("aa_titulo").innerHTML = `<strong>${escHtml(a?(a.titulo||""):"")}</strong> · ${entregas.length} entrega(s) · ${sinAsignar} sin asignar`;
   const cont = document.getElementById("aa_body");
   if(!entregas.length){ cont.innerHTML = `<div class="empty-state">Esta actividad no tiene entregas.</div>`; return; }
@@ -5816,20 +5868,8 @@ function renderAsignarActividad_(){
   cont.querySelectorAll("[data-aa-asignar]").forEach(btn=>btn.onclick=()=>abrirAsignarMiembros(btn.dataset.aaAsignar));
 }
 document.getElementById("aa_autoBtn").onclick = async ()=>{
-  const sinAsignar = DB.entregas.filter(e=>String(e.idActividad)===asignarActividadActual_ && !idsDeEntrega_(e).length);
-  if(!sinAsignar.length){ toast("No hay entregas sin asignar 🎉"); return; }
-  const asignaciones=[]; let sinDetectar=0;
-  sinAsignar.forEach(e=>{
-    const ids=detectarMiembrosEnTexto_(e.nombreUsuario, 0.75);
-    if(ids.length) asignaciones.push({id:e.id, idMiembro:ids.join(",")}); else sinDetectar++;
-  });
-  if(!asignaciones.length){ toast("No se pudo detectar a nadie automáticamente 😕 Asígnalas a mano con \"👤 Asignar\"."); return; }
-  const r = await apiPost({action:"asignarEntregas", asignaciones}, "Asignando automáticamente...");
-  if(r.ok){
-    toast(`✅ ${asignaciones.length} asignada(s), ${sinDetectar} sin detectar.`);
-    document.getElementById("aa_msg").textContent = `Última corrida: ${asignaciones.length} asignadas, ${sinDetectar} sin detectar (asígnalas a mano).`;
-    await cargarDatos(); renderAsignarActividad_(); renderPasarLista();
-  } else toast("Error: "+(r.error||""));
+  const msg=await autoAsignar_(DB.entregas.filter(e=>String(e.idActividad)===asignarActividadActual_));
+  if(msg){ document.getElementById("aa_msg").textContent=msg; renderAsignarActividad_(); renderPasarLista(); }
 };
 
 /* ---------- ✏️ Editar entrega individual (Staff) ---------- */
@@ -5904,21 +5944,8 @@ document.getElementById("ee_guardarBtn").onclick = async ()=>{
 
 /* ---------- ⚡ Asignar automáticamente (todas las entregas sin dueño de una sola vez) ---------- */
 document.getElementById("autoAsignarBtn").onclick = async ()=>{
-  const sinAsignar = DB.entregas.filter(e=>!idsDeEntrega_(e).length);
-  if(!sinAsignar.length){ toast("No hay entregas sin asignar 🎉"); return; }
-  if(!await confirmarAccion(`Se va a comparar el nombre escrito de ${sinAsignar.length} entrega(s) sin dueño contra los miembros del team (75% de parecido). Las que no se detecten quedan intactas para asignarlas a mano. ¿Continuar?`)) return;
-  const asignaciones=[]; let detectadas=0, sinDetectar=0;
-  sinAsignar.forEach(e=>{
-    const ids=detectarMiembrosEnTexto_(e.nombreUsuario, 0.75);
-    if(ids.length){ asignaciones.push({id:e.id, idMiembro:ids.join(",")}); detectadas++; } else sinDetectar++;
-  });
-  if(!asignaciones.length){ toast("No se pudo detectar a nadie automáticamente 😕 Asignalas a mano con \"👤 Asignar\"."); return; }
-  const r=await apiPost({action:"asignarEntregas", asignaciones}, "Asignando automáticamente...");
-  if(r.ok){
-    toast(`✅ ${detectadas} asignada(s) automáticamente, ${sinDetectar} quedaron sin detectar.`);
-    document.getElementById("pasarListaMsg").textContent = `Última corrida: ${detectadas} asignadas, ${sinDetectar} sin detectar (revisalas a mano con "👤 Asignar").`;
-    await cargarDatos(); renderPasarLista();
-  } else toast("Error: "+(r.error||""));
+  const msg=await autoAsignar_(DB.entregas);
+  if(msg){ renderPasarLista(); document.getElementById("pasarListaMsg").textContent=msg; }
 };
 
 /* ---------- 🏆 Chambeadores por periodos (v24) ---------- */
@@ -9815,7 +9842,7 @@ document.getElementById("miembrosContarBtn").onclick=()=>{
     // Red de seguridad: si la página que se cargó es MÁS VIEJA que el service worker que la controla (pasaba tras subir cambios:
     // se veía la versión anterior hasta hacer «hard refresh»), se recarga una sola vez saltándose todo caché.
     // IMPORTANTE: BUILD debe ser igual a VERSION de sw.js (se suben juntos en cada despliegue).
-    const BUILD = "v5.65";
+    const BUILD = "v5.67";
     // El service worker se registra con la versión en la URL (sw.js?b=v5.27). Así, cuando sube BUILD, el navegador ve una URL NUEVA
     // y descarga el sw.js nuevo sí o sí; antes dependía de que el CDN de GitHub Pages no devolviera una copia vieja de sw.js (hasta ~10 min).
     const SW_URL = "sw.js?b=" + encodeURIComponent(BUILD);
@@ -10042,7 +10069,7 @@ document.getElementById("miembrosContarBtn").onclick=()=>{
 <script src="scripts/rango-piano.js?v=14"></script>
 <script src="scripts/compartir-faltas.js?v=2"></script>
 <script src="scripts/reproducir-todo.js?v=18"></script>
-<script src="scripts/visor-archivos.js?v=15"></script>
+<script src="scripts/visor-archivos.js?v=16"></script>
 <script src="scripts/resaltar-lineas.js?v=28"></script>
 </body>
 </html>
