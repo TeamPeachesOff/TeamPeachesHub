@@ -6,14 +6,11 @@
 h1{margin:0;font-size:clamp(64px,20vw,130px);line-height:1;color:#f0287f;text-shadow:5px 5px 0 #ffb300}
 p{margin:0;font-weight:700}canvas{width:min(94vw,720px);aspect-ratio:2/1;background:#fffaf5;border-radius:24px;box-shadow:0 18px 40px #7a2a6a40;touch-action:none;cursor:pointer}
 a{padding:12px 24px;border-radius:999px;background:#3f2168;color:#fff;font-weight:800;text-decoration:none}
-button{padding:10px 20px;border:2px solid #3f2168;border-radius:999px;background:#fff9;color:#3f2168;font:800 15px system-ui;cursor:pointer}
-body.noche{color:#fff}body.noche a{background:#f0287f}body.noche button{background:#ffffff18;color:#fff;border-color:#fff}
+body.noche{color:#fff}body.noche a{background:#f0287f}
 </style></head><body>
 <h1>404</h1><p>Esta página se cayó del árbol.</p>
 <canvas width="600" height="300" aria-label="Juego: el durazno salta flores y gira para esquivar notas. Espacio salta, flecha abajo gira"></canvas>
-<p id="m">Toca o espacio para saltar. Flecha abajo para girar</p>
-<button type="button" id="g" style="touch-action:none;user-select:none;min-width:200px">🌀 Girar</button>
-<button type="button" id="n"></button>
+<p id="m">Toca o espacio para saltar. Desliza hacia abajo o flecha abajo para girar</p>
 <a href="/TeamPeachesHub/">Volver al Hub</a>
 <script>
 const c=document.querySelector("canvas"),x=c.getContext("2d"),m=document.getElementById("m"),S=250,W=600;
@@ -24,12 +21,15 @@ let reloj=oscuro?CICLO:0, hora=oscuro?1:0, pintado=-1, astro=reloj;
 try{best=+localStorage.getItem("tph-durazno")||0}catch(e){}
 function salta(){ if(!on){ if(performance.now()-fin<500) return; on=true; obs=[]; v=6; pts=0; y=0; vy=0; sig=40; serie=0; cola=0; rola=0; aviso=false; m.textContent="¡Corre, durazno!"; } rola=0; if(y===0) vy=13.5; else cola=10; /* toque un pelín antes de caer: salta al aterrizar */ }
 addEventListener("keydown",e=>{ if(e.code==="Space"||e.code==="ArrowUp"){ e.preventDefault(); salta(); } });
-c.addEventListener("pointerdown",salta);
+/* toque: salta. Deslizar hacia abajo: gira (si se mantiene, sigue rodando) */
+let espera=0, toqueY=0;
+const suelta=()=>{ if(espera){ clearTimeout(espera); espera=0; salta(); } abajo=false; };
+c.addEventListener("pointerdown",e=>{ toqueY=e.clientY; espera=setTimeout(()=>{ espera=0; salta(); },90); });
+c.addEventListener("pointermove",e=>{ if(e.buttons&&e.clientY-toqueY>18&&!abajo){ clearTimeout(espera); espera=0; abajo=true; gira(); } });
+c.addEventListener("pointerup",suelta);
+c.addEventListener("pointercancel",()=>{ clearTimeout(espera); espera=0; abajo=false; });
 /* girar: se hace bolita y pasa por debajo; en el aire baja de golpe */
 function gira(){ if(!on) return; rola=40; cola=0; if(y>0) vy=Math.min(vy,-12); }
-const bg=document.getElementById("g");
-bg.addEventListener("pointerdown",e=>{ e.preventDefault(); abajo=true; gira(); });
-["pointerup","pointercancel","pointerleave"].forEach(n=>bg.addEventListener(n,()=>abajo=false));
 addEventListener("keydown",e=>{ if(e.code==="ArrowDown"||e.code==="KeyS"){ e.preventDefault(); if(!e.repeat) gira(); abajo=true; } });
 addEventListener("keyup",e=>{ if(e.code==="ArrowDown"||e.code==="KeyS") abajo=false; });
 const bola=(a,b,r,col)=>{ x.fillStyle=col; x.beginPath(); x.arc(a,b,r,0,7); x.fill(); };
@@ -114,7 +114,7 @@ function paso(ahora){
       const c4=Math.random()*4|0, f=Math.random()*6; let ancho=32;
       const r=Math.random();
       if(pts>500&&(!aviso||r<.28)){ /* nota a la altura de la cabeza: no se puede saltar, hay que girar */
-        if(!aviso){ aviso=true; m.textContent="¡Ojo! Notas altas: gira con ↓ o con el botón"; }
+        if(!aviso){ aviso=true; m.textContent="¡Ojo! Notas altas: gira deslizando o con ↓"; }
         ancho=60; obs.push({x:W+20,n:1,doble:true,lo:40,hi:165,a:30,c:c4,f:0}); }
       else if(pts>25&&r<.3){ const doble=Math.random()<.3, lo=doble?78+Math.random()*10:118+Math.random()*10; /* a la altura del punto más alto del salto */
         ancho=doble?60:30; obs.push({x:W+20,n:1,doble,lo,hi:doble?165:lo+26,a:ancho,c:c4,f}); }
@@ -133,9 +133,8 @@ function paso(ahora){
   fondo(); obs.forEach(o=>o.n?nota(o):flor(o)); durazno();
   x.fillStyle=mez("#3f2168","#ffffff"); x.font="800 18px system-ui"; x.textAlign="right";
   x.fillText((pts|0)+"   Récord "+best,W-20,30);
-  x.textAlign="left"; const noche=hora>.45, bt=noche?"Modo día":"Modo noche"; if(boton.textContent!==bt){ boton.textContent=bt; document.body.classList.toggle("noche",noche); }
+  x.textAlign="left"; document.body.classList.toggle("noche",hora>.45);
   requestAnimationFrame(paso);
 }
-const boton=document.getElementById("n"); boton.onclick=()=>{ let n=Math.floor(reloj/CICLO)+1; if(n%2!==(hora>.5?0:1)) n++; reloj=n*CICLO; boton.blur(); };
 requestAnimationFrame(paso);
 </script></body></html>

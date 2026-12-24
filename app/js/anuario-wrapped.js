@@ -70,7 +70,8 @@
   }
   const smuleId=u=>(String(u).match(/smule\.com\/(?:c|sing-recording|recording\/[^\/?#]+)\/(\d+_\d+)/i)||[])[1];
   const bandId=u=>/bandlab\.com/i.test(u)&&!/[?&]sharedKey=/i.test(u)?(String(u).match(/bandlab\.com\/(?:embed\/?\?(?:[^#]*&)?id=|(?:post|track|revisions?)\/)([\w-]+)/i)||[])[1]:"";
-  const porServidor=u=>/smule\.com|bandlab\.com/i.test(u)||!!driveId(u);
+  const porServidor=u=>/smule\.com|bandlab\.com/i.test(u);
+  let conPlayer=false;
 
   const aviso=t=>{ ov.querySelector(".wr-nota").textContent=t; };
   function detener(){ clearTimeout(timer); ov?.classList.add("wr-manual"); }
@@ -102,7 +103,7 @@
     const f=document.createElement("iframe"), escenaActual=escenas[paso], yo=paso;
     /* si el reproductor ni siquiera carga, se reinicia solo una vez (lo que pasa dentro de él no se puede leer) */
     let cargo=false; f.addEventListener("load",()=>{ cargo=true; });
-    setTimeout(()=>{ if(!cargo&&f.isConnected&&paso===yo&&!escenaActual.reintento){ escenaActual.reintento=true; pintar(); } },12000);
+    setTimeout(()=>{ if(tipo.indexOf("drive")&&!cargo&&f.isConnected&&paso===yo&&!escenaActual.reintento){ escenaActual.reintento=true; pintar(); } },12000);
     ov.querySelector(".wr-reinicia").hidden=false;
     box.ondblclick=()=>pintar();
     f.allow="autoplay; encrypted-media; clipboard-write"; f.title="Reproductor"; f.setAttribute("scrolling","no");
@@ -164,7 +165,7 @@
       f.addEventListener("load",()=>f.contentWindow?.postMessage(JSON.stringify({event:"listening"}),"https://www.youtube.com"));
       const espera=setTimeout(()=>{ if(sonando||!f.isConnected) return; enviar("mute"); enviar("playVideo"); botonSonido(box,()=>{ enviar("unMute"); enviar("playVideo"); }); },2500);
       media=()=>{ clearInterval(toco); clearTimeout(espera); removeEventListener("message",oir); f.remove(); };
-    }else if(porServidor(u)){
+    }else if(dr||porServidor(u)){
       const yo=paso, capa=ov;
       const vigente=()=>ov===capa&&paso===yo&&box.isConnected;
       const plataforma=r=>{
@@ -179,12 +180,13 @@
             prueba.onload=()=>vigente()&&video();
             prueba.onerror=()=>vigente()&&incrustar(box,"driveaudio",src);
             prueba.src=mini;
+            setTimeout(()=>{ if(vigente()&&!box.querySelector("iframe")){ prueba.onload=prueba.onerror=null; incrustar(box,"driveaudio",src); } },3000);
           }
         }
         else if(sm) incrustar(box,"smule",`https://www.smule.com/sing-recording/${sm}/frame/box`);
         else if(id&&!/[?&]sharedKey=/i.test(u)) incrustar(box,"bandlab",`https://www.bandlab.com/embed/?id=${encodeURIComponent(id)}&blur=false`);
       };
-      resolver(u).then(r=>{
+      (dr?Promise.resolve({}):resolver(u)).then(r=>{
         if(!vigente()) return;
         if(r.url) nativo(box,r.url,r.video,()=>plataforma({}));
         else plataforma(r);
@@ -277,7 +279,8 @@
         vigia=setInterval(()=>{ if(!document.getElementById("vaOverlay")){ pintar(); detener(); } },300);
       };
     }
-    timer=setTimeout(avanzar,paso?DUR:CARGA);
+    conPlayer=!!(s.t!=="carga"&&s.link&&(driveId(s.link)||porServidor(s.link)));
+    if(conPlayer) detener(); else timer=setTimeout(avanzar,paso?DUR:CARGA);
   }
   function avanzar(){ if(!ov) return; if(++paso>=escenas.length) return cerrar(); pintar(); }
   function atras(){ if(!ov||paso<=1) return; paso--; pintar(); }
@@ -306,7 +309,7 @@
     ov.setAttribute("role","dialog"); ov.setAttribute("aria-modal","true"); ov.setAttribute("aria-label","Presentación de "+(e.titulo||"la actividad"));
     ov.innerHTML=`<i class="wr-luz a"></i><i class="wr-luz b"></i><div class="wr-barras"></div><div class="wr-escena" aria-live="polite"></div>
       <div class="wr-lluvia" aria-hidden="true"></div><p class="wr-nota"></p><button type="button" class="wr-reinicia" hidden>¿Se trabó? Reiniciar reproductor</button><div class="wr-pie"><button type="button" class="wr-atras" aria-label="Anterior"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><span class="wr-pista">Toca para avanzar</span><button type="button" class="wr-sig">Siguiente</button><button type="button" class="wr-saltar"><span>Saltar</span>${ICO_SKIP}</button></div>`;
-    ov.onclick=ev=>{ if(!ev.target.closest("button,.wr-frag,.wr-ctl")&&paso) avanzar(); };
+    ov.onclick=ev=>{ if(!ev.target.closest("button,.wr-frag,.wr-ctl")&&paso&&!conPlayer) avanzar(); };
     ov.querySelector(".wr-saltar").onclick=cerrar;
     ov.querySelector(".wr-sig").onclick=avanzar;
     ov.querySelector(".wr-atras").onclick=atras;
