@@ -128,22 +128,40 @@ function mostrarVersionHub_(){
 async function abrirAsignarTests_(){
   const r=await apiPost({action:"listarRangosVocales"},"Cargando pruebas...");
   if(!r.ok){ toast(r.error||"No se pudo cargar"); return; }
-  const n=s=>String(s||"").normalize("NFD").replace(/[^a-z0-9]/gi,"").toLowerCase();
   const miembros=DB.miembros.slice().sort((a,b)=>String(a.nombre||"").localeCompare(String(b.nombre||"")));
-  const filas=r.filas.map(f=>{
-    const actual=String(f.idMiembro||""), sugerido=actual||String((miembros.find(m=>n(m.nombre)===n(f.Nombre))||{}).id||"");
-    return `<div style="border-top:1px solid rgba(255,255,255,.12);padding:10px 0;text-align:left;">
-      <strong>${escHtml(f.Nombre||"Sin nombre")}</strong>, ${escHtml(f.Tesitura||"?")} <small>${escHtml(f.Fecha||"")}${actual?", asignada":""}</small>
-      <div style="display:flex;gap:8px;margin-top:6px;"><select data-fila="${f._fila}" data-nombre="${escAttr(f.Nombre||"")}" style="flex:1;min-width:0;"><option value="">Sin asignar</option>${miembros.map(m=>`<option value="${escAttr(m.id)}"${String(m.id)===sugerido?" selected":""}>${escHtml(m.nombre||"")}</option>`).join("")}</select><button type="button" class="btn-small" data-asignar>Guardar</button></div></div>`;
-  }).join("");
-  document.getElementById("memberModalContent").innerHTML=`<h3>Tests de voz</h3>${filas||"<p>Todavía no hay pruebas.</p>"}`;
-  openModal("memberModal");
-  document.querySelectorAll("#memberModalContent [data-asignar]").forEach(b=>b.onclick=async()=>{
-    const s=b.previousElementSibling;
-    const x=await apiPost({action:"asignarRangoVocal",data:{fila:Number(s.dataset.fila),nombre:s.dataset.nombre,idMiembro:s.value}},"Guardando...");
-    if(!x.ok){ toast(x.error||"No se pudo guardar"); return; }
-    await cargarDatos(); toast("Guardado"); abrirAsignarTests_();
+  // Misma detección que las entregas (usuario de Smule, apodos, redes y nombre). Cada persona se sugiere solo en su prueba más nueva.
+  indiceNombres_=null;
+  const usados=new Set(r.filas.map(f=>String(f.idMiembro||"")).filter(Boolean)), nuevas=[], listas=[];
+  r.filas.forEach(f=>{
+    const actual=String(f.idMiembro||""); let sug=actual;
+    if(!actual){ const ids=analizarNombres_(f.Nombre).ids; if(ids.length===1&&!usados.has(ids[0])){ sug=ids[0]; usados.add(sug); } }
+    const html=`<div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.1);text-align:left;">
+      <div style="overflow-wrap:anywhere;"><strong>${escHtml(f.Nombre||"Sin nombre")}</strong><br><small>${escHtml([f.Tesitura||"?",f.Fecha,!actual&&sug?"✨ detectado":""].filter(Boolean).join(" · "))}</small></div>
+      <select data-fila="${f._fila}" data-nombre="${escAttr(f.Nombre||"")}" data-antes="${escAttr(actual)}" style="width:100%;min-width:0;margin:0;"><option value="">Sin asignar</option>${miembros.map(m=>`<option value="${escAttr(m.id)}"${String(m.id)===sug?" selected":""}>${escHtml(m.nombre||"")}</option>`).join("")}</select></div>`;
+    (actual?listas:nuevas).push(html);
   });
+  indiceNombres_=null;
+  const caja=document.getElementById("memberModalContent");
+  caja.innerHTML=`<h3>Tests de voz</h3>${nuevas.join("")||"<p>No hay pruebas pendientes.</p>"}
+    ${listas.length?`<details style="margin-top:12px;"><summary style="cursor:pointer;font-weight:800;">Ya asignadas (${listas.length})</summary>${listas.join("")}</details>`:""}
+    <button type="button" class="btn-primary" id="testsGuardar" style="position:sticky;bottom:0;width:100%;margin-top:12px;"></button>`;
+  openModal("memberModal");
+  const boton=document.getElementById("testsGuardar");
+  const cambios=()=>[...caja.querySelectorAll("select[data-fila]")].filter(s=>s.value!==s.dataset.antes);
+  const pintar=()=>{ const n=cambios().length; boton.textContent=n?`Guardar todo (${n})`:"Sin cambios"; boton.disabled=!n; };
+  caja.querySelectorAll("select[data-fila]").forEach(s=>s.onchange=pintar); pintar();
+  boton.onclick=async()=>{
+    // primero las que se quitan, para que no borren una asignación recién guardada
+    const lista=cambios().sort((a,b)=>!!a.value-!!b.value), ids=lista.map(s=>s.value).filter(Boolean);
+    if(new Set(ids).size!==ids.length){ toast("Hay una persona elegida en dos pruebas: deja solo una"); return; }
+    boton.disabled=true; let bien=0, error="";
+    for(const s of lista){
+      const x=await apiPost({action:"asignarRangoVocal",data:{fila:Number(s.dataset.fila),nombre:s.dataset.nombre,idMiembro:s.value}},`Guardando ${bien+1} de ${lista.length}...`);
+      if(!x.ok){ error=x.error||"No se pudo guardar"; break; }
+      bien++;
+    }
+    await cargarDatos(); toast(error?`Se guardaron ${bien} de ${lista.length}: ${error}`:`✅ ${bien} guardada(s)`); abrirAsignarTests_();
+  };
 }
 function abrirStaffHub(){
   if(!staffPin){ toast("Activa el modo Staff primero"); return; }

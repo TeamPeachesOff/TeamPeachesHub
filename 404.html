@@ -10,20 +10,28 @@ button{padding:10px 20px;border:2px solid #3f2168;border-radius:999px;background
 body.noche{color:#fff}body.noche a{background:#f0287f}body.noche button{background:#ffffff18;color:#fff;border-color:#fff}
 </style></head><body>
 <h1>404</h1><p>Esta página se cayó del árbol.</p>
-<canvas width="600" height="300" aria-label="Juego: el durazno salta flores y notas musicales. Toca o presiona espacio para saltar"></canvas>
-<p id="m">Toca o presiona espacio para correr y saltar</p>
+<canvas width="600" height="300" aria-label="Juego: el durazno salta flores y gira para esquivar notas. Espacio salta, flecha abajo gira"></canvas>
+<p id="m">Toca o espacio para saltar. Flecha abajo para girar</p>
+<button type="button" id="g" style="touch-action:none;user-select:none;min-width:200px">🌀 Girar</button>
 <button type="button" id="n"></button>
 <a href="/TeamPeachesHub/">Volver al Hub</a>
 <script>
 const c=document.querySelector("canvas"),x=c.getContext("2d"),m=document.getElementById("m"),S=250,W=600;
 c.width=W*2; c.height=600; x.scale(2,2); /* nítido en pantallas densas */
-let y=0,vy=0,obs=[],v=6,pts=0,best=0,on=false,t=0,antes=0,fin=0,sig=0,cola=0,serie=0,oscuro=matchMedia("(prefers-color-scheme: dark)").matches;
+let y=0,vy=0,obs=[],v=6,pts=0,best=0,on=false,t=0,antes=0,fin=0,sig=0,cola=0,serie=0,rola=0,abajo=false,giro=0,aviso=false,oscuro=matchMedia("(prefers-color-scheme: dark)").matches;
 const CICLO=3600; /* cuadros corriendo para pasar de día a noche: un minuto */
 let reloj=oscuro?CICLO:0, hora=oscuro?1:0, pintado=-1, astro=reloj;
 try{best=+localStorage.getItem("tph-durazno")||0}catch(e){}
-function salta(){ if(!on){ if(performance.now()-fin<500) return; on=true; obs=[]; v=6; pts=0; y=0; vy=0; sig=40; serie=0; cola=0; m.textContent="¡Corre, durazno!"; } if(y===0) vy=13.5; else cola=10; /* toque un pelín antes de caer: salta al aterrizar */ }
+function salta(){ if(!on){ if(performance.now()-fin<500) return; on=true; obs=[]; v=6; pts=0; y=0; vy=0; sig=40; serie=0; cola=0; rola=0; aviso=false; m.textContent="¡Corre, durazno!"; } rola=0; if(y===0) vy=13.5; else cola=10; /* toque un pelín antes de caer: salta al aterrizar */ }
 addEventListener("keydown",e=>{ if(e.code==="Space"||e.code==="ArrowUp"){ e.preventDefault(); salta(); } });
 c.addEventListener("pointerdown",salta);
+/* girar: se hace bolita y pasa por debajo; en el aire baja de golpe */
+function gira(){ if(!on) return; rola=40; cola=0; if(y>0) vy=Math.min(vy,-12); }
+const bg=document.getElementById("g");
+bg.addEventListener("pointerdown",e=>{ e.preventDefault(); abajo=true; gira(); });
+["pointerup","pointercancel","pointerleave"].forEach(n=>bg.addEventListener(n,()=>abajo=false));
+addEventListener("keydown",e=>{ if(e.code==="ArrowDown"||e.code==="KeyS"){ e.preventDefault(); if(!e.repeat) gira(); abajo=true; } });
+addEventListener("keyup",e=>{ if(e.code==="ArrowDown"||e.code==="KeyS") abajo=false; });
 const bola=(a,b,r,col)=>{ x.fillStyle=col; x.beginPath(); x.arc(a,b,r,0,7); x.fill(); };
 const ovalo=(a,b,rx,ry,g,col)=>{ x.fillStyle=col; x.beginPath(); x.ellipse(a,b,rx,ry,g,0,7); x.fill(); };
 const linea=(p,col,w)=>{ x.strokeStyle=col; x.lineWidth=w; x.lineCap="round"; x.lineJoin="round"; x.beginPath(); p.forEach((q,i)=>i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1])); x.stroke(); };
@@ -44,11 +52,22 @@ function nota(o){
 }
 function durazno(){
   const a=82,b=S-40-y;
+  if(on&&(rola>0||abajo)){
+    const cy=S-19-y; ovalo(a,S+3,20-y/9,4,0,"#00000026");
+    [0,1,2].forEach(i=>linea([[a-26-i*3,cy-10+i*10],[a-52-((t*9+i*13)%26),cy-10+i*10]],"#ff9a6a99",3));
+    x.save(); x.translate(a,cy); x.rotate(giro); x.scale(.62,.62); cuerpo(0,0); x.restore();
+    for(let i=0;i<3;i++){ const g0=giro*1.4+i*2.1; x.strokeStyle="#ffffffcc"; x.lineWidth=3; x.beginPath(); x.arc(a,cy,23,g0,g0+1); x.stroke(); }
+    [0,1,2].forEach(i=>bola(a-18-((t*5+i*11)%30),S-3-i*3-y,3.5-i*.8,"#ffffffaa"));
+    return;
+  }
   ovalo(a,S+3,24-y/9,4,0,"#00000026");
   [-1,1].forEach(l=>{ const f=t/3.2+(l>0?Math.PI:0), sube=on&&!y?Math.max(0,-Math.sin(f)):0;
     const cad=a+l*7, cy=b+18, px=y?cad-7:on?cad+Math.cos(f)*11:cad, py=y?b+30:S-4-sube*8;
     const rx=(cad+px)/2+(y?8:3+sube*5), ry=(cy+py)/2-sube*2;
     linea([[cad,cy],[rx,ry],[px,py]],l<0?"#a8405a":"#c4526b",6); ovalo(px+4,py+1,8,4.5,0,l<0?"#47206b":"#5b2a86"); });
+  cuerpo(a,b);
+}
+function cuerpo(a,b){
   const g=x.createRadialGradient(a+8,b-10,3,a,b,30); g.addColorStop(0,"#ffd98a"); g.addColorStop(.55,"#ff9a6a"); g.addColorStop(1,"#f4567e");
   x.fillStyle=g; x.beginPath(); x.moveTo(a,b-19);
   x.bezierCurveTo(a+18,b-32,a+34,b-10,a+27,b+7); x.bezierCurveTo(a+21,b+22,a+8,b+25,a,b+23);
@@ -88,12 +107,16 @@ function paso(ahora){
   cielo(k);
   if(on){
     pts+=k/6; v=Math.min(12,v+.0022*k); y=Math.max(0,y+vy*k); vy=y?vy-.65*k:0;
+    if(rola>0) rola-=k; giro+=.55*k;
     obs.forEach(o=>o.x-=v*k); obs=obs.filter(o=>o.x>-50);
     if(cola>0){ cola-=k; if(y===0){ vy=13.5; cola=0; } }
     if((sig-=k)<=0){
       const c4=Math.random()*4|0, f=Math.random()*6; let ancho=32;
       const r=Math.random();
-      if(pts>25&&r<.3){ const doble=Math.random()<.3, lo=doble?78+Math.random()*10:118+Math.random()*10; /* a la altura del punto más alto del salto */
+      if(pts>500&&(!aviso||r<.28)){ /* nota a la altura de la cabeza: no se puede saltar, hay que girar */
+        if(!aviso){ aviso=true; m.textContent="¡Ojo! Notas altas: gira con ↓ o con el botón"; }
+        ancho=60; obs.push({x:W+20,n:1,doble:true,lo:40,hi:165,a:30,c:c4,f:0}); }
+      else if(pts>25&&r<.3){ const doble=Math.random()<.3, lo=doble?78+Math.random()*10:118+Math.random()*10; /* a la altura del punto más alto del salto */
         ancho=doble?60:30; obs.push({x:W+20,n:1,doble,lo,hi:doble?165:lo+26,a:ancho,c:c4,f}); }
       else if(pts>40&&r<.55){ const n=Math.random()<.6?2:3; ancho=n*28+4; /* varias juntas: salto largo, más bajitas */
         for(let i=0;i<n;i++){ const h=30+Math.random()*10; obs.push({x:W+20+i*28,lo:0,hi:h,h,a:32,c:(c4+i)%4,f:f+i}); } }
@@ -101,7 +124,7 @@ function paso(ahora){
       /* el hueco se mide en tiempo: un salto dura 42 cuadros, así siempre da chance de caer; cada 5, un respiro */
       sig=ancho/v+52+Math.random()*28+(++serie%5?0:60);
     }
-    if(obs.some(o=>o.x+5<100&&o.x+o.a-5>64&&y<o.hi-8&&y+64>o.lo+8)){
+    if(obs.some(o=>o.x+5<100&&o.x+o.a-5>64&&y<o.hi-8&&y+(rola>0||abajo?34:64)>o.lo+8)){
       on=false; fin=performance.now(); best=Math.max(best,pts|0);
       try{localStorage.setItem("tph-durazno",best)}catch(e){}
       m.textContent="¡Se hizo mermelada! Toca para intentar otra vez";
