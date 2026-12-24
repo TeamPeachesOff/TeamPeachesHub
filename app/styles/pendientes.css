@@ -122,3 +122,22 @@ button.pd-chip:hover{background:rgba(239,8,112,.3);}
 .pd-pie{display:flex;justify-content:flex-end;gap:10px;margin-top:8px;}
 .pd-pie button{border-radius:999px;padding:11px 24px;font-weight:800;border:0;}
 #pdOverlay .pd-pie .pd-cancel{background:rgba(255,255,255,.09);font-size:14px;}
+
+/* v5.95: actividad suelta, tareas con carátula opcional y comisión */
+.pd-act{display:grid;gap:14px;padding:8px 0 22px;border-bottom:1px solid rgba(255,255,255,.1);}
+.pd-act-img{width:100%;max-width:320px;border-radius:14px;}
+.pd-act .desc-text{margin:10px 0;white-space:pre-wrap;overflow-wrap:anywhere;}
+.pd-act summary{cursor:pointer;margin-top:10px;font-weight:800;}
+@media (min-width:1300px){.pd-act{grid-template-columns:280px minmax(0,1fr);align-items:start;}}
+.pd-falta{margin:6px 0;font-weight:800;color:var(--pc);} .pd-falta.urge{color:#ffc94d;} .pd-falta.vencido{color:#ff6b6b;}
+.pd-stream .pd-falta{grid-column:1 / -1;}
+.pd-tag{display:inline-block;margin:4px 0;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:800;background:color-mix(in srgb,var(--pc) 25%,transparent);}
+.pd-item.pd-mia{grid-template-columns:96px minmax(0,1fr);align-items:start;}
+.pd-item.pd-mia.sin{grid-template-columns:minmax(0,1fr);}
+img.pd-portada{width:96px;height:96px;object-fit:cover;border-radius:16px;}
+.pd-form label.pd-check{display:flex;flex-direction:row;align-items:center;gap:8px;}
+.pd-form label.pd-check input{width:18px;height:18px;margin:0;flex:none;}
+.pd-form:not(:has([name=comision]:checked)) .pd-si-com,.pd-form:not(:has([name=cobrar]:checked)) .pd-si-cobro{display:none;}
+.pd-caratula{display:flex;flex-wrap:wrap;gap:8px;align-items:center;}
+#pdCar{width:72px;height:72px;object-fit:cover;border-radius:14px;} #pdCar[hidden]{display:none;}
+#pdOverlay [data-soltar]{margin-top:16px;}

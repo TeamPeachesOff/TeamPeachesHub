@@ -11,7 +11,7 @@
     link:'<path d="M10 14a4 4 0 0 0 6 .4l3-3a4 4 0 0 0-5.7-5.7l-1.5 1.5"/><path d="M14 10a4 4 0 0 0-6-.4l-3 3a4 4 0 0 0 5.7 5.7l1.5-1.5"/>',
     mas:'<path d="M12 5v14M5 12h14"/>', check:'<path d="M5 12.5l5 5L19 7"/>', volver:'<path d="M9 7L4 12l5 5M4 12h11a5 5 0 0 1 0 10"/>'
   };
-  let propias=[], vista="lista", mes=new Date(), diaSel="", reloj=null, sucio=false, subiendo=0;
+  let propias=[], vista="lista", mes=new Date(), diaSel="", sucio=false, subiendo=0;
   const fecha=(s,fin)=>{ const m=/^(\d{4})-(\d\d)-(\d\d)/.exec(String(s||"")); return m?new Date(+m[1],m[2]-1,+m[3],fin?23:0,fin?59:0,fin?59:0):null; };
   const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
   const corta=d=>d?d.toLocaleDateString("es",{day:"numeric",month:"short"}):"";
@@ -24,6 +24,92 @@
     if(/audio\/|\.(mp3|m4a|wav|ogg|opus|aac|flac)$/.test(s)) return "audio";
     if(/video\/|\.(mp4|mov|webm)$/.test(s)) return "video";
     return "file"; };
+
+  // ---- Drive opcional: todo vive en la carpeta «PeachesHub» del Drive de cada quien ----
+  const API="https://www.googleapis.com/drive/v3/files", SUBIR="https://www.googleapis.com/upload/drive/v3/files";
+  let tk=null, conectado=false, carpetaP=null, cola=Promise.resolve(); const blobs={};
+  const PERMISO="https://www.googleapis.com/auth/drive.file";
+  const leerTk=()=>{ try{ const x=JSON.parse(sessionStorage.getItem("tph_drive")); return x&&x.yo===String(yo())&&x.hasta>Date.now()?x:null; }catch(e){ return null; } };
+  function pedirToken(){
+    return new Promise((ok,mal)=>{
+      const id=googleClientIdFront||DB.googleClientId;
+      if(!id||!window.google||!google.accounts||!google.accounts.oauth2) return mal(new Error("Google todavía no carga, intenta de nuevo"));
+      const pedidor=google.accounts.oauth2.initTokenClient({client_id:id,scope:PERMISO,
+        callback:r=>{ if(!r.access_token||!google.accounts.oauth2.hasGrantedAllScopes(r,PERMISO)) return mal(new Error("Falta dar el permiso de Drive")); tk={t:r.access_token,yo:String(yo()),hasta:Date.now()+(r.expires_in-60)*1000}; try{ sessionStorage.setItem("tph_drive",JSON.stringify(tk)); }catch(e){} ok(); },
+        error_callback:()=>mal(new Error("No se completó la conexión con Google"))});
+      pedidor.requestAccessToken({prompt:""});
+    });
+  }
+  async function drive(url,op){
+    if(!leerTk()) await pedirToken(); // venció (dura 1 hora): se renueva sin perder lo escrito
+    tk=leerTk();
+    const r=await fetch(url,Object.assign({},op,{headers:Object.assign({Authorization:"Bearer "+tk.t},(op||{}).headers)}));
+    if(r.status===401){ sessionStorage.removeItem("tph_drive"); conectado=false; throw new Error("Vuelve a conectar tu Drive"); }
+    if(!r.ok) throw new Error(r.status===403?"Drive no dio acceso (revisa que la API esté activada)":"Drive respondió "+r.status);
+    return r;
+  }
+  const buscar=async q=>(await (await drive(API+"?fields=files(id)&orderBy=createdTime&q="+encodeURIComponent(q+" and trashed=false"))).json()).files;
+  const JSON_H={"Content-Type":"application/json"};
+  function carpeta(){
+    if(!carpetaP) carpetaP=(async()=>{
+      const tipo="application/vnd.google-apps.folder", f=await buscar("name='PeachesHub' and mimeType='"+tipo+"'");
+      if(f[0]) return f[0].id;
+      return (await (await drive(API,{method:"POST",headers:JSON_H,body:JSON.stringify({name:"PeachesHub",mimeType:tipo})})).json()).id;
+    })().catch(e=>{ carpetaP=null; throw e; });
+    return carpetaP;
+  }
+  async function subirDrive(nombre,blob){
+    const r=await drive(SUBIR+"?uploadType=resumable",{method:"POST",headers:JSON_H,body:JSON.stringify({name:nombre,parents:[await carpeta()]})});
+    return (await (await drive(r.headers.get("Location"),{method:"PUT",body:blob})).json()).id;
+  }
+  async function leerDatos(){
+    const f=await buscar("name='pendientes.json' and '"+(await carpeta())+"' in parents");
+    const id=f[0]&&f[0].id;
+    return {id:id,lista:id?(await (await drive(API+"/"+id+"?alt=media")).json()).tareas||[]:[]};
+  }
+  async function escribirDatos(id,lista){
+    const cuerpo=new Blob([JSON.stringify({v:1,tareas:lista})],{type:"application/json"});
+    if(id) await drive(SUBIR+"/"+id+"?uploadType=media",{method:"PATCH",body:cuerpo}); else await subirDrive("pendientes.json",cuerpo);
+  }
+  const borrarDrive=u=>/^drive:/.test(u)?drive(API+"/"+u.slice(6),{method:"PATCH",headers:JSON_H,body:JSON.stringify({trashed:true})}).catch(()=>{}):null;
+  function hidratar(raiz){
+    raiz.querySelectorAll("[data-drive]").forEach(async el=>{
+      const id=el.dataset.drive;
+      try{
+        if(!blobs[id]) blobs[id]=drive(API+"/"+id+"?alt=media").then(r=>r.blob()).then(b=>URL.createObjectURL(b.type==="application/octet-stream"&&el.dataset.mime?new Blob([b],{type:el.dataset.mime}):b));
+        const url=await blobs[id];
+        if(el.tagName==="A"){ el.href=url; el.download=el.dataset.nombre||"archivo"; } else el.src=url;
+      }catch(e){ delete blobs[id]; }
+    });
+  }
+  // Los adjuntos viejos viven en el repo: se copian al Drive, porque al salir de la hoja quedan "huérfanos".
+  const DEL_REPO=/^https:\/\/raw\.githubusercontent\.com\/teampeachesoff\/.+\/imagenes\/Archivos(%20| )Adjuntos\//i;
+  async function copiarAdjuntos(t){
+    let cambio=false;
+    for(const a of t.adj){
+      if(!DEL_REPO.test(a.u)) continue;
+      const r=await fetch(a.u); if(!r.ok) continue; // ya no existe: se deja el enlace
+      const b=await r.blob(), n=a.n||nombreUrl(a.u);
+      a.u="drive:"+await subirDrive(n,b); a.n=n; a.k=a.k==="link"?tipoDe(n):a.k;
+      a.m={img:"image/jpeg",audio:"audio/mpeg",video:"video/mp4"}[a.k]||b.type; cambio=true;
+    }
+    return cambio;
+  }
+  async function cargarMias(){
+    const d=await leerDatos(); let lista=d.lista.map(normalizar), cambio=false;
+    // Lo que estaba en la hoja del team se pasa al Drive y se borra de la hoja (solo si ya quedó guardado).
+    const r=await apiPost({action:"pendientes",op:"listar"},"Cargando pendientes...");
+    const hoja=r.ok?r.lista:[];
+    hoja.forEach(t=>{ if(!lista.some(x=>x.id===t.id)){ lista.push(normalizar(t)); cambio=true; } });
+    for(const t of lista) if(await copiarAdjuntos(t)) cambio=true;
+    if(cambio) await escribirDatos(d.id,lista);
+    for(const t of hoja) await apiPost({action:"pendientes",op:"borrar",data:{id:t.id}},"Pasando a tu Drive...");
+    propias=lista; conectado=true;
+  }
+  function soltar(){ conectado=false; carpetaP=null; propias=[]; try{ sessionStorage.removeItem("tph_drive"); }catch(e){} }
+  async function conectar(){
+    try{ if(!leerTk()) await pedirToken(); await cargarMias(); pintar(); }catch(e){ toast(e.message); }
+  }
 
   // Las tareas guardadas con el formato anterior (refs, scripts, imagenes, "con") se pasan al nuevo al leerlas.
   function normalizar(t){
@@ -48,40 +134,39 @@
       if(c.includes("doblaje")&&!esTrue(m.doblaje)&&esTrue(m.canto)) return false;
       return !(DB.entregas||[]).some(e=>String(e.idActividad)===String(a.id)&&idsDeEntrega_(e).includes(id));
     }).map(a=>({team:true,a:a,id:"act"+a.id,titulo:a.titulo||"Actividad",inicio:a.fechaInicio,limite:a.fechaFin,color:COLOR[String(a.categoria||"").toLowerCase()]||COLOR.team}))
-      .sort((x,y)=>fecha(x.limite,1)-fecha(y.limite,1));
+      .sort((x,y)=>(y.a.participacion==="obligatoria")-(x.a.participacion==="obligatoria")||fecha(x.limite,1)-fecha(y.limite,1));
   }
   const mias=()=>propias.map(t=>Object.assign({},t,{color:t.hecho?COLOR.hecho:COLOR.mia}))
     .sort((a,b)=>(!!a.hecho-!!b.hecho)||((fecha(a.limite,1)||9e15)-(fecha(b.limite,1)||9e15)));
-  function streams(){
-    return getStreams_().filter(s=>!streamTerminado_(s)).map(s=>{
+  function streams(pasados){
+    return getStreams_().filter(s=>pasados||!streamTerminado_(s)).map(s=>{
       const acts=streamActividadesDe_(s), ini=new Date(streamInicioMs_(s.inicio));
       return {stream:true,s:s,ini:ini,titulo:s.nombre||acts.map(a=>a.titulo).join(" + ")||"Stream Team Peaches",sub:acts.map(a=>a.titulo).join(" · "),limite:iso(ini),color:COLOR.stream,img:(acts.find(a=>a.imagenUrl)||{}).imagenUrl||""};
     });
   }
-  const todo=()=>streams().concat(delTeam(),mias());
+  const todo=()=>streams(true).concat(delTeam(),mias());
 
-  // Contador con el mismo diseño que «Días sin…»
-  const contador=ms=>`<div class="diassin-stats pd-cont" data-fin="${ms}">${["DÍAS","HORAS","MIN","SEG"].map(t=>`<div class="diassin-stat"><b>0</b><span>${t}</span></div>`).join("")}</div>`;
-  function tic(raiz){
-    raiz.querySelectorAll(".pd-cont").forEach(c=>{
-      const dif=+c.dataset.fin-Date.now(), s=Math.floor(Math.abs(dif)/1000);
-      [Math.floor(s/86400),Math.floor(s/3600)%24,Math.floor(s/60)%60,s%60].forEach((n,i)=>{ const b=c.children[i].firstChild; if(b.textContent!==String(n)) b.textContent=n; });
-      c.classList.toggle("vencido",dif<0);
-      c.classList.toggle("urge",dif>0&&dif<3*DIA);
-    });
+  // Tiempo restante en días y horas, sin reloj corriendo.
+  function falta(f){
+    const dif=f-Date.now(), hs=Math.floor(Math.abs(dif)/36e5), d=Math.floor(hs/24), r=hs%24;
+    const txt=[d?d+(d===1?" día":" días"):"", r||!d?r+(r===1?" hora":" horas"):""].filter(Boolean).join(" y ");
+    return `<div class="pd-falta${dif<0?" vencido":dif<3*DIA?" urge":""}">${dif<0?"Venció hace ":(d===1||(!d&&r===1))?"Falta ":"Faltan "}${txt}</div>`;
   }
-
-  // La misma tarjeta de Actividades (sin acordeones ni botones de staff), con su contador.
-  function tarjetaTeam(t){
-    const d=document.createElement("div");
-    d.innerHTML=cardHTML(t.a,[]);
-    d.querySelectorAll(".accordion").forEach(e=>e.remove());
-    const adm=d.querySelector("[data-bell]"); if(adm) adm.closest(".card-actions").remove();
-    const fechas=d.querySelector(".card-dates");
-    fechas.insertAdjacentHTML("afterend",contador(fecha(t.limite,true).getTime()));
-    d.firstElementChild.style.setProperty("--pc",t.color);
-    d.firstElementChild.id="pd-"+t.id;
-    return d.innerHTML;
+  // La actividad completa, suelta (sin tarjeta) y con todo a la vista.
+  function actividadTeam(t){
+    const a=t.a, tmp=document.createElement("div"); tmp.innerHTML=cardHTML(a,[]);
+    const botones=[...tmp.querySelectorAll(".card-actions")].find(x=>!x.querySelector("[data-bell]"));
+    const oficial=a.participacion==="obligatoria", entregas=DB.entregas.filter(e=>String(e.idActividad)===String(a.id));
+    return `<article class="pd-act" id="pd-${escAttr(t.id)}" style="--pc:${t.color}">
+      ${a.imagenUrl?`<img class="pd-act-img" src="${escAttr(a.imagenUrl)}" alt="" loading="lazy">`:""}
+      <div class="pd-main">${oficial?'<span class="pd-tag">Oficial</span>':""}<h3>${h(a.titulo)}</h3>
+        <p>${h([a.categoria,corta(fecha(a.fechaInicio))+" → "+corta(fecha(a.fechaFin))].filter(Boolean).join(" · "))}</p>
+        ${falta(fecha(t.limite,true).getTime())}${botones?botones.outerHTML:""}${streamBlockHTML(a)}
+        <div class="desc-text">${negritasMd_(resaltarIndicacion(escHtml(a.descripcion||"Sin descripción.")))}</div>
+        ${a.wishlist?`<div class="wishlist-block"><strong>Wishlist:</strong><br>${h(a.wishlist)}</div>`:""}
+        ${extraerHashtags(a.descripcion).length?`<button type="button" class="btn-small btn-family" data-hashtags="${escAttr(a.id)}">Copiar hashtags</button>`:""}
+        ${entregas.length?`<details><summary>Entregadas (${entregas.length})</summary>${entregas.map(e=>`<p>${h(e.nombreUsuario)} · ${h(e.detalleEntrega)} ${esUrl(e.linkGrabacion)?`<a href="${escUrl(e.linkGrabacion)}" target="_blank" rel="noopener noreferrer">Escuchar</a>`:""}</p>`).join("")}</details>`:""}
+      </div></article>`;
   }
   function filaStream(x){
     const d=x.ini, z=f=>f.toISOString().replace(/[-:]/g,"").split(".")[0]+"Z";
@@ -91,7 +176,7 @@
       <div class="pd-fecha"><b>${d.getDate()}</b><span>${d.toLocaleDateString("es",{month:"short"}).replace(".","")}</span></div>
       <div class="pd-main"><h3>${h(x.titulo)}</h3><p>${h(streamEtiquetaFecha_(d))}${x.sub&&x.sub!==x.titulo?" · "+h(x.sub):""}</p>
         <div class="card-actions"><a class="btn-small btn-family" target="_blank" rel="noopener noreferrer" href="${escUrl(gcal)}">Agregar a Calendar</a></div></div>
-      ${vivo?'<div class="pd-vivo">En vivo</div>':contador(d.getTime())}</div>`;
+      ${vivo?'<div class="pd-vivo">En vivo</div>':falta(d.getTime())}</div>`;
   }
   const avatar=m=>`<img class="js-avatar" src="${escAttr((m&&m.avatarUrl)||LOGO_DEFAULT)}" alt="" loading="lazy">`;
   function chip(g,quitar){
@@ -100,38 +185,50 @@
     if(quitar!==undefined) return `<span class="pd-chip">${dentro}<button type="button" class="pd-x" data-quitag="${quitar}" aria-label="Quitar"></button></span>`;
     return m?`<button type="button" class="pd-chip" data-perfil="${escAttr(m.id)}">${dentro}</button>`:`<span class="pd-chip">${dentro}</span>`;
   }
+  const fuente=(a,attr)=>/^drive:/.test(a.u)?`data-drive="${escAttr(a.u.slice(6))}" data-mime="${escAttr(a.m||"")}" data-nombre="${escAttr(a.n||"")}"`:`${attr}="${attr==="href"?escUrl(a.u):escAttr(a.u)}"`;
   function adjuntoHTML(a,i){
-    const enlace=`href="${escUrl(a.u)}" target="_blank" rel="noopener noreferrer"`, q=i===undefined?"":`<button type="button" class="pd-x" data-quitaa="${i}" aria-label="Quitar"></button>`;
-    if(a.k==="img") return `<div class="pd-adj img"><a ${enlace}><img src="${escAttr(a.u)}" alt="${escAttr(a.n||"Imagen")}" loading="lazy"></a>${q}</div>`;
-    if(a.k==="video") return `<div class="pd-adj img"><video src="${escAttr(a.u)}" controls preload="metadata"></video>${q}</div>`;
-    if(a.k==="audio") return `<div class="pd-adj audio"><div><a ${enlace}>${h(a.n)}</a><audio src="${escAttr(a.u)}" controls preload="none"></audio></div>${q}</div>`;
+    const enlace=`${fuente(a,"href")} target="_blank" rel="noopener noreferrer"`, q=i===undefined?"":`<button type="button" class="pd-x" data-quitaa="${i}" aria-label="Quitar"></button>`;
+    if(a.k==="img") return `<div class="pd-adj img"><a ${enlace}><img ${fuente(a,"src")} alt="${escAttr(a.n||"Imagen")}" loading="lazy"></a>${q}</div>`;
+    if(a.k==="video") return `<div class="pd-adj img"><video ${fuente(a,"src")} controls preload="metadata"></video>${q}</div>`;
+    if(a.k==="audio") return `<div class="pd-adj audio"><div><a ${enlace}>${h(a.n)}</a><audio ${fuente(a,"src")} controls preload="none"></audio></div>${q}</div>`;
     return `<div class="pd-adj">${ico(a.k==="link"?I.link:I.doc)}<a ${enlace}><b>${h(a.n||nombreUrl(a.u))}</b><small>${h(a.k==="link"?dominio(a.u):"Archivo")}</small></a>${q}</div>`;
   }
+  function portadaDe(t){
+    if(t.portada==="no") return null;
+    const adj=t.adj||[], elegida=t.portada&&{u:t.portada,m:"image/jpeg"};
+    if(elegida) return elegida;
+    const img=adj.find(a=>a.k==="img"); if(img) return img;
+    for(const a of adj){ const m=/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|shorts\/|live\/))([\w-]{11})/.exec(a.u); if(m) return {u:"https://img.youtube.com/vi/"+m[1]+"/hqdefault.jpg"}; }
+    return null;
+  }
   function filaMia(t){
-    const portada=(t.adj||[]).find(a=>a.k==="img");
-    const f=fecha(t.limite,true), rango=[corta(fecha(t.inicio)),corta(f)].filter(Boolean).join(" → ");
-    return `<div class="pd-item${t.hecho?" hecho":""}" id="pd-${escAttr(t.id)}" style="--pc:${t.color}">
-      <div class="pd-portada">${portada?`<img src="${escAttr(portada.u)}" alt="" loading="lazy">`:ico(I.check)}</div>
+    const c=portadaDe(t), f=fecha(t.limite,true), rango=[corta(fecha(t.inicio)),corta(f)].filter(Boolean).join(" → ");
+    const cobro=t.comision?["Comisión",t.cobrar?"Cobro"+(t.monto?": "+t.monto:"")+(t.pagado?" (pagado)":" (por cobrar)"):"Sin cobro"].join(" · "):"";
+    return `<div class="pd-item pd-mia${c?"":" sin"}${t.hecho?" hecho":""}" id="pd-${escAttr(t.id)}" style="--pc:${t.color}">
+      ${c?`<img class="pd-portada" ${fuente(c,"src")} alt="">`:""}
       <div class="pd-main"><h3>${h(t.titulo)}</h3>
         <p>${h([t.proyecto,rango||"Sin fecha límite"].filter(Boolean).join(" · "))}</p>
+        ${f&&!t.hecho?falta(f.getTime()):""}
+        ${cobro?`<span class="pd-tag">${h(cobro)}</span>`:""}
         ${(t.gente||[]).length?`<div class="pd-gente"><small>Con</small>${t.gente.map(g=>chip(g)).join("")}</div>`:""}
         ${t.nota?`<p class="pd-nota">${h(t.nota)}</p>`:""}
         ${(t.adj||[]).length?`<div class="pd-adjs">${t.adj.map(a=>adjuntoHTML(a)).join("")}</div>`:""}
         <div class="card-actions">
-          <button type="button" class="btn-small act-ico pd-ok" data-hacer="${escAttr(t.id)}" title="${t.hecho?"Reabrir":"Marcar hecho"}" aria-label="${t.hecho?"Reabrir":"Marcar hecho"}">${ico(t.hecho?I.volver:I.check)}</button>
+          <button type="button" class="btn-small btn-family" data-hacer="${escAttr(t.id)}">${t.hecho?"Reabrir":"Marcar como hecha"}</button>
           <button type="button" class="btn-small act-ico btn-admin" data-editar="${escAttr(t.id)}" title="Editar" aria-label="Editar">${ACT_ICO_.pencil}</button>
           <button type="button" class="btn-small act-ico btn-danger" data-borrar="${escAttr(t.id)}" title="Borrar" aria-label="Borrar">${ACT_ICO_.trash}</button>
         </div>
-      </div>
-      ${f&&!t.hecho?contador(f.getTime()):""}</div>`;
+      </div></div>`;
   }
 
   const seccion=(titulo,color,n,html)=>`<section style="--pc:${color}"><h2 class="pd-sec">${titulo}<span>${n}</span></h2>${html}</section>`;
   function lista(){
     const s=streams(), a=delTeam(), m=mias();
-    return (s.length?seccion("Streams",COLOR.stream,s.length,s.map(filaStream).join("")):"")
-      +(a.length?seccion("Actividades del team",COLOR.team,a.length,`<div class="pd-cards">${a.map(tarjetaTeam).join("")}</div>`):"")
-      +seccion("Mis tareas",COLOR.mia,m.filter(t=>!t.hecho).length,m.map(filaMia).join("")||`<p class="pd-vacio">Crea tu primera tarea: qué grabar, con quién y para cuándo.</p>`);
+    const tareas=conectado?seccion("Mis tareas",COLOR.mia,m.filter(t=>!t.hecho).length,m.map(filaMia).join("")||`<p class="pd-vacio">Crea tu primera tarea: qué grabar, con quién y para cuándo.</p>`)
+        +'<button type="button" class="btn-small" data-soltar>Desconectar Drive</button>'
+      :seccion("Mis tareas",COLOR.mia,"",`<p class="pd-vacio">Opcional. Si quieres anotar tus tareas, se guardan en la carpeta PeachesHub de tu Google Drive. Las actividades y los streams se ven sin conectar nada.</p><button type="button" class="btn-primary" data-conectar>Usar mis tareas con Drive</button>`);
+    return (a.length?seccion("Actividades del team",COLOR.team,a.length,a.map(actividadTeam).join("")):"")
+      +(s.length?seccion("Streams",COLOR.stream,s.length,s.map(filaStream).join("")):"")+tareas;
   }
   function cronograma(){
     const v=todo().filter(t=>!t.hecho&&fecha(t.limite)); if(!v.length) return `<p class="pd-vacio">No hay nada con fecha todavía.</p>`;
@@ -161,11 +258,13 @@
     c.innerHTML=`<div class="pd-grid v-${vista}">
       <div class="pd-izq">
         <div class="pd-barra-top"><div class="pd-tabs">${[["lista","Lista"],["cron","Cronograma"],["cal","Calendario"]].map(([k,t])=>`<button type="button" data-vista="${k}" class="t-${k}${vista===k?" on":""}">${t}</button>`).join("")}</div>
-          <button type="button" class="btn-primary pd-nuevo" data-nuevo>${ico(I.mas)}Nueva tarea</button></div>
+          ${conectado?`<button type="button" class="btn-primary pd-nuevo" data-nuevo>${ico(I.mas)}Nueva tarea</button>`:""}</div>
         <div class="pd-vista">${vista==="cron"?cronograma():lista()}</div>
       </div>
       <aside class="pd-der">${calendario()}</aside></div>`;
-    tic(c); bindAvatarFallbacks();
+    bindAvatarFallbacks(); hidratar(c);
+    c.querySelectorAll("[data-ics]").forEach(b=>b.onclick=()=>descargarICS(b.dataset.icsNombre,b.dataset.icsStart,b.dataset.icsEnd,b.dataset.icsDesc));
+    c.querySelectorAll("[data-hashtags]").forEach(b=>b.onclick=()=>copiarHashtagsDeActividad(b.dataset.hashtags));
   }
 
   function formulario(t){
@@ -179,10 +278,16 @@
         <div class="pd-campo"><span>¿Con quién? <small>opcional</small></span>
           <div class="pd-quien"><div id="pdChips"></div><input id="pdQuien" type="text" autocomplete="off" placeholder="Escribe un nombre" aria-label="Con quién"><div id="pdSug" class="hidden"></div></div></div>
         <div class="pd-dos">${campo("inicio","Inicio",String(d.inicio||"").slice(0,10),"date")}${campo("limite","Fecha máxima",String(d.limite||"").slice(0,10),"date")}</div>
+        <label class="pd-check"><input type="checkbox" name="comision"${d.comision?" checked":""}>Es una comisión</label>
+        <div class="pd-si-com"><label class="pd-check"><input type="checkbox" name="cobrar"${d.cobrar?" checked":""}>Voy a cobrar</label>
+          <div class="pd-si-cobro">${campo("monto","¿Cuánto?",d.monto,"text","maxlength=40")}<label class="pd-check"><input type="checkbox" name="pagado"${d.pagado?" checked":""}>Ya me pagaron</label></div></div>
+        <div class="pd-campo"><span>Carátula</span><div class="pd-caratula"><img id="pdCar" alt="">
+          <button type="button" class="btn-small btn-family" data-car="foto">Subir foto</button><button type="button" class="btn-small" data-car="">Automática</button><button type="button" class="btn-small" data-car="no">Sin carátula</button></div>
+          <input id="pdFoto" type="file" accept="image/*" hidden></div>
       </div>
       <div>
         <label>Notas<textarea name="nota" rows="3" maxlength="3000">${h(d.nota)}</textarea></label>
-        <div class="pd-campo"><span>Adjuntos <small>la primera imagen será la portada</small></span>
+        <div class="pd-campo"><span>Adjuntos <small>privados, en tu Drive</small></span>
           <div id="pdAdjs" class="pd-adjs"></div>
           <div class="pd-comp">
             <div id="pdMenu" class="hidden">${[["image/*,video/*",I.foto,"Foto o video"],["audio/*",I.audio,"Audio"],[".pdf,.txt,.md,.doc,.docx",I.doc,"Documento"]].map(([ac,i,t])=>`<button type="button" data-acepta="${ac}">${ico(i)}${t}</button>`).join("")}</div>
@@ -228,7 +333,13 @@
     quien.onblur=cerrarSug;
 
     // ---- Adjuntos ----
-    const adjs=()=>{ $("pdAdjs").innerHTML=d.adj.map((a,i)=>adjuntoHTML(a,i)).join(""); };
+    const nuevos=[]; d.portada=d.portada||"";
+    const caratula=()=>{ const c=portadaDe(d), img=$("pdCar"); img.hidden=!c; img.removeAttribute("src"); delete img.dataset.drive;
+      if(c){ if(/^drive:/.test(c.u)){ img.dataset.drive=c.u.slice(6); img.dataset.mime=c.m||""; } else img.src=c.u; } hidratar(f); };
+    const adjs=()=>{ $("pdAdjs").innerHTML=d.adj.map((a,i)=>adjuntoHTML(a,i)).join(""); caratula(); };
+    $("pdFoto").onchange=async()=>{ const a=$("pdFoto").files[0]; if(!a) return; subiendo++;
+      try{ d.portada="drive:"+await subirDrive(a.name,a); nuevos.push(d.portada); sucio=true; caratula(); }catch(e){ toast(e.message); }
+      finally{ subiendo--; } };
     const meter=a=>{ if(!d.adj.some(x=>x.u===a.u)){ d.adj.push(a); sucio=true; adjs(); } };
     function agregarLink(){
       const partes=link.value.split(/\s+/).filter(Boolean); if(!partes.length) return true;
@@ -241,9 +352,10 @@
         if(a.size>25*1024*1024){ toast(a.name+" pesa más de 25 MB"); continue; }
         subiendo++;
         try{
-          const r=await apiPost({action:"uploadAdjunto",filename:a.name,base64Data:await fileToBase64(a)},"Subiendo "+a.name+"...");
-          if(r.ok) meter({k:tipoDe(a.name,a.type),u:encodeURI(decodeURI(r.url)),n:a.name.slice(0,80)}); else toast(r.error||"No se pudo subir");
-        }catch(e){ toast("No se pudo leer "+a.name); }
+          toast("Subiendo "+a.name+"...");
+          const u="drive:"+await subirDrive(a.name,a); nuevos.push(u);
+          meter({k:tipoDe(a.name,a.type),u:u,m:a.type,n:a.name.slice(0,80)});
+        }catch(e){ toast(e.message); }
         finally{ subiendo--; }
       }
     }
@@ -257,6 +369,7 @@
     f.ondrop=e=>{ e.preventDefault(); if(e.dataTransfer.files.length) subir(e.dataTransfer.files); };
     f.onclick=e=>{
       const b=e.target.closest("button"); if(!b) return;
+      if(b.dataset.car!==undefined){ if(b.dataset.car==="foto") $("pdFoto").click(); else { d.portada=b.dataset.car; sucio=true; caratula(); } }
       if(b.dataset.quitag!==undefined){ d.gente.splice(+b.dataset.quitag,1); sucio=true; chips(); }
       if(b.dataset.quitaa!==undefined){ d.adj.splice(+b.dataset.quitaa,1); sucio=true; adjs(); }
     };
@@ -265,17 +378,25 @@
       agregarEscrito(); if(!agregarLink()) return;
       const v=k=>f.elements[k].value.trim();
       if(v("limite")&&v("inicio")>v("limite")){ toast("La fecha máxima es antes del inicio"); return; }
-      await guardar({id:d.id||Date.now().toString(36),titulo:v("titulo"),proyecto:v("proyecto"),gente:d.gente,con:d.gente.map(g=>g.n).join(", "),inicio:v("inicio"),limite:v("limite"),adj:d.adj,nota:v("nota"),hecho:!!d.hecho});
+      await guardar({id:d.id||Date.now().toString(36),titulo:v("titulo"),proyecto:v("proyecto"),gente:d.gente,con:d.gente.map(g=>g.n).join(", "),inicio:v("inicio"),limite:v("limite"),adj:d.adj,nota:v("nota"),hecho:!!d.hecho,portada:d.portada,comision:f.elements.comision.checked,cobrar:f.elements.comision.checked&&f.elements.cobrar.checked,monto:v("monto"),pagado:f.elements.pagado.checked},false,nuevos);
     };
     chips(); adjs();
   }
-  async function guardar(t,borrar){
-    const r=await apiPost({action:"pendientes",op:borrar?"borrar":"guardar",data:t},"Guardando...");
-    if(!r.ok){ toast(r.error||"No se pudo guardar"); return; }
-    propias=r.lista.map(normalizar); pintar();
+  const archivos=t=>t?(t.adj||[]).map(a=>a.u).concat(t.portada||[]):[];
+  const guardar=(t,borrar,nuevos)=>cola=cola.then(()=>guardarYa(t,borrar,nuevos));
+  async function guardarYa(t,borrar,nuevos){
+    try{
+      toast("Guardando...");
+      const d=await leerDatos(), antes=d.lista.find(x=>x.id===t.id);
+      const lista=d.lista.filter(x=>x.id!==t.id).concat(borrar?[]:[t]);
+      await escribirDatos(d.id,lista);
+      const quedan=lista.flatMap(archivos);
+      archivos(antes).concat(nuevos||[]).filter(u=>!quedan.includes(u)).forEach(borrarDrive);
+      propias=lista.map(normalizar); pintar(); toast("Guardado en tu Drive");
+    }catch(e){ toast(e.message); }
   }
   async function salirForm(){ if(!sucio||await confirmarAccion("¿Salir sin guardar los cambios?")) pintar(); }
-  function cerrar(){ clearInterval(reloj); const o=$("pdOverlay"); if(o) o.remove(); document.body.style.overflow=""; sucio=false; }
+  function cerrar(){ const o=$("pdOverlay"); if(o) o.remove(); document.body.style.overflow=""; sucio=false; }
   window.abrirPendientes_=async function(){
     closeDrawer(); closeModal("memberModal"); cerrar();
     const o=document.createElement("div"); o.id="pdOverlay";
@@ -284,6 +405,8 @@
     o.onclick=async e=>{
       const b=e.target.closest("button"); if(!b) return; const d=b.dataset, t=id=>propias.find(x=>x.id===id);
       if("cerrar" in d){ if(o.querySelector(".pd-form")) salirForm(); else cerrar(); }
+      else if("conectar" in d) conectar();
+      else if("soltar" in d){ soltar(); pintar(); }
       else if("nuevo" in d) formulario();
       else if("volver" in d) salirForm();
       else if(d.perfil) openMemberModal(d.perfil);
@@ -295,12 +418,10 @@
       else if(d.hacer) guardar(Object.assign({},t(d.hacer),{hecho:!t(d.hacer).hecho}));
       else if(d.borrar&&await confirmarAccion("¿Borrar esta tarea?")) guardar({id:d.borrar},true);
     };
-    const r=await apiPost({action:"pendientes",op:"listar"},"Cargando pendientes...");
-    if(!r.ok){ toast(r.error||"No se pudo cargar"); cerrar(); return; }
-    propias=r.lista.map(normalizar); pintar();
-    reloj=setInterval(()=>tic(o),1000);
+    propias=[]; conectado=false; pintar();
+    if(leerTk()) conectar();
   };
   window.pintarPendientesBtn_=function(){
-    if(yo()===""||yo()===undefined) cerrar();
+    if(yo()===""||yo()===undefined){ cerrar(); soltar(); }
   };
 })();
