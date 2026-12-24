@@ -1106,7 +1106,27 @@ function sim(){
 const FASES=[["r1","Ronda 1"],["r2","Ronda 2"],["r3","Ronda 3"],["r4","Ronda 4"],["r5","Ronda 5"],["llave","Llave final"]];
 const actividades=()=>{try{if(window.parent!==window)return window.parent.eval("(DB&&DB.actividades)||[]")}catch(e){}return[]};
 const faseActual=()=>S.phase==="br"?"llave":"r"+(S.view+1);
-const temaDe=k=>{const id=S&&S.temas&&S.temas[k];return id?actividades().find(a=>String(a.id)===String(id))||null:null};
+let secretas=[];
+const temaDe=k=>{const id=S&&S.temas&&S.temas[k];if(!id)return null;
+  return actividades().concat(isStaff()?secretas:[]).find(a=>String(a.id)===String(id))||{id,titulo:"Lorem ipsum",descripcion:"Lorem ipsum dolor sit amet, consectetur adipiscing elit."}};
+async function prox(op,extra){const r=await call(Object.assign({action:"proximas",op},extra));if(!r.ok)toast(r.error||"No se pudo completar",5000);return r}
+async function cargarSecretas(){const r=await prox("listar");if(r.ok)secretas=r.items;return r.ok}
+function openSecretas(){
+  if(!isStaff())return;
+  showModal(`<h3>Actividades secretas</h3>${secretas.map((a,i)=>`<p><b>${esc(a.titulo||"(sin título)")}</b> ${esc((a.publicarEn||"").replace("T"," "))}<br><button class="btn" onclick="editSecreta(${i})">Editar</button> <button class="btn" onclick="accionSecreta(${i},'publicar')">Publicar ahora</button> <button class="btn" onclick="accionSecreta(${i},'borrar')">Borrar</button></p>`).join("")||"<p>No hay ninguna todavía.</p>"}<button class="btn btn-primary" onclick="editSecreta(-1)">Nueva actividad secreta</button>`);
+}
+function editSecreta(i){
+  const p=window.parent;
+  if(p===window||!p.openActivityForm){toast("Abre Competencia desde la app para usar el formulario");return}
+  closeModal();
+  p.openActivityForm(null,false,secretas[i]||{},async()=>{await cargarSecretas();openSecretas()});
+}
+async function accionSecreta(i,op){
+  const a=secretas[i];
+  if(!confirm(op==="publicar"?`¿Publicar «${a.titulo}» para todos?`:`¿Borrar «${a.titulo}»?`))return;
+  const r=await prox(op,{id:a.id});
+  if(r.ok){toast(op==="publicar"?"Publicada. Recarga la app para verla":"Borrada");await cargarSecretas();openSecretas()}
+}
 const fecha=v=>{const m=/^(\d{4})-(\d\d)-(\d\d)/.exec(String(v||""));const d=m?new Date(+m[1],m[2]-1,+m[3]):new Date(v||NaN);return isNaN(d)?"":d.toLocaleDateString("es",{day:"numeric",month:"short"})};
 function openActividad(){
   const a=temaDe(faseActual());if(!a)return;
@@ -1115,13 +1135,14 @@ function openActividad(){
   const cssUrl=url.replace(/["'()\\\s]/g,c=>({'"':"%22","'":"%27","(":"%28",")":"%29","\\":"%5C"," ":"%20"}[c]||"%20"));
   const rango=[fecha(a.fechaInicio),fecha(a.fechaFin)].filter(Boolean).join(" al ");
   const cover=url?`<div class="cv" style="--img:url(&quot;${esc(cssUrl)}&quot;)"><img src="${esc(url)}" alt="" onerror="this.parentNode.remove()"><i class="tp"></i></div>`:"";
-  showModal(`<div class="act${url?"":" noimg"}">${cover}<div class="bd"><div class="bdi"><h3>${esc(a.titulo||"Actividad")}</h3>${rango?`<div class="fe">${ico("cal")}${rango}</div>`:""}<div class="tx">${esc(a.descripcion||"Sin descripción.").replace(/\*\*([^*\n]+?)\*\*/g,"<b>$1</b>")}</div></div></div></div>`,"sheet");
+  showModal(`<div class="act${url?"":" noimg"}">${cover}<div class="bd"><div class="bdi"><h3>${esc(a.titulo||"Actividad")}</h3><button class="btn" onclick="closeModal();portadaActividad()">Ver portada</button>${rango?`<div class="fe">${ico("cal")}${rango}</div>`:""}<div class="tx">${esc(a.descripcion||"Sin descripción.").replace(/\*\*([^*\n]+?)\*\*/g,"<b>$1</b>")}</div></div></div></div>`,"sheet");
 }
-function openTemas(){
+async function openTemas(){
   if(!isStaff()||!S)return;
-  const acts=actividades().slice().sort((a,b)=>String(b.fechaInicio||"").localeCompare(String(a.fechaInicio||"")));
+  await cargarSecretas();
+  const acts=actividades().concat(secretas).sort((a,b)=>String(b.fechaInicio||"").localeCompare(String(a.fechaInicio||"")));
   const T=S.temas||{};
-  showModal(`<h3>Actividades de cada fase</h3>${acts.length?FASES.map(([k,n])=>`<label for="t_${k}">${n}</label><select class="inp" id="t_${k}" onchange="setTema('${k}',this.value)"><option value="">Sin actividad</option>${acts.map(a=>`<option value="${esc(String(a.id))}" ${String(T[k]||"")===String(a.id)?"selected":""}>${esc(a.titulo||"(sin título)")}</option>`).join("")}</select>`).join(""):"<p>No encontré actividades. Abre la competencia desde la app, con las actividades ya cargadas.</p>"}`);
+  showModal(`<h3>Actividades de cada fase</h3>${acts.length?FASES.map(([k,n])=>`<label for="t_${k}">${n}</label><select class="inp" id="t_${k}" onchange="setTema('${k}',this.value)"><option value="">Sin actividad</option>${acts.map(a=>`<option value="${esc(String(a.id))}" ${String(T[k]||"")===String(a.id)?"selected":""}>${secretas.includes(a)?"Secreta: ":"Pública: "}${esc(a.titulo||"(sin título)")}</option>`).join("")}</select>`).join(""):"<p>No encontré actividades. Abre la competencia desde la app, con las actividades ya cargadas.</p>"}`);
 }
 function setTema(k,id){
   if(!isStaff()||!S)return;
@@ -1139,7 +1160,8 @@ function openAdmin(){
   <div style="display:flex;gap:8px"><input class="inp" id="admName" maxlength="48" value="${esc(S.name)}" autocomplete="off"><button class="btn btn-primary" onclick="admRename()">Guardar</button></div>`:""}
   <div class="menu">
    ${it("backToSetup()","plus","Nuevo torneo")}
-   ${has?it("openTemas()","mic","Actividades de cada fase"):""}
+   ${it("cargarSecretas().then(openSecretas)","lock","Actividades secretas")}
+    ${has?it("openTemas()","mic","Actividades de cada fase"):""}
    ${has&&isClosed(S.rounds.length-1)&&roundDone(S.rounds[S.rounds.length-1])&&!brStarted()?it("admReopen()","edit","Reabrir ronda (editar resultados)"):""}
    ${has?it("admReset()","redo","Reiniciar resultados (mismas parejas)")+it("admDraw()","vs","Nuevo sorteo (mismos participantes)")+it("admExport()","down","Descargar respaldo"):""}
    ${it("$('admFile').click()","up","Restaurar desde respaldo")}
@@ -1275,7 +1297,7 @@ function render(){
   if(c){
     const ck=S.id+"|"+c.id,seen=celebGet(ck);
     champNew=!seen;
-    if(!seen){if(champId!==undefined)confetti(true);celebSet(ck)}
+    if(!seen){if(champId!==undefined)confetti(true);AU.play("ganador");celebSet(ck)}
     champId=c.id;
   }else champId=null;
   renderBr();
@@ -1488,7 +1510,7 @@ function mkRun(){
 function rvImpact(st,cols,n){
   const f=$("rvFlash");f.classList.remove("go");void f.offsetWidth;f.classList.add("go");
   st.classList.remove("shake");void st.offsetWidth;if(!rvReduced())st.classList.add("shake");
-  SFX.impact();
+  if(!AU.play("versus"))SFX.impact();
   const w=document.createElement("div");w.className="rv-sparks";
   const N=n||(rvSmall()?8:14),R=rvSmall()?70:120,V=rvSmall()?80:150;
   for(let i=0;i<N;i++){const s=document.createElement("i"),a=Math.random()*6.283,d=R+Math.random()*V;
@@ -1551,13 +1573,13 @@ async function introAb(st,run){
   rvCap(st);
   /* el abanico se abre desde un solo mazo, carta por carta */
   g.cards.forEach((el,i)=>el.animate([{transform:`translateY(${g.off}px) rotate(0deg) translateY(0px)`},{transform:fnPos(g,i)}],{duration:560,delay:i*32,easing:"cubic-bezier(.2,.9,.3,1.15)",fill:"backwards"}));
-  SFX.flick();SFX.riffle(.45,g.N);
+  if(!AU.play("mazo-inicio")){SFX.flick();SFX.riffle(.45,g.N)}
   await run.wait(560+g.N*32);
   /* una ola de luz recorre el abanico: tensión antes de elegir */
   rvQ(st,".rv-cap").textContent="El destino está en juego…";
-  for(let i=0;i<g.N;i++){g.cards.forEach(c=>c.classList.remove("hl"));g.cards[i].classList.add("hl");SFX.pick(i/g.N);await run.wait(48)}
+  for(let i=0;i<g.N;i++){g.cards.forEach(c=>c.classList.remove("hl"));g.cards[i].classList.add("hl");if(!AU.has("mazo-inicio"))SFX.pick(i/g.N);await run.wait(48)}
   g.cards.forEach(c=>c.classList.remove("hl"));
-  SFX.thump();await run.wait(260);
+  if(!AU.has("mazo-inicio"))SFX.thump();await run.wait(260);
 }
 
 /* La luz salta de carta en carta y va frenando hasta caer en la elegida. */
@@ -1566,7 +1588,7 @@ async function fnSweep(run,g,target,kind){
   let idx=((target-n)%g.N+g.N)%g.N,prev=null;
   for(let k=0;k<=n;k++){
     if(prev)prev.classList.remove("hl");
-    prev=g.cards[idx];prev.style.setProperty("--hc",rgb);prev.classList.add("hl");SFX.pick(k/n);
+    prev=g.cards[idx];prev.style.setProperty("--hc",rgb);prev.classList.add("hl");if(!AU.has("barajar"))SFX.pick(k/n);
     idx=(idx+1)%g.N;
     if(k<n)await run.wait(38+Math.pow(k/n,3)*260);
   }
@@ -1584,9 +1606,9 @@ function fnFly(g,i,pos){
 }
 async function fnFlip(st,run,pos){
   const slot=pos.querySelector(".bj-slot"),fi=pos.querySelector(".bj-fi");
-  pos.classList.add("focus");slot.classList.add("lift");SFX.riser(.3);await run.wait(330);
-  fi.classList.add("flip");SFX.snap();await run.wait(380);
-  slot.classList.remove("lift");slot.classList.add("up");SFX.chime();bjBurst(pos);await run.wait(300);
+  pos.classList.add("focus");slot.classList.add("lift");if(!AU.has("revelar-rival"))SFX.riser(.3);await run.wait(330);
+  fi.classList.add("flip");if(!AU.play("revelar-rival"))SFX.snap();await run.wait(380);
+  slot.classList.remove("lift");slot.classList.add("up");if(!AU.has("revelar-rival"))SFX.chime();bjBurst(pos);await run.wait(300);
 }
 async function fnPick(st,run,g,pos,kind){
   const par=kind=="a"?0:1,libres=g.cards.map((c,i)=>i).filter(i=>i%2==par&&g.cards[i].style.visibility!="hidden");
@@ -1594,7 +1616,7 @@ async function fnPick(st,run,g,pos,kind){
   await fnSweep(run,g,t,kind);
   g.cards[t].classList.remove("hl");
   SFX.whoosh();fnFly(g,t,pos);await run.wait(640);
-  SFX.deal();await fnFlip(st,run,pos);
+  if(!AU.play("repartir"))SFX.deal();await fnFlip(st,run,pos);
 }
 async function duelAb(st,run,[a,b],i){
   st.innerHTML=`<div class="rv-duel bj fn"><div class="fn-fan"></div>${bjCard(a,"a")}${bjCard(b,"b")}<div class="bj-vsw"><div class="rv-vs">VS</div></div></div>`;
@@ -1602,7 +1624,7 @@ async function duelAb(st,run,[a,b],i){
   pa.style.opacity="0";pb.style.opacity="0";
   const g=fnBuild(fan,fnW(st));
   if(i)fan.animate([{opacity:0,transform:"scale(.85)"},{opacity:1,transform:"none"}],{duration:260,fill:"backwards"});
-  SFX.flick();await run.wait(i?300:120);
+  if(!AU.play("barajar"))SFX.flick();await run.wait(i?300:120);
   duel.classList.add("idle");
   await fnPick(st,run,g,pa,"a");
   await run.hold("Toca para sacar al rival");
@@ -1616,7 +1638,7 @@ const INTRO=[introAb],DUEL=[duelAb];
 
 async function rvByeStep(st,run,p){
   st.innerHTML=`<div class="rv-duel"><div class="rv-side rv-a in"><div class="rv-title sm">Descansa esta ronda</div><div class="rv-av">${avatar(p)}</div><div class="rv-nm">${esc(p.n)}</div></div></div>`;
-  SFX.whoosh();
+  if(!AU.play("pase-libre"))SFX.whoosh();
 }
 
 /* ---- reproducción ---- */
@@ -1682,7 +1704,7 @@ function rvSummary(){
   const total=pr.length*2+(b?1:0);
   $("rvSum").innerHTML=`<div class="rv-head"><h2>${suit(0)}${suit(1)}<span>Ronda ${rvMode.n}</span>${suit(3)}${suit(2)}</h2><p>${pr.length} ${pr.length==1?"duelo":"duelos"} · ${total} en juego</p></div><div class="rv-grid fit">${pr.map(([x,y],i)=>`<div class="rv-pair" style="--d:${250+Math.min(i,16)*60}ms"><div class="d"><div class="s a">${avatar(x)}<b>${esc(x.n)}</b></div><em>VS</em><div class="s b">${avatar(y)}<b>${esc(y.n)}</b></div></div></div>`).join("")}</div>${b?`<div class="rv-bye">Descansa esta ronda: <b>${esc(b.n)}</b></div>`:""}`;
   fitSum();
-  rvConfetti();SFX.riffle(Math.min(pr.length,10)*.07+.25,Math.min(pr.length,10)+3);SFX.chime();SFX.chord();
+  rvConfetti();if(!AU.play("resumen")){SFX.riffle(Math.min(pr.length,10)*.07+.25,Math.min(pr.length,10)+3);SFX.chime();SFX.chord()}
 }
 /* Resultados finales: llueven cartitas rosas y azules sobre el resumen (se omite con «reducir movimiento»). */
 function fitSum(){const g=rv&&rv.classList.contains("sum")&&rv.querySelector(".rv-grid");if(g)fit(g,212,102,2)}
@@ -1820,6 +1842,58 @@ async function init(){
   schedulePoll();
 }
 init();
+</script>
+<style>
+#pf{position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;text-align:center;background:radial-gradient(circle at 50% 70%,#5a1238,#0d0508 75%);color:#fff}
+#pf img{max-width:min(92vw,720px);max-height:55vh;border-radius:14px}#pf h2{font-size:clamp(30px,7vw,72px);margin:0}
+</style>
+<script>
+/* Sonidos propios (carpeta sonidos/): se bajan al entrar. Si falta uno, suena el de siempre. */
+const AU=(()=>{
+  const N=["mazo-inicio","barajar","revelar-rival","versus","repartir","pase-libre","resumen","ganador","portada-fase-suiza","portada-llave","actividad-1","actividad-2","actividad-3","actividad-4","actividad-5","actividad-6","musica-portada"];
+  const A=window.AudioContext||window.webkitAudioContext,c=A?new A():null,buf={};let mus=null,mg=null;
+  if(c){N.forEach(async n=>{try{const r=await fetch("sonidos/"+n+".mp3",{cache:"no-cache"});if(r.ok)buf[n]=await c.decodeAudioData(await r.arrayBuffer())}catch(e){}});
+    ["pointerdown","keydown"].forEach(ev=>addEventListener(ev,()=>c.resume(),true))}
+  const fuente=(n,v)=>{const s=c.createBufferSource(),g=c.createGain();s.buffer=buf[n];g.gain.value=v;s.connect(g);g.connect(c.destination);return[s,g]};
+  return{
+    has:n=>!!buf[n],
+    play(n){if(!buf[n])return false;if(SFX.on){c.resume();fuente(n,.9)[0].start();if(mg){const t=c.currentTime;mg.gain.setValueAtTime(.1,t);mg.gain.linearRampToValueAtTime(.35,t+buf[n].duration+.6)}}return true},
+    musica(on){if(mus){mus.stop();mus=mg=null}if(on&&SFX.on&&buf["musica-portada"]){[mus,mg]=fuente("musica-portada",.35);mus.loop=true;mus.start()}}
+  };
+})();
+function portada(titulo,img,sonido){
+  return new Promise(ok=>{
+    document.getElementById("pf")?.remove();
+    const d=document.createElement("div");d.id="pf";d.setAttribute("role","dialog");
+    d.innerHTML=`${/^https:\/\//i.test(img||"")?`<img src="${esc(img)}" alt="">`:""}<h2>${esc(titulo)}</h2><button class="btn btn-primary">Entrar</button>`;
+    document.body.appendChild(d);
+    let visto=false;const b=d.querySelector("button");
+    const sonar=()=>{visto=true;SFX.unlock();AU.musica(true);AU.play(sonido);b.textContent="Continuar"};
+    b.onclick=()=>{if(!visto){sonar();return}AU.musica(false);d.remove();ok()};
+  });
+}
+function portadaActividad(){
+  const k=faseActual(),a=temaDe(k);
+  return a?portada(a.titulo||"Lorem ipsum",a.imagenUrl,"actividad-"+(FASES.findIndex(f=>f[0]===k)+1)):Promise.resolve();
+}
+/* Portadas automáticas: una vez por persona; al publicar una secreta, sale la oficial */
+(()=>{
+  const K="tph_comp_portadas";let ocupado=false;
+  const vistas=()=>{try{return JSON.parse(localStorage.getItem(K))||[]}catch(e){return[]}};
+  const una=async(id,fn)=>{const v=vistas();if(v.includes(id))return;await fn();try{localStorage.setItem(K,JSON.stringify(vistas().concat(id).slice(-60)))}catch(e){}};
+  async function auto(){
+    if(ocupado||!S||creating||document.querySelector("#rv.on,#wn.on"))return;
+    ocupado=true;
+    try{
+      if(S.br)await una("l"+S.id,()=>portada("Llave final","","portada-llave"));
+      else await una("s"+S.id,()=>portada("Fase suiza","","portada-fase-suiza"));
+      const a=temaDe(faseActual());
+      if(a)await una([S.id,faseActual(),a.id,a.titulo].join("|"),portadaActividad);
+    }finally{ocupado=false}
+  }
+  const r0=refresh;refresh=function(){r0.apply(this,arguments);auto()};
+  auto();
+})();
 </script>
 </body>
 </html>

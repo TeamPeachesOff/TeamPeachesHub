@@ -56,8 +56,8 @@ document.querySelectorAll("textarea").forEach(t=>{
 /* ---------- form actividad ---------- */
 document.getElementById("addActBtn").onclick=()=>openActivityForm(null, false);
 
-function openActivityForm(id, esAnuarioItem){
-  const a=id?(esAnuarioItem?DB.anuario:DB.actividades).find(x=>String(x.id)===String(id)):null;
+function openActivityForm(id, esAnuarioItem, secreta, alGuardar){
+  const a=secreta&&secreta.id?secreta:id?(esAnuarioItem?DB.anuario:DB.actividades).find(x=>String(x.id)===String(id)):null;
   document.getElementById("activityFormTitle").textContent=a?(esAnuarioItem?"Editar tarjeta del Anuario":"Editar actividad"):"Nueva actividad";
   document.getElementById("af_id").value=a?a.id:"";
   document.getElementById("af_titulo").value=a?a.titulo||"":"";
@@ -101,6 +101,7 @@ function openActivityForm(id, esAnuarioItem){
   setSwitchPill("af_discordSwitch","0");
   document.getElementById("af_discordStatus").textContent=yaAnunciado?"ℹ️ Esta actividad ya se anunció antes en Discord.":"";
   document.getElementById("af_discordGroup").classList.toggle("hidden", esAnuarioActual);
+  prepararSecreta_(secreta, !!a, esAnuarioActual, alGuardar);
   openModal("activityFormModal");
   // Los valores se asignaron por JS, no por tipeo, así que el 'input' event no se dispara solo:
   // hay que forzar el ajuste de altura acá para que abra ya con el tamaño correcto.
@@ -465,6 +466,13 @@ document.getElementById("activityForm").addEventListener("submit", async(e)=>{
       data.dobleEspacio=getSwitchPillValue("af_dobleSwitch")==="1" ? "TRUE" : "FALSE";
     }
     let r;
+    const chk=document.getElementById("af_secreta");
+    if(!esModoAnuario && chk && chk.checked){
+      r=await apiPost({action:"proximas",op:"guardar",id,data,publicarEn:document.getElementById("af_publicarEn").value},"Guardando en secreto...");
+      if(r.ok){ toast("Guardada en Próximas actividades 🔒"); closeModal("activityFormModal"); const f=e.target._alGuardar; if(f) f(); }
+      else toast("Error: "+(r.error||""));
+      return;
+    }
     if(esModoAnuario){ data.id=id; r=await apiPost({action:"editAnuario", data},"Guardando tarjeta del Anuario..."); }
     else if(id){ data.id=id; r=await apiPost({action:"editActividad", data},"Guardando actividad..."); }
     else{ data.id="ACT-"+Date.now(); r=await apiPost({action:"addActividad", data},"Guardando actividad..."); }
@@ -1022,3 +1030,20 @@ async function enviarReporte(){
 }
 document.getElementById("buzonDrawerBtn").onclick=()=>{ closeDrawer(); location.href="buzon/"; };
 document.getElementById("reporteDrawerBtn").onclick=()=>{ closeDrawer(); openReporteForm(); };
+
+/* Actividades secretas: mismo formulario, con un interruptor y la fecha de publicación */
+function prepararSecreta_(secreta, existe, esAnuario, alGuardar){
+  const form=document.getElementById("activityForm");
+  let box=document.getElementById("af_secretaBox");
+  if(!box){
+    box=document.createElement("div"); box.id="af_secretaBox"; box.style.margin="12px 0";
+    box.innerHTML='<label><input type="checkbox" id="af_secreta"> Guardar como secreta 🔒</label><label for="af_publicarEn">Publicar sola el (hora de Costa Rica, opcional)</label><input type="datetime-local" id="af_publicarEn">';
+    const b=form.querySelector('button[type="submit"]'); b.parentNode.insertBefore(box,b);
+  }
+  const chk=document.getElementById("af_secreta");
+  chk.checked=!!secreta; chk.disabled=!!(secreta&&secreta.id);
+  document.getElementById("af_publicarEn").value=(secreta&&secreta.publicarEn)||"";
+  box.classList.toggle("hidden", esAnuario || (existe&&!secreta));
+  form._alGuardar=alGuardar||null;
+  document.getElementById("activityFormModal").style.zIndex=secreta?"9600":""; // por encima de Competencia
+}

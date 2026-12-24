@@ -1,0 +1,6 @@
+1. Apps Script: respalda tu Code.gs y reemplázalo por apps-script/code.gs.
+2. En el editor, ejecuta una vez "instalarPublicacionProgramada" y acepta los permisos.
+3. Implementar > Administrar implementaciones > editar > Nueva versión (misma URL).
+4. Repo: reemplaza modulos/competencia/competencia.html y app/js/formularios.js. NO subas apps-script/.
+5. En Competencia: Administrar > Actividades secretas.
+6. Pon tus .mp3 en modulos/competencia/sonidos/ con los nombres de NOMBRES.txt.

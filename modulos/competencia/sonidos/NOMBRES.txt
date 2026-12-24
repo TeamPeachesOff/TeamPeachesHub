@@ -1,0 +1,17 @@
+mazo-inicio.mp3
+barajar.mp3
+revelar-rival.mp3
+versus.mp3
+repartir.mp3
+pase-libre.mp3
+resumen.mp3
+ganador.mp3
+portada-fase-suiza.mp3
+portada-llave.mp3
+actividad-1.mp3
+actividad-2.mp3
+actividad-3.mp3
+actividad-4.mp3
+actividad-5.mp3
+actividad-6.mp3
+musica-portada.mp3
