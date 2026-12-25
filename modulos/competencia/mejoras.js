@@ -25,7 +25,16 @@ html body #bracket .col:has(.champ-b) .mt{visibility:visible!important;transform
 .mesa{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;max-width:1100px}
 .mesa div{width:96px;padding:10px 6px;border-radius:10px;background:#fff7ee;color:#3a0a20;border:2px solid #e6b75c;font-size:13px;overflow:hidden}
 .mesa .av,.mesa img{display:block;margin:0 auto 6px;width:60px;height:60px;border-radius:50%;object-fit:cover}
-#bPart{white-space:nowrap}`;
+#bPart{white-space:nowrap}
+/* Volver siempre a la vista en la lista de participantes */
+.fs.part{justify-content:flex-start;padding-bottom:0}.part h2{margin:0}
+.part>button{position:sticky;bottom:calc(16px + env(safe-area-inset-bottom,0px));margin:auto 0 calc(16px + env(safe-area-inset-bottom,0px))}
+@media (max-width:700px){
+  #rail #dots{order:-1;flex:1 0 100%}
+  #rail #bPart,#rail #bFinal{flex:1 1 0;min-width:0;min-height:44px}
+  .part .mesa{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%}
+  .part .mesa div{width:auto;overflow-wrap:anywhere}.part .mesa br{display:none}
+}`;
 document.head.appendChild(css);
 css.textContent+=`
 /* entradas suaves */
@@ -80,7 +89,7 @@ const rail=document.getElementById("rail");
 if(BARRA_NUEVA&&rail){
   const poner=()=>{if(rail.querySelector("#bPart"))return;const ll=[...rail.querySelectorAll("button")].find(b=>/llave/i.test(b.textContent));if(!ll)return;
     const b=document.createElement("button");b.type="button";b.id="bPart";b.className=ll.className.replace(/\b(on|lock|locked|active|act|sel)\b/g,"");b.textContent="Participantes";
-    b.onclick=()=>{if(!S)return;const d=document.createElement("div");d.className="fs";d.innerHTML=`<small>Team Peaches</small><h2>Participantes</h2><div class="mesa">${S.pl.map(x=>`<div>${avatar(x)}<br>${esc(x.n)}</div>`).join("")}</div><button type="button">Volver</button>`;d.querySelector("button").onclick=()=>d.remove();document.body.appendChild(d)};
+    b.onclick=()=>{if(!S)return;const d=document.createElement("div");d.className="fs part";d.innerHTML=`<small>Team Peaches</small><h2>Participantes</h2><div class="mesa">${S.pl.map(x=>`<div>${avatar(x)}<br>${esc(x.n)}</div>`).join("")}</div><button type="button">Volver</button>`;d.querySelector("button").onclick=()=>d.remove();document.body.appendChild(d)};
     const e=getComputedStyle(ll);["backgroundColor","backgroundImage","color","border","borderRadius","padding","font","letterSpacing","textTransform","clipPath"].forEach(k=>b.style[k]=e[k]);b.style.alignSelf="center";b.style.opacity="1";
     rail.prepend(b);
     rail.style.justifyContent="space-between"};
