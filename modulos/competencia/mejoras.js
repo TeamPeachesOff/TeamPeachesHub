@@ -53,7 +53,8 @@ new MutationObserver(ms=>{if(ms.some(m=>[...m.removedNodes].some(e=>e.matches?.(
 
 /* telón: abre cuando ya está todo dibujado */
 const abrir=()=>{const t=document.getElementById("telon");if(!t)return;t.classList.add("abre");setTimeout(()=>t.remove(),1300)};
-let n=0;const espera=setInterval(()=>{if((S&&++n>3)||++n>30){clearInterval(espera);abrir()}},150);
+let n=0;const espera=setInterval(()=>{if(S&&!creating)vestir();   // el diseño se pone antes de abrir, sin esperar al servidor
+  if((S&&++n>3)||++n>30){clearInterval(espera);abrir()}},150);
 
 /* cambio de diseño con fundido */
 new MutationObserver(()=>["esc","fx"].forEach(id=>document.getElementById(id)?.animate([{opacity:0},{opacity:1}],700))).observe(document.body,{attributes:true,attributeFilter:["data-t"]});
@@ -108,7 +109,7 @@ const fin=()=>!!(S&&!creating&&S.br&&S.br.rounds[S.br.rounds.length-1][0]);
 setInterval(()=>{
   b.style.display="none";   // se mide sin la copia puesta
   const r=a.getBoundingClientRect();
-  if(fin()&&isStaff()&&r.width>0&&document.getElementById("modal").style.display!=="flex"&&!a.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))){b.style.left=r.x+"px";b.style.top=r.y+"px";b.style.display="grid"}
+  if(!document.getElementById("telon")&&fin()&&isStaff()&&r.width>0&&document.getElementById("modal").style.display!=="flex"&&!a.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))){b.style.left=r.x+"px";b.style.top=r.y+"px";b.style.display="grid"}
 },400);
 b.onclick=()=>{
   const on=SFX.on;SFX.on=false;
