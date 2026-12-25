@@ -1892,7 +1892,7 @@ function portadaActividad(k){
   const vistas=()=>{try{return JSON.parse(localStorage.getItem(K))||[]}catch(e){return[]}};
   const una=async(id,fn)=>{const v=vistas();if(v.includes(id))return;await fn();try{localStorage.setItem(K,JSON.stringify(vistas().concat(id).slice(-60)))}catch(e){}};
   async function auto(){
-    if(ocupado||!S||creating||document.querySelector("#rv.on,#wn.on"))return;
+    if(ocupado||!S||creating||document.querySelector("#rv.on,#wn.on")||(S.br&&S.br.rounds[S.br.rounds.length-1][0]))return;
     ocupado=true;
     try{
       if(S.br)await una("l"+S.id,()=>portada("Llave final","","portada-llave"));
@@ -1902,7 +1902,7 @@ function portadaActividad(k){
     }finally{ocupado=false}
   }
   const r0=refresh;refresh=function(){r0.apply(this,arguments);auto()};
-  auto();
+  addEventListener("load",()=>auto());
 })();
 </script>
 <style>

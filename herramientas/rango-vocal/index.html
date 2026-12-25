@@ -1968,7 +1968,7 @@ async function cargarReplay() {
     const r = await fetch(APPS_SCRIPT_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'listarRangosVocales', token }) });
     const j = await r.json();
     if (!j || !j.ok || !Array.isArray(j.filas)) throw new Error((j && j.error) || 'sin lista');
-    replayFilas = j.filas.map(filaAResultado);
+    replayFilas = j.filas.map(r => { const f = filaAResultado(r); if (f) f.idMiembro = String(r.idMiembro || ''); return f; });
     const opts = replayFilas.map((f, i) => f ? `<option value="${i}">${esc(f.nombre || 'Sin nombre')} — ${esc(f.tesitura || '?')}</option>` : '').join('');
     if (!opts) throw new Error('La hoja no tiene filas con las 7 notas');
     sel.innerHTML = opts; sel.disabled = go1.disabled = false;
@@ -2016,7 +2016,7 @@ function reevaluarReplay(R0, sexo) {
   return { R, val, avisos };
 }
 const replaySexo = f => SEXES.find(x => x.id === f.R.sexoId) || SEXES.find(x => x.label === f.genero) || { id: 'replay', label: f.genero };   // sin tipos propios = los 6 tipos, como en la prueba
-const replayMismaPersona = i => { const k = VozCombinar.clave(replayFilas[i].nombre); return k ? replayFilas.map((f, j) => f && VozCombinar.clave(f.nombre) === k ? j : -1).filter(j => j >= 0) : []; };
+const replayMismaPersona = i => { const a = replayFilas[i], k = VozCombinar.clave(a.nombre); return replayFilas.map((f, j) => f && (a.idMiembro && f.idMiembro ? f.idMiembro === a.idMiembro : k && VozCombinar.clave(f.nombre) === k) ? j : -1).filter(j => j >= 0); };
 function verReplay(i, unir) {   // muestra el resultado guardado #i (desde «Ver resultado» o desde las flechas de arriba); unir = junta todas las pruebas de esa persona
   const f = replayFilas && replayFilas[i]; if (!f) return;
   if (rec) cancelRec();

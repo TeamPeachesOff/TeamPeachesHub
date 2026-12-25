@@ -129,21 +129,22 @@ async function abrirAsignarTests_(){
   const r=await apiPost({action:"listarRangosVocales"},"Cargando pruebas...");
   if(!r.ok){ toast(r.error||"No se pudo cargar"); return; }
   const miembros=DB.miembros.slice().sort((a,b)=>String(a.nombre||"").localeCompare(String(b.nombre||"")));
-  // Misma detección que las entregas (usuario de Smule, apodos, redes y nombre). Cada persona se sugiere solo en su prueba más nueva.
+  // Misma detección que las entregas (usuario de Smule, apodos, redes y nombre). Una persona puede tener varias pruebas.
   indiceNombres_=null;
-  const usados=new Set(r.filas.map(f=>String(f.idMiembro||"")).filter(Boolean)), nuevas=[], listas=[];
+  const nuevas=[], listas=[];
   r.filas.forEach(f=>{
     const actual=String(f.idMiembro||""); let sug=actual;
-    if(!actual){ const ids=analizarNombres_(f.Nombre).ids; if(ids.length===1&&!usados.has(ids[0])){ sug=ids[0]; usados.add(sug); } }
+    if(!actual){ const ids=analizarNombres_(f.Nombre).ids; if(ids.length===1) sug=ids[0]; }
     const html=`<div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.1);text-align:left;">
       <div style="overflow-wrap:anywhere;"><strong>${escHtml(f.Nombre||"Sin nombre")}</strong><br><small>${escHtml([f.Tesitura||"?",f.Fecha,!actual&&sug?"✨ detectado":""].filter(Boolean).join(" · "))}</small></div>
       <select data-fila="${f._fila}" data-nombre="${escAttr(f.Nombre||"")}" data-antes="${escAttr(actual)}" style="width:100%;min-width:0;margin:0;"><option value="">Sin asignar</option>${miembros.map(m=>`<option value="${escAttr(m.id)}"${String(m.id)===sug?" selected":""}>${escHtml(m.nombre||"")}</option>`).join("")}</select></div>`;
-    (actual?listas:nuevas).push(html);
+    if(actual) listas.push({quien:(miembros.find(m=>String(m.id)===actual)||{}).nombre||"", html}); else nuevas.push(html);
   });
   indiceNombres_=null;
+  listas.sort((a,b)=>String(a.quien).localeCompare(String(b.quien)));   // las pruebas de cada persona quedan juntas, la más nueva primero
   const caja=document.getElementById("memberModalContent");
   caja.innerHTML=`<h3>Tests de voz</h3>${nuevas.join("")||"<p>No hay pruebas pendientes.</p>"}
-    ${listas.length?`<details style="margin-top:12px;"><summary style="cursor:pointer;font-weight:800;">Ya asignadas (${listas.length})</summary>${listas.join("")}</details>`:""}
+    ${listas.length?`<details style="margin-top:12px;"><summary style="cursor:pointer;font-weight:800;">Ya asignadas (${listas.length})</summary>${listas.map(x=>x.html).join("")}</details>`:""}
     <button type="button" class="btn-primary" id="testsGuardar" style="position:sticky;bottom:0;width:100%;margin-top:12px;"></button>`;
   openModal("memberModal");
   const boton=document.getElementById("testsGuardar");
@@ -151,9 +152,7 @@ async function abrirAsignarTests_(){
   const pintar=()=>{ const n=cambios().length; boton.textContent=n?`Guardar todo (${n})`:"Sin cambios"; boton.disabled=!n; };
   caja.querySelectorAll("select[data-fila]").forEach(s=>s.onchange=pintar); pintar();
   boton.onclick=async()=>{
-    // primero las que se quitan, para que no borren una asignación recién guardada
-    const lista=cambios().sort((a,b)=>!!a.value-!!b.value), ids=lista.map(s=>s.value).filter(Boolean);
-    if(new Set(ids).size!==ids.length){ toast("Hay una persona elegida en dos pruebas: deja solo una"); return; }
+    const lista=cambios();
     boton.disabled=true; let bien=0, error="";
     for(const s of lista){
       const x=await apiPost({action:"asignarRangoVocal",data:{fila:Number(s.dataset.fila),nombre:s.dataset.nombre,idMiembro:s.value}},`Guardando ${bien+1} de ${lista.length}...`);
