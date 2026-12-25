@@ -14,4 +14,8 @@ actividad-3.mp3
 actividad-4.mp3
 actividad-5.mp3
 actividad-6.mp3
+actividad-7.mp3
+actividad-8.mp3
+actividad-9.mp3
+actividad-10.mp3
 musica-portada.mp3

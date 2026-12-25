@@ -518,6 +518,8 @@ body,#rv,#wn{background:var(--felt)}
 <button type="button" class="hb" id="bHelp" aria-label="Cómo funciona" title="Cómo funciona">?</button>
 <button type="button" class="mx" id="bClose" aria-label="Cerrar" title="Cerrar" style="display:none"></button>
 </header>
+<div id="ejBar"><button type="button" id="ejCro">Cronograma</button><button type="button" id="ejRe" hidden></button></div>
+<style>#ejEs,#ejRe{display:none!important}</style>
 <main>
 <div id="banner" style="display:none"></div>
 <div id="vEmpty" style="display:none"></div>
@@ -1103,9 +1105,10 @@ function sim(){
 
 /* ================= Administrar torneo (staff) ================= */
 /* ===== Actividad (tema) de cada fase: se guarda dentro del torneo (S.temas) ===== */
-const FASES=[["r1","Ronda 1"],["r2","Ronda 2"],["r3","Ronda 3"],["r4","Ronda 4"],["r5","Ronda 5"],["llave","Llave final"]];
+const FASES=[["r1","Ronda 1"],["r2","Ronda 2"],["r3","Ronda 3"],["r4","Ronda 4"],["r5","Ronda 5"],["ll1","Llave: cruce 1"],["ll2","Llave: cruce 2"],["ll3","Llave: cruce 3"],["g1","Gran final: actividad 1"],["g2","Gran final: actividad 2"]];
 const actividades=()=>{try{if(window.parent!==window)return window.parent.eval("(DB&&DB.actividades)||[]")}catch(e){}return[]};
-const faseActual=()=>S.phase==="br"?"llave":"r"+(S.view+1);
+const faseActual=()=>{if(S.phase!=="br"||!S.br)return "r"+(S.view+1);
+  const R=S.br.rounds,n=R.length;let i=0;while(i<n-1&&R[i].every(Boolean))i++;return i>=n-1?"g1":"ll"+Math.min(i+1,3)};
 let secretas=[];
 const temaDe=k=>{const id=S&&S.temas&&S.temas[k];if(!id)return null;
   return actividades().concat(isStaff()?secretas:[]).find(a=>String(a.id)===String(id))||{id,titulo:"Lorem ipsum",descripcion:"Lorem ipsum dolor sit amet, consectetur adipiscing elit."}};
@@ -1297,7 +1300,7 @@ function render(){
   if(c){
     const ck=S.id+"|"+c.id,seen=celebGet(ck);
     champNew=!seen;
-    if(!seen){if(champId!==undefined)confetti(true);AU.play("ganador");celebSet(ck)}
+    if(!seen){if(champId!==undefined)confetti(true);celebra();celebSet(ck)}
     champId=c.id;
   }else champId=null;
   renderBr();
@@ -1611,6 +1614,7 @@ async function fnFlip(st,run,pos){
   slot.classList.remove("lift");slot.classList.add("up");if(!AU.has("revelar-rival"))SFX.chime();bjBurst(pos);await run.wait(300);
 }
 async function fnPick(st,run,g,pos,kind){
+  AU.play("barajar"); // suena en cada contrincante
   const par=kind=="a"?0:1,libres=g.cards.map((c,i)=>i).filter(i=>i%2==par&&g.cards[i].style.visibility!="hidden");
   const t=libres[Math.floor(Math.random()*libres.length)];
   await fnSweep(run,g,t,kind);
@@ -1624,7 +1628,7 @@ async function duelAb(st,run,[a,b],i){
   pa.style.opacity="0";pb.style.opacity="0";
   const g=fnBuild(fan,fnW(st));
   if(i)fan.animate([{opacity:0,transform:"scale(.85)"},{opacity:1,transform:"none"}],{duration:260,fill:"backwards"});
-  if(!AU.play("barajar"))SFX.flick();await run.wait(i?300:120);
+  if(!AU.has("barajar"))SFX.flick();await run.wait(i?300:120);
   duel.classList.add("idle");
   await fnPick(st,run,g,pa,"a");
   await run.hold("Toca para sacar al rival");
@@ -1850,7 +1854,7 @@ init();
 <script>
 /* Sonidos propios (carpeta sonidos/): se bajan al entrar. Si falta uno, suena el de siempre. */
 const AU=(()=>{
-  const N=["mazo-inicio","barajar","revelar-rival","versus","repartir","pase-libre","resumen","ganador","portada-fase-suiza","portada-llave","actividad-1","actividad-2","actividad-3","actividad-4","actividad-5","actividad-6","musica-portada"];
+  const N=["mazo-inicio","barajar","revelar-rival","versus","repartir","pase-libre","resumen","ganador","portada-fase-suiza","portada-llave","actividad-1","actividad-2","actividad-3","actividad-4","actividad-5","actividad-6","actividad-7","actividad-8","actividad-9","actividad-10","musica-portada"];
   const A=window.AudioContext||window.webkitAudioContext,c=A?new A():null,buf={};let mus=null,mg=null;
   if(c){N.forEach(async n=>{try{const r=await fetch("sonidos/"+n+".mp3",{cache:"no-cache"});if(r.ok)buf[n]=await c.decodeAudioData(await r.arrayBuffer())}catch(e){}});
     ["pointerdown","keydown"].forEach(ev=>addEventListener(ev,()=>c.resume(),true))}
@@ -1872,8 +1876,8 @@ function portada(titulo,img,sonido){
     b.onclick=()=>{if(!visto){sonar();return}AU.musica(false);d.remove();ok()};
   });
 }
-function portadaActividad(){
-  const k=faseActual(),a=temaDe(k);
+function portadaActividad(k){
+  k=k||faseActual();const a=temaDe(k);
   return a?portada(a.titulo||"Lorem ipsum",a.imagenUrl,"actividad-"+(FASES.findIndex(f=>f[0]===k)+1)):Promise.resolve();
 }
 /* Portadas automáticas: una vez por persona; al publicar una secreta, sale la oficial */
@@ -1888,11 +1892,52 @@ function portadaActividad(){
       if(S.br)await una("l"+S.id,()=>portada("Llave final","","portada-llave"));
       else await una("s"+S.id,()=>portada("Fase suiza","","portada-fase-suiza"));
       const a=temaDe(faseActual());
-      if(a)await una([S.id,faseActual(),a.id,a.titulo].join("|"),portadaActividad);
+      for(const k of faseActual()==="g1"?["g1","g2"]:[faseActual()]){const x=temaDe(k);if(x)await una([S.id,k,x.id,x.titulo].join("|"),()=>portadaActividad(k))}
     }finally{ocupado=false}
   }
   const r0=refresh;refresh=function(){r0.apply(this,arguments);auto()};
   auto();
+})();
+</script>
+<style>
+@keyframes llIn{from{opacity:0}}
+@keyframes sube{from{opacity:0;transform:translateY(24px) scale(.85)}}
+@keyframes gRayos{to{transform:rotate(360deg)}}
+@keyframes gFoco{from{transform:rotate(-32deg)}to{transform:rotate(32deg)}}
+@keyframes gPre{0%{opacity:0;transform:scale(.7)}20%,80%{opacity:1}100%{opacity:0;transform:scale(1.5)}}
+@keyframes gFoto{from{opacity:0;transform:scale(.1) rotate(-200deg)}}
+@keyframes gCae{from{opacity:0;transform:translateY(-60vh) rotate(-30deg)}}
+#gana{position:fixed;inset:0;z-index:999;overflow:hidden;display:grid;place-content:center;justify-items:center;text-align:center;padding:16px;background:#08030a;color:#fff;font-family:TCinzel,Georgia,serif;animation:llIn .5s both}
+#gana::before{content:"";position:absolute;left:50%;top:45%;width:220vmax;height:220vmax;margin:-110vmax;background:repeating-conic-gradient(#ffd16630 0 7deg,transparent 7deg 18deg);animation:gRayos 26s linear infinite,llIn 1s 2.6s both}
+#gana i{position:absolute;top:-10vh;width:24vmin;height:130vh;background:linear-gradient(#fff6,transparent);clip-path:polygon(45% 0,55% 0,100% 100%,0 100%);transform-origin:50% 0;animation:gFoco 1.3s ease-in-out infinite alternate}
+#gana i+i{right:12%;animation-delay:-.7s;animation-direction:alternate-reverse}#gana i:first-child{left:12%}
+#gana>*:not(i){position:relative}
+#gana .pre{position:absolute;top:44%;left:0;right:0;font-size:clamp(34px,8vw,80px);animation:gPre 2.6s both}
+#gana .foto{width:min(62vw,44vh);aspect-ratio:1;border-radius:50%;object-fit:cover;border:7px solid #ffd166;box-shadow:0 0 80px #ff9d2e;animation:gFoto 1s 2.6s cubic-bezier(.2,1.5,.4,1) both}
+#gana .corona{font-size:clamp(60px,12vh,130px);margin-bottom:-4vh;z-index:2;animation:gCae .8s 3.4s cubic-bezier(.3,1.6,.5,1) both}
+#gana h1{font-size:clamp(48px,12vw,120px);margin:10px 0 0;color:#ffd166;text-shadow:0 0 30px #ff7a1a;animation:sube .8s 3.7s both}
+#gana p.fin{font-size:clamp(18px,3vw,28px);margin:0;animation:sube .8s 4.1s both}
+#gana button{margin-top:18px;font:700 18px TCinzel,serif;padding:12px 34px;border:2px solid #ffd166;background:#7d0c38;color:#fff;border-radius:6px;cursor:pointer;animation:sube .6s 4.6s both}
+</style>
+<script>
+/* Pantalla de campeón (del diseño v13) */
+function celebra(){
+  const ch=S&&S.br&&S.br.rounds[S.br.rounds.length-1][0];if(!ch)return;
+  document.getElementById("gana")?.remove();
+  document.body.insertAdjacentHTML("beforeend",`<div id="gana" role="dialog" aria-label="Ganador"><i></i><i></i><div class="pre">Y gana…</div><div class="corona">👑</div><img class="foto" src="${esc(ch.img)}" alt=""><h1>${esc(ch.n)}</h1><p class="fin">Gana ${esc(S.name)}</p><button type="button">Ver la llave</button></div>`);
+  const e=document.getElementById("gana");e.querySelector("button").onclick=()=>e.remove();
+  if(!AU.play("ganador")){SFX.roll(2.4);setTimeout(()=>{SFX.impact();SFX.chord();SFX.chime()},2600)}
+}
+</script>
+<script src="animaciones.js"></script>
+<script src="disenos.js"></script>
+<script>
+/* el encabezado usa el título de la actividad asignada a la fase */
+(()=>{const r=refresh;refresh=function(){
+  if(S&&!creating){const a=temaDe(faseActual()),t=TEMAS[temaActual()];if(t)Object.assign(t,{corto:a?a.titulo:"Lorem ipsum",title:a?a.titulo:"Lorem ipsum"})}
+  for(let i=1;S&&i<6;i++){const x=temaDe("r"+i);TEMAS["t"+i].title=x?x.titulo:"Lorem ipsum"}
+  r.apply(this,arguments)};
+  $("ejCro").addEventListener("click",()=>refresh(),true);
 })();
 </script>
 </body>

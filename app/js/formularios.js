@@ -466,10 +466,13 @@ document.getElementById("activityForm").addEventListener("submit", async(e)=>{
       data.dobleEspacio=getSwitchPillValue("af_dobleSwitch")==="1" ? "TRUE" : "FALSE";
     }
     let r;
-    const chk=document.getElementById("af_secreta");
-    if(!esModoAnuario && chk && chk.checked){
-      r=await apiPost({action:"proximas",op:"guardar",id,data,publicarEn:document.getElementById("af_publicarEn").value},"Guardando en secreto...");
-      if(r.ok){ toast("Guardada en Próximas actividades 🔒"); closeModal("activityFormModal"); const f=e.target._alGuardar; if(f) f(); }
+    const caja=document.getElementById("af_secretaBox"), eraSecreta=e.target._secretaId;
+    const enSecreto=getSwitchPillValue("af_secretaSwitch")==="1";
+    if(!esModoAnuario && caja && !caja.classList.contains("hidden") && (enSecreto||eraSecreta)){
+      if(!enSecreto && !confirm("¿Publicar esta actividad para todos ahora?")) return;
+      r=await apiPost({action:"proximas",op:"guardar",id:eraSecreta||"",data,publicarEn:enSecreto?document.getElementById("af_publicarEn").value:""},"Guardando...");
+      if(r.ok && !enSecreto) r=await apiPost({action:"proximas",op:"publicar",id:eraSecreta},"Publicando...");
+      if(r.ok){ toast(enSecreto?"Guardada para staff 🔒":"Publicada ✅"); closeModal("activityFormModal"); const f=e.target._alGuardar; if(f) f(); if(!enSecreto) await cargarDatos(); }
       else toast("Error: "+(r.error||""));
       return;
     }
@@ -1031,19 +1034,26 @@ async function enviarReporte(){
 document.getElementById("buzonDrawerBtn").onclick=()=>{ closeDrawer(); location.href="buzon/"; };
 document.getElementById("reporteDrawerBtn").onclick=()=>{ closeDrawer(); openReporteForm(); };
 
-/* Actividades secretas: mismo formulario, con un interruptor y la fecha de publicación */
+/* Actividades secretas: mismo formulario, con un interruptor debajo del anuncio de Discord */
 function prepararSecreta_(secreta, existe, esAnuario, alGuardar){
   const form=document.getElementById("activityForm");
   let box=document.getElementById("af_secretaBox");
   if(!box){
-    box=document.createElement("div"); box.id="af_secretaBox"; box.style.margin="12px 0";
-    box.innerHTML='<label><input type="checkbox" id="af_secreta"> Guardar como secreta 🔒</label><label for="af_publicarEn">Publicar sola el (hora de Costa Rica, opcional)</label><input type="datetime-local" id="af_publicarEn">';
-    const b=form.querySelector('button[type="submit"]'); b.parentNode.insertBefore(box,b);
+    box=document.createElement("div"); box.id="af_secretaBox"; box.className="form-group";
+    box.innerHTML='<label>🔒 Guardar en secreto</label><div class="switch-pill" id="af_secretaSwitch"><button type="button" data-val="0">🌎 Pública</button><button type="button" data-val="1">🔒 Secreta</button></div><div id="af_fechaBox" style="margin-top:10px"><label for="af_publicarEn">Publicar sola el (opcional, hora de Costa Rica)</label><input type="datetime-local" id="af_publicarEn" style="width:100%"></div>';
+    document.getElementById("af_discordGroup").after(box);
+    box.querySelectorAll(".switch-pill button").forEach(b=>b.onclick=()=>{ setSwitchPill("af_secretaSwitch",b.dataset.val); pintarSecreta_(); });
   }
-  const chk=document.getElementById("af_secreta");
-  chk.checked=!!secreta; chk.disabled=!!(secreta&&secreta.id);
+  setSwitchPill("af_secretaSwitch", secreta?"1":"0");
   document.getElementById("af_publicarEn").value=(secreta&&secreta.publicarEn)||"";
   box.classList.toggle("hidden", esAnuario || (existe&&!secreta));
-  form._alGuardar=alGuardar||null;
+  form._secretaId=(secreta&&secreta.id)||""; form._alGuardar=alGuardar||null;
+  pintarSecreta_();
   document.getElementById("activityFormModal").style.zIndex=secreta?"9600":""; // por encima de Competencia
+}
+function pintarSecreta_(){
+  const visible=!document.getElementById("af_secretaBox").classList.contains("hidden");
+  const secreta=getSwitchPillValue("af_secretaSwitch")==="1";
+  document.getElementById("af_fechaBox").classList.toggle("hidden", !secreta);
+  document.querySelector('#activityForm button[type="submit"]').textContent=!visible?"Guardar":secreta?"Guardar para staff":"Guardar público";
 }
