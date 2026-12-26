@@ -222,32 +222,13 @@ new MutationObserver(()=>{const g=document.getElementById("gana");if(!g||g.query
 }).observe(document.body,{childList:true});
 })();
 
-/* Semifinales: «Tragedia épica» */
-function tragedia(){
-  document.getElementById("trag")?.remove();
-  const gotas=(n,f)=>[...Array(n)].map((_,i)=>f(i)).join("");
-  const d=document.createElement("div");d.id="trag";d.setAttribute("role","dialog");d.setAttribute("aria-label","Tragedia épica");
-  d.innerHTML=`<style>
-#trag{position:fixed;inset:0;z-index:99990;background:#0b0705;color:#e4d1aa;font-family:TCinzel,Georgia,serif;text-align:center;animation:tEntra 1.4s both}
-#trag svg{position:absolute;inset:0;width:100%;height:100%}
-#trag h2{position:absolute;left:0;right:0;top:3vh;margin:0;font-size:clamp(34px,8vmin,86px);text-shadow:0 4px 24px #000,0 0 40px #8e1f1f;animation:tSube 2s 1.6s both}
-#trag p{position:absolute;left:0;right:0;bottom:11vh;margin:0;font-style:italic;color:#e0867c;font-size:clamp(17px,3vmin,30px);text-shadow:0 2px 10px #000;animation:tSube 1.6s 3s both}
-#trag button{position:absolute;bottom:3vh;left:50%;translate:-50% 0;padding:11px 32px;border:1.5px solid #c99a58;border-radius:4px;background:#2a0d0ccc;color:#e4d1aa;font:700 16px TCinzel,Georgia,serif;cursor:pointer}
-.cuervo{animation:tVuela 7s ease-in-out infinite alternate}.ala{transform-origin:600px 215px;animation:tAla .7s ease-in-out infinite alternate}
-.hilo{stroke-dasharray:900;animation:tHilo 4s .8s both}.humo{animation:tHumo 3.5s ease-out infinite;stroke-dasharray:40 20}
-.arena{stroke-dasharray:4 6;animation:tArena .6s linear infinite}.llama{animation:tApaga 4s 1s both}
-.petalo{animation:tCae 9s linear infinite}
-@keyframes tEntra{from{opacity:0}}@keyframes tSube{from{opacity:0;translate:0 24px}}@keyframes tVuela{from{translate:-70px 30px}to{translate:80px -25px}}
-@keyframes tAla{to{transform:scaleY(-.35)}}@keyframes tHilo{from{stroke-dashoffset:900}}@keyframes tHumo{from{opacity:.7;translate:0 0}to{opacity:0;translate:12px -55px}}
-@keyframes tArena{to{stroke-dashoffset:-20}}@keyframes tApaga{0%,60%{opacity:1}70%{opacity:.3}75%{opacity:.9}100%{opacity:0}}
-@keyframes tCae{from{translate:0 -60px;rotate:0deg}to{translate:60px 760px;rotate:300deg}}
-@media(prefers-reduced-motion:reduce){#trag *{animation:none!important}}</style>
-<svg viewBox="0 0 1000 640" preserveAspectRatio="xMidYMid slice">
-<defs><radialGradient id="tf" cx=".55" cy=".4" r=".75"><stop stop-color="#4d3723"/><stop offset="1" stop-color="#0b0705"/></radialGradient>
-<linearGradient id="tc" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#4f4a44"/><stop offset=".55" stop-color="#8d7a5e"/><stop offset="1" stop-color="#d39a55"/></linearGradient>
-<filter id="tg"><feTurbulence baseFrequency=".75" numOctaves="3"/><feColorMatrix values="0 0 0 0 .55 0 0 0 0 .4 0 0 0 0 .25 0 0 0 .55 0"/></filter></defs>
-<rect width="1000" height="640" fill="url(#tf)"/>
-<path d="M360 450V270a170 170 0 0 1 340 0v180Z" fill="url(#tc)" stroke="#3b2a1a" stroke-width="18"/>
+/* Semifinales «Tragedia épica»: se presenta como cualquier actividad (actividad-fases.js); esta es su portada si no hay imagen */
+const ARTE_TRAGEDIA=`<svg viewBox="240 40 600 600" preserveAspectRatio="xMidYMid slice">
+<defs><radialGradient id="trgF" cx=".55" cy=".4" r=".75"><stop stop-color="#4d3723"/><stop offset="1" stop-color="#0b0705"/></radialGradient>
+<linearGradient id="trgC" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#4f4a44"/><stop offset=".55" stop-color="#8d7a5e"/><stop offset="1" stop-color="#d39a55"/></linearGradient>
+<filter id="trgG"><feTurbulence baseFrequency=".75" numOctaves="3"/><feColorMatrix values="0 0 0 0 .55 0 0 0 0 .4 0 0 0 0 .25 0 0 0 .55 0"/></filter></defs>
+<rect width="1000" height="640" fill="url(#trgF)"/>
+<path d="M360 450V270a170 170 0 0 1 340 0v180Z" fill="url(#trgC)" stroke="#3b2a1a" stroke-width="18"/>
 <g fill="#b7a88c" opacity=".25"><ellipse cx="460" cy="190" rx="80" ry="22"/><ellipse cx="610" cy="265" rx="90" ry="18"/></g>
 <circle cx="575" cy="380" r="30" fill="#ffd486"/><path d="M369 380H691V441H369Z" fill="#231f1d"/>
 <path d="M535 392h80M548 406h55M562 420h28M390 400h40M640 425h35" stroke="#c99a58" stroke-width="3" opacity=".7"/>
@@ -260,16 +241,8 @@ function tragedia(){
 <path d="M285 450v-80q8-12 20-4t20 0v84Z" fill="#d8cbb0"/><path class="llama" d="M305 362q-18-18 0-42q16 24 0 42" fill="#ffb347"/><path class="humo" d="M305 325q-18-25 2-45t0-50" fill="none" stroke="#cfc6b8" stroke-width="3"/>
 <g transform="translate(775 370) rotate(14)"><path d="M0 0q60-30 120 0q5 90-60 130Q-5 90 0 0Z" fill="#e6dcc6"/><path d="M18 42q17-15 34 0q-17 12-34 0M70 42q17-15 34 0q-17 12-34 0M38 96q22-20 44 0" fill="#1a100c"/><path d="M75-12L62 30l16 18-20 36" fill="none" stroke="#1a100c" stroke-width="4"/></g>
 <g transform="translate(850 560) rotate(-62)" fill="#6a3b1c" stroke="#24140a" stroke-width="4"><path d="M0-70c40 0 45 40 24 60c30 15 45 85-24 85s-54-70-24-85c-21-20-16-60 24-60Z"/><path d="M-6-160h12v190h-12Z" fill="#1c0f08"/><path d="M-22 5q10 15 0 30M22 5q-10 15 0 30" fill="none"/></g>
-${gotas(9,i=>`<path class="petalo" style="animation-delay:-${i*1.3}s;animation-duration:${8+i%3*2}s" d="M${60+i*105} 0q14 4 9 18q-14-2-9-18Z" fill="#8e1f1f"/>`)}
-<rect width="1000" height="640" filter="url(#tg)" opacity=".35"/>
-</svg><h2>Tragedia épica</h2><p>Semifinales: solo dos saldrán con vida de esta historia.</p><button type="button">Continuar</button>`;
-  d.querySelector("button").onclick=()=>d.remove();
-  document.body.appendChild(d);
-}
-
-/* sale una vez, cuando quedan definidos los cuatro semifinalistas */
-;(()=>{const bp=brPick;brPick=function(r,i,s){const semi=()=>{const R=S&&S.br&&S.br.rounds;return R&&R.length>2&&R[R.length-3].every(Boolean)};
-const antesEstaba=semi();bp(r,i,s);if(!antesEstaba&&semi()){SFX.chord();tragedia()}}})();
+<rect width="1000" height="640" filter="url(#trgG)" opacity=".35"/>
+</svg>`;
 
 /* Cartas del sorteo, como en cartas-para-staff: Fénix en la actividad 1, Naturaleza en la 2 */
 ;(()=>{

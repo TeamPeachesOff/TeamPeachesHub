@@ -1702,14 +1702,14 @@ async function rvPlay(){
   const hold=async t=>{rvCalm(run);rvHint(t);await run.gate();rvHint("");rvCalm(run)};
   run.hold=hold;   // las animaciones también pueden pedir un toque en medio del duelo
   try{
-    st.innerHTML=`<div class="rv-title sm">${rvMode.n>1?"Ronda "+rvMode.n+"<br>":""}Listo para revelar<br>${pr.length} ${pr.length==1?"duelo":"duelos"}</div>`;
+    st.innerHTML=`<div class="rv-title sm">${rvMode.etq?rvMode.etq+"<br>":rvMode.n>1?"Ronda "+rvMode.n+"<br>":""}Listo para revelar<br>${pr.length} ${pr.length==1?"duelo":"duelos"}</div>`;
     await hold("Toca para comenzar");
-    $("rvRound").textContent=rvMode.n==1?"Primera ronda":"Ronda "+rvMode.n;
+    $("rvRound").textContent=rvMode.etq||(rvMode.n==1?"Primera ronda":"Ronda "+rvMode.n);
     await step(()=>INTRO[rvTheme](st,run));
     for(let i=0;i<pr.length;i++){
       await hold(i?"Toca para el siguiente duelo":"Toca para el primer duelo");
       await rvOut(st,run);st.innerHTML="";
-      $("rvRound").textContent=`Ronda ${rvMode.n} · Duelo ${i+1} de ${pr.length}`;rvBar(i/pr.length);
+      $("rvRound").textContent=`${rvMode.etq||"Ronda "+rvMode.n} · Duelo ${i+1} de ${pr.length}`;rvBar(i/pr.length);
       await step(()=>DUEL[rvTheme](st,run,pr[i],i));
     }
     if(rvPlan.bye){
@@ -1731,7 +1731,7 @@ function rvSummary(){
   rvHint("");rvCfClear();rv.classList.add("sum");$("rvStage").innerHTML="";
   $("rvRound").textContent="Parejas listas";rvBar(1);
   const total=pr.length*2+(b?1:0);
-  $("rvSum").innerHTML=`<div class="rv-head"><h2>${suit(0)}${suit(1)}<span>Ronda ${rvMode.n}</span>${suit(3)}${suit(2)}</h2><p>${pr.length} ${pr.length==1?"duelo":"duelos"} · ${total} en juego</p></div><div class="rv-grid fit">${pr.map(([x,y],i)=>`<div class="rv-pair" style="--d:${250+Math.min(i,16)*60}ms"><div class="d"><div class="s a"><span class="hxo"><span class="hx">${avatar(x)}</span></span><b>${esc(x.n)}</b></div><em>VS</em><div class="s b"><span class="hxo"><span class="hx">${avatar(y)}</span></span><b>${esc(y.n)}</b></div></div></div>`).join("")}</div>${b?`<div class="rv-bye">Descansa esta ronda: <b>${esc(b.n)}</b></div>`:""}`;
+  $("rvSum").innerHTML=`<div class="rv-head"><h2>${suit(0)}${suit(1)}<span>${rvMode.etq||"Ronda "+rvMode.n}</span>${suit(3)}${suit(2)}</h2><p>${pr.length} ${pr.length==1?"duelo":"duelos"} · ${total} en juego</p></div><div class="rv-grid fit">${pr.map(([x,y],i)=>`<div class="rv-pair" style="--d:${250+Math.min(i,16)*60}ms"><div class="d"><div class="s a"><span class="hxo"><span class="hx">${avatar(x)}</span></span><b>${esc(x.n)}</b></div><em>VS</em><div class="s b"><span class="hxo"><span class="hx">${avatar(y)}</span></span><b>${esc(y.n)}</b></div></div></div>`).join("")}</div>${b?`<div class="rv-bye">Descansa esta ronda: <b>${esc(b.n)}</b></div>`:""}`;
   fitSum();
   rvConfetti();if(!AU.play("resumen")){SFX.riffle(Math.min(pr.length,10)*.07+.25,Math.min(pr.length,10)+3);SFX.chime();SFX.chord()}
 }
@@ -1916,10 +1916,10 @@ function portadaActividad(k){
     if(ocupado||!S||creating||document.querySelector("#rv.on,#wn.on")||(S.br&&S.br.rounds[S.br.rounds.length-1][0]))return;
     ocupado=true;
     try{
-      if(S.br)await una("l"+S.id,()=>portada("Llave final","","portada-llave"));
+      if(S.br&&isClosed(S.rounds.length-1)){if(faseActual()!=="g1")return}   // los cruces de la llave los presenta actividad-fases.js
       else await una("s"+S.id,()=>portada("Fase suiza","","portada-fase-suiza"));
       const a=temaDe(faseActual());
-      for(const k of faseActual()==="g1"?["g1","g2"]:[faseActual()]){const x=temaDe(k);if(x)await una([S.id,k,x.id,x.titulo].join("|"),()=>portadaActividad(k))}
+      for(const k of faseActual()==="g1"?["g1","g2"]:[faseActual()]){const x=k[0]!=="l"&&temaDe(k);if(x)await una([S.id,k,x.id,x.titulo].join("|"),()=>portadaActividad(k))}
     }finally{ocupado=false}
   }
   const r0=refresh;refresh=function(){r0.apply(this,arguments);auto()};

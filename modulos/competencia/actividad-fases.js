@@ -5,7 +5,16 @@ const ICO_SX=(()=>{const s=d=>`<svg viewBox="0 0 24 24" width="20" height="20" f
     enviar:s('<path d="M21 3L10 14M21 3l-7 18-4-7-7-4z"/>'),foto:s('<path d="M4 5h16v14H4z M4 16l5-5 4 4 3-3 4 4"/><circle cx="15.5" cy="9" r="1"/>')}})();
 /* las imágenes del repo vienen con ruta relativa a la app, no a esta carpeta */
 function urlImg(u){u=String(u||"").trim();return !u?"":/^(https?:|data:|blob:)/i.test(u)?u:"../../"+u.replace(/^\.?\//,"")}
-function nombreFase(k){return k[0]==="r"?"Ronda "+k.slice(1):k[0]==="l"?"Llave final":"Gran final"}
+/* cruce de la llave que toca jugar (0 = el primero); -1 si no hay llave o ya se llegó a la final */
+function cruceActual(){const R=S&&S.br&&S.br.rounds;if(!R)return -1;let i=0;while(i<R.length-1&&R[i].every(Boolean))i++;return i>=R.length-1?-1:i}
+const claveCruce=i=>"ll"+Math.min(i+1,3);
+let cruceVisto=null;   // «Ver presentación» de un cruce ya jugado
+function nombreFase(k){
+  if(k[0]==="r")return "Ronda "+k.slice(1);
+  if(k[0]!=="l")return "Gran final";
+  const c=cruceActual(),i=c>=0&&claveCruce(c)===k?c:+k.slice(2)-1,R=S&&S.br&&S.br.rounds;
+  return R&&R[i]?rname(R[i].length):"Llave final";
+}
 const textoAct=a=>esc(a&&a.descripcion||"").replace(/\*\*([^*\n]+?)\*\*/g,"<b>$1</b>");
 function cuandoSale(v){
   const t=v?Date.parse(String(v).replace(" ","T").slice(0,16)+":00-06:00"):NaN;
@@ -48,16 +57,23 @@ function sincronizarFechas(cambiada){
 
 /* Presentación: portada elegida (1:1) y un solo texto, sin rótulos */
 (()=>{
-  const fase=k=>({t1:"r1",t2:"r2",t3:"r3",t4:"r4",tr:"r5",acapella:"g1",doblaje:"g2",t5:"ll1",final:"g1"}[k]||(k==="llave"&&S&&/^ll/.test(faseActual())?faseActual():""));
+  const fase=k=>({t1:"r1",t2:"r2",t3:"r3",t4:"r4",tr:"r5",acapella:"g1",doblaje:"g2",final:"g1"}[k]||(k==="t5"?claveCruce(cruceVisto??Math.max(0,cruceActual())):""));
   const m=mostrar;
   mostrar=function(k){
-    const f=fase(k),a=f&&temaDe(f);
-    if(TEMAS[k]&&f){const n=a?a.titulo:nombreFase(f);Object.assign(TEMAS[k],{title:n,corto:n,badge:a?nombreFase(f):""})}
+    const f=fase(k),a=f&&temaDe(f),R=S&&S.br&&S.br.rounds,i=k==="t5"?cruceVisto??cruceActual():-1;
+    const semis=!!(R&&R[i]&&R[i].length===2);
+    if(TEMAS[k]&&f){const e=R&&R[i]?rname(R[i].length):nombreFase(f),n=a?a.titulo:semis?"Tragedia épica":e;Object.assign(TEMAS[k],{title:n,corto:n,badge:a||semis?e:""})}
+    if(a&&(k==="acapella"||k==="doblaje"))try{   // ya presentada: que la portada automática no la repita
+      const P="tph_comp_portadas",v=JSON.parse(localStorage.getItem(P))||[];localStorage.setItem(P,JSON.stringify(v.concat([S.id,f,a.id,a.titulo].join("|")).slice(-60)))}catch(e){}
     const p=m(k),el=document.getElementById("pz"),inf=el&&el.querySelector(".inf");
     if(inf){
       inf.querySelectorAll(":scope>div").forEach(d=>d.remove());
       if(a&&a.descripcion)inf.querySelector(".go").insertAdjacentHTML("beforebegin",`<p class="unico">${textoAct(a)}</p>`);
       const art=el.querySelector(".cov .art"),u=a&&urlImg(a.imagenUrl);
+      if(semis){
+        if(art)art.innerHTML=ARTE_TRAGEDIA;
+        if(!(a&&a.descripcion))inf.querySelector(".go").insertAdjacentHTML("beforebegin",'<p class="unico">Semifinales: solo dos saldrán con vida de esta historia.</p>');
+      }
       if(u&&art){const dibujo=art.innerHTML;art.innerHTML=`<img src="${esc(u)}" alt="">`;art.firstChild.onerror=()=>{art.innerHTML=dibujo}}
     }
     return p;
@@ -113,4 +129,85 @@ function sincronizarFechas(cambiada){
 #cro li.open .mas{padding:6px 0 12px;max-height:none!important}
 #cro .mas .go{display:inline-block;min-height:44px;margin:6px 0;line-height:1.2}`;
   document.head.appendChild(s);
+})();
+
+/* Llave final: el primer cruce se presenta como actividad y reparte las parejas; los siguientes presentan su actividad.
+   Sale una vez por dispositivo, al entrar a la llave. */
+(()=>{
+  const K="tph_comp_llave_vista";
+  const vistas=()=>{try{return JSON.parse(localStorage.getItem(K))||[]}catch(e){return[]}};
+  const marcar=id=>{try{localStorage.setItem(K,JSON.stringify(vistas().concat(id).slice(-40)))}catch(e){}};
+  let ocupado=false;
+  const libre=()=>!document.querySelector("#wn.on,#rv.on,#pz.on,#cro.on,#gana,#llave,#pf,#tf,#telon,.fs")&&$("modal").style.display!=="flex";
+
+  /* la misma animación de las rondas, con las parejas que ya marca la llave (no cambia nada) */
+  function repartir(){
+    return new Promise(ok=>{
+      const b=S.br,pares=[];
+      for(let i=0;i<b.slots.length;i+=2)if(b.slots[i]&&b.slots[i+1])pares.push([b.slots[i],b.slots[i+1]]);
+      if(!pares.length)return ok();
+      rvBuild();rvPl=S.pl;rvName=S.name;rvPlan={pairs:pares,bye:null};
+      rvMode={n:6,recs:recs(),ver:true,etq:rname(b.rounds[0].length)};
+      const go=$("rvGo");go.textContent="Ver la llave";go.onclick=()=>rvMode.ver?rvClose():rvCommit();
+      rv.classList.add("on");document.documentElement.style.overflow="hidden";
+      rvPlay();rv.dataset.t="t5";
+      const o=new MutationObserver(()=>{if(!rv.classList.contains("on")){o.disconnect();ok()}});
+      o.observe(rv,{attributes:true,attributeFilter:["class"]});
+    });
+  }
+  async function revisar(){
+    if(ocupado||!S||creating||!S.br||S.phase!=="br"||!isClosed(S.rounds.length-1)||!libre())return;
+    const i=cruceActual();if(i<0)return;
+    const k=claveCruce(i),a=temaDe(k),semis=S.br.rounds[i].length===2;
+    if(!a&&S.temas&&S.temas[k]&&isStaff()&&!secretasListas)return;   // aún cargando las secretas
+    const kS=S.id+"|sorteo",kA=[S.id,i,a?a.id:""].join("|"),v=vistas();
+    const sortear=i===0&&!v.includes(kS),presenta=(a||semis)&&!v.includes(kA);
+    if(!sortear&&!presenta)return;
+    ocupado=true;
+    try{
+      if(sortear)await presentar("llave");
+      if(presenta){marcar(kA);await presentar("t5")}
+      if(sortear){marcar(kS);await repartir()}
+    }finally{ocupado=false}
+  }
+  setInterval(revisar,900);
+  /* «<» en la portada de «Llave final» sigue a lo siguiente; si solo se quitaba la pantalla, la fila quedaba trabada */
+  addEventListener("click",e=>{const x=e.target.closest("#llave>.atras");if(x){e.stopPropagation();x.parentNode.querySelector("button:not(.atras)").click()}},true);
+
+  /* «Versus» en la presentación del primer cruce: repite el reparto de parejas */
+  const pz=$("pz");
+  if(pz)new MutationObserver(()=>{
+    if(ocupado||pz.dataset.t!=="t5"||!S||!S.br||(cruceVisto??cruceActual())!==0||!pz.querySelector(".go")||pz.querySelector(".vsb"))return;
+    const b=document.createElement("button");b.type="button";b.className="vsb";b.textContent="Versus";
+    b.onclick=()=>{pz.querySelector(".go").click();setTimeout(()=>{$("cro").classList.remove("on");repartir()},0)};
+    pz.appendChild(b);
+  }).observe(pz,{childList:true});
+
+  /* Cronograma: los cruces de la llave con su portada, nombre y texto */
+  const abre=$("ejCro").onclick;
+  $("ejCro").onclick=function(){
+    abre.apply(this,arguments);
+    const ol=document.querySelector("#cro ol"),ultimo=ol&&ol.lastElementChild;
+    if(!ultimo||!S||!S.br||!isClosed(S.rounds.length-1))return;
+    const R=S.br.rounds,c=cruceActual(),hasta=c<0?R.length-2:c,usadas=new Set();
+    const filas=[];for(let i=0;i<=hasta;i++)filas.push([claveCruce(i),i]);
+    if(c<0)filas.push(["g1",-1],["g2",-1]);
+    let finales=0;
+    for(const [k,i] of filas){
+      const a=temaDe(k);if(!a||usadas.has(k))continue;usadas.add(k);
+      const semis=i>=0&&R[i].length===2,ver=i<0?(k==="g1"?"acapella":"doblaje"):"t5";if(i<0)finales++;
+      const li=document.createElement("li"),u=urlImg(a.imagenUrl),f=[fecha(a.fechaInicio),fecha(a.fechaFin)];
+      li.dataset.t=i<0?"final":"t5";li.tabIndex=0;if(i>=0&&i===c)li.className="now";
+      li.innerHTML=`<div class="art">${u?`<img src="${esc(u)}" alt="">`:semis?ARTE_TRAGEDIA:COVERS[ver]||""}</div><div class="info"><p class="fch">${f[0]?"Inicio "+f[0]+"<br>":""}${f[1]?"Final "+f[1]:""}</p><h3>${esc(a.titulo||"Actividad")}</h3><p>${i<0?"Gran final":rname(R[i].length)}</p><p class="ins">${textoAct(a)}</p></div><div class="mas"><button type="button" class="go">Ver presentación</button></div>`;
+      li.onclick=()=>li.classList.toggle("open");
+      li.onkeydown=e=>{if(e.key==="Enter"&&e.target===li)li.click()};
+      li.querySelector(".go").onclick=e=>{e.stopPropagation();$("cro").classList.remove("on");cruceVisto=i<0?null:i;presentar(ver).then(()=>{cruceVisto=null;$("cro").classList.add("on")})};
+      ol.insertBefore(li,ultimo);
+    }
+    if(finales)ultimo.remove();
+    else if(usadas.size){const h=ultimo.querySelector("h3");if(h)h.textContent="Gran final"}
+  };
+  const st=document.createElement("style");
+  st.textContent='#cro .art img[src="corona.png"]{object-fit:contain}html body #gana .corona{width:clamp(96px,17vh,210px)}';
+  document.head.appendChild(st);
 })();

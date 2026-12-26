@@ -74,13 +74,20 @@
   function vista(){
     const f = leerFase(), a = actividadDe(f);
     const n = f.s ? (f.s.pl||[]).filter(p=>!p.inactivo).length : 0;
-    const v = {tipo:f.tipo, paso:f.paso, boton:"Entrar al torneo", arte:f.tipo==="pre"?"":ART+f.tipo+".svg", foto:a&&a.imagenUrl||""};
+    // En la llave la línea cambia a Octavos, Cuartos, Semis, Final (según cuántos clasificaron)
+    const R = (f.tipo==="llave"||f.tipo==="final"||f.tipo==="campeon") && f.s.br.rounds;
+    let etapas = null, paso = f.paso;
+    if(R){
+      etapas = R.map(x=>({1:"Final",2:"Semifinales",4:"Cuartos de final",8:"Octavos de final",16:"Dieciseisavos"})[x.length]||"Ronda de "+x.length*2);
+      let i = 0; while(i<R.length-1 && R[i].every(Boolean)) i++;
+      paso = f.tipo==="campeon" ? R.length : f.tipo==="final" ? R.length-1 : i;
+    }
+    const v = {etapas, tipo:f.tipo, paso, boton:"Entrar al torneo", arte:f.tipo==="pre"?"":ART+f.tipo+".svg", foto:a&&a.imagenUrl||""};
     const info = a ? [[corta(a.fechaInicio),corta(a.fechaFin)].filter(Boolean).join(" al "), n?n+" participantes":""].filter(Boolean).join(" · ") : "Actividad por revelar";
     if(f.tipo==="pre"){ v.antes="Muy pronto:"; v.fuerte="prepárense"; v.info="Las parejas se sortean pronto"; v.foto=""; }
     else if(f.tipo==="campeon"){ v.antes="Gana:"; v.fuerte=f.gana||""; v.info="¡Felicidades!"; v.arte="modulos/competencia/corona.png"; v.foto=""; v.boton="Ver la llave"; }
     else {
-      v.antes = f.tipo==="llave" ? "Llave final · cruce "+f.cruce+(a?":":"") : f.tipo==="final" ? "Gran final"+(a?":":"") : "Ronda "+f.num+(a?":":"");
-      v.fuerte = a ? a.titulo||"" : ""; v.info = info;
+      v.antes = ""; v.fuerte = a ? a.titulo||"" : "Actividad por revelar"; v.info = a ? info : (n?n+" participantes":"");   // la ronda se lee en la línea de abajo
       if(f.tipo==="llave"||f.tipo==="final") v.boton="Ver la llave";
     }
     return v;
@@ -92,9 +99,11 @@
     const v = vista(), nueva = JSON.stringify(v);
     if(nueva===firma && wrap.firstElementChild) return;
     firma = nueva;
-    const pasos = ["R1","R2","R3","R4","R5","Final"].map((t,i)=>{
+    const nombres = v.etapas || ["R1","R2","R3","R4","R5","Final"];
+    const pasos = nombres.map((t,i)=>{
       const c = i<v.paso ? "hecho" : i===v.paso ? "actual" : "";
-      return `<li class="${c}"><i>${c==="hecho"?"✓":i===5?"♛":i+1}</i><span>${t}</span></li>`;
+      const corto = v.etapas && c!=="actual" ? t.replace(" de final","").replace("Semifinales","Semis") : t;
+      return `<li class="${c}"><i>${c==="hecho"?"✓":i===nombres.length-1?"♛":v.etapas?"":i+1}</i><span>${corto}</span></li>`;
     }).join("");
     // Tamaño: se elige en index.html con data-tamano="compacto" o "grande"
     const tamano = wrap.dataset.tamano==="grande" ? "" : " compacta";
@@ -104,9 +113,9 @@
       <div class="tc-info">
         <img class="tc-corona" src="modulos/competencia/corona.png" alt="">
         <h2>Torneo Peaches</h2>
-        <p class="tc-fase">${escHtml(v.antes)} <b>${escHtml(v.fuerte)}</b></p>
+        <p class="tc-fase">${v.antes?escHtml(v.antes)+" ":""}<b>${escHtml(v.fuerte)}</b></p>
         <p class="tc-dato">${escHtml(v.info)}</p>
-        <ol class="tc-pasos" aria-label="Avance del torneo">${pasos}</ol>
+        <ol class="tc-pasos${v.etapas?" llave":""}" aria-label="Avance del torneo">${pasos}</ol>
         <button type="button" class="tc-entrar">${v.boton}</button>
       </div>
     </article>`;
