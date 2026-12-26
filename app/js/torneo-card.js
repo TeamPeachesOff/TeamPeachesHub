@@ -47,7 +47,7 @@
     const llaveIniciada = br && br.rounds.reduce((t,x)=>t+x.filter(Boolean).length,0) - (br.auto||0) > 0;
     if(br && (ult.closed || llaveIniciada)){
       const R = br.rounds, n = R.length, ref = R[n-1][0];
-      if(ref){ const p = (s.pl||[]).find(x=>x.id===ref.$p); return {tipo:"campeon", s, paso:6, gana:p?p.nombre:""}; }
+      if(ref){ const p = (s.pl||[]).find(x=>x.id===ref.$p); return {tipo:"campeon", s, paso:6, gana:p?p.nombre:"", foto:p&&p.foto||""}; }
       let i = 0; while(i<n-1 && R[i].every(Boolean)) i++;
       if(i>=n-1) return {tipo:"final", s, paso:5, claves:["g2","g1"]};
       const cruce = Math.min(i+1,3);
@@ -85,7 +85,7 @@
     const v = {etapas, tipo:f.tipo, paso, boton:"Entrar al torneo", arte:f.tipo==="pre"?"":ART+f.tipo+".svg", foto:a&&a.imagenUrl||""};
     const info = a ? [[corta(a.fechaInicio),corta(a.fechaFin)].filter(Boolean).join(" al "), n?n+" participantes":""].filter(Boolean).join(" · ") : "Actividad por revelar";
     if(f.tipo==="pre"){ v.antes="Muy pronto:"; v.fuerte="prepárense"; v.info="Las parejas se sortean pronto"; v.foto=""; }
-    else if(f.tipo==="campeon"){ v.antes="Gana:"; v.fuerte=f.gana||""; v.info="¡Felicidades!"; v.arte="modulos/competencia/corona.png"; v.foto=""; v.boton="Ver la llave"; }
+    else if(f.tipo==="campeon"){ v.antes="Gana:"; v.fuerte=f.gana||""; v.info=""; v.arte="modulos/competencia/corona.png"; v.foto=""; v.ganador=/^https?:|^data:/.test(f.foto)?f.foto:""; v.boton="Ver la llave"; }
     else {
       v.antes = ""; v.fuerte = a ? a.titulo||"" : "Actividad por revelar"; v.info = a ? info : (n?n+" participantes":"");   // la ronda se lee en la línea de abajo
       if(f.tipo==="llave"||f.tipo==="final") v.boton="Ver la llave";
@@ -107,20 +107,21 @@
     }).join("");
     // Tamaño: se elige en index.html con data-tamano="compacto" o "grande"
     const tamano = wrap.dataset.tamano==="grande" ? "" : " compacta";
-    const portada = v.arte||v.foto ? `<div class="tc-portada${v.tipo==="campeon"?" corona":""}"><img src="${escAttr(v.foto||v.arte)}" alt="" decoding="async"></div>` : "";   // «Muy pronto» va sin portada
-    wrap.innerHTML = `<article class="torneo-card${tamano}${portada?"":" sin-portada"}" data-tema="${TEMA[v.tipo]}">
+    const portada = v.ganador ? `<div class="tc-portada ganador"><img class="tc-cor" src="${v.arte}" alt=""><img class="tc-cara" src="${escAttr(v.ganador)}" alt="" decoding="async"></div>`
+      : v.arte||v.foto ? `<div class="tc-portada${v.tipo==="campeon"?" corona":""}"><img src="${escAttr(v.foto||v.arte)}" alt="" decoding="async"></div>` : "";   // «Muy pronto» va sin portada
+    wrap.innerHTML = `<article class="torneo-card${v.tipo==="campeon"?" campeon":""}${tamano}${portada?"":" sin-portada"}" data-tema="${TEMA[v.tipo]}">
       ${portada}
       <div class="tc-info">
-        <img class="tc-corona" src="modulos/competencia/corona.png" alt="">
         <h2>Torneo Peaches</h2>
         <p class="tc-fase">${v.antes?escHtml(v.antes)+" ":""}<b>${escHtml(v.fuerte)}</b></p>
-        <p class="tc-dato">${escHtml(v.info)}</p>
+        ${v.info?`<p class="tc-dato">${escHtml(v.info)}</p>`:""}
         <ol class="tc-pasos${v.etapas?" llave":""}" aria-label="Avance del torneo">${pasos}</ol>
         <button type="button" class="tc-entrar">${v.boton}</button>
       </div>
     </article>`;
     const card = wrap.firstElementChild;
     const img = card.querySelector(".tc-portada img");
+    if(v.ganador){ const c=card.querySelector(".tc-cara"); c.onerror=()=>{ c.parentNode.className="tc-portada corona"; c.remove(); }; }
     if(img && v.foto) img.onerror = ()=>{ img.onerror=null; img.src=v.arte; };
     card.onclick = ()=>abrirModulo("competencia");
     const pre = ()=>precargarCompetencia_();

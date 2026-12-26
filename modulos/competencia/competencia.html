@@ -1693,7 +1693,7 @@ function rvCalm(r){if(r.k>1){r.k=1;rvRate(1)}}
 async function rvPlay(){
   if(rvRun)rvRun.kill();
   const run=rvRun=mkRun(),st=$("rvStage"),pr=rvPlan.pairs;
-  rvCfClear();rv.classList.remove("sum");rv.dataset.t=rvTheme;
+  rvCfClear();rv.classList.remove("sum");if(!isNaN(rv.dataset.t||0))rv.dataset.t=rvTheme;
   st.innerHTML="";$("rvSum").innerHTML="";rvBar(0);rvHint("");
   document.querySelectorAll("#rvTabs button").forEach(b=>b.classList.toggle("on",+b.dataset.t===rvTheme));
   $("rvRound").textContent="Listo para comenzar";

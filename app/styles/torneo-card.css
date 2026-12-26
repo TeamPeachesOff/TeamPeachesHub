@@ -16,8 +16,12 @@
 .torneo-card .tc-portada{width:100%;aspect-ratio:1/1;align-self:center;overflow:hidden;background:#14040b}
 .torneo-card .tc-portada img{display:block;width:100%;height:100%;object-fit:cover}
 .torneo-card .tc-portada.corona img{object-fit:contain;box-sizing:border-box;padding:10%}
+.torneo-card .tc-portada.ganador{display:flex;flex-direction:column;align-items:center;justify-content:center}
+.torneo-card .tc-portada.ganador img.tc-cor{width:40%;height:auto;margin-bottom:-6%;position:relative;z-index:1;object-fit:contain}
+.torneo-card .tc-portada.ganador img.tc-cara{width:62%;height:auto;aspect-ratio:1;border-radius:50%;border:4px solid #ffd166;box-sizing:border-box}
+.torneo-card.campeon h2{color:#ff5fa2}
+.torneo-card.campeon .tc-fase b{display:block;font-size:1.7em;line-height:1.1}
 .torneo-card .tc-info{min-width:0;padding:16px 32px 16px 0;display:flex;flex-direction:column;align-items:center;gap:6px;font-family:TorneoCinzel,Georgia,serif}
-.torneo-card .tc-corona{width:74px;height:auto}
 .torneo-card h2{margin:0;font:700 clamp(15px,1.8vw,20px)/1.1 TorneoCinzel,Georgia,serif;color:var(--titulo);text-shadow:0 0 18px var(--brillo)}
 .torneo-card p{margin:0;overflow-wrap:anywhere}
 .torneo-card .tc-fase{font-size:clamp(22px,3vw,32px);line-height:1.15;font-weight:700}
@@ -46,7 +50,6 @@
   .torneo-card.compacta:not(.sin-portada)::after{-webkit-mask-position:left 227px top 0,right 7px top 0;mask-position:left 227px top 0,right 7px top 0}
   .torneo-card.compacta:not(.sin-portada) .tc-info{padding:6px 32px 6px 16px}
   .torneo-card.compacta .tc-info{gap:2px}
-  .torneo-card.compacta .tc-corona{width:28px}
   .torneo-card.compacta h2{font-size:14px}
   .torneo-card.compacta .tc-fase{font-size:24px;line-height:1.25;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .torneo-card.compacta .tc-dato{font-size:12px}
@@ -61,7 +64,6 @@
   .torneo-card{grid-template-columns:minmax(0,1fr);gap:10px}
   .torneo-card .tc-info,.torneo-card.sin-portada .tc-info{padding:4px 24px 16px}
   .torneo-card:not(.sin-portada)::after{display:none}
-  .torneo-card .tc-corona{width:44px}
   .torneo-card .tc-pasos li+li::before{display:none}
   .torneo-card .tc-pasos.llave .actual span{font-size:13px;padding:4px 8px;text-align:center}
 }

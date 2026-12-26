@@ -211,3 +211,5 @@ function sincronizarFechas(cambiada){
   st.textContent='#cro .art img[src="corona.png"]{object-fit:contain}html body #gana .corona{width:clamp(96px,17vh,210px)}';
   document.head.appendChild(st);
 })();
+
+;{const s=document.createElement("script");s.src="barajas.js?v=643";document.body.appendChild(s)}
