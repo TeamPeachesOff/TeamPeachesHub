@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" style="background:linear-gradient(135deg, #2D071A 0%, #0E0409 55%, #4A0A28 100%)">
+            <defs>
+              <linearGradient id="loveG" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#FF65AA"/><stop offset="100%" stop-color="#FF0F6B"/>
+              </linearGradient>
+            </defs>
+            <!-- Diagonal mirror lines -->
+            <line x1="40" y1="360" x2="360" y2="40" stroke="#FF2A85" stroke-width="1.2" opacity="0.35"/>
+            <line x1="90" y1="380" x2="380" y2="90" stroke="#FFFFFF" stroke-width="0.8" opacity="0.22"/>
+            <!-- Stylized sleek spark / heart geometry -->
+            <path d="M200 286 C200 286 106 226 106 154 C106 118 136 96 168 104 C184 108 194 120 200 132 C206 120 216 108 232 104 C264 96 294 118 294 154 C294 226 200 286 200 286 Z" fill="url(#loveG)" opacity="0.95"/>
+            <path d="M200 258 C200 258 134 214 134 162 C134 140 152 126 172 132 C186 136 196 146 200 156" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" opacity="0.65"/>
+          </svg>

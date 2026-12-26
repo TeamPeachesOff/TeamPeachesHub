@@ -291,19 +291,20 @@ function precargarCompetencia_(){
 }
 let _ultimaClaveMod_ = "";
 async function aplicarModulos(){
+  if(window.renderTorneoCard) window.renderTorneoCard(); // tarjeta del torneo, arriba de Actividades
   const cont = document.getElementById("modulosBar");
   if(!cont) return;
   const activos = Object.keys(DB.modulos||{}).filter(k=>DB.modulos[k]===true && MODULO_ID_RE.test(k));
   if(nivel==="staff" && !activos.includes("competencia")) activos.push("competencia"); // Staff la usa aunque no esté publicada
   // PERF: aplicarModulos corre tras CADA recarga de datos (cada guardado). Si nada cambió, no se vuelve a pedir ni a dibujar nada.
   const claveMod_ = nivel+"|"+activos.sort().join(",");
-  if(claveMod_===_ultimaClaveMod_ && (cont.children.length>0 || nivel==="publico" || !activos.length)) return; // si el menú se vació por fuera, se vuelve a dibujar
+  if(claveMod_===_ultimaClaveMod_ && (cont.children.length>0 || nivel==="publico" || !activos.length || activos.join()==="competencia")) return; // si el menú se vació por fuera, se vuelve a dibujar
   _ultimaClaveMod_ = claveMod_;
   if(nivel==="publico" || !activos.length){ cont.innerHTML=""; return; }
   // PERF: ya NO se precarga el torneo en cada carga de la app (era un pedido extra a Apps Script que casi nunca se usaba).
   // Se precarga solo cuando la persona se acerca/toca el botón del módulo (ver abajo) o lo abre.
   const infos = await Promise.all(activos.map(async id=>Object.assign({id,nombre:id,icono:"🧩",niveles:["staff","miembro"],orden:99}, await infoModulo_(id)||{})));
-  const visibles = infos.filter(m=>(m.niveles||["staff","miembro"]).includes(nivel)).sort((a,b)=>(a.orden||99)-(b.orden||99));
+  const visibles = infos.filter(m=>m.id!=="competencia" && (m.niveles||["staff","miembro"]).includes(nivel)).sort((a,b)=>(a.orden||99)-(b.orden||99));
   cont.innerHTML = visibles.map(m=>`<button type="button" class="pill-toggle modulo-btn" data-mod="${escAttr(m.id)}"><span>${escAttr(m.icono||"🧩")}</span><span>${escAttr(m.nombre||m.id)}</span></button>`).join("");
   cont.querySelectorAll(".modulo-btn").forEach(b=>{
     b.onclick=()=>abrirModulo(b.dataset.mod);
@@ -338,6 +339,7 @@ function cerrarModulo(desdePopstate){
   // Antes de destruir el iframe, el módulo sube lo que tenga pendiente (si no, el último cambio podía perderse).
   try{ const f = ov.querySelector("iframe"); if(f && f.contentWindow && f.contentWindow.TPH_flushNow) f.contentWindow.TPH_flushNow(); }catch(e){}
   ov.classList.remove("open"); ov.innerHTML = "";
+  window.dispatchEvent(new Event("tph:modulo-cerrado"));
   document.body.classList.remove("modulo-abierto");
   try{ if(globoInstancia && globoInstancia.resumeAnimation) globoInstancia.resumeAnimation(); }catch(e){}
   document.body.style.overflow = _moduloBodyOverflow;

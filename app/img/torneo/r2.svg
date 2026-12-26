@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" style="background:linear-gradient(155deg, #E8F0E5 0%, #F9FBF8 55%, #FCE4EF 100%)">
+            <defs>
+              <linearGradient id="sakuraG" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#FF5FA2"/><stop offset="100%" stop-color="#FF1F7D"/>
+              </linearGradient>
+            </defs>
+            <circle cx="200" cy="200" r="136" fill="none" stroke="#5B8A67" stroke-width="1.5" opacity="0.3"/>
+            <!-- Botanical curves -->
+            <path d="M90 320 Q160 220 200 185 T315 80" fill="none" stroke="#4D7858" stroke-width="3" stroke-linecap="round" opacity="0.65"/>
+            <!-- Stylized 5-petal sakura bloom -->
+            <g transform="translate(200,192)">
+              <ellipse cx="0" cy="-58" rx="28" ry="44" fill="url(#sakuraG)" opacity="0.9"/>
+              <ellipse cx="0" cy="-58" rx="28" ry="44" fill="url(#sakuraG)" opacity="0.88" transform="rotate(72)"/>
+              <ellipse cx="0" cy="-58" rx="28" ry="44" fill="url(#sakuraG)" opacity="0.85" transform="rotate(144)"/>
+              <ellipse cx="0" cy="-58" rx="28" ry="44" fill="url(#sakuraG)" opacity="0.82" transform="rotate(216)"/>
+              <ellipse cx="0" cy="-58" rx="28" ry="44" fill="url(#sakuraG)" opacity="0.86" transform="rotate(288)"/>
+              <circle cx="0" cy="0" r="18" fill="#FFF7FB"/>
+              <circle cx="0" cy="0" r="8" fill="#4D7858"/>
+            </g>
+          </svg>
