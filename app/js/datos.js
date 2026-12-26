@@ -294,6 +294,7 @@ async function aplicarModulos(){
   const cont = document.getElementById("modulosBar");
   if(!cont) return;
   const activos = Object.keys(DB.modulos||{}).filter(k=>DB.modulos[k]===true && MODULO_ID_RE.test(k));
+  if(nivel==="staff" && !activos.includes("competencia")) activos.push("competencia"); // Staff la usa aunque no esté publicada
   // PERF: aplicarModulos corre tras CADA recarga de datos (cada guardado). Si nada cambió, no se vuelve a pedir ni a dibujar nada.
   const claveMod_ = nivel+"|"+activos.sort().join(",");
   if(claveMod_===_ultimaClaveMod_ && (cont.children.length>0 || nivel==="publico" || !activos.length)) return; // si el menú se vació por fuera, se vuelve a dibujar

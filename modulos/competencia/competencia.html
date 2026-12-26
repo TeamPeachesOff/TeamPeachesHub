@@ -399,12 +399,12 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;padding:8px clamp(8p
 /* ===== Cartas · Abanico (propuesta activa) ===== */
 #rv .rv-duel.bj.fn{max-width:none;--kx:calc(var(--fnw)*.73);--ky:0px;gap:calc(var(--fnw)*1.5)}
 #rv .fn-fan{position:absolute;left:50%;top:50%;width:0;height:0;z-index:1}
-#rv .fn-c{position:absolute;--hc:255,111,174}
-#rv .fn-c[data-k="b"]{--hc:106,160,255}
+#rv .fn-c{position:absolute}
+
 #rv .fn-i{width:100%;height:100%;border-radius:6%/4.2%;box-shadow:0 3px 9px rgba(0,0,0,.5);transition:transform .09s ease-out,box-shadow .09s}
 #rv .fn-i img{display:block;width:100%;height:100%;border-radius:6%/4.2%;pointer-events:none;-webkit-user-drag:none}
 #rv .fn-c.hl{z-index:5}
-#rv .fn-c.hl .fn-i{transform:translateY(-16%) scale(1.1);box-shadow:0 0 0 2px rgb(var(--hc)),0 0 22px rgb(var(--hc))}
+#rv .fn-c.hl .fn-i{transform:translateY(-16%) scale(1.1);box-shadow:0 0 0 2px var(--hl,#ff2a85),0 0 22px var(--hl,#ff2a85)}
 @media (max-width:640px),(max-aspect-ratio:1/1){
   #rv .rv-duel.bj.fn{--kx:0px;--ky:calc(var(--fnw)*.34);gap:calc(var(--fnw)*.9)}
   #rv .bj-vsw .rv-vs{font-size:clamp(40px,calc(var(--fnw)*.24),110px)}
@@ -1363,7 +1363,7 @@ function renderBr(){
   };
   el.innerHTML=cols.map((col,k)=>{
     const n=b.rounds[col.r].length,last=col.side==="fc",half=last?1:n/2,from=col.side==="R"?half:0;
-    const ch=b.rounds[R-1][0],champ=last&&ch?`<div class="champ-b${champNew?"":" nopop"}"><p>${ico("cup")}Campeón${ico("cup")}</p>${avatar(ch)}<h2>${esc(ch.n)}</h2></div>`:"";
+    const ch=b.rounds[R-1][0],champ=last&&ch?`<div class="champ-b${champNew?"":" nopop"}"><img class="corona" src="corona.png" alt="">${avatar(ch)}<h2>${esc(ch.n)}</h2><p>Campeón</p></div>`:"";
     return `<div class="col ${col.side}"><h3 class="${last?"fin":""}">${rname(n)}</h3><div class="list">${Array.from({length:half},(_,j)=>match(col.r,from+j,Math.min(k,cols.length-1-k)*3+j)).join("")}${champ}</div></div>`;
   }).join("");
   el._br=b;el._rows=Math.max(1,b.rounds[0].length/2);
@@ -1593,11 +1593,11 @@ async function introAb(st,run){
 
 /* La luz salta de carta en carta y va frenando hasta caer en la elegida. */
 async function fnSweep(run,g,target,kind){
-  const rgb=kind=="a"?"255,111,174":"106,160,255",n=13+Math.floor(Math.random()*5);
+  const n=13+Math.floor(Math.random()*5);
   let idx=((target-n)%g.N+g.N)%g.N,prev=null;
   for(let k=0;k<=n;k++){
     if(prev)prev.classList.remove("hl");
-    prev=g.cards[idx];prev.style.setProperty("--hc",rgb);prev.classList.add("hl");if(!AU.has("barajar"))SFX.pick(k/n);
+    prev=g.cards[idx];prev.classList.add("hl");if(!AU.has("barajar"))SFX.pick(k/n);
     idx=(idx+1)%g.N;
     if(k<n)await run.wait(38+Math.pow(k/n,3)*260);
   }
@@ -1712,7 +1712,7 @@ function rvSummary(){
   rvHint("");rvCfClear();rv.classList.add("sum");$("rvStage").innerHTML="";
   $("rvRound").textContent="Parejas listas";rvBar(1);
   const total=pr.length*2+(b?1:0);
-  $("rvSum").innerHTML=`<div class="rv-head"><h2>${suit(0)}${suit(1)}<span>Ronda ${rvMode.n}</span>${suit(3)}${suit(2)}</h2><p>${pr.length} ${pr.length==1?"duelo":"duelos"} · ${total} en juego</p></div><div class="rv-grid fit">${pr.map(([x,y],i)=>`<div class="rv-pair" style="--d:${250+Math.min(i,16)*60}ms"><div class="d"><div class="s a">${avatar(x)}<b>${esc(x.n)}</b></div><em>VS</em><div class="s b">${avatar(y)}<b>${esc(y.n)}</b></div></div></div>`).join("")}</div>${b?`<div class="rv-bye">Descansa esta ronda: <b>${esc(b.n)}</b></div>`:""}`;
+  $("rvSum").innerHTML=`<div class="rv-head"><h2>${suit(0)}${suit(1)}<span>Ronda ${rvMode.n}</span>${suit(3)}${suit(2)}</h2><p>${pr.length} ${pr.length==1?"duelo":"duelos"} · ${total} en juego</p></div><div class="rv-grid fit">${pr.map(([x,y],i)=>`<div class="rv-pair" style="--d:${250+Math.min(i,16)*60}ms"><div class="d"><div class="s a"><span class="hxo"><span class="hx">${avatar(x)}</span></span><b>${esc(x.n)}</b></div><em>VS</em><div class="s b"><span class="hxo"><span class="hx">${avatar(y)}</span></span><b>${esc(y.n)}</b></div></div></div>`).join("")}</div>${b?`<div class="rv-bye">Descansa esta ronda: <b>${esc(b.n)}</b></div>`:""}`;
   fitSum();
   rvConfetti();if(!AU.play("resumen")){SFX.riffle(Math.min(pr.length,10)*.07+.25,Math.min(pr.length,10)+3);SFX.chime();SFX.chord()}
 }
@@ -1922,7 +1922,7 @@ function portadaActividad(k){
 #gana>*:not(i){position:relative}
 #gana .pre{position:absolute;top:44%;left:0;right:0;font-size:clamp(34px,8vw,80px);animation:gPre 2.6s both}
 #gana .foto{width:min(62vw,44vh);aspect-ratio:1;border-radius:50%;object-fit:cover;border:7px solid #ffd166;box-shadow:0 0 80px #ff9d2e;animation:gFoto 1s 2.6s cubic-bezier(.2,1.5,.4,1) both}
-#gana .corona{font-size:clamp(60px,12vh,130px);margin-bottom:-4vh;z-index:2;animation:gCae .8s 3.4s cubic-bezier(.3,1.6,.5,1) both}
+#gana .corona{width:clamp(130px,24vh,270px);height:auto;margin-bottom:-4vh;z-index:2;animation:gCae .8s 3.4s cubic-bezier(.3,1.6,.5,1) both}
 #gana h1{font-size:clamp(48px,12vw,120px);margin:10px 0 0;color:#ffd166;text-shadow:0 0 30px #ff7a1a;animation:sube .8s 3.7s both}
 #gana p.fin{font-size:clamp(18px,3vw,28px);margin:0;animation:sube .8s 4.1s both}
 #gana button{margin-top:18px;font:700 18px TCinzel,serif;padding:12px 34px;border:2px solid #ffd166;background:#7d0c38;color:#fff;border-radius:6px;cursor:pointer;animation:sube .6s 4.6s both}
@@ -1932,7 +1932,7 @@ function portadaActividad(k){
 function celebra(){
   const ch=S&&S.br&&S.br.rounds[S.br.rounds.length-1][0];if(!ch)return;
   document.getElementById("gana")?.remove();
-  document.body.insertAdjacentHTML("beforeend",`<div id="gana" role="dialog" aria-label="Ganador"><i></i><i></i><div class="pre">Y gana…</div><div class="corona">👑</div><img class="foto" src="${esc(ch.img)}" alt=""><h1>${esc(ch.n)}</h1><p class="fin">Gana ${esc(S.name)}</p><button type="button">Ver la llave</button></div>`);
+  document.body.insertAdjacentHTML("beforeend",`<div id="gana" role="dialog" aria-label="Ganador"><i></i><i></i><div class="pre">Y gana…</div><img class="corona" src="corona.png" alt=""><img class="foto" src="${esc(ch.img)}" alt=""><h1>${esc(ch.n)}</h1><p class="fin">Gana ${esc(S.name)}</p><button type="button">Ver la llave</button></div>`);
   const e=document.getElementById("gana");e.querySelector("button").onclick=()=>e.remove();
   if(!AU.play("ganador")){SFX.roll(2.4);setTimeout(()=>{SFX.impact();SFX.chord();SFX.chime()},2600)}
 }

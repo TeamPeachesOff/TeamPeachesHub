@@ -78,13 +78,14 @@ const port=portada;portada=(t,i,s)=>s==="portada-fase-suiza"?Promise.resolve():p
 const rev=openReveal;openReveal=function(...a){suiza().then(()=>rev.apply(this,a))};
 
 /* color más vivo de la foto del campeón */
-const vivo=src=>{const im=new Image();im.crossOrigin="anonymous";im.onload=()=>{try{
+const vivo=(src,el)=>{const im=new Image();im.crossOrigin="anonymous";im.onload=()=>{try{
   const c=document.createElement("canvas");c.width=c.height=32;const g=c.getContext("2d");g.drawImage(im,0,0,32,32);
   const D=g.getImageData(0,0,32,32).data,T={};
   for(let i=0;i<D.length;i+=4){const r=D[i],v=D[i+1],b=D[i+2],max=Math.max(r,v,b),dif=max-Math.min(r,v,b);if(max<80||dif<60)continue;
     const k=[r>>5,v>>5,b>>5].join(),x=T[k]||(T[k]={p:0,c:`rgb(${r},${v},${b})`});x.p+=dif/max*dif}
-  const m=Object.values(T).sort((a,b)=>b.p-a.p)[0];if(m)document.getElementById("gana")?.style.setProperty("--acc",m.c);
+  const m=Object.values(T).sort((a,b)=>b.p-a.p)[0];if(m)(el||document.getElementById("gana"))?.style.setProperty("--acc",m.c);
 }catch(e){}};im.src=src};
+new MutationObserver(()=>{const c=document.querySelector("#bracket .champ-b:not([data-c])"),f=c?.querySelector("img:not(.corona)");if(f){c.dataset.c=1;vivo(f.src,c)}}).observe(document.body,{childList:true,subtree:true});
 new MutationObserver(()=>{const f=document.querySelector("#gana .foto:not([data-c])");if(f){f.dataset.c=1;vivo(f.src)}}).observe(document.body,{childList:true});
 
 /* barra: Participantes | fases | Llave final */
@@ -211,7 +212,8 @@ s.textContent=`[data-t=t2] .chip::before{display:none!important}
 document.head.appendChild(s);
 
 const igualar=()=>{const a=document.getElementById("ejCro"),b=document.getElementById("bPart");if(!a||!b)return;
-  const c=getComputedStyle(a);["background","border","border-radius","color","font","letter-spacing","text-transform","box-shadow","outline"].forEach(k=>b.style.setProperty(k,c.getPropertyValue(k),"important"))};
+  const c=getComputedStyle(a),n=document.getElementById("bNext");["background","border","border-radius","color","font","letter-spacing","text-transform","box-shadow","outline"].forEach(k=>b.style.setProperty(k,c.getPropertyValue(k),"important"));
+  if(n){const f=getComputedStyle(n);["clip-path","border-radius","padding"].forEach(k=>b.style.setProperty(k,f.getPropertyValue(k),"important"))}};
 setInterval(igualar,700);
 
 new MutationObserver(()=>{const g=document.getElementById("gana");if(!g||g.querySelector("u"))return;
@@ -549,4 +551,61 @@ ${c} img{display:block;width:100%!important;height:100%!important;aspect-ratio:1
 html body[data-t] #bracket .col h3{letter-spacing:.02em;font-size:clamp(8px,.72vw,11px)}
 html body[data-t] #bracket .col h3.fin{font-size:clamp(10px,1.1vw,15px)}`;
 document.head.appendChild(s);
+})();
+
+/* v6.27: acento de selección según la paleta y marco hexagonal en toda la ronda 1 */
+;(()=>{
+const h="polygon(50% 0,96% 22%,90% 76%,50% 100%,10% 76%,4% 22%)",g="linear-gradient(0deg,#FF2A85,#ff5a1f 55%,#ffd166)";
+const s=document.createElement("style");s.textContent=`
+#rv{--hl:#ff2a85}#rv[data-t=t1]{--hl:#ffb52e}#rv[data-t=t2]{--hl:#3f8f50}#rv[data-t=t3]{--hl:#e89a5a}#rv[data-t=t4]{--hl:#c99a58}#rv[data-t=tr]{--hl:#d8a06a}
+html body #rv[data-t=t2] .rv-hint{color:#2f6b3b!important;text-shadow:none!important}
+html body #rv[data-t=t2] #rvBack svg{stroke:#2f6b3b!important;filter:none!important}
+.rv-pair .hxo,.rv-pair .hx{display:contents}
+html body #rv[data-t=t1] .rv-pair .hxo{display:block;filter:drop-shadow(0 0 calc(var(--u)*7) #ff5a1fcc);animation:rvAvInA .6s cubic-bezier(.2,.9,.3,1.15) var(--d,0ms) backwards}
+html body #rv[data-t=t1] .rv-pair .s.b .hxo{animation-name:rvAvInB}
+html body #rv[data-t=t1] .rv-pair .hx,html body[data-t=t1] .part .ficha{display:block;box-sizing:border-box;width:calc(var(--u)*68);aspect-ratio:1;padding:calc(var(--u)*3);border:0;border-radius:0;clip-path:${h};background:${g}}
+html body[data-t=t1] .part .ficha{width:calc(var(--u)*56)}
+html body #rv[data-t=t1] .rv-pair .s .hxo .hx img,html body[data-t=t1] .part .ficha img{width:100%!important;height:100%!important;padding:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:#1a1020!important;clip-path:${h}!important;animation:none!important}`;
+document.head.appendChild(s);
+})();
+
+/* v6.28: el campeón en la llave se ve como en la pantalla de ganador */
+;(()=>{
+const s=document.createElement("style"),q="html body #bracket .champ-b.champ-b";s.textContent=`
+${q}{--acc:#ff2a85;gap:0!important;z-index:6;align-items:center}
+${q} img.corona{width:min(9vh,20vw)!important;height:auto!important;aspect-ratio:auto;border:0;border-radius:0;box-shadow:none;object-fit:contain;margin-bottom:-1.4vh;position:relative;z-index:1;filter:drop-shadow(0 0 8px #000a)}
+${q} img:not(.corona){width:min(13vh,28vw)!important;height:auto!important;aspect-ratio:1;border:3px solid hsl(from var(--acc) h 100% 62%);box-shadow:0 0 18px hsl(from var(--acc) h 100% 65%),0 0 48px hsl(from var(--acc) h 100% 55%)}
+${q} h2{width:max-content;max-width:min(360px,86vw);margin:.8vh 0 0;flex:none;align-self:center;white-space:normal;overflow:visible;text-align:center;text-wrap:balance;font:700 clamp(22px,4.4vh,44px)/1.05 TCinzel,serif!important;color:#fff4fa!important;text-shadow:0 0 6px #fff,0 0 16px #ff5fa8,0 0 36px #ff2a85,0 2px 4px #000}
+${q} p{margin-top:.4vh;font:700 clamp(12px,1.8vh,18px) TCinzel,serif!important;letter-spacing:.06em;text-transform:none;color:#fff!important;text-shadow:0 1px 6px #000}`;
+document.head.appendChild(s);
+})();
+
+/* v6.29: «Versus» donde estaba «Saltar animación»: repite el sorteo de parejas de esa ronda sin cambiar nada */
+;(()=>{
+const pz=document.getElementById("pz");if(!pz)return;
+const s=document.createElement("style");s.textContent=`
+#pz .vsb{display:none}
+html body #pz.on.two .vsb{display:block;position:absolute;z-index:5;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 18px);padding:8px 18px;background:none;border:0;color:#fff;font:700 18px TCinzel,serif;text-shadow:0 1px 6px #000,0 0 14px #ff2a85;cursor:pointer}`;
+document.head.appendChild(s);
+const ronda=()=>{const i=["t1","t2","t3","t4","tr"].indexOf(pz.dataset.t);return !rvDraw&&S&&!creating&&S.rounds[i]?i:-1};
+
+const repetir=i=>{
+  const rd=S.rounds[i],f=p=>p&&(S.pl.find(x=>x.id===p.id)||p),todas=S.rounds;
+  let recs_=null;if(i){S.rounds=todas.slice(0,i);try{recs_=recs()}finally{S.rounds=todas}} /* marcador como estaba al sortear */
+  rvBuild();rvPl=S.pl;rvName=S.name;
+  rvPlan={pairs:rd.matches.map(m=>[f(m.a),f(m.b)]),bye:f(rd.bye)||null};
+  rvMode={n:i+1,rd,sid:S.id,recs:recs_,ver:true};
+  const go=document.getElementById("rvGo"),rv_=document.getElementById("rv");
+  go.onclick=()=>rvMode.ver?rvClose():rvCommit();go.textContent="Cerrar";
+  rv_.classList.add("on");document.documentElement.style.overflow="hidden";
+  rvPlay();
+  const t=["t1","t2","t3","t4","tr"][i];rv_.dataset.t=t;const w=document.getElementById("wn");if(w)w.dataset.t=t;
+};
+new MutationObserver(()=>{
+  if(!pz.querySelector(".go")||pz.querySelector(".vsb")||ronda()<0)return;
+  const b=document.createElement("button");b.type="button";b.className="vsb";b.textContent="Versus";
+  b.onclick=()=>{const i=ronda();if(i<0)return;pz.querySelector(".go").click();
+    setTimeout(()=>{document.getElementById("cro")?.classList.remove("on");repetir(i)},0)};
+  pz.appendChild(b);
+}).observe(pz,{childList:true});
 })();
