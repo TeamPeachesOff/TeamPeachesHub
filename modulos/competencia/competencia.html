@@ -1861,13 +1861,15 @@ init();
 /* Sonidos propios (carpeta sonidos/): se bajan al entrar. Si falta uno, suena el de siempre. */
 const AU=(()=>{
   const N=["mazo-inicio","barajar","revelar-rival","versus","repartir","pase-libre","resumen","ganador","portada-fase-suiza","portada-llave","actividad-1","actividad-2","actividad-3","actividad-4","actividad-5","actividad-6","actividad-7","actividad-8","actividad-9","actividad-10","musica-portada"];
-  const A=window.AudioContext||window.webkitAudioContext,c=A?new A():null,buf={};let mus=null,mg=null;
+  const A=window.AudioContext||window.webkitAudioContext,c=A?new A():null,buf={};let mus=null,mg=null;const vivos=new Set();   // sonidos de actividad que siguen sonando
   if(c){N.forEach(async n=>{try{const r=await fetch("sonidos/"+n+".mp3",{cache:"no-cache"});if(r.ok)buf[n]=await c.decodeAudioData(await r.arrayBuffer())}catch(e){}});
     ["pointerdown","keydown"].forEach(ev=>addEventListener(ev,()=>c.resume(),true))}
   const fuente=(n,v)=>{const s=c.createBufferSource(),g=c.createGain();s.buffer=buf[n];g.gain.value=v;s.connect(g);g.connect(c.destination);return[s,g]};
   return{
     has:n=>!!buf[n],
-    play(n){if(!buf[n])return false;if(SFX.on){c.resume();fuente(n,.9)[0].start();if(mg){const t=c.currentTime;mg.gain.setValueAtTime(.1,t);mg.gain.linearRampToValueAtTime(.35,t+buf[n].duration+.6)}}return true},
+    play(n){if(!buf[n])return false;if(SFX.on){c.resume();const [s,g]=fuente(n,.9);s.start();if(/^actividad-/.test(n)){const x={s,g};vivos.add(x);s.onended=()=>vivos.delete(x)}if(mg){const t=c.currentTime;mg.gain.setValueAtTime(.1,t);mg.gain.linearRampToValueAtTime(.35,t+buf[n].duration+.6)}}return true},
+    callar(){if(!vivos.size)return;const t=c.currentTime;   // fundido corto
+      vivos.forEach(({s,g})=>{g.gain.setValueAtTime(g.gain.value,t);g.gain.linearRampToValueAtTime(0,t+.6);s.stop(t+.65)});vivos.clear()},
     musica(on){if(mus){mus.stop();mus=mg=null}if(on&&SFX.on&&buf["musica-portada"]){[mus,mg]=fuente("musica-portada",.35);mus.loop=true;mus.start()}}
   };
 })();
