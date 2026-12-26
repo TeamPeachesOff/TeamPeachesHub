@@ -4,7 +4,7 @@
  * - Las llamadas al servidor (Apps Script, Google login, GitHub API) NUNCA pasan por acá: los datos
  *   se guardan desde index.html (localStorage + IndexedDB), no desde el service worker.
  * Para forzar que todos reciban una versión nueva, sube el número de VERSION. */
-const VERSION = "v6.19"; // súbelo en CADA despliegue (dispara el aviso opcional «Hay una versión nueva»)
+const VERSION = "v6.22"; // súbelo en CADA despliegue (dispara el aviso opcional «Hay una versión nueva»)
 const SHELL_CACHE = "tph-shell-" + VERSION;
 const ASSET_CACHE = "tph-assets-v1";      // no se borra al cambiar VERSION (fotos/librerías)
 const MAX_ASSETS = 400;
@@ -82,7 +82,7 @@ async function mismoOrigen_(req) {
   }
   // Scripts y estilos de la app: red primero (con tope de 5 s). Antes eran «caché primero», y tras subir cambios la página nueva
   // podía mezclarse con un script viejo guardado hasta que se activara la versión nueva del service worker.
-  if (/\.(js|css)$/.test(new URL(req.url).pathname)) {
+  if (/\.(js|css)$|\/competencia\/cartas\//.test(new URL(req.url).pathname)) {   // los dorsos también: al reemplazar uno se ve de inmediato
     try {
       const ctrl = new AbortController(); const t = setTimeout(() => ctrl.abort(), 5000);
       const r = await fetch(req.url, { cache: "no-cache", signal: ctrl.signal }); clearTimeout(t);

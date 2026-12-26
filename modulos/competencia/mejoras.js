@@ -74,7 +74,7 @@ const suiza=()=>new Promise(ok=>{
   d.querySelector("button").onclick=()=>{SFX.unlock();AU.play("portada-fase-suiza");d.remove();ok()};
   document.body.appendChild(d);
 });
-const port=portada;portada=(t,i,s)=>s==="portada-fase-suiza"?suiza():port(t,i,s);
+const port=portada;portada=(t,i,s)=>s==="portada-fase-suiza"?Promise.resolve():port(t,i,s)   /* solo sale antes del sorteo (openReveal) */;
 const rev=openReveal;openReveal=function(...a){suiza().then(()=>rev.apply(this,a))};
 
 /* color más vivo de la foto del campeón */
@@ -194,7 +194,7 @@ document.getElementById("matches").addEventListener("click",ev=>{
 s.textContent="@media(min-width:1000px){#rail{position:relative}#rail #dots{position:absolute;left:50%;transform:translateX(-50%);width:min(560px,40vw)}#rail #bPart{margin-right:auto}}";document.head.appendChild(s)}
 ;{const s=document.createElement("style");/* «Nuevo torneo» con el fondo de palos del Cronograma */
 const q='body:has(#vSetup:not([style*="none"]))';
-s.textContent=`html:has(#vSetup:not([style*="none"])),${q}{background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%2796%27%20height%3D%27192%27%3E%3Cg%20fill%3D%27%23ff4d7a%27%20fill-opacity%3D%27.09%27%3E%3Cg%20transform%3D%27translate%2822%2022%29%27%3E%3Cpath%20d%3D%27M0-11C3-6%2010-3%2010%203C10%208%204%209%201%205L3%2011H-3L-1%205C-4%209-10%208-10%203C-10-3-3-6%200-11Z%27/%3E%3C/g%3E%3Cg%20transform%3D%27translate%2872%2073%29%27%3E%3Cpath%20d%3D%27M0%2011C-3%207-10%203-10-3C-10-10-2-11%200-5C2-11%2010-10%2010-3C10%203%203%207%200%2011Z%27/%3E%3C/g%3E%3Cg%20transform%3D%27translate%2822%20118%29%27%3E%3Cpath%20d%3D%27M0-11L9%200L0%2011L-9%200Z%27/%3E%3C/g%3E%3Cg%20transform%3D%27translate%2872%20169%29%27%3E%3Cpath%20d%3D%27M0-11a5%205%200%200%201%203.500%208.500a5%205%200%201%201-2.500%206L3%2011H-3L-1%203.500a5%205%200%201%201-2.500-6A5%205%200%200%201%200-11Z%27/%3E%3C/g%3E%3C/g%3E%3C/svg%3E") #160509!important}${q}::before,${q}::after,${q} #esc,${q} #fx{display:none!important}`;document.head.appendChild(s)}
+s.textContent=`html:has(#vSetup:not([style*="none"])),${q},html body .fs.part{background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%2796%27%20height%3D%27192%27%3E%3Cg%20fill%3D%27%23ff4d7a%27%20fill-opacity%3D%27.09%27%3E%3Cg%20transform%3D%27translate%2822%2022%29%27%3E%3Cpath%20d%3D%27M0-11C3-6%2010-3%2010%203C10%208%204%209%201%205L3%2011H-3L-1%205C-4%209-10%208-10%203C-10-3-3-6%200-11Z%27/%3E%3C/g%3E%3Cg%20transform%3D%27translate%2872%2073%29%27%3E%3Cpath%20d%3D%27M0%2011C-3%207-10%203-10-3C-10-10-2-11%200-5C2-11%2010-10%2010-3C10%203%203%207%200%2011Z%27/%3E%3C/g%3E%3Cg%20transform%3D%27translate%2822%20118%29%27%3E%3Cpath%20d%3D%27M0-11L9%200L0%2011L-9%200Z%27/%3E%3C/g%3E%3Cg%20transform%3D%27translate%2872%20169%29%27%3E%3Cpath%20d%3D%27M0-11a5%205%200%200%201%203.500%208.500a5%205%200%201%201-2.500%206L3%2011H-3L-1%203.500a5%205%200%201%201-2.500-6A5%205%200%200%201%200-11Z%27/%3E%3C/g%3E%3C/g%3E%3C/svg%3E") #160509!important}${q}::before,${q}::after,${q} #esc,${q} #fx{display:none!important}`;document.head.appendChild(s)}
 
 /* v6.11: confirmar antes de animar, participantes, flor de ronda 2 y aura de quien gana */
 ;(()=>{
@@ -382,4 +382,71 @@ const poner=()=>document.querySelectorAll(".fs,#pz.on,#gana,#llave,#trag,#wn.on"
     else el.remove()};
   el.appendChild(b)});
 new MutationObserver(poner).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:["class"]});
+})();
+
+/* v6.20: marco por fase (como las cartas), VS centrado sobre la línea y dorsos propios por actividad */
+;(()=>{
+/* [aro oscuro, claro, medio] del lado izquierdo y del derecho */
+const F={t1:[["#4a0b14","#fff1c9","#b8863b"],["#2c0a33","#ffe0d2","#c4806a"]],
+  t2:[["#e0558f","#ffe0ee","#ff8fbd"],["#4d9a5a","#e6f7d4","#8fca7e"]],
+  t3:[["#b8793a","#fff6e0","#f0b978"],["#c4607a","#ffeae4","#ffa9b6"]],
+  t4:[["#4a0620","#fbe8cc","#c99a58"],["#2c0516","#ffd6e6","#c2487a"]],
+  tr:[["#6d1c48","#fff0dc","#ff9ab8"],["#4a1232","#ffe6c2","#d8a06a"]],
+  t5:[["#1b2a45","#f4f1ea","#a9c4f5"],["#3a1c33","#f4f1ea","#ff9cc4"]],
+  llave:[["#6b0b33","#ffffff","#ff2a85"],["#1c1a24","#ffffff","#c9ccd8"]]};
+F.final=F.llave;F.casino=F.t1;
+let css="";
+for(const t in F){const [a,b]=F[t];
+  css+=`[data-t=${t}]{--a0:${a[0]};--a1:${a[1]};--a2f:${a[2]};--b0:${b[0]};--b1:${b[1]};--b2f:${b[2]}}`}
+const aro=l=>`background:linear-gradient(135deg,var(--${l}2f),var(--${l}1) 30%,var(--${l}2f) 55%,var(--${l}1) 80%,var(--${l}2f))!important`;
+for(const l of ["a","b"]){
+  /* resumen del sorteo */
+  css+=`#rv[data-t] .rv-pair .s.${l} :is(img,.av){box-sizing:border-box;padding:calc(var(--u)*3);border:calc(var(--u)*2) solid var(--${l}0)!important;${aro(l)};box-shadow:0 0 calc(var(--u)*14) var(--${l}2f)!important}`;
+  /* mesas de las fases que ya tienen cartas nuevas (Fénix y Naturaleza) */
+  for(const t of ["t1","t2"]){const q=`body[data-t=${t}] #matches .s.${l}`;
+    css+=`${q} .chip{border-radius:50%!important;clip-path:none!important;padding:calc(var(--u)*3)!important;${aro(l)};box-shadow:0 0 0 calc(var(--u)*2) var(--${l}0),0 0 calc(var(--u)*14) var(--${l}2f)!important}
+${q}:not(.lose) .chip{filter:none!important}
+${q}.win .chip{box-shadow:0 0 0 calc(var(--u)*3) var(--gold),0 0 calc(var(--u)*20) var(--gold)!important}
+${q} .chip img{border:0!important;border-radius:50%!important;clip-path:none!important}`}
+}
+css+=`
+#rv[data-t] .rv-pair .d::before{top:calc(var(--u)*31.5);height:max(2px,calc(var(--u)*3));background:linear-gradient(90deg,var(--a2f),var(--a1),var(--b1),var(--b2f))}
+#rv[data-t] .rv-pair em{position:relative;z-index:2;display:flex;align-items:center;justify-content:center}
+#rv[data-t] .rv-pair em::after{flex:none}
+body[data-t] #matches .m .vs{position:relative;z-index:2}
+body:is([data-t=t1],[data-t=t2]) #matches .m .duel::before{left:calc(var(--u)*79);right:calc(var(--u)*79);top:calc(var(--u)*30);height:max(2px,calc(var(--u)*2));transform:none;opacity:1;background:linear-gradient(90deg,var(--a2f),var(--a1),var(--b1),var(--b2f))}`;
+const s=document.createElement("style");s.textContent=css;document.head.appendChild(s);
+
+/* Dorsos: cartas/CartaActN.png (uno para las dos) o CartaActN.1 y CartaActN.2 (uno por lado).
+   Actividades 1-5: rondas suizas; 6-8: cruces de la llave; 9: gran final. Sin archivo, se usan los de siempre. */
+const base={a:BJ_IMG.a,b:BJ_IMG.b},hay={},vistos=new Set();
+const probar=nombre=>["png","jpg","webp"].forEach(ext=>{const u=`cartas/${nombre}.${ext}`,i=new Image();
+  i.onload=()=>{hay[nombre]=hay[nombre]||u};i.src=u});
+const preparar=n=>{if(n>9||vistos.has(n))return;vistos.add(n);["",".1",".2"].forEach(x=>probar("CartaAct"+n+x))};
+const dorso=(n,l)=>{const k="CartaAct"+n,propio=hay[k+(l==="a"?".1":".2")],otro=hay[k+(l==="a"?".2":".1")];
+  return propio||hay[k]||otro||base[l]};
+["a","b"].forEach(l=>Object.defineProperty(BJ_IMG,l,{get:()=>dorso(rvMode.n||1,l)}));
+const revisar=()=>{preparar(1);const n=S&&S.rounds?S.rounds.length:0;if(n){preparar(n);preparar(n+1)}};
+revisar();setInterval(revisar,1000);
+})();
+
+/* v6.22: en Participantes las fichas crecen hasta llenar la pantalla */
+;(()=>{
+const s=document.createElement("style");s.textContent=`
+html body .fs.part{justify-content:flex-start;gap:8px;padding:18px 16px 0}
+html body .part .fichas{flex:1 1 0;min-height:0;overflow-y:auto;width:100%;margin:0;padding:4px 0;display:flex;flex-wrap:wrap;justify-content:center;align-content:safe center;gap:0}
+html body .part .fichas .pc{width:calc(100% / var(--cols,6) - 1px);height:calc(var(--u)*88);justify-content:center;gap:calc(var(--u)*3)}
+html body .part .fichas .pc b{font-size:max(10px,calc(var(--u)*9.5));line-height:1.2}
+html body .part .bdg{height:max(10px,calc(var(--u)*9));font-size:max(10px,calc(var(--u)*9))}
+html body .part>button{position:static;margin:4px 0 calc(14px + env(safe-area-inset-bottom,0px))}`;
+document.head.appendChild(s);
+const ajustar=()=>{const g=document.querySelector(".fs.part .fichas");if(!g)return;
+  const n=g.children.length,W=g.clientWidth,H=g.clientHeight-8;if(!n||!W||H<=0)return;
+  let u=0,cols=1;
+  for(let c=1;c<=n;c++){const t=Math.min(W/c/64,H/Math.ceil(n/c)/88);if(t>u){u=t;cols=c}}
+  /* en pantallas muy chicas se prefiere desplazar antes que encoger de más */
+  if(u<.85){cols=Math.max(1,Math.floor(W/72));u=W/cols/72}
+  g.style.setProperty("--u",Math.min(u,3)+"px");g.style.setProperty("--cols",cols)};
+new MutationObserver(ajustar).observe(document.body,{childList:true});
+addEventListener("resize",ajustar);
 })();

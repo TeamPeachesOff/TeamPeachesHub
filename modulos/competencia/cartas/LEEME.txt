@@ -1,0 +1,18 @@
+DORSOS DE LAS CARTAS (parte de atrás)
+
+Pon las imágenes en esta carpeta (modulos/competencia/cartas/) con estos nombres,
+respetando mayúsculas:
+
+  Un solo diseño para las dos cartas:   CartaAct1.png
+  Un diseño por cada lado:              CartaAct1.1.png (izquierda) y CartaAct1.2.png (derecha)
+
+Igual para CartaAct2 ... CartaAct9.
+  1 a 5 = rondas de la fase suiza
+  6 a 8 = cruces de la llave
+  9     = gran final
+
+También sirven .jpg y .webp. Tamaño recomendado: proporción 400 x 570.
+Si falta la imagen de una actividad, se siguen usando los dorsos rosa y azul.
+
+Hoy solo las rondas de la fase suiza sortean con cartas; los espacios 6 a 9 quedan listos
+para cuando la llave y la final tengan su sorteo.
