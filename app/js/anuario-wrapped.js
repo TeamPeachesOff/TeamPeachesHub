@@ -7,7 +7,7 @@
   const ICO_PLAY='<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M7 5.5v13a1 1 0 0 0 1.5.85l10.4-6.5a1 1 0 0 0 0-1.7L8.5 4.65A1 1 0 0 0 7 5.5z"/></svg>';
   const ICO_PAUSA='<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>';
   const EQ='<span class="wr-eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>';
-  let ov=null, timer=0, paso=0, escenas=[], vigia=0, media=null, antesFoco=null;
+  let ov=null, duelo=false, timer=0, paso=0, escenas=[], vigia=0, media=null, antesFoco=null;
 
   const limpio=v=>String(v||"").replace(/@/g,"").trim();
   function linkDe(w){
@@ -42,7 +42,7 @@
   const youtubeId=u=>(String(u).match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:[^#]*&)?v=|shorts\/|embed\/|live\/))([\w-]{11})/)||[])[1];
   const driveId=u=>(String(u).match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:[^#]*&)?id=)([\w-]+)/)||[])[1];
   const ext=u=>(String(u).split(/[?#]/)[0].match(/\.([a-z0-9]{2,5})$/i)||[])[1]?.toLowerCase()||"";
-  const desdeMedio=d=>isFinite(d)&&d>DUR/1000?Math.max(0,d/2-DUR/2000):0;
+  const desdeMedio=d=>!duelo&&isFinite(d)&&d>DUR/1000?Math.max(0,d/2-DUR/2000):0;
   /* Si el navegador no deja sonar solo, sigue en silencio y aparece «Activar sonido» */
   function botonSonido(box,activar){
     if(box.querySelector(".wr-son")) return;
@@ -150,7 +150,7 @@
       f.allow="autoplay; encrypted-media"; f.title="Fragmento"; f.className="wr-yt";
       const toco=setInterval(()=>{ if(document.activeElement===f){ clearInterval(toco); detener(); } },200);
       /* sin conocer la duración, el fragmento de YouTube arranca al minuto 1; con la API se corrige al punto medio */
-      f.src=`https://www.youtube.com/embed/${yt}?enablejsapi=1&autoplay=1&controls=1&playsinline=1&rel=0&start=60&origin=${encodeURIComponent(location.origin)}`;
+      f.src=`https://www.youtube.com/embed/${yt}?enablejsapi=1&autoplay=1&controls=1&playsinline=1&rel=0&start=${duelo?0:60}&origin=${encodeURIComponent(location.origin)}`;
       box.appendChild(f);
       let centrado=false, sonando=false;
       const enviar=(func,args=[])=>f.contentWindow?.postMessage(JSON.stringify({event:"command",func,args}),"https://www.youtube.com");
@@ -238,7 +238,70 @@
       const aro=img.parentNode.querySelector(".wr-aro"); if(aro) aro.style.background=`conic-gradient(${col},#fff8,${col},${col})`;
     }));
   }
+  /* ---------- Versus del torneo: los dos frente a frente; al dar play las fotos suben y abajo suena la entrega ---------- */
+  const ICO_ATRAS='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
+  function versus(titulo,gente){
+    cerrar();
+    duelo=true; paso=-1; antesFoco=document.activeElement;
+    escenas=gente.map(p=>({t:"vs",completo:true,c:p.categoria==="doblaje"?"doblaje":"canto",nombre:p.nombre,
+      m:anuMem_(p.nombre),link:p.link||"",img:p.imagen||"",titulo,w:{nombre:p.nombre,detalle:""}}));
+    escenas.forEach(x=>{ if(x.link&&porServidor(x.link)) resolver(x.link); });
+    ov=document.createElement("div");
+    ov.className="wr wr-vs";
+    ov.setAttribute("role","dialog"); ov.setAttribute("aria-modal","true"); ov.setAttribute("aria-label","Versus: "+titulo);
+    ov.innerHTML=`<i class="wr-luz a"></i><i class="wr-luz b"></i><button type="button" class="sec-back" aria-label="Volver">${ICO_ATRAS}</button>
+      <div class="vs-cuerpo"><p class="vs-tema">${escHtml(titulo)}</p>
+      <div class="vs-fila">${escenas.map((s,i)=>`${i?'<em class="vs-x">VS</em>':""}<button type="button" class="vs-lado" data-i="${i}" aria-label="Escuchar a ${escAttr(s.nombre)}">
+        <span class="wr-av"><span class="wr-aro"></span><img class="anu-fb" src="${escAttr(anuAv_(s.m))}" alt=""></span><b>${escHtml(s.nombre)}</b><span class="vs-play">${ICO_PLAY}</span></button>`).join("")}</div>
+      <div class="vs-obra"></div></div>
+      <p class="wr-nota"></p><button type="button" class="wr-reinicia" hidden>¿Se trabó? Reiniciar reproductor</button>`;
+    ov.querySelectorAll(".vs-lado").forEach(b=>b.onclick=()=>{ if(paso!==+b.dataset.i) ver(+b.dataset.i); });
+    ov.querySelector(".sec-back").onclick=volver;
+    ov.querySelector(".wr-reinicia").onclick=pintar;
+    document.body.appendChild(ov);
+    document.documentElement.classList.add("wr-abierto");
+    addEventListener("keydown",teclas,true);
+    colorear(ov);
+  }
+  /* las fotos se deslizan desde donde estaban hasta su sitio nuevo */
+  function mover(cambio){
+    const F=[...ov.querySelectorAll(".vs-lado .wr-av")], antes=F.map(f=>f.getBoundingClientRect());
+    cambio();
+    if(matchMedia("(prefers-reduced-motion:reduce)").matches) return;
+    F.forEach((f,i)=>{ const a=antes[i], d=f.getBoundingClientRect();
+      f.animate([{transformOrigin:"0 0",transform:`translate(${a.left-d.left}px,${a.top-d.top}px) scale(${a.width/d.width})`},{transformOrigin:"0 0",transform:"none"}],{duration:600,easing:"cubic-bezier(.22,1,.36,1)"});
+    });
+  }
+  function limpiar(){
+    clearTimeout(timer); clearInterval(vigia); soltarMedia(); ov.classList.remove("wr-manual"); aviso(""); ov.querySelector(".wr-reinicia").hidden=true;
+  }
+  function ver(i){
+    limpiar(); paso=i;
+    const s=escenas[i], zona=ov.querySelector(".vs-obra");
+    mover(()=>{
+      ov.classList.add("abierto");
+      ov.querySelectorAll(".vs-lado").forEach((b,n)=>b.classList.toggle("on",n===i));
+      zona.innerHTML=`<div class="wr-obra"><div class="wr-frag"></div><h3>${escHtml(s.nombre)}</h3>
+        ${s.link?`<button type="button" class="wr-ver" data-ver>${ICO_PLAY}<span>Ver actividad</span></button>`:"<p>Todavía no hay entrega.</p>"}</div>`;
+    });
+    colorear(zona);
+    const box=zona.querySelector(".wr-frag");
+    if(!s.link){ box.className="wr-frag wr-rola"; box.innerHTML=portada(s); box.querySelector(".wr-eq").remove(); return; }
+    ponerFragmento(box,s);
+    zona.querySelector("[data-ver]").onclick=()=>{
+      detener(); soltarMedia(); aviso("");
+      window.TPHVisor?window.TPHVisor.abrir(s.link,s.nombre,s.titulo):window.open(s.link,"_blank","noopener");
+      vigia=setInterval(()=>{ if(!document.getElementById("vaOverlay")) pintar(); },300);
+    };
+  }
+  /* <: del reproductor vuelve al frente a frente; del frente a frente, al torneo */
+  function volver(){
+    if(paso<0) return cerrar();
+    limpiar(); paso=-1;
+    mover(()=>{ ov.classList.remove("abierto"); ov.querySelectorAll(".vs-lado").forEach(b=>b.classList.remove("on")); ov.querySelector(".vs-obra").innerHTML=""; });
+  }
   function pintar(){
+    if(duelo) return ver(paso);
     clearTimeout(timer); clearInterval(vigia); soltarMedia(); ov.classList.remove("wr-manual"); aviso(""); ov.querySelector(".wr-reinicia").hidden=true;
     ov.querySelector(".wr-lluvia").innerHTML=paso?Array.from({length:paso===1?110:16},(_,i)=>`<i style="--x:${(i*37)%101}%;--d:${paso===1?(i%23)*.13:(i%7)*.13}s;--t:${2.4+(i%5)*.35}s;--s:${9+(i%4)*4}px"></i>`).join(""):"";
     const s=escenas[paso], total=escenas.length-1;
@@ -286,7 +349,8 @@
   function atras(){ if(!ov||paso<=1) return; paso--; pintar(); }
   function teclas(ev){
     if(document.getElementById("vaOverlay")||ev.target.type==="range") return;
-    if(ev.key==="Escape"){ ev.preventDefault(); cerrar(); }
+    if(ev.key==="Escape"){ ev.preventDefault(); duelo?volver():cerrar(); }
+    else if(duelo){ if(ev.key==="ArrowRight") ver(1); else if(ev.key==="ArrowLeft") ver(0); }
     else if(ev.key==="ArrowRight"){ ev.preventDefault(); avanzar(); }
     else if(ev.key==="ArrowLeft"){ ev.preventDefault(); atras(); }
   }
@@ -301,7 +365,7 @@
   function abrir(id){
     const e=(DB.anuario||[]).find(x=>String(x.id)===String(id)); if(!e) return;
     cerrar();
-    escenas=armar(e); if(!escenas.length) return;
+    duelo=false; escenas=armar(e); if(!escenas.length) return;
     paso=0; antesFoco=document.activeElement;
     escenas.forEach(x=>{ if(x.link&&porServidor(x.link)) resolver(x.link); });
     ov=document.createElement("div");
@@ -320,5 +384,5 @@
     ov.querySelector(".wr-saltar").focus({preventScroll:true});
     pintar();
   }
-  window.TPHWrapped={abrir,cerrar};
+  window.TPHWrapped={abrir,versus,cerrar};
 })();

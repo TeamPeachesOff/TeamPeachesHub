@@ -167,37 +167,8 @@ st.textContent=`
 @keyframes fsBrillo{from{background-position:120% 0}to{background-position:-30% 0}}
 @keyframes fsCarta{from{opacity:0;transform:translateY(60vh) rotate(0)}to{transform:translateX(var(--x)) rotate(var(--g))}}
 #matches .m .vs{cursor:pointer}
-#duelo{position:fixed;inset:0;z-index:900;display:flex;align-items:center;justify-content:center;gap:4vw;padding:16px;background:radial-gradient(circle,#5a0f3cee,#08030af5 70%);backdrop-filter:blur(6px);color:#fff;font-family:TCinzel,Georgia,serif;animation:fsAparece .3s both}
-#duelo .j{display:flex;flex-direction:column;align-items:center;gap:12px;min-width:0;text-align:center;font-size:clamp(18px,3vw,34px);animation:fsIzq .6s cubic-bezier(.2,1.4,.4,1) both}
-#duelo .j.d{animation-name:fsDer}
-#duelo img{width:min(30vw,42vh);aspect-ratio:1;border-radius:50%;object-fit:cover;border:5px solid #ffd166;box-shadow:0 0 50px #ff4f9a}
-#duelo .c{display:flex;flex-direction:column;align-items:center;gap:18px;font-size:clamp(30px,6vw,70px);font-style:italic;animation:fsGolpe .6s .35s both}
-#duelo button{border:2px solid #ffd166;background:#c8104e;color:#fff;border-radius:50%;cursor:pointer}
-#duelo .play{width:68px;height:68px;font-size:26px}
-#duelo .x{position:absolute;top:calc(14px + env(safe-area-inset-top,0px));right:14px;width:42px;height:42px;font-size:20px}
-#duelo .j{cursor:pointer}
-#duelo button.act{border-radius:999px;padding:8px 16px;font:700 14px TCinzel,Georgia,serif;font-style:normal}
-#duelo .rep{display:none}
-#duelo.con{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.4fr) minmax(0,1fr);align-content:center;overflow:auto}
-#duelo.con .c{display:none}
-#duelo.con .j{grid-row:1;grid-column:1;opacity:.45}#duelo.con .j.d{grid-column:3}#duelo.con .j.sel{opacity:1}
-#duelo.con img{width:min(18vw,30vh)}
-#duelo.con .rep{display:flex;grid-row:1;grid-column:2;flex-direction:column;align-items:center;gap:10px;text-align:center}
-#duelo .rep h3{margin:0;font-size:26px}
-#duelo .rep iframe{width:100%;height:min(62vh,420px);border:0;border-radius:14px;background:#000}
-#duelo .rep audio,#duelo .rep video{width:100%;max-height:60vh}
-#duelo .rep a{color:#ffd166;font-size:14px}
-@media (max-width:700px){
-  #duelo.con{grid-template-columns:1fr 1fr;align-content:start;padding-top:64px}
-  #duelo.con .j,#duelo.con .j.d{grid-row:1;font-size:16px}#duelo.con .j.d{grid-column:2}
-  #duelo.con .rep{grid-row:2;grid-column:1/-1}
-}
-@keyframes fsAparece{from{opacity:0}}
-@keyframes fsIzq{from{opacity:0;transform:translateX(-40vw)}}
-@keyframes fsDer{from{opacity:0;transform:translateX(40vw)}}
-@media (prefers-reduced-motion:reduce){.fsz *,#duelo,#duelo *{animation:none!important}}`;
+@media (prefers-reduced-motion:reduce){.fsz *{animation:none!important}}`;
 document.head.appendChild(st);
-const cerrar=()=>document.getElementById("duelo")?.remove();
 /* Entrega de una persona en una actividad (hoja Entregas, que ya tiene cargada el Hub) */
 const igual=t=>String(t||"").trim().toLowerCase();
 const entregaDe=(p,idAct)=>{
@@ -207,49 +178,16 @@ const entregaDe=(p,idAct)=>{
   const u=mias.length?String(mias[mias.length-1].linkGrabacion).trim():"";
   return /^https?:\/\//i.test(u)?u:"";
 };
-const fuente=u=>{
-  let m;
-  if(/\.(mp3|m4a|aac|wav|ogg|oga|opus|flac)(\?|#|$)/i.test(u))return["audio",u];
-  if(/\.(mp4|webm|mov|m4v)(\?|#|$)/i.test(u))return["video",u];
-  if(m=u.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/))([\w-]{11})/))return["yt","https://www.youtube.com/embed/"+m[1]+"?autoplay=1&playsinline=1&rel=0"];
-  if(/soundcloud\.com/i.test(u))return["sc","https://w.soundcloud.com/player/?auto_play=true&visual=true&url="+encodeURIComponent(u)];
-  if(/drive\.google\.com/i.test(u)&&(m=u.match(/\/file\/d\/([\w-]+)/)||u.match(/[?&]id=([\w-]+)/)))return["drive","https://drive.google.com/file/d/"+m[1]+"/preview"];
-  if(m=u.match(/bandlab\.com\/(?:post|track|revisions?)\/([\w-]+)/))return["bandlab","https://www.bandlab.com/embed/?id="+m[1]];
-  if(m=u.match(/smule\.com\/(?:c|sing-recording|recording\/[^\/?#]+)\/(\d+_\d+)/i))return["smule","https://www.smule.com/sing-recording/"+m[1]+"/frame/box"];
-  return["otro",""];
-};
+/* Al tocar VS: los dos frente a frente, con los reproductores del «Wrapped» del Anuario */
 document.getElementById("matches").addEventListener("click",ev=>{
   const vs=ev.target.closest(".vs");if(!vs||!S)return;
   const i=[...document.querySelectorAll("#matches .m")].indexOf(vs.closest(".m")),m=S.rounds[S.view]?.matches[i];if(!m)return;
-  cerrar();
-  const d=document.createElement("div");d.id="duelo";d.setAttribute("role","dialog");
-  const lado=(p,c)=>`<div class="j ${c}">${avatar(p)}<b>${esc(p.n)}</b></div>`;
-  d.innerHTML=`${lado(m.a,"")}<div class="c">VS<button type="button" class="play" aria-label="Escuchar entregas" title="Escuchar entregas">▶</button><button type="button" class="act">Ver actividad</button></div>${lado(m.b,"d")}<div class="rep"></div><button type="button" class="x" aria-label="Cerrar">✕</button>`;
-  const dos=[m.a,m.b],caja=d.querySelector(".rep");
-  const tocar=n=>{
-    const a=temaDe(faseActual());
-    if(!a)return toast("Esta ronda todavía no tiene actividad asignada");
-    d.classList.add("con");
-    d.querySelectorAll(".j").forEach((j,k)=>j.classList.toggle("sel",k===n));
-    const url=entregaDe(dos[n],a.id);
-    caja.innerHTML=`<small>${esc(a.titulo||"")}</small><h3>${esc(dos[n].n)}</h3>`;
-    if(!url){caja.insertAdjacentHTML("beforeend","<p>Todavía no hay entrega con enlace.</p>");return}
-    const [tipo,src]=fuente(url),e=document.createElement(tipo==="audio"||tipo==="video"?tipo:"iframe");
-    e.src=src;
-    if(e.tagName==="IFRAME"){e.allow="autoplay; encrypted-media; fullscreen";e.title="Entrega de "+dos[n].n}
-    else{e.controls=e.autoplay=true;e.onended=()=>{if(n===0)tocar(1)}}
-    if(tipo!=="otro")caja.appendChild(e);
-    const l=document.createElement("a");l.href=url;l.target="_blank";l.rel="noopener";l.textContent="Abrir en otra pestaña";caja.appendChild(l);
-  };
-  d.onclick=e=>{
-    if(e.target===d||e.target.closest(".x"))return cerrar();
-    if(e.target.closest(".play"))return tocar(0);
-    if(e.target.closest(".act")){if(!temaDe(faseActual()))return toast("Esta ronda todavía no tiene actividad asignada");cerrar();return portadaActividad(faseActual())}
-    const j=e.target.closest(".j");if(j)tocar(j.classList.contains("d")?1:0);
-  };
-  document.body.appendChild(d);
+  const a=temaDe(faseActual());
+  if(!a)return toast("Esta ronda todavía no tiene actividad asignada");
+  const w=window.parent.TPHWrapped;
+  if(!w?.versus)return toast("Abre el torneo desde el Hub y recarga con Ctrl + F5");
+  w.versus(a.titulo||"Actividad",[m.a,m.b].map(p=>({nombre:p.n,link:entregaDe(p,a.id),categoria:a.categoria,imagen:a.imagenUrl})));
 });
-addEventListener("keydown",e=>{if(e.key==="Escape")cerrar()});
 })();
 
 ;{const s=document.createElement("style");/* la línea de rondas queda centrada aunque aparezca «Cerrar ronda» */
