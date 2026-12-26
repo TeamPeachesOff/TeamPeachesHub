@@ -56,7 +56,7 @@ new MutationObserver(ms=>{if(ms.some(m=>[...m.removedNodes].some(e=>e.matches?.(
 /* telón: abre cuando ya está todo dibujado */
 const abrir=()=>{const t=document.getElementById("telon");if(!t)return;t.classList.add("abre");setTimeout(()=>t.remove(),1300)};
 let n=0;const espera=setInterval(()=>{if(S&&!creating)vestir();   // el diseño se pone antes de abrir, sin esperar al servidor
-  if((S&&++n>3)||++n>30){clearInterval(espera);abrir()}},150);
+  if((S&&++n>1)||++n>16){clearInterval(espera);abrir()}},150);
 
 /* cambio de diseño con fundido */
 new MutationObserver(()=>["esc","fx"].forEach(id=>document.getElementById(id)?.animate([{opacity:0},{opacity:1}],700))).observe(document.body,{attributes:true,attributeFilter:["data-t"]});
@@ -255,6 +255,47 @@ addEventListener("keydown",e=>{if(e.key==="Escape")cerrar()});
 
 ;{const s=document.createElement("style");/* la línea de rondas queda centrada aunque aparezca «Cerrar ronda» */
 s.textContent="@media(min-width:1000px){#rail{position:relative}#rail #dots{position:absolute;left:50%;transform:translateX(-50%);width:min(560px,40vw)}#rail #bPart{margin-right:auto}}";document.head.appendChild(s)}
-;{const s=document.createElement("style");/* «Nuevo torneo» con fondo oscuro, como «Participantes» */
+;{const s=document.createElement("style");/* «Nuevo torneo» con el fondo de palos del Cronograma */
 const q='body:has(#vSetup:not([style*="none"]))';
-s.textContent=`html:has(#vSetup:not([style*="none"])),${q}{background:radial-gradient(ellipse at 50% 45%,#4a0c2b,#14040b 70%) fixed #14040b!important}${q}::before,${q}::after,${q} #esc,${q} #fx{display:none!important}`;document.head.appendChild(s)}
+s.textContent=`html:has(#vSetup:not([style*="none"])),${q}{background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%2796%27%20height%3D%27192%27%3E%3Cg%20fill%3D%27%23ff4d7a%27%20fill-opacity%3D%27.09%27%3E%3Cg%20transform%3D%27translate%2822%2022%29%27%3E%3Cpath%20d%3D%27M0-11C3-6%2010-3%2010%203C10%208%204%209%201%205L3%2011H-3L-1%205C-4%209-10%208-10%203C-10-3-3-6%200-11Z%27/%3E%3C/g%3E%3Cg%20transform%3D%27translate%2872%2073%29%27%3E%3Cpath%20d%3D%27M0%2011C-3%207-10%203-10-3C-10-10-2-11%200-5C2-11%2010-10%2010-3C10%203%203%207%200%2011Z%27/%3E%3C/g%3E%3Cg%20transform%3D%27translate%2822%20118%29%27%3E%3Cpath%20d%3D%27M0-11L9%200L0%2011L-9%200Z%27/%3E%3C/g%3E%3Cg%20transform%3D%27translate%2872%20169%29%27%3E%3Cpath%20d%3D%27M0-11a5%205%200%200%201%203.500%208.500a5%205%200%201%201-2.500%206L3%2011H-3L-1%203.500a5%205%200%201%201-2.500-6A5%205%200%200%201%200-11Z%27/%3E%3C/g%3E%3C/g%3E%3C/svg%3E") #160509!important}${q}::before,${q}::after,${q} #esc,${q} #fx{display:none!important}`;document.head.appendChild(s)}
+
+/* v6.11: confirmar antes de animar, participantes, flor de ronda 2 y aura de quien gana */
+;(()=>{
+const s=document.createElement("style");
+s.textContent=`[data-t=t2] .chip::before{display:none!important}
+#antes{position:fixed;inset:0;z-index:99998;display:grid;place-content:center;justify-items:center;gap:14px;text-align:center;padding:20px;background:radial-gradient(circle at 50% 40%,#4a0c2b,#14040b 70%);color:#fff}
+#antes h2{margin:0;font:700 clamp(28px,6vw,52px) TCinzel,serif}#antes button{min-width:220px;padding:13px 30px;border-radius:99px;border:2px solid #ff2a85;background:transparent;color:#fff;font:700 17px TCinzel,serif;cursor:pointer}#antes .si{background:#ff2a85}
+#gana::before{background:repeating-conic-gradient(#ff2a8555 0 7deg,transparent 7deg 18deg)!important}
+#gana .foto{border-color:hsl(from var(--acc) h 100% 62%)!important;box-shadow:0 0 30px hsl(from var(--acc) h 100% 65%),0 0 100px hsl(from var(--acc) h 100% 55%)!important}
+#gana h1{color:#fff4fa!important;text-shadow:0 0 8px #fff,0 0 22px #ff5fa8,0 0 55px #ff2a85!important}
+#gana .corona{animation:gCae .8s 3.4s cubic-bezier(.3,1.6,.5,1) both,flota 1.8s 4.2s ease-in-out infinite alternate}
+#gana u{position:fixed;width:8px;height:8px;border-radius:50%;background:#fff;box-shadow:0 0 12px 4px #ff5fa8;pointer-events:none;animation:brilla 1.6s ease-in-out infinite both;z-index:3}
+@keyframes flota{to{translate:0 -14px}}@keyframes brilla{0%,100%{opacity:0;scale:.3}50%{opacity:1;scale:1}}`;
+document.head.appendChild(s);
+
+const antes=(titulo,ok)=>{if(document.getElementById("antes"))return;
+  const d=document.createElement("div");d.id="antes";d.setAttribute("role","dialog");
+  d.innerHTML=`<h2>${titulo}</h2><button class="si" type="button">Revelar</button><button type="button">Volver</button>`;
+  const [si,no]=d.querySelectorAll("button");si.onclick=()=>{d.remove();ok()};no.onclick=()=>d.remove();
+  document.body.appendChild(d);si.focus()};
+
+const o1=openReveal;openReveal=function(pl,name){antes("Sorteo de la primera ronda",()=>o1(pl,name))};
+const o2=openRevealNext;openRevealNext=function(rd,n){antes("Sorteo de la ronda "+n,()=>o2(rd,n))};
+const c0=closeRound;closeRound=function(){const i=S?S.rounds.length-1:-1;
+  if(!isStaff()||!S||!roundDone(S.rounds[i])||isClosed(i))return;antes("Ganadores de la ronda "+(i+1),c0)};
+let vista=0;
+[["wnGo",()=>S&&S.br],["bFinal",()=>S&&S.br&&isClosed(S.rounds.length-1)]].forEach(([id,toca])=>{
+  const b=document.getElementById(id);if(!b)return;const f=b.onclick;
+  b.onclick=e=>{if(!vista&&toca())antes("Llave final",()=>{vista=1;f.call(b,e)});else f.call(b,e)}});
+const bp=brPick;brPick=function(r,i,p){const R=S&&S.br&&S.br.rounds,m=R&&R[r]&&R[r][i];
+  if(isStaff()&&m&&r===R.length-1&&m.w!==(p?m.b:m.a))antes("El gran ganador",()=>bp(r,i,p));else bp(r,i,p)};
+
+const igualar=()=>{const a=document.getElementById("ejCro"),b=document.getElementById("bPart");if(!a||!b)return;
+  const c=getComputedStyle(a);["background","border","border-radius","color","font","letter-spacing","text-transform","box-shadow","outline"].forEach(k=>b.style.setProperty(k,c.getPropertyValue(k),"important"))};
+setInterval(igualar,700);
+
+new MutationObserver(()=>{const g=document.getElementById("gana");if(!g||g.querySelector("u"))return;
+  for(let i=0;i<14;i++){const u=document.createElement("u"),a=i/14*6.283;
+    u.style.cssText=`left:calc(50% + ${Math.cos(a)*(24+i%3*5)}vmin);top:calc(48% + ${Math.sin(a)*(24+i%3*5)}vmin);animation-delay:${2.8+i%5*.3}s`;g.appendChild(u)}
+}).observe(document.body,{childList:true});
+})();
