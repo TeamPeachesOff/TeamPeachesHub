@@ -2038,10 +2038,39 @@ $('#replayGo').addEventListener('click', () => verReplay(+$('#replaySel').value)
 if (new URLSearchParams(location.search).get('mio') === '1') window.addEventListener('load', async () => {
   try {
     const r = await fetch(APPS_SCRIPT_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'miRangoVocal', token: localStorage.getItem('tph_session_token') || '' }) });
-    const j = await r.json(), f = j.ok && j.filas[0] ? filaAResultado(j.filas[0]) : null;
-    if (f) { replayFilas = [f]; verReplay(0); } else alert(j.ok ? 'Todavía no tienes un test guardado.' : j.error);
+    const j = await r.json(), filas = j.ok ? j.filas : [];
+    if (filas.length > 1) elegirMiTest(filas);
+    else if (filas.length) { replayFilas = [filaAResultado(filas[0])]; verReplay(0); }
+    else alert(j.ok ? 'Todavía no tienes un test guardado.' : j.error);
   } catch (e) { alert('No se pudo cargar tu test.'); }
 });
+/* Lista de mis tests (el más nuevo primero): tesitura grande, subtipo debajo y fecha discreta */
+function fechaCorta(t) {
+  const s = String(t || ''), meses = 'ene feb mar abr may jun jul ago sep oct nov dic'.split(' ');
+  let m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/), d, mes, a;
+  if (m) { a = m[1]; mes = +m[2]; d = +m[3]; }
+  else { m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/); if (!m) return s; d = +m[1]; mes = +m[2]; a = m[3]; }
+  return meses[mes - 1] ? d + ' ' + meses[mes - 1] + ' ' + a : s;
+}
+function elegirMiTest(filas) {
+  const caja = document.createElement('div');
+  caja.setAttribute('role', 'dialog'); caja.setAttribute('aria-label', 'Mis tests de voz');
+  caja.style.cssText = 'position:fixed;inset:0;z-index:9999;overflow:auto;background:#160b1c;color:#fff;padding:24px 16px';
+  caja.innerHTML = '<div style="max-width:520px;margin:0 auto"><h2 style="margin:0 0 16px">Mis tests de voz</h2></div>';
+  const lista = caja.firstChild;
+  filas.forEach(row => {
+    const f = filaAResultado(row); if (!f) return; const b = document.createElement('button');
+    b.type = 'button';
+    b.style.cssText = 'display:block;width:100%;position:relative;text-align:left;margin:0 0 12px;padding:30px 18px 16px;border:1px solid #ffffff2e;border-radius:14px;background:#ffffff12;color:inherit;font:inherit;cursor:pointer';
+    const poner = (texto, css) => { const e = document.createElement('span'); e.textContent = texto; e.style.cssText = css; b.appendChild(e); };
+    poner(f.tesitura || 'Sin resultado', 'display:block;font-size:32px;font-weight:800;line-height:1.1');
+    poner(String(campo(row, [/^subtipo/]) || '').replace(/\s*\(.*$/, ''), 'display:block;font-size:15px;opacity:.75');
+    poner(fechaCorta(f.fecha), 'position:absolute;top:10px;right:14px;font-size:12px;opacity:.55');
+    b.onclick = () => { caja.remove(); replayFilas = [f]; verReplay(0); };
+    lista.appendChild(b);
+  });
+  document.body.appendChild(caja);
+}
 /* Navegador de resultados guardados (solo staff, arriba del resultado ajeno): ‹ Nombre › para pasar de uno a otro. ⚠ = con avisos del motor actual. */
 function replayMarcaDe(rv, sexo, f) {   // ⚠ = se habría pedido repetir con las reglas actuales, o el tipo cambia con el motor actual
   if (!rv.val.ok) return true;
