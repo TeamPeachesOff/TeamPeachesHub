@@ -1117,7 +1117,9 @@ const faseActual=()=>{if(S.phase!=="br"||!S.br)return "r"+(S.view+1);
   const R=S.br.rounds,n=R.length;let i=0;while(i<n-1&&R[i].every(Boolean))i++;return i>=n-1?"g1":"ll"+Math.min(i+1,3)};
 let secretas=[];
 const temaDe=k=>{const id=S&&S.temas&&S.temas[k];if(!id)return null;
-  return actividades().concat(isStaff()?secretas:[]).find(a=>String(a.id)===String(id))||{id,titulo:"Lorem ipsum",descripcion:"Lorem ipsum dolor sit amet, consectetur adipiscing elit."}};
+  const act=actividades().concat(isStaff()?secretas:[]).find(a=>String(a.id)===String(id));
+  if(act||!isStaff())return act||null;
+  return {id,titulo:"Lorem ipsum",descripcion:"Lorem ipsum dolor sit amet, consectetur adipiscing elit."}};
 async function prox(op,extra){const r=await call(Object.assign({action:"proximas",op},extra));if(!r.ok)toast(r.error||"No se pudo completar",5000);return r}
 async function cargarSecretas(){const r=await prox("listar");if(r.ok)secretas=r.items;return r.ok}
 function openSecretas(){

@@ -273,6 +273,16 @@
   #moduloOverlay{position:fixed;inset:0;z-index:9500;background:#180E1D;display:none;}
   /* PERF: con el módulo abierto la app de atrás no se pinta ni anima (antes seguía gastando CPU/GPU debajo del iframe). */
   body.modulo-abierto > *:not(#moduloOverlay){visibility:hidden !important;}
+  /* Actividad secreta: se abre ENCIMA del torneo (también sus avisos) */
+  body.modulo-abierto.con-secreta #activityFormModal, body.modulo-abierto.con-secreta #toast, body.modulo-abierto.con-secreta #confirmDialog{visibility:visible !important;}
+  body.con-secreta #activityFormModal{z-index:9600;background:rgba(8,2,14,.88);}
+  body.con-secreta #confirmDialog{z-index:9700 !important;}
+  body.con-secreta #toast{z-index:9800;}
+  #activityFormModal.secreta .modal-box{background:linear-gradient(180deg,#2b0a3d,#170720 220px);border:2px solid #ff2a85;box-shadow:0 0 40px rgba(255,42,133,.45);color:#fff;}
+  #activityFormModal.secreta #activityFormTitle{color:#ff7ab5;}
+  #activityFormModal.secreta #af_secretaBox > label:first-child, #activityFormModal.secreta #af_secretaSwitch{display:none;}
+  #af_avisoSecreta{display:none;}
+  #activityFormModal.secreta #af_avisoSecreta{display:block;margin:0 0 14px;padding:10px 12px;border:1px dashed #ff2a85;border-radius:10px;font-size:13px;line-height:1.45;}
   body.modulo-abierto *{animation-play-state:paused !important;}
   #moduloOverlay.open{display:block;}
   #moduloOverlay iframe{width:100%;height:100%;border:0;display:block;background:#180E1D;}

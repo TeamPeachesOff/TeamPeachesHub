@@ -1049,7 +1049,13 @@ function prepararSecreta_(secreta, existe, esAnuario, alGuardar){
   box.classList.toggle("hidden", esAnuario || (existe&&!secreta));
   form._secretaId=(secreta&&secreta.id)||""; form._alGuardar=alGuardar||null;
   pintarSecreta_();
-  document.getElementById("activityFormModal").style.zIndex=secreta?"9600":""; // por encima de Competencia
+  // Modo secreto (se abre desde Competencia): se ve distinto y NO ofrece «Pública», para no revelarla por error
+  const modo=!!secreta && !esAnuario, modal=document.getElementById("activityFormModal");
+  modal.classList.toggle("secreta",modo); document.body.classList.toggle("con-secreta",modo);
+  if(modo){
+    document.getElementById("activityFormTitle").textContent="🔒 "+(secreta.id?"Editar":"Nueva")+" actividad secreta";
+    if(!document.getElementById("af_avisoSecreta")) document.getElementById("activityFormTitle").insertAdjacentHTML("afterend",'<p id="af_avisoSecreta">Solo el staff la ve. Se revela cuando pulses «Publicar ahora» o en la fecha programada (déjala vacía para decidirlo tú). El anuncio de Discord sale recién al publicarse.<br><b>Ojo:</b> las imágenes y PDF que subas quedan en el repositorio público de GitHub.</p>');
+  }
 }
 function pintarSecreta_(){
   const visible=!document.getElementById("af_secretaBox").classList.contains("hidden");
