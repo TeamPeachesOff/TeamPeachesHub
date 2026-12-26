@@ -66,13 +66,12 @@ const play=AU.play.bind(AU);
 AU.play=k=>{const ok=play(k);if(!ok&&/^(portada|actividad)-/.test(k)&&SFX.on){SFX.chime();SFX.chord()}return ok};
 
 /* fase suiza: portada propia, antes de la primera actividad */
-let ultima=0;
 const suiza=()=>new Promise(ok=>{
-  if(Date.now()-ultima<600000)return ok();
+  if(document.querySelector(".fsz"))return;
   const d=document.createElement("div");d.className="fs fsz";d.setAttribute("role","dialog");
   d.innerHTML="<small>Team Peaches</small><h1>Fase suiza</h1><p>Cinco rondas contra rivales con tu mismo récord. Con 3 victorias clasificas; con 3 derrotas quedas fuera.</p><button type=\"button\">Repartan las cartas</button>";
   for(let i=0;i<10;i++){const c=document.createElement("i");c.style.cssText=`--x:${(i-4.5)*10}vw;--g:${(i-4.5)*9}deg;--d:${.5+i*.08}s;background-image:url(cartas/dorso-${i%2?"azul":"rosa"}.png)`;d.appendChild(c)}
-  d.querySelector("button").onclick=()=>{ultima=Date.now();SFX.unlock();AU.play("portada-fase-suiza");d.remove();ok()};
+  d.querySelector("button").onclick=()=>{SFX.unlock();AU.play("portada-fase-suiza");d.remove();ok()};
   document.body.appendChild(d);
 });
 const port=portada;portada=(t,i,s)=>s==="portada-fase-suiza"?suiza():port(t,i,s);
@@ -273,23 +272,6 @@ s.textContent=`[data-t=t2] .chip::before{display:none!important}
 @keyframes flota{to{translate:0 -14px}}@keyframes brilla{0%,100%{opacity:0;scale:.3}50%{opacity:1;scale:1}}`;
 document.head.appendChild(s);
 
-const antes=window.antesDeRevelar=(titulo,ok)=>{if(document.getElementById("antes"))return;
-  const d=document.createElement("div");d.id="antes";d.setAttribute("role","dialog");
-  d.innerHTML=`<h2>${titulo}</h2><button class="si" type="button">Revelar</button><button class="no" type="button" aria-label="Atrás" title="Atrás">&lt;</button>`;
-  const [si,no]=d.querySelectorAll("button");si.onclick=()=>{d.remove();ok()};no.onclick=()=>d.remove();
-  document.body.appendChild(d);si.focus()};
-
-const o1=openReveal;openReveal=function(pl,name){antes("Sorteo de la primera ronda",()=>o1(pl,name))};
-const o2=openRevealNext;openRevealNext=function(rd,n){antes("Sorteo de la ronda "+n,()=>o2(rd,n))};
-const c0=closeRound;closeRound=function(){const i=S?S.rounds.length-1:-1;
-  if(!isStaff()||!S||!roundDone(S.rounds[i])||isClosed(i))return;antes("Ganadores de la ronda "+(i+1),c0)};
-let vista=0;
-[["wnGo",()=>S&&S.br],["bFinal",()=>S&&S.br&&isClosed(S.rounds.length-1)]].forEach(([id,toca])=>{
-  const b=document.getElementById(id);if(!b)return;const f=b.onclick;
-  b.onclick=e=>{if(!vista&&toca())antes("Llave final",()=>{vista=1;f.call(b,e)});else f.call(b,e)}});
-const bp=brPick;brPick=function(r,i,p){const R=S&&S.br&&S.br.rounds,m=R&&R[r]&&R[r][i];
-  if(isStaff()&&m&&r===R.length-1&&m.w!==(p?m.b:m.a))antes("El gran ganador",()=>bp(r,i,p));else bp(r,i,p)};
-
 const igualar=()=>{const a=document.getElementById("ejCro"),b=document.getElementById("bPart");if(!a||!b)return;
   const c=getComputedStyle(a);["background","border","border-radius","color","font","letter-spacing","text-transform","box-shadow","outline"].forEach(k=>b.style.setProperty(k,c.getPropertyValue(k),"important"))};
 setInterval(igualar,700);
@@ -347,7 +329,7 @@ ${gotas(9,i=>`<path class="petalo" style="animation-delay:-${i*1.3}s;animation-d
 
 /* sale una vez, cuando quedan definidos los cuatro semifinalistas */
 ;(()=>{const bp=brPick;brPick=function(r,i,s){const semi=()=>{const R=S&&S.br&&S.br.rounds;return R&&R.length>2&&R[R.length-3].every(x=>x.w)};
-const antesEstaba=semi();bp(r,i,s);if(!antesEstaba&&semi()&&!document.getElementById("antes")){SFX.chord();antesDeRevelar("Semifinales",tragedia)}}})();
+const antesEstaba=semi();bp(r,i,s);if(!antesEstaba&&semi()){SFX.chord();tragedia()}}})();
 
 /* Cartas del sorteo: Fénix en la actividad 1, Naturaleza en la 2 (tomadas de cartas-para-staff) */
 ;(()=>{
@@ -382,4 +364,24 @@ const vestirCartas=()=>{const rv=document.getElementById("rv");if(!rv)return;
     d.innerHTML=tema(t,col[0],col[1],l)+(t==="fuego"?rep(12,i=>`<i style="left:${8+i*7.3}%;--x:${(i%5-2)*12}px;animation-delay:-${i*.37}s"></i>`):"");
     f.appendChild(d)})};
 new MutationObserver(vestirCartas).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:["data-t"]});
+})();
+
+/* «<» en todas las pantallas, para poder salir sin quedarse bloqueado */
+;(()=>{
+let salir=false;
+const s=document.createElement("style");
+s.textContent=`.atras{position:fixed!important;left:12px!important;top:12px!important;right:auto!important;bottom:auto!important;translate:none!important;z-index:100001!important;width:40px!important;min-width:0!important;height:40px!important;margin:0!important;padding:0!important;border:0!important;border-radius:50%!important;background:#0006!important;box-shadow:none!important;clip-path:none!important;color:#fff!important;font:400 24px/40px system-ui,sans-serif!important;cursor:pointer;opacity:.6;animation:none!important}.atras:hover,.atras:focus-visible{opacity:1}`;
+document.head.appendChild(s);
+const rs=rvShow;rvShow=function(){if(!salir)rs()};
+const o1=openReveal;openReveal=function(...a){salir=false;o1.apply(this,a)};
+const o2=openRevealNext;openRevealNext=function(...a){salir=false;o2.apply(this,a)};
+const poner=()=>document.querySelectorAll(".fs,#pz.on,#gana,#llave,#trag,#wn.on").forEach(el=>{
+  if(el.querySelector(":scope>.atras"))return;
+  const b=document.createElement("button");b.type="button";b.className="atras";b.textContent="<";b.setAttribute("aria-label","Atrás");
+  b.onclick=e=>{e.stopPropagation();
+    if(el.id==="pz"){salir=true;el.querySelector(".go")?.click()}
+    else if(el.id==="wn")closeWinners();
+    else el.remove()};
+  el.appendChild(b)});
+new MutationObserver(poner).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:["class"]});
 })();
