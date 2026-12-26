@@ -1,10 +1,11 @@
 /* Tarjeta «Torneo Peaches». La portada es siempre un cuadrado 1:1, sin recortes con forma. */
 @font-face{font-family:TorneoCinzel;src:url(../fonts/torneo-cinzel.woff2) format("woff2");font-weight:100 900;font-display:swap}
 .torneo-card{--borde:#ff2a85;--fondo:#1a0610;--rayo:#ff2a8533;--texto:#fff;--titulo:#fff;--brillo:#ff2a85;--destaca:#ffd166;--btn:linear-gradient(90deg,#ff2a85,#c81e66);--punto:#ff2a85;
-  position:relative;isolation:isolate;overflow:hidden;box-sizing:border-box;width:100%;margin:0 0 16px;padding:18px;display:grid;grid-template-columns:minmax(0,290px) minmax(0,1fr);gap:20px;align-items:center;
+  position:relative;isolation:isolate;overflow:hidden;box-sizing:border-box;width:100%;margin:0 0 16px;padding:18px 32px;display:grid;grid-template-columns:minmax(0,290px) minmax(0,1fr);gap:20px;align-items:center;
   border-radius:20px;border:2px solid var(--borde);background:var(--fondo);color:var(--texto);box-shadow:0 0 24px -6px var(--borde);cursor:pointer;text-align:center}
 .torneo-card::before{content:"";position:absolute;z-index:-1;inset:0;background:repeating-conic-gradient(from 0deg at 68% 50%,var(--rayo) 0 7deg,transparent 7deg 18deg)}
-.torneo-card::after{content:"♠      ♥      ♦      ♣";position:absolute;z-index:-1;right:12px;top:10px;width:14px;line-height:2.4;color:var(--destaca);opacity:.55;pointer-events:none}
+.torneo-card::after{content:"";position:absolute;z-index:-1;inset:0;background:var(--destaca);opacity:.55;pointer-events:none;
+  -webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2218%22%20height%3D%22136%22%3E%3Cpath%20transform%3D%22translate%289%2017%29%22%20d%3D%22M0-8C2-4%207-2%207%202C7%206%203%206%201%204L2%208H-2L-1%204C-3%206-7%206-7%202C-7-2-2-4%200-8Z%22/%3E%3Cpath%20transform%3D%22translate%289%2051%29%22%20d%3D%22M0%208C-2%205-7%202-7-2C-7-7-1-8%200-3C1-8%207-7%207-2C7%202%202%205%200%208Z%22/%3E%3Cpath%20transform%3D%22translate%289%2085%29%22%20d%3D%22M0-8L6%200L0%208L-6%200Z%22/%3E%3Cpath%20transform%3D%22translate%289%20119%29%22%20d%3D%22M0-8a3.6%203.6%200%200%201%202.600%206a3.600%203.600%200%201%201-1.800%204.500L2%208H-2L-.8%202.500a3.600%203.600%200%201%201-1.800-4.500A3.600%203.600%200%200%201%200-8Z%22/%3E%3C/svg%3E") left 7px top 0/18px 136px repeat-y,url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2218%22%20height%3D%22136%22%3E%3Cpath%20transform%3D%22translate%289%2017%29%22%20d%3D%22M0-8C2-4%207-2%207%202C7%206%203%206%201%204L2%208H-2L-1%204C-3%206-7%206-7%202C-7-2-2-4%200-8Z%22/%3E%3Cpath%20transform%3D%22translate%289%2051%29%22%20d%3D%22M0%208C-2%205-7%202-7-2C-7-7-1-8%200-3C1-8%207-7%207-2C7%202%202%205%200%208Z%22/%3E%3Cpath%20transform%3D%22translate%289%2085%29%22%20d%3D%22M0-8L6%200L0%208L-6%200Z%22/%3E%3Cpath%20transform%3D%22translate%289%20119%29%22%20d%3D%22M0-8a3.6%203.6%200%200%201%202.600%206a3.600%203.600%200%201%201-1.800%204.500L2%208H-2L-.8%202.500a3.600%203.600%200%201%201-1.800-4.500A3.600%203.600%200%200%201%200-8Z%22/%3E%3C/svg%3E") right 7px top 0/18px 136px repeat-y;mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2218%22%20height%3D%22136%22%3E%3Cpath%20transform%3D%22translate%289%2017%29%22%20d%3D%22M0-8C2-4%207-2%207%202C7%206%203%206%201%204L2%208H-2L-1%204C-3%206-7%206-7%202C-7-2-2-4%200-8Z%22/%3E%3Cpath%20transform%3D%22translate%289%2051%29%22%20d%3D%22M0%208C-2%205-7%202-7-2C-7-7-1-8%200-3C1-8%207-7%207-2C7%202%202%205%200%208Z%22/%3E%3Cpath%20transform%3D%22translate%289%2085%29%22%20d%3D%22M0-8L6%200L0%208L-6%200Z%22/%3E%3Cpath%20transform%3D%22translate%289%20119%29%22%20d%3D%22M0-8a3.6%203.6%200%200%201%202.600%206a3.600%203.600%200%201%201-1.800%204.500L2%208H-2L-.8%202.500a3.600%203.600%200%201%201-1.800-4.500A3.600%203.600%200%200%201%200-8Z%22/%3E%3C/svg%3E") left 7px top 0/18px 136px repeat-y,url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2218%22%20height%3D%22136%22%3E%3Cpath%20transform%3D%22translate%289%2017%29%22%20d%3D%22M0-8C2-4%207-2%207%202C7%206%203%206%201%204L2%208H-2L-1%204C-3%206-7%206-7%202C-7-2-2-4%200-8Z%22/%3E%3Cpath%20transform%3D%22translate%289%2051%29%22%20d%3D%22M0%208C-2%205-7%202-7-2C-7-7-1-8%200-3C1-8%207-7%207-2C7%202%202%205%200%208Z%22/%3E%3Cpath%20transform%3D%22translate%289%2085%29%22%20d%3D%22M0-8L6%200L0%208L-6%200Z%22/%3E%3Cpath%20transform%3D%22translate%289%20119%29%22%20d%3D%22M0-8a3.6%203.6%200%200%201%202.600%206a3.600%203.600%200%201%201-1.800%204.500L2%208H-2L-.8%202.500a3.600%203.600%200%201%201-1.800-4.500A3.600%203.600%200%200%201%200-8Z%22/%3E%3C/svg%3E") right 7px top 0/18px 136px repeat-y}
 .torneo-card[data-tema=fenix]{--borde:#ff5a1f;--fondo:#190703;--rayo:#ff5a1f38;--brillo:#ff6a1f;--btn:linear-gradient(90deg,#ff5a1f,#c8392c);--punto:#ff5a1f}
 .torneo-card[data-tema=natura]{--borde:#e0558f;--fondo:#eef5e6;--rayo:#e4106a1f;--texto:#1d3324;--titulo:#e0558f;--brillo:#fff;--destaca:#2f8a4a;--btn:linear-gradient(90deg,#e0558f,#b8386c);--punto:#e0558f}
 .torneo-card[data-tema=lazo]{--borde:#ff6fa3;--fondo:#fff0e6;--rayo:#ff8fb833;--texto:#4a2029;--titulo:#ff6fa3;--brillo:#fff;--destaca:#a8701f;--btn:linear-gradient(90deg,#ff6fa3,#c94a7c);--punto:#ff6fa3}
@@ -30,8 +31,26 @@
 .torneo-card .tc-pasos .hecho i{background:var(--punto);border-color:var(--punto);color:#fff}
 .torneo-card .tc-pasos .actual i{background:#fff;color:var(--punto);border-color:var(--punto);box-shadow:0 0 0 3px color-mix(in srgb,var(--punto) 40%,transparent)}
 .torneo-card .tc-entrar{min-height:44px;padding:11px 36px;border:0;border-radius:99px;background:var(--btn);color:#fff;font:700 16px TorneoCinzel,Georgia,serif;cursor:pointer}
+.torneo-card.sin-portada{grid-template-columns:minmax(0,1fr)}
+/* Compacta: en computadora mide de alto lo mismo que una actividad (220px). En celular ya mide como una. */
+@media (min-width:641px){
+  .torneo-card.compacta{height:220px;padding:8px 32px;grid-template-columns:200px minmax(0,1fr);gap:16px}
+  .torneo-card.compacta.sin-portada{grid-template-columns:minmax(0,1fr)}
+  .torneo-card.compacta .tc-portada{width:200px}
+  .torneo-card.compacta .tc-info{gap:2px}
+  .torneo-card.compacta .tc-corona{width:34px}
+  .torneo-card.compacta h2{font-size:27px}
+  .torneo-card.compacta .tc-fase{font-size:15px;line-height:1.25;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .torneo-card.compacta .tc-dato{font-size:12px}
+  .torneo-card.compacta .tc-pasos{margin:4px 0}
+  .torneo-card.compacta .tc-pasos li{gap:1px;font-size:10px}
+  .torneo-card.compacta .tc-pasos li+li::before{top:9px;right:calc(50% + 13px);width:calc(100% - 26px)}
+  .torneo-card.compacta .tc-pasos i{width:21px;height:21px}
+  .torneo-card.compacta .tc-entrar{min-height:34px;padding:6px 28px;font-size:14px}
+}
 @media (max-width:640px){
-  .torneo-card{grid-template-columns:minmax(0,1fr);gap:14px;padding:14px}
+  .torneo-card{grid-template-columns:minmax(0,1fr);gap:14px;padding:14px 32px}
   .torneo-card .tc-portada{width:min(100%,260px)}
   .torneo-card .tc-corona{width:56px}
+  .torneo-card .tc-pasos li+li::before{display:none}
 }

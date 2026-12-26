@@ -469,6 +469,7 @@ document.getElementById("activityForm").addEventListener("submit", async(e)=>{
     const caja=document.getElementById("af_secretaBox"), eraSecreta=e.target._secretaId;
     const enSecreto=getSwitchPillValue("af_secretaSwitch")==="1";
     if(!esModoAnuario && caja && !caja.classList.contains("hidden") && (enSecreto||eraSecreta)){
+      if(enSecreto && getSwitchPillValue("af_cuandoSwitch")==="fecha"){ pintarCuando_(); if(document.getElementById("af_pubResumen").classList.contains("mal")){ toast(document.getElementById("af_pubResumen").textContent); return; } }
       if(!enSecreto && !confirm("¿Publicar esta actividad para todos ahora?")) return;
       r=await apiPost({action:"proximas",op:"guardar",id:eraSecreta||"",data,publicarEn:enSecreto?document.getElementById("af_publicarEn").value:""},"Guardando...");
       if(r.ok && !enSecreto) r=await apiPost({action:"proximas",op:"publicar",id:eraSecreta},"Publicando...");
@@ -1040,12 +1041,20 @@ function prepararSecreta_(secreta, existe, esAnuario, alGuardar){
   let box=document.getElementById("af_secretaBox");
   if(!box){
     box=document.createElement("div"); box.id="af_secretaBox"; box.className="form-group";
-    box.innerHTML='<label>🔒 Guardar en secreto</label><div class="switch-pill" id="af_secretaSwitch"><button type="button" data-val="0">🌎 Pública</button><button type="button" data-val="1">🔒 Secreta</button></div><div id="af_fechaBox" style="margin-top:10px"><label for="af_publicarEn">Publicar sola el (opcional, hora de Costa Rica)</label><input type="datetime-local" id="af_publicarEn" style="width:100%"></div>';
+    box.innerHTML='<label>🔒 Guardar en secreto</label><div class="switch-pill" id="af_secretaSwitch"><button type="button" data-val="0">🌎 Pública</button><button type="button" data-val="1">🔒 Secreta</button></div><div id="af_fechaBox"><label>¿Cuándo la van a ver todos?</label><div class="switch-pill" id="af_cuandoSwitch"><button type="button" data-val="yo">Cuando yo decida</button><button type="button" data-val="fecha">Un día y hora</button></div><div id="af_programar"><div class="af-fila"><label>Día<input type="date" id="af_pubDia"></label><label>Hora<input type="time" id="af_pubHora"></label></div></div><p id="af_pubResumen" aria-live="polite"></p><input type="hidden" id="af_publicarEn"></div>';
     document.getElementById("af_discordGroup").after(box);
-    box.querySelectorAll(".switch-pill button").forEach(b=>b.onclick=()=>{ setSwitchPill("af_secretaSwitch",b.dataset.val); pintarSecreta_(); });
+    box.querySelectorAll("#af_secretaSwitch button").forEach(b=>b.onclick=()=>{ setSwitchPill("af_secretaSwitch",b.dataset.val); pintarSecreta_(); });
+    box.querySelectorAll("#af_cuandoSwitch button").forEach(b=>b.onclick=()=>{ setSwitchPill("af_cuandoSwitch",b.dataset.val); pintarCuando_(); });
+    box.querySelectorAll("#af_pubDia,#af_pubHora").forEach(i=>i.oninput=pintarCuando_);
   }
   setSwitchPill("af_secretaSwitch", secreta?"1":"0");
-  document.getElementById("af_publicarEn").value=(secreta&&secreta.publicarEn)||"";
+  const prog=String((secreta&&secreta.publicarEn)||"").replace(" ","T");
+  document.getElementById("af_pubDia").value=prog.slice(0,10);
+  document.getElementById("af_pubHora").value=prog.slice(11,16)||"18:00";
+  setSwitchPill("af_cuandoSwitch", prog?"fecha":"yo"); pintarCuando_();
+  // Al editar una secreta se respeta lo que se eligió para Discord al guardarla
+  const dis=secreta&&secreta.enviarDiscordAnuncio;
+  if(dis===true||String(dis).toUpperCase()==="TRUE") setSwitchPill("af_discordSwitch","1");
   box.classList.toggle("hidden", esAnuario || (existe&&!secreta));
   form._secretaId=(secreta&&secreta.id)||""; form._alGuardar=alGuardar||null;
   pintarSecreta_();
@@ -1054,8 +1063,22 @@ function prepararSecreta_(secreta, existe, esAnuario, alGuardar){
   modal.classList.toggle("secreta",modo); document.body.classList.toggle("con-secreta",modo);
   if(modo){
     document.getElementById("activityFormTitle").textContent="🔒 "+(secreta.id?"Editar":"Nueva")+" actividad secreta";
-    if(!document.getElementById("af_avisoSecreta")) document.getElementById("activityFormTitle").insertAdjacentHTML("afterend",'<p id="af_avisoSecreta">Solo el staff la ve. Se revela cuando pulses «Publicar ahora» o en la fecha programada (déjala vacía para decidirlo tú). El anuncio de Discord sale recién al publicarse.<br><b>Ojo:</b> las imágenes y PDF que subas quedan en el repositorio público de GitHub.</p>');
+    if(!document.getElementById("af_avisoSecreta")) document.getElementById("activityFormTitle").insertAdjacentHTML("afterend",'<p id="af_avisoSecreta">Solo el staff la ve. Se revela cuando la publiques o el día que elijas abajo. El anuncio de Discord, si lo activas, sale recién al publicarse.<br><b>Ojo:</b> las imágenes y PDF que subas quedan en el repositorio público de GitHub.</p>');
   }
+}
+// Fecha de publicación en palabras; deja el valor listo en #af_publicarEn (AAAA-MM-DDTHH:mm, hora de Costa Rica)
+function pintarCuando_(){
+  const conFecha=getSwitchPillValue("af_cuandoSwitch")==="fecha";
+  const dia=document.getElementById("af_pubDia"), hora=document.getElementById("af_pubHora"), res=document.getElementById("af_pubResumen");
+  document.getElementById("af_programar").classList.toggle("hidden", !conFecha);
+  const valor=conFecha&&dia.value&&hora.value ? dia.value+"T"+hora.value : "";
+  document.getElementById("af_publicarEn").value=valor;
+  const t=valor?Date.parse(valor+":00-06:00"):NaN;
+  res.classList.toggle("mal", conFecha&&(!valor||t<=Date.now()));
+  if(!conFecha) res.textContent="Queda escondida hasta que toques el botón de publicar.";
+  else if(!valor) res.textContent="Elige el día y la hora.";
+  else if(t<=Date.now()) res.textContent="Esa hora ya pasó. Elige una más adelante.";
+  else res.textContent="Se publicará sola el "+new Date(t).toLocaleString("es",{weekday:"long",day:"numeric",month:"long",hour:"numeric",minute:"2-digit",hour12:true,timeZone:"America/Costa_Rica"})+" (hora de Costa Rica).";
 }
 function pintarSecreta_(){
   const visible=!document.getElementById("af_secretaBox").classList.contains("hidden");

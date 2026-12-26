@@ -612,5 +612,5 @@ new MutationObserver(()=>{
 
 /* Portadas del torneo siempre 1:1 */
 ;(()=>{const s=document.createElement("style");
-s.textContent="#pf img{width:min(92vw,55vh,720px)!important;height:auto!important;max-height:none!important;aspect-ratio:1/1;object-fit:cover}.act .cv img{width:min(100%,42dvh,520px)!important;height:auto!important;max-height:none!important;aspect-ratio:1/1;object-fit:cover!important}";
+s.textContent="#pz .cov img{width:100%!important;height:100%!important;object-fit:cover!important;border-radius:26px}#pf img{width:min(92vw,55vh,720px)!important;height:auto!important;max-height:none!important;aspect-ratio:1/1;object-fit:cover}.act .cv img{width:min(100%,42dvh,520px)!important;height:auto!important;max-height:none!important;aspect-ratio:1/1;object-fit:cover!important}";
 document.head.appendChild(s)})();

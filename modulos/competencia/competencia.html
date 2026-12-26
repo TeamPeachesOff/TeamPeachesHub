@@ -513,7 +513,10 @@ body,#rv,#wn{background:var(--felt)}
 <body>
 <div id="telon" aria-hidden="true"><i></i><i></i></div><style>
 #telon{position:fixed;inset:0;z-index:100000;display:flex}
-#telon i{flex:1;background:repeating-linear-gradient(90deg,#2a0410 0,#7d0c2c 4vw,#2a0410 8vw);border-bottom:6px solid #e6b75c;box-shadow:0 0 40px #000;transition:transform .7s cubic-bezier(.7,0,.3,1)}
+#telon i{flex:1;position:relative;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%2796%27%20height%3D%27192%27%3E%3Cg%20fill%3D%27%23ff4d7a%27%20fill-opacity%3D%27.09%27%3E%3Cg%20transform%3D%27translate%2822%2022%29%27%3E%3Cpath%20d%3D%27M0-11C3-6%2010-3%2010%203C10%208%204%209%201%205L3%2011H-3L-1%205C-4%209-10%208-10%203C-10-3-3-6%200-11Z%27/%3E%3C/g%3E%3Cg%20transform%3D%27translate%2872%2073%29%27%3E%3Cpath%20d%3D%27M0%2011C-3%207-10%203-10-3C-10-10-2-11%200-5C2-11%2010-10%2010-3C10%203%203%207%200%2011Z%27/%3E%3C/g%3E%3Cg%20transform%3D%27translate%2822%20118%29%27%3E%3Cpath%20d%3D%27M0-11L9%200L0%2011L-9%200Z%27/%3E%3C/g%3E%3Cg%20transform%3D%27translate%2872%20169%29%27%3E%3Cpath%20d%3D%27M0-11a5%205%200%200%201%203.500%208.500a5%205%200%201%201-2.500%206L3%2011H-3L-1%203.500a5%205%200%201%201-2.500-6A5%205%200%200%201%200-11Z%27/%3E%3C/g%3E%3C/g%3E%3C/svg%3E") #160509;transition:transform .7s cubic-bezier(.7,0,.3,1)}
+#telon i:first-child{border-right:2px solid #ff2a85;box-shadow:8px 0 30px #ff2a8555}#telon i:last-child{border-left:2px solid #ff2a85;box-shadow:-8px 0 30px #ff2a8555;background-position:right top}
+#telon::after{content:"";position:absolute;left:50%;top:50%;width:150px;height:150px;translate:-50% -50%;border-radius:50%;border:2px dashed #ffffffcc;background:url(corona.png) center/74% no-repeat,#c8104f;box-shadow:0 0 0 7px #c8104f,0 0 45px #ff2a85;transition:opacity .3s}
+#telon.abre::after{opacity:0}
 #telon.abre{pointer-events:none}#telon.abre i:first-child{transform:translateX(-101%)}#telon.abre i:last-child{transform:translateX(101%)}
 </style><script>setTimeout(()=>{const t=document.getElementById("telon");if(t){t.classList.add("abre");setTimeout(()=>t.remove(),1300)}},7000)</script>
 
@@ -695,6 +698,8 @@ function mergeStates(b,l,r){
     const O=JSON.parse(r);
     if(L.name!==B.name)O.name=L.name;
     if(JSON.stringify(L.temas)!==JSON.stringify(B.temas))O.temas=L.temas;
+    if(JSON.stringify(L.fechas)!==JSON.stringify(B.fechas))O.fechas=L.fechas;
+    if(JSON.stringify(L.fa)!==JSON.stringify(B.fa))O.fa=L.fa;
     (L.rounds||[]).forEach((lr,i)=>{
       const rr=O.rounds[i];
       if(!rr){if(i===O.rounds.length)O.rounds.push(lr);return}
@@ -1119,12 +1124,17 @@ let secretas=[];
 const temaDe=k=>{const id=S&&S.temas&&S.temas[k];if(!id)return null;
   const act=actividades().concat(isStaff()?secretas:[]).find(a=>String(a.id)===String(id));
   if(act||!isStaff())return act||null;
-  return {id,titulo:"Lorem ipsum",descripcion:"Lorem ipsum dolor sit amet, consectetur adipiscing elit."}};
+  return null};
 async function prox(op,extra){const r=await call(Object.assign({action:"proximas",op},extra));if(!r.ok)toast(r.error||"No se pudo completar",5000);return r}
 async function cargarSecretas(){const r=await prox("listar");if(r.ok)secretas=r.items;return r.ok}
 function openSecretas(){
   if(!isStaff())return;
-  showModal(`<h3>Actividades secretas</h3>${secretas.map((a,i)=>`<p><b>${esc(a.titulo||"(sin título)")}</b> ${esc((a.publicarEn||"").replace("T"," "))}<br><button class="btn" onclick="editSecreta(${i})">Editar</button> <button class="btn" onclick="accionSecreta(${i},'publicar')">Publicar ahora</button> <button class="btn" onclick="accionSecreta(${i},'borrar')">Borrar</button></p>`).join("")||"<p>No hay ninguna todavía.</p>"}<button class="btn btn-primary" onclick="editSecreta(-1)">Nueva actividad secreta</button>`);
+  const filas=secretas.map((a,i)=>{const u=urlImg(a.imagenUrl),n=esc(a.titulo||"(sin título)");
+    return `<li><span class="sx-img">${u?`<img src="${esc(u)}" alt="">`:ICO_SX.foto}</span><span class="sx-tx"><b>${n}</b><small>${esc(cuandoSale(a.publicarEn))}</small></span><span class="sx-bt">
+      <button type="button" onclick="editSecreta(${i})" aria-label="Editar ${n}" title="Editar">${ICO_SX.lapiz}</button>
+      <button type="button" onclick="accionSecreta(${i},'borrar')" aria-label="Borrar ${n}" title="Borrar">${ICO_SX.basura}</button>
+      <button type="button" class="sx-pub" onclick="accionSecreta(${i},'publicar')" aria-label="Publicar ahora ${n}" title="Publicar ahora">${ICO_SX.enviar}</button></span></li>`}).join("");
+  showModal(`<h3>Actividades secretas</h3>${filas?`<ul class="sx">${filas}</ul>`:"<p>No hay ninguna todavía.</p>"}<button class="btn btn-primary" onclick="editSecreta(-1)">Nueva actividad secreta</button>`);
 }
 function editSecreta(i){
   const p=window.parent;
@@ -1133,10 +1143,18 @@ function editSecreta(i){
   p.openActivityForm(null,false,secretas[i]||{},async()=>{await cargarSecretas();openSecretas()});
 }
 async function accionSecreta(i,op){
-  const a=secretas[i];
-  if(!confirm(op==="publicar"?`¿Publicar «${a.titulo}» para todos?`:`¿Borrar «${a.titulo}»?`))return;
+  const a=secretas[i];if(!a)return;
+  const d=a.enviarDiscordAnuncio, conDiscord=d===true||String(d).toUpperCase()==="TRUE";
+  const aviso=d===undefined?"Se anunciará en Discord solo si lo activaste al guardarla.":conDiscord?"También se anunciará en Discord.":"No se enviará a Discord.";
+  const nombre=esc(a.titulo||"(sin título)");
+  const si=await dlg(op==="publicar"
+    ?{title:"¿Seguro?",msg:`«${nombre}» la verá todo el equipo. ${aviso}`,ok:"Sí, publicar",back:openSecretas}
+    :{title:"¿Borrar actividad?",msg:`«${nombre}» se borrará y no se podrá recuperar.`,ok:"Borrar",danger:true,back:openSecretas});
+  if(!si)return;
   const r=await prox(op,{id:a.id});
-  if(r.ok){toast(op==="publicar"?"Publicada. Recarga la app para verla":"Borrada");await cargarSecretas();openSecretas()}
+  if(!r.ok){openSecretas();return}
+  if(op==="publicar"){toast("Publicada ✅");try{await window.parent.cargarDatos()}catch(e){}}else toast("Borrada");
+  await cargarSecretas();refresh();openSecretas();
 }
 const fecha=v=>{const m=/^(\d{4})-(\d\d)-(\d\d)/.exec(String(v||""));const d=m?new Date(+m[1],m[2]-1,+m[3]):new Date(v||NaN);return isNaN(d)?"":d.toLocaleDateString("es",{day:"numeric",month:"short"})};
 function openActividad(){
@@ -1158,7 +1176,7 @@ async function openTemas(){
 function setTema(k,id){
   if(!isStaff()||!S)return;
   const T={...(S.temas||{})};if(id)T[k]=id;else delete T[k];
-  S.temas=T;markDirty();render();track("comp_temas");toast("Guardado");
+  S.temas=T;sincronizarFechas(k);markDirty();render();track("comp_temas");toast("Guardado");
 }
 
 function openAdmin(){
@@ -1294,8 +1312,7 @@ function render(){
   setList($("stList"),"st",[...Q.map(x=>pr(x,"q")),...A.map(x=>pr(x,"")),...E.map(x=>pr(x,"e"))].map((h,i)=>h.replace('">',`" style="--i:${i}">`)));
   setHTML($("cnts"),`<span class="q">${ico("check")}${nq} clasificados</span><span>${ico("vs")}${na} en juego</span><span class="e">${ico("x")}${ne} eliminados</span>`);
   setHTML($("bStand"),`${ico("cup")}<span>Ver posiciones</span>`);
-  const tema=temaDe(faseActual());$("bTema").style.display=tema?"":"none";
-  if(S.br){
+    if(S.br){
     const real=S.br.Q-1,dn=S.br.rounds.reduce((t,x)=>t+x.filter(Boolean).length,0)-S.br.auto;
     $("stTxt").textContent=`Llave: ${dn} / ${real} duelos`;
   }else{
@@ -1888,7 +1905,7 @@ function portada(titulo,img,sonido){
 }
 function portadaActividad(k){
   k=k||faseActual();const a=temaDe(k);
-  return a?portada(a.titulo||"Lorem ipsum",a.imagenUrl,"actividad-"+(FASES.findIndex(f=>f[0]===k)+1)):Promise.resolve();
+  return a?portada(a.titulo||"Actividad",urlImg(a.imagenUrl),"actividad-"+(FASES.findIndex(f=>f[0]===k)+1)):Promise.resolve();
 }
 /* Portadas automáticas: una vez por persona; al publicar una secreta, sale la oficial */
 (()=>{
@@ -1944,12 +1961,13 @@ function celebra(){
 <script>
 /* el encabezado usa el título de la actividad asignada a la fase */
 (()=>{const r=refresh;refresh=function(){
-  if(S&&!creating){const a=temaDe(faseActual()),t=TEMAS[temaActual()];if(t)Object.assign(t,{corto:a?a.titulo:"Lorem ipsum",title:a?a.titulo:"Lorem ipsum"})}
-  for(let i=1;S&&i<6;i++){const x=temaDe("r"+i);TEMAS["t"+i].title=x?x.titulo:"Lorem ipsum"}
+  if(S&&!creating){const a=temaDe(faseActual()),t=TEMAS[temaActual()];const n=a?a.titulo:nombreFase(faseActual());if(t)Object.assign(t,{corto:n,title:n})}
+  for(let i=1;S&&i<6;i++){const x=temaDe("r"+i);TEMAS["t"+i].title=x?x.titulo:"Ronda "+i}
   r.apply(this,arguments)};
   $("ejCro").addEventListener("click",()=>refresh(),true);
 })();
 </script>
 <script src="mejoras.js"></script>
+<script src="actividad-fases.js"></script>
 </body>
 </html>
