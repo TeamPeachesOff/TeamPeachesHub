@@ -252,3 +252,9 @@ document.getElementById("matches").addEventListener("click",ev=>{
 });
 addEventListener("keydown",e=>{if(e.key==="Escape")cerrar()});
 })();
+
+;{const s=document.createElement("style");/* la línea de rondas queda centrada aunque aparezca «Cerrar ronda» */
+s.textContent="@media(min-width:1000px){#rail{position:relative}#rail #dots{position:absolute;left:50%;transform:translateX(-50%);width:min(560px,40vw)}#rail #bPart{margin-right:auto}}";document.head.appendChild(s)}
+;{const s=document.createElement("style");/* «Nuevo torneo» con fondo oscuro, como «Participantes» */
+const q='body:has(#vSetup:not([style*="none"]))';
+s.textContent=`html:has(#vSetup:not([style*="none"])),${q}{background:radial-gradient(ellipse at 50% 45%,#4a0c2b,#14040b 70%) fixed #14040b!important}${q}::before,${q}::after,${q} #esc,${q} #fx{display:none!important}`;document.head.appendChild(s)}
