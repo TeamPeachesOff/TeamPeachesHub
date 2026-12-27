@@ -222,4 +222,4 @@ function sincronizarFechas(cambiada){
   document.head.appendChild(st);
 })();
 
-;{const s=document.createElement("script");s.src="barajas.js?v=646";document.body.appendChild(s)}
+;{const s=document.createElement("script");s.src="barajas.js?v=649";document.body.appendChild(s)}
