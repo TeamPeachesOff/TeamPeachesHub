@@ -1828,6 +1828,8 @@ function commitNext(m){
 
 /* ================= Arranque ================= */
 $("bStart").onclick=startTournament;
+/* al entrar: siempre la ronda actual, o la llave si ya se abrió (solo cambia lo que se ve) */
+function irActual(){if(!S||!S.rounds||!S.rounds.length)return;S.view=S.rounds.length-1;S.phase=S.br&&isClosed(S.view)?"br":"swiss"}
 async function init(){
   pendLoad();
   if(ctx().embedded){$("bClose").style.display="";$("bClose").onclick=()=>{try{window.parent.cerrarModulo()}catch(e){}}}
@@ -1838,7 +1840,7 @@ async function init(){
   const c0=readCache(),staff=realRole()==="staff";
   if(c0&&c0.estado&&c0.estado!=="null"){
     const t=parseT(c0.estado);
-    if(t){S=t;S.view=S.rounds.length-1;rev=c0.rev||0;baseStr=c0.base||c0.estado;loaded=true;refresh()}
+    if(t){S=t;irActual();rev=c0.rev||0;baseStr=c0.base||c0.estado;loaded=true;refresh()}
   }
   const pre=parentPre();let r=pre?await pre:null;
   if(!r)r=await call({action:"obtenerTorneo"});
@@ -1866,7 +1868,7 @@ async function init(){
     }else applyRemote(r.estado,r.rev);
     setStatus(r.offline?"offline":(dirty?"pending":"saved"));
   }
-  loaded=true;refresh();
+  irActual();loaded=true;refresh();
   if(dirty&&!r.offline)flush();
   schedulePoll();
 }

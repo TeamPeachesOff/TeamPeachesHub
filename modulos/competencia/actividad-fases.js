@@ -190,26 +190,36 @@ function sincronizarFechas(cambiada){
     const ol=document.querySelector("#cro ol"),ultimo=ol&&ol.lastElementChild;
     if(!ultimo||!S||!S.br||!isClosed(S.rounds.length-1))return;
     const R=S.br.rounds,c=cruceActual(),hasta=c<0?R.length-2:c,usadas=new Set();
-    const filas=[];for(let i=0;i<=hasta;i++)filas.push([claveCruce(i),i]);
-    if(c<0)filas.push(["g1",-1],["g2",-1]);
-    let finales=0;
-    for(const [k,i] of filas){
-      const a=temaDe(k);if(!a||usadas.has(k))continue;usadas.add(k);
-      const semis=i>=0&&R[i].length===2,ver=i<0?(k==="g1"?"acapella":"doblaje"):"t5";if(i<0)finales++;
-      const li=document.createElement("li"),u=urlImg(a.imagenUrl),f=[fecha(a.fechaInicio),fecha(a.fechaFin)];
-      li.dataset.t=i<0?"final":"t5";li.tabIndex=0;if(i>=0&&i===c)li.className="now";
-      li.innerHTML=`<div class="art">${u?`<img src="${esc(u)}" alt="">`:semis?ARTE_TRAGEDIA:COVERS[ver]||""}</div><div class="info"><p class="fch">${f[0]?"Inicio "+f[0]+"<br>":""}${f[1]?"Final "+f[1]:""}</p><h3>${esc(a.titulo||"Actividad")}</h3><p>${i<0?"Gran final":rname(R[i].length)}</p><p class="ins">${textoAct(a)}</p></div><div class="mas"><button type="button" class="go">Ver presentación</button></div>`;
+    const li0=(cls,html)=>{const li=document.createElement("li");li.className=cls;li.innerHTML=html;return li};
+    const oculta=fase=>li0("no",`<div class="art"><span class="pista q" aria-hidden="true">?</span></div><div class="info"><h3>Por revelar</h3><p>${fase}</p></div>`);
+    /* fase suiza: solo las rondas que se jugaron */
+    [...ol.children].filter(x=>x!==ultimo).slice(S.rounds.length).forEach(x=>x.remove());
+    ol.insertBefore(li0("sep","Fase suiza"),ol.firstChild);
+    ol.insertBefore(li0("sep","Llave final"),ultimo);
+    const fila=(k,i,a)=>{
+      const semis=i>=0&&R[i].length===2,ver=i<0?(k==="g1"?"acapella":"doblaje"):"t5";
+      const u=urlImg(a.imagenUrl),f=[fecha(a.fechaInicio),fecha(a.fechaFin)];
+      const li=li0(i>=0&&i===c?"now":"",`<div class="art">${u?`<img src="${esc(u)}" alt="">`:semis?ARTE_TRAGEDIA:COVERS[ver]||""}</div><div class="info"><p class="fch">${f[0]?"Inicio "+f[0]+"<br>":""}${f[1]?"Final "+f[1]:""}</p><h3>${esc(a.titulo||"Actividad")}</h3><p>${i<0?"Gran final":rname(R[i].length)}</p><p class="ins">${textoAct(a)}</p></div><div class="mas"><button type="button" class="go">Ver presentación</button></div>`);
+      li.dataset.t=i<0?"final":"t5";li.tabIndex=0;
       li.onclick=()=>li.classList.toggle("open");
       li.onkeydown=e=>{if(e.key==="Enter"&&e.target===li)li.click()};
       li.querySelector(".go").onclick=e=>{e.stopPropagation();$("cro").classList.remove("on");cruceVisto=i<0?null:i;presentar(ver).then(()=>{cruceVisto=null;$("cro").classList.add("on")})};
-      ol.insertBefore(li,ultimo);
+      return li;
+    };
+    /* todos los cruces; los que aún no tocan salen ocultos (no se pide su actividad) */
+    for(let i=0;i<R.length-1;i++){
+      const k=claveCruce(i);if(usadas.has(k))continue;usadas.add(k);
+      const a=i<=hasta?temaDe(k):null;
+      ol.insertBefore(a?fila(k,i,a):oculta(rname(R[i].length)),ultimo);
     }
+    let finales=0;
+    if(c<0)for(const k of ["g1","g2"]){const a=temaDe(k);if(a){finales++;ol.insertBefore(fila(k,-1,a),ultimo)}}
     if(finales)ultimo.remove();
-    else if(usadas.size){const h=ultimo.querySelector("h3");if(h)h.textContent="Gran final"}
+    else{const h=ultimo.querySelector("h3");if(h)h.textContent="Gran final"}
   };
   const st=document.createElement("style");
-  st.textContent='#cro .art img[src="corona.png"]{object-fit:contain}html body #gana .corona{width:clamp(96px,17vh,210px)}';
+  st.textContent='html body #cro ol>li.sep{all:unset;display:block;grid-column:1/-1;flex:0 0 100%;width:100%;text-align:center;font-weight:800;font-size:15px;letter-spacing:.22em;text-transform:uppercase;padding:14px 0 4px}html body #cro ol>li.sep::before,html body #cro ol>li.sep::after{content:"";display:inline-block;width:44px;height:2px;margin:0 12px;vertical-align:middle;background:currentColor;opacity:.5}#cro .art img[src="corona.png"]{object-fit:contain}html body #gana .corona{width:clamp(96px,17vh,210px)}';
   document.head.appendChild(st);
 })();
 
-;{const s=document.createElement("script");s.src="barajas.js?v=643";document.body.appendChild(s)}
+;{const s=document.createElement("script");s.src="barajas.js?v=646";document.body.appendChild(s)}

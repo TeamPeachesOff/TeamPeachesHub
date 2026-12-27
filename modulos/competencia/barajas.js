@@ -71,6 +71,28 @@ document.addEventListener("click",e=>{const v=e.target.closest("#matches .m .vs"
   const m=S.rounds[S.view]?.matches[[...document.querySelectorAll("#matches .m")].indexOf(v.closest(".m"))],a=temaDe(faseActual());
   if(!m||!a)return;e.stopImmediatePropagation();abrir(m,a)},true);
 
+/* v6.46: tocar «Octavos», «Cuartos»… deja la llave igual y le pone el fondo de ese cruce (solo cambia lo que se ve) */
+let brVista=null;
+const cs=document.createElement("style");cs.textContent=`#bracket .col h3{cursor:pointer}
+html body[data-cruce=tragedia]{background:radial-gradient(circle at 50% 48%,#7a5530,#2c160a 42%,#0f0503 80%) fixed!important}
+body[data-cruce=tragedia] #fx{opacity:.15}body[data-cruce=tragedia] #esc>svg{position:absolute;inset:0;width:100%;height:100%}`;
+document.head.appendChild(cs);
+const cortina=`<path d="M0 0H190C150 90 80 120 62 300C46 520 60 800 20 1000H0Z" fill="#5c0a14"/><path d="M190 0C150 90 80 120 62 300C46 520 60 800 20 1000" fill="none" stroke="#c9a45c" stroke-width="4"/>`;
+const TRAGEDIA=`<svg viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice">${cortina}<g transform="matrix(-1 0 0 1 1600 0)">${cortina}</g><circle cx="800" cy="690" r="80" fill="#f0c57c" opacity=".35"/><path d="M0 720H1600M260 770H620M930 780H1400M520 830H1080" stroke="#c9a45c" stroke-width="2" opacity=".3"/><path d="M0 610C330 520 260 930 700 870S1150 690 1600 820" fill="none" stroke="#9c2a1c" stroke-width="4" opacity=".7"/></svg>`;
+const normal=vestir;
+vestir=function(){
+  if(!S||creating||S.phase!=="br"||!S.br)brVista=null;
+  if(brVista===null){if(document.body.dataset.cruce){delete document.body.dataset.cruce;delete document.body.dataset.t}return normal()}
+  const R=S.br.rounds,n=R[brVista].length,final=brVista===R.length-1,k=final?"final":n===2?"tragedia":brVista===0?"t5":"llave",t=k==="tragedia"?"llave":k;
+  if(document.body.dataset.cruce!==k||document.body.dataset.t!==t){document.body.dataset.cruce=k;document.body.dataset.t=t;$("esc").innerHTML=k==="tragedia"?TRAGEDIA:DECOR[t];fondo.set(t)}
+  const a=temaDe(final?"g1":claveCruce(brVista));
+  setHTML($("ttl"),`<span>${esc(a&&a.titulo||(final?"Gran final":rname(n)))}</span><small>${esc(S.name)}</small>`);
+};
+document.addEventListener("click",e=>{const h=e.target.closest("#bracket .col h3");if(!h||!S||!S.br)return;
+  const R=S.br.rounds,r=R.findIndex(x=>rname(x.length)===h.textContent),cur=cruceActual();if(r<0)return;
+  if(cur>=0&&r>cur){toast("Ese cruce todavía no toca");return}
+  brVista=r;vestir()});
+
 /* Naturaleza B: color = tono dominante de la foto; la forma de la flor sale de ese tono */
 function flor(img){let h=45,s=25,L=88;try{const c=document.createElement("canvas");c.width=c.height=24;const x=c.getContext("2d");x.drawImage(img,0,0,24,24);
   const d=x.getImageData(0,0,24,24).data,bin=Array(12).fill(0);
