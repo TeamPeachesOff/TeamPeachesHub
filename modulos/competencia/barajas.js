@@ -277,7 +277,7 @@ document.head.appendChild(s)})();
 
 /* v6.61: una fuente por ronda (incluida en el repo) */
 (()=>{let c="";
-["t1","t2","t3","t4","tr"].forEach((t,i)=>{const n=i+1,f=`"TPR${n}",serif`,A=`html :is(body,#rv,#wn)[data-t=${t}]`;
+["t1","t2","t3","t4","tr"].forEach((t,i)=>{const n=i+1,f=n===3?"TCinzel,Georgia,serif":`"TPR${n}",serif`,A=`html :is(body,#rv,#wn)[data-t=${t}]`;
 c+=`@font-face{font-family:TPR${n};src:url(cartas/f-r${n}.woff2) format("woff2");font-display:swap}
 ${A} :is(#ttl span,#ttl small,.m .tag,.m b,#standing h2,#standing .pr .n,.rv-grid b,.rv-title,.rv-head h2,.rv-head h2 span,.wn-w b,#bPart,#ejCro,#ejPr,#bStand,#dots .dt span){font-family:${f}!important;${n===2?"font-style:italic!important;":""}}\n`});
 /* ronda 3: contraste, nodo activo, botones, VS y descanso */
@@ -401,17 +401,8 @@ function cuadro(ms){
 }
 requestAnimationFrame(cuadro);
 
-/* telón entre rondas, con el fondo de la ronda que viene */
+/* v6.75: sin cortinas entre rondas; el cambio es el fundido suave del diseño */
 const quieto=()=>matchMedia("(prefers-reduced-motion:reduce)").matches;
-const tel=document.createElement("style");tel.textContent=`#tel{position:fixed;inset:0;z-index:100005;overflow:hidden}
-#tel i{position:absolute;top:0;bottom:0;width:50.5%;box-shadow:0 0 40px #0008}#tel i:first-child{left:0;border-right:3px solid #d9b56a}#tel i:last-child{right:0;border-left:3px solid #d9b56a}`;document.head.appendChild(tel);
-const sigue=openRevealNext;openRevealNext=function(rd,n){
- const d=R["t"+n]||(n>5&&R.tr);if(!d||quieto()||document.getElementById("tel"))return sigue(rd,n);
- const c=document.createElement("div");c.id="tel";c.innerHTML="<i></i><i></i>";const h=[...c.children];
- h.forEach(e=>e.style.background=`repeating-linear-gradient(90deg,#0000 0 30px,#00000024 60px,#0000 90px),${d.bar}`);document.body.appendChild(c);
- const mover=(cerrar)=>Promise.all(h.map((e,i)=>e.animate([{transform:`translateX(${i?101:-101}%)`},{transform:"none"}],{duration:700,easing:"ease-in-out",fill:"both",direction:cerrar?"normal":"reverse"}).finished));
- mover(true).then(()=>{sigue(rd,n);setTimeout(()=>mover(false).then(()=>c.remove()),450)});
-};
 const mesas=()=>{if(quieto())return;document.querySelectorAll("#matches .m").forEach((m,i)=>m.animate([{opacity:0,transform:"translateY(26px) scale(.94)"},{opacity:1,transform:"none"}],{duration:520,delay:150+i*90,easing:"cubic-bezier(.2,.8,.3,1)",fill:"backwards"}))};
 const cn=commitNext;commitNext=function(m){cn(m);mesas()};
 const nt=newT;newT=function(...a){nt(...a);mesas()};
@@ -431,3 +422,7 @@ html body #pz[data-t=tr] .cov::before,html body #pz[data-t=tr] .cov::after,html 
 html body #pz .cov.in .art{background-image:none}
 html body #pz[data-t=tr].on .cov.in .art{background:#fff4f1!important}
 html body #rv[data-t=tr] #rvGo#rvGo{background:url(cartas/bs.webp?v=655) center/100% 100% no-repeat!important;border:0!important;border-radius:0!important;color:#561222!important;box-shadow:none!important;min-height:52px}`;document.head.appendChild(s)})();
+
+/* v6.77: ronda 3 sin la línea que cruzaba el VS y sin la cursiva anterior */
+{const e=document.createElement("style");e.textContent=`html body[data-t=t3] #matches .m .duel::before{display:none!important}
+html body[data-t=t3] #ttl,html body[data-t=t3] #ttl *,html body[data-t=t3] :is(#ejCro,#ejPr,#bPart,#bStand,#bNext),html #rv[data-t=t3],html #rv[data-t=t3] :is(h1,h2,h3,b,span,p,div,button){font-family:TCinzel,Georgia,serif!important;font-style:normal!important}`;document.head.appendChild(e)}

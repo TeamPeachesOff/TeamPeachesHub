@@ -162,19 +162,16 @@ function sincronizarFechas(cambiada){
           const par=[cs[i],cs[i+1]],o=mazo.getBoundingClientRect(),w=cs[i].offsetWidth,W=Math.min(230,innerWidth*.4),k=W/w;
           const pos=par.map((c,n)=>{const q=c.getBoundingClientRect(),cx=q.left+q.width/2,cy=q.top+q.height/2;
             return{mazo:`${o.left+o.width/2-cx}px ${o.top+o.height/2-cy}px`,centro:`${innerWidth/2+(n?1:-1)*(W/2+10)-cx}px ${innerHeight/2-cy}px`}});
-          /* v6.73: cada carta vuela en arco, se voltea en el aire y aterriza suave: pam, pam centro; pam, pam mesa */
-          const g=par.map(c=>c.querySelector(".g")),giro=n=>n?5:-5,xy=t=>t.split(" ").map(parseFloat),
-            paso=(t,sc,r,sombra)=>({translate:t,scale:sc,rotate:r+"deg",filter:`drop-shadow(0 ${sombra}px ${sombra}px #000a)`}),
-            medio=(a,b,alto)=>{const [x,y]=xy(a),[X,Y]=xy(b);return `${(x+X)/2}px ${(y+Y)/2-alto}px`},
-            sonar=()=>{try{SFX.unlock();SFX.flick&&SFX.flick()}catch(e){}};
-          for(let n=0;n<2;n++){par[n].classList.add("ya","vuela");sonar();
-            g[n].animate([paso(pos[n].mazo,o.width/w,-28,2),{...paso(medio(pos[n].mazo,pos[n].centro,60),k*.82,giro(n)*2.4,18),offset:.45},paso(pos[n].centro,k,giro(n),10)],{duration:560,easing:"cubic-bezier(.22,.8,.24,1)",fill:"forwards"});
-            await espera(140);if(fin)return;par[n].classList.add("ver");
-            await espera(170);if(fin)return}
-          await espera(750);if(fin)return;
-          for(let n=0;n<2;n++){sonar();
-            g[n].animate([paso(pos[n].centro,k,giro(n),10),{...paso(medio(pos[n].centro,"0px 0px",45),(k+1)/2,giro(n)*-1.6,16),offset:.5},{...paso("0px 0px",.95,0,2),offset:.88},paso("0px 0px",1,0,3)],{duration:540,easing:"cubic-bezier(.55,0,.2,1)",fill:"forwards"});
-            await espera(200);if(fin)return}
+          /* v6.77: saca, saca; gira, gira; coloca, coloca. Sin filter: aplana el 3D y la carta no llega a girar */
+          const g=par.map(c=>c.querySelector(".g")),giro=n=>n?4:-4,
+            paso=(t,sc,r)=>({translate:t,scale:sc,rotate:r+"deg"}),
+            sonar=()=>{try{SFX.unlock();SFX.flick&&SFX.flick()}catch(e){}},
+            turnoCarta=async(t,fn)=>{if(fin)return false;sonar();fn();await espera(t);return !fin};
+          for(let n=0;n<2;n++)if(!await turnoCarta(360,()=>{par[n].classList.add("ya","vuela");
+            g[n].animate([paso(pos[n].mazo,o.width/w,-20),paso(pos[n].centro,k,giro(n))],{duration:340,easing:"cubic-bezier(.22,.8,.24,1)",fill:"forwards"})}))return;
+          for(let n=0;n<2;n++)if(!await turnoCarta(480,()=>par[n].classList.add("ver")))return;
+          await espera(450);if(fin)return;
+          for(let n=0;n<2;n++)if(!await turnoCarta(380,()=>g[n].animate([paso(pos[n].centro,k,giro(n)),paso("0px 0px",1,0)],{duration:360,easing:"cubic-bezier(.55,0,.2,1)",fill:"forwards"})))return;
           await espera(380);if(fin)return;
           g.forEach(e=>e.getAnimations().forEach(x=>x.cancel()));par.forEach(c=>c.classList.remove("vuela"));
         }
@@ -182,6 +179,14 @@ function sincronizarFechas(cambiada){
       })();
     });
   }
+  /* v6.77: el reparto de la primera fase lleva el diseño de su actividad (rosas y corazón VS) */
+  {const e=document.createElement("style"),c="var(--c)",m=["left top","right top","left bottom","right bottom"],
+    mk=m.map(p=>`radial-gradient(farthest-side at ${p},#000 70%,#0000 99%) ${p}/${c} ${c} no-repeat`);
+  e.textContent=`#rep.desp::before{content:"";position:fixed;inset:6px;--c:clamp(90px,16vw,220px);pointer-events:none;background:${m.map((p,i)=>`url(cartas/dp-esq${i+1}.webp) ${p}/${c} ${c} no-repeat`)};-webkit-mask:${mk};mask:${mk}}
+#rep.desp h2{color:#ffd9cf;text-shadow:0 0 14px #ff5a6e99}
+#rep.desp section>div{position:relative;gap:26px}
+#rep.desp section>div::after{content:"";position:absolute;left:50%;top:50%;width:52px;height:46px;translate:-50% -50%;z-index:2;pointer-events:none;background:url(cartas/dp-vs.webp) center/contain no-repeat}`;
+  document.head.appendChild(e)}
   /* v6.67: «Avanzan a…» usa la misma pantalla de ganadores de la fase suiza */
   window.avanzar=r=>{
     const gan=S.br.rounds[r],fase=rname(S.br.rounds[r+1].length);
@@ -302,4 +307,4 @@ html body[data-t=t3] #esc::after{display:none!important}`;
   document.head.appendChild(st);
 })();
 
-;{const s=document.createElement("script");s.src="barajas.js?v=670";document.body.appendChild(s)}
+;{const s=document.createElement("script");s.src="barajas.js?v=677";document.body.appendChild(s)}
