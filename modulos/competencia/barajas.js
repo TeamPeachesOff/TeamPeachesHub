@@ -214,3 +214,16 @@ ${V} .rv-go{background:linear-gradient(#f9ccd0,#f0a9b4)!important;color:#6b2f3b!
 ${V}::before{content:"";position:absolute;inset:0;pointer-events:none;background:${esq};opacity:.9}`;
 document.head.appendChild(s);
 })();
+/* v6.57: marcos de miembro de las rondas 2, 3 y 4 */
+(()=>{
+let c="";
+for(const [t,m,l,u,w,h] of [["t2","m2",-10.8,-11.3,119,119.7],["t3","m3",-8.4,-10,116.7,118.6],["t4","m4",-13.2,-14.2,126.8,129.1]]){
+const B=`html body[data-t=${t}]`,V=`html #rv[data-t=${t}]`;
+for(const s of [`${B} #matches .m .chip`,`${B} #standing .pr .chip`,`${V} .rv-pair .hxo`])c+=`${s}{position:relative!important;overflow:visible!important;background:none!important;padding:0!important;border:0!important;outline:0!important;box-shadow:none!important;clip-path:none!important;border-radius:50%!important;aspect-ratio:1;filter:none!important}
+${s}::before{display:none!important}
+${s} img{width:100%!important;height:100%!important;object-fit:cover;border-radius:50%!important;clip-path:none!important;border:0!important;padding:0!important;outline:0!important;box-shadow:none!important}
+${s}::after{content:""!important;position:absolute!important;left:${l}%!important;top:${u}%!important;right:auto!important;bottom:auto!important;width:${w}%!important;height:${h}%!important;background:url(cartas/${m}.webp?v=657) center/100% 100% no-repeat!important;border:0!important;border-radius:0!important;box-shadow:none!important;opacity:1!important;filter:none!important;transform:none!important;animation:none!important;mask:none!important;-webkit-mask:none!important;pointer-events:none;z-index:2}\n`;
+c+=`${V} .rv-pair .hxo{display:block!important;width:calc(var(--u)*54)!important;margin:calc(var(--u)*7) auto!important}
+${V} .rv-pair .hx{display:block!important;width:100%!important;height:100%!important;background:none!important;padding:0!important;clip-path:none!important;border:0!important;box-shadow:none!important;border-radius:50%!important}\n`}
+const s=document.createElement("style");s.textContent=c;document.head.appendChild(s);
+})();
