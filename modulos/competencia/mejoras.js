@@ -70,7 +70,9 @@ const suiza=()=>new Promise(ok=>{
   if(document.querySelector(".fsz"))return;
   const d=document.createElement("div");d.className="fs fsz";d.setAttribute("role","dialog");
   d.innerHTML="<small>Team Peaches</small><h1>Fase suiza</h1><p>Cinco rondas contra rivales con tu mismo récord. Con 3 victorias clasificas; con 3 derrotas quedas fuera.</p><button type=\"button\">Repartan las cartas</button>";
-  for(let i=0;i<10;i++){const c=document.createElement("i");c.style.cssText=`--x:${(i-4.5)*10}vw;--g:${(i-4.5)*9}deg;--d:${.5+i*.08}s;background-image:url(cartas/dorso-${i%2?"azul":"rosa"}.png)`;d.appendChild(c)}
+  /* las 9 cartas del torneo; 7, 8 y 9 quedan pendientes */
+  const pend=encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 90 132'><rect width='90' height='132' rx='8' fill='#3b0a1a'/><rect x='6' y='6' width='78' height='120' rx='5' fill='none' stroke='#c99a45' stroke-dasharray='5 4'/><text x='45' y='80' font-size='42' text-anchor='middle' fill='#e0b25c' font-family='serif'>?</text></svg>");
+  for(let i=0;i<9;i++){const c=document.createElement("i");c.style.cssText=`--x:${(i-4)*10}vw;--g:${(i-4)*9}deg;--d:${.5+i*.08}s`;c.style.backgroundImage=i<6?`url(cartas/r${i+1}a.webp)`:`url("data:image/svg+xml,${pend}")`;d.appendChild(c)}
   d.querySelector("button").onclick=()=>{SFX.unlock();AU.play("portada-fase-suiza");d.remove();ok()};
   document.body.appendChild(d);
 });
@@ -222,27 +224,6 @@ new MutationObserver(()=>{const g=document.getElementById("gana");if(!g||g.query
 }).observe(document.body,{childList:true});
 })();
 
-/* Semifinales «Tragedia épica»: se presenta como cualquier actividad (actividad-fases.js); esta es su portada si no hay imagen */
-const ARTE_TRAGEDIA=`<svg viewBox="240 40 600 600" preserveAspectRatio="xMidYMid slice">
-<defs><radialGradient id="trgF" cx=".55" cy=".4" r=".75"><stop stop-color="#4d3723"/><stop offset="1" stop-color="#0b0705"/></radialGradient>
-<linearGradient id="trgC" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#4f4a44"/><stop offset=".55" stop-color="#8d7a5e"/><stop offset="1" stop-color="#d39a55"/></linearGradient>
-<filter id="trgG"><feTurbulence baseFrequency=".75" numOctaves="3"/><feColorMatrix values="0 0 0 0 .55 0 0 0 0 .4 0 0 0 0 .25 0 0 0 .55 0"/></filter></defs>
-<rect width="1000" height="640" fill="url(#trgF)"/>
-<path d="M360 450V270a170 170 0 0 1 340 0v180Z" fill="url(#trgC)" stroke="#3b2a1a" stroke-width="18"/>
-<g fill="#b7a88c" opacity=".25"><ellipse cx="460" cy="190" rx="80" ry="22"/><ellipse cx="610" cy="265" rx="90" ry="18"/></g>
-<circle cx="575" cy="380" r="30" fill="#ffd486"/><path d="M369 380H691V441H369Z" fill="#231f1d"/>
-<path d="M535 392h80M548 406h55M562 420h28M390 400h40M640 425h35" stroke="#c99a58" stroke-width="3" opacity=".7"/>
-<g class="cuervo" fill="#0a0606"><path d="M545 235l40-18q25-22 48-8l22 9-24 5q-12 26-50 20l-32 12 10-20Z"/><path class="ala" d="M580 218q-8-48-55-70q68 0 95 60Z"/></g>
-<path d="M360 112q28 90-6 190t4 150h-34V110Z" fill="#5e1214"/><g fill="#9c2320"><circle cx="250" cy="432" r="17"/><path d="M236 446l-30 6 32 6M300 372h10v26q-5 8-10 0Z"/></g>
-<g stroke="#8d6f43" stroke-width="4" fill="none"><path d="M90 230v-90q65-90 130 0v90ZM90 170h130M112 130v100M134 105v125M155 96v134M176 105v125M198 130v100M155 96V60"/><path d="M220 150l42 14v70l-42-8" stroke="#c99a58"/></g>
-<path d="M0 450H360l-12 26H0Z" fill="#3a2414"/><path d="M700 470h300v24H710Z" fill="#3a2414"/>
-<g stroke="#b08a55" stroke-width="7" fill="none"><path d="M120 300h120M120 450h120M135 300c0 48 37 55 37 75s-37 27-37 75M225 300c0 48-37 55-37 75s37 27 37 75"/></g>
-<path d="M148 335h64q-10 24-32 38q-22-14-32-38ZM138 447q42-55 84 0Z" fill="#c99a58"/><path class="arena" d="M180 372v60" stroke="#e8c07a" stroke-width="3"/>
-<path d="M285 450v-80q8-12 20-4t20 0v84Z" fill="#d8cbb0"/><path class="llama" d="M305 362q-18-18 0-42q16 24 0 42" fill="#ffb347"/><path class="humo" d="M305 325q-18-25 2-45t0-50" fill="none" stroke="#cfc6b8" stroke-width="3"/>
-<g transform="translate(775 370) rotate(14)"><path d="M0 0q60-30 120 0q5 90-60 130Q-5 90 0 0Z" fill="#e6dcc6"/><path d="M18 42q17-15 34 0q-17 12-34 0M70 42q17-15 34 0q-17 12-34 0M38 96q22-20 44 0" fill="#1a100c"/><path d="M75-12L62 30l16 18-20 36" fill="none" stroke="#1a100c" stroke-width="4"/></g>
-<g transform="translate(850 560) rotate(-62)" fill="#6a3b1c" stroke="#24140a" stroke-width="4"><path d="M0-70c40 0 45 40 24 60c30 15 45 85-24 85s-54-70-24-85c-21-20-16-60 24-60Z"/><path d="M-6-160h12v190h-12Z" fill="#1c0f08"/><path d="M-22 5q10 15 0 30M22 5q-10 15 0 30" fill="none"/></g>
-<rect width="1000" height="640" filter="url(#trgG)" opacity=".35"/>
-</svg>`;
 
 /* Cartas del sorteo, como en cartas-para-staff: Fénix en la actividad 1, Naturaleza en la 2 */
 ;(()=>{
@@ -388,7 +369,7 @@ const F={t1:[["#4a0b14","#fff1c9","#b8863b"],["#2c0a33","#ffe0d2","#c4806a"]],
   t3:[["#c9943a","#fff6dc","#e8c172"],["#b8685a","#ffe9e2","#e3a08f"]],
   t4:[["#4a0620","#fbe8cc","#c99a58"],["#2c0516","#ffd6e6","#c2487a"]],
   tr:[["#6d1c48","#fff0dc","#ff9ab8"],["#4a1232","#ffe6c2","#d8a06a"]],
-  t5:[["#1b2a45","#f4f1ea","#a9c4f5"],["#3a1c33","#f4f1ea","#ff9cc4"]],
+  t5:[["#3a0f1f","#f1ebee","#a2949b"],["#4a1a10","#ffe0cf","#e8705f"]],
   llave:[["#6b0b33","#ffffff","#ff2a85"],["#1c1a24","#ffffff","#c9ccd8"]]};
 F.final=F.llave;F.casino=F.t1;
 let css="";

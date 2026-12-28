@@ -2,8 +2,7 @@
 (()=>{
 const T={t1:["#1c0608","#ff7a1a","#ffc14d","Cinzel Decorative","Fénix"],t2:["#eef4e6","#e0558f","#b0245f","Great Vibes","Naturaleza"],
 t3:["#fdf0dc","#c9973f","#a86f1f","Great Vibes","Unión"],t4:["#1f0306","#d8a95a","#e8c477","Cinzel Decorative","Espejos"],
-tr:["#3b0b14","#ff6a5a","#ffa96b","Berkshire Swash","Cupido"],t5:["#0c0a0c","#f2f0f5","#fff","Rock Salt","El ojo"],
-tragedia:["#1f0508","#c9a45c","#e8cf9a","IM Fell English SC","Tragedia"],
+tr:["#3b0b14","#ff6a5a","#ffa96b","Berkshire Swash","Cupido"],t5:["#2a0a16","#c9bfc4","#f6e9ea","Cinzel Decorative","Despecho"],
 llave:["#0b0a10","#ff2a85","#e8e4ee","Marcellus SC","Duelo"],final:["#2d0618","#ffcf5c","#ffd76e","Italiana","Corona"]};
 const l=document.createElement("link");l.rel="stylesheet";l.href="https://fonts.googleapis.com/css2?family=Berkshire+Swash&family=Cinzel+Decorative:wght@700&family=Great+Vibes&family=IM+Fell+English+SC&family=Italiana&family=Marcellus+SC&family=Rock+Salt&display=swap";document.head.appendChild(l);
 const st=document.createElement("style");st.textContent=`
@@ -36,7 +35,7 @@ const link=(p,id)=>{let a=[];try{a=window.parent.eval("(DB&&DB.entregas)||[]")}c
   const u=a.filter(e=>String(e.idActividad)===String(id)&&(String(e.idMiembro||"").split(",").map(x=>x.trim()).includes(String(p.id))||ig(e.nombreUsuario)===ig(p.n))).map(e=>String(e.linkGrabacion||"").trim()).pop()||"";
   return /^https?:\/\//i.test(u)?u:""};
 function abrir(m,a){
-  const t=["t1","t2","t3","t4","tr","t5","llave","tragedia","final","final"][["r1","r2","r3","r4","r5","ll1","ll2","ll3","g1","g2"].indexOf(faseActual())]||"t1",c=T[t],ps=[m.a,m.b],d=document.createElement("div");
+  const t=["t1","t2","t3","t4","tr","t5","llave","llave","final","final"][["r1","r2","r3","r4","r5","ll1","ll2","ll3","g1","g2"].indexOf(faseActual())]||"t1",c=T[t],ps=[m.a,m.b],d=document.createElement("div");
   const antes=rvMode.n;rvMode.n=Math.min(9,1+["r1","r2","r3","r4","r5","ll1","ll2","ll3","g1","g2"].indexOf(faseActual()));const ka=BJ_IMG.a,kb=BJ_IMG.b;rvMode.n=antes;
   d.id="rp";d.dataset.t=t;d.innerHTML=`<div class="m" style="--bg:${c[0]};--c:${c[1]};--t:${c[2]};--f:'${c[3]}'"><img class="k" src="${ka}" alt=""><img class="k" src="${kb}" alt=""><button class="x" aria-label="Cerrar">‹</button><h2>${c[4]}</h2><small>${esc(a.titulo||"Actividad")}</small>
   <div class="d">${ps.map((p,i)=>`<button class="p" data-i="${i}">${avatar(p)}<b>${esc(p.n)}</b></button>`).join("<span>VS</span>")}</div></div>`;
@@ -46,30 +45,8 @@ function abrir(m,a){
     else if(e.target.closest(".x"))d.remove()};
 }
 document.addEventListener("click",e=>{const v=e.target.closest("#matches .m .vs");if(!v||!S)return;
-  const m=S.rounds[S.view]?.matches[[...document.querySelectorAll("#matches .m")].indexOf(v.closest(".m"))],a=temaDe(faseActual());
+  const m=(S.phase==="br"?vsPares:S.rounds[S.view]?.matches)?.[[...document.querySelectorAll("#matches .m")].indexOf(v.closest(".m"))],a=temaDe(faseActual());
   if(!m||!a)return;e.stopImmediatePropagation();abrir(m,a)},true);
-
-/* v6.46: tocar «Octavos», «Cuartos»… deja la llave igual y le pone el fondo de ese cruce (solo cambia lo que se ve) */
-let brVista=null;
-const cs=document.createElement("style");cs.textContent=`#bracket .col h3{cursor:pointer}
-html body[data-cruce=tragedia]{background:radial-gradient(circle at 50% 48%,#7a5530,#2c160a 42%,#0f0503 80%) fixed!important}
-body[data-cruce=tragedia] #fx{opacity:.15}body[data-cruce=tragedia] #esc>svg{position:absolute;inset:0;width:100%;height:100%}`;
-document.head.appendChild(cs);
-const cortina=`<path d="M0 0H190C150 90 80 120 62 300C46 520 60 800 20 1000H0Z" fill="#5c0a14"/><path d="M190 0C150 90 80 120 62 300C46 520 60 800 20 1000" fill="none" stroke="#c9a45c" stroke-width="4"/>`;
-const TRAGEDIA=`<svg viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice">${cortina}<g transform="matrix(-1 0 0 1 1600 0)">${cortina}</g><circle cx="800" cy="690" r="80" fill="#f0c57c" opacity=".35"/><path d="M0 720H1600M260 770H620M930 780H1400M520 830H1080" stroke="#c9a45c" stroke-width="2" opacity=".3"/><path d="M0 610C330 520 260 930 700 870S1150 690 1600 820" fill="none" stroke="#9c2a1c" stroke-width="4" opacity=".7"/></svg>`;
-const normal=vestir;
-vestir=function(){
-  if(!S||creating||S.phase!=="br"||!S.br)brVista=null;
-  if(brVista===null){if(document.body.dataset.cruce){delete document.body.dataset.cruce;delete document.body.dataset.t}const r=normal();if(S&&!creating&&S.br&&S.phase==="br")setHTML($("ttl"),`<span>Llave final</span><small>${esc(S.name)}</small>`);return r}
-  const R=S.br.rounds,n=R[brVista].length,final=brVista===R.length-1,k=final?"final":n===2?"tragedia":brVista===0?"t5":"llave",t=k==="tragedia"?"llave":k;
-  if(document.body.dataset.cruce!==k||document.body.dataset.t!==t){document.body.dataset.cruce=k;document.body.dataset.t=t;$("esc").innerHTML=k==="tragedia"?TRAGEDIA:DECOR[t];fondo.set(t)}
-  const a=temaDe(final?"g1":claveCruce(brVista));
-  setHTML($("ttl"),`<span>${esc(a&&a.titulo||(final?"Gran final":rname(n)))}</span><small>${esc(S.name)}</small>`);
-};
-document.addEventListener("click",e=>{const h=e.target.closest("#bracket .col h3");if(!h||!S||!S.br)return;
-  const R=S.br.rounds,r=R.findIndex(x=>rname(x.length)===h.textContent),cur=cruceActual();if(r<0)return;
-  if(cur>=0&&r>cur){toast("Ese cruce todavía no toca");return}
-  brVista=r;vestir()});
 
 /* Naturaleza B: color = tono dominante de la foto; la forma de la flor sale de ese tono */
 function flor(img){let h=45,s=25,L=88;try{const c=document.createElement("canvas");c.width=c.height=24;const x=c.getContext("2d");x.drawImage(img,0,0,24,24);
@@ -99,13 +76,13 @@ const s=document.createElement("style");s.textContent=`
 .j8-pie.n5 b{font:400 calc(var(--bjw)*.16) "Great Vibes",cursive;color:#d9567f;text-shadow:0 0 8px #fff,0 0 12px #fff}.j8-pie.n6 b{color:#e8d3d8}
 .j8-pie i{display:inline-block;width:9px;height:9px;margin:4px 3px;border-radius:50%;background:#fff3}.j8-pie i.g{background:#0fdc84}.j8-pie i.r{background:#f0456a}.j8-pie i:nth-of-type(4){margin-left:14px}.j8-pie:is(.n2,.n3,.n5) i:not(.g,.r){background:#0000002e}`;
 document.head.appendChild(s);
-const vestir=()=>{const rv=document.getElementById("rv");if(!rv)return;const n8=rvMode&&rvMode.n,on=n8===8||(n8>=1&&n8<=6);
+const vestir=()=>{const rv=document.getElementById("rv");if(!rv)return;const n8=rvMode&&rvMode.n,on=n8>=1&&n8<=6;
   rv.querySelectorAll(".bj-pos").forEach(p=>{const f=p.querySelector(".bj-ft"),slot=p.querySelector(".bj-slot");if(!f||!slot)return;
     if(!on){if(p.classList.contains("j8-on")){p.classList.remove("j8-on");p.querySelectorAll(".j8,.j8-pie").forEach(e=>e.remove())}return}
     if(f.querySelector(".j8")&&+p.dataset.jn!==n8){p.querySelectorAll(".j8,.j8-pie").forEach(e=>e.remove());delete p.dataset.j8}
     if(!f.querySelector(".j8")){p.dataset.jn=n8;p.classList.add("j8-on");p.querySelector(".j8-pie")?.remove();
       const foto=f.querySelector(".bj-pic img,.bj-ph img"),nom=f.querySelector(".bj-nm2 b,.bj-nm b")?.textContent||"",n=c=>f.querySelectorAll(`.${c} i.on`).length,w=n("gw"),l=n("gl");
-      f.insertAdjacentHTML("beforeend",`<div class="j8"><div class="f">${foto?foto.outerHTML:""}</div><img class="m" src="cartas/${n8===8?"frente-act8.webp?v=641":`r${n8}f.webp?v=650`}" alt=""></div>`);
+      f.insertAdjacentHTML("beforeend",`<div class="j8"><div class="f">${foto?foto.outerHTML:""}</div><img class="m" src="cartas/r${n8}f.webp?v=650" alt=""></div>`);
       slot.insertAdjacentHTML("beforeend",`<div class="j8-pie n${n8}"><b>${esc(nom)}</b>${[0,1,2].map(i=>`<i class="${i<w?"g":""}"></i>`).join("")}${[0,1,2].map(i=>`<i class="${i<l?"r":""}"></i>`).join("")}</div>`)}
     if(!p.dataset.j8&&p.querySelector(".bj-fi.flip")){p.dataset.j8=1;
       p.querySelector(".j8-pie b").animate([{opacity:0,transform:"translateY(-40px) scale(.4)"},{opacity:1,transform:"none"}],{duration:900,delay:500,easing:"cubic-bezier(.2,.9,.3,1.15)",fill:"backwards"});
