@@ -1089,6 +1089,7 @@ function brPick(r,i,s){
   if(!isStaff())return;
   const p=brP(r,i,s),b=S.br;if(!p)return;
   if(r==0&&(!brP(0,i,0)||!brP(0,i,1)))return;
+  if(b.rounds.slice(0,r).some(x=>!x.every(Boolean))){toast("Primero hay que terminar la fase anterior");return}
   b.rounds[r][i]=b.rounds[r][i]===p?null:p;
   brClean();
   markDirty();render();
@@ -1375,7 +1376,7 @@ function renderBr(){
     const w=b.rounds[r][i],a=brP(r,i,0),c=brP(r,i,1),bye=r==0&&(!a||!c),last=r==R-1;
     const rw=(p,s)=>{
       if(!p)return `<div class="s empty"><span class="chip"></span><b>${bye?"Pasa directo":"Por definir"}</b></div>`;
-      const lock=bye||!staff,cls=lock?(w?(w===p?"win":"lose"):"ro"):w?(w===p?"win":"lose"):"can";
+      const lock=bye||!staff||b.rounds.slice(0,r).some(x=>!x.every(Boolean)),cls=lock?(w?(w===p?"win":"lose"):"ro"):w?(w===p?"win":"lose"):"can";
       return `<button type="button" class="s ${s?"b":"a"} ${cls}${!lock&&w?" can":""}" ${lock?"":`onclick="brPick(${r},${i},${s})"`} title="${esc(p.n)}"><span class="chip">${avatar(p)}</span><b>${esc(p.n)}</b>${r==0?`<em>#${b.seed.get(p)}</em>`:""}</button>`;
     };
     return `<div class="mt" style="--i:${delay};${fresh?"":"animation:none"}"><div class="bm"${bye?' style="opacity:.55"':""}>${rw(a,0)}${rw(c,1)}</div></div>`;
@@ -1970,6 +1971,6 @@ function celebra(){
 })();
 </script>
 <script src="mejoras.js"></script>
-<script src="actividad-fases.js"></script>
+<script src="actividad-fases.js?v=654"></script>
 </body>
 </html>

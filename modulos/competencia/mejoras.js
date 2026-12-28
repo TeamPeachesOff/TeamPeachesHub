@@ -337,7 +337,7 @@ const entrar=pos=>{if(quieto())return;
   h.forEach((e,i)=>{if(e.classList.contains("sep"))return;const x=`${(h.length/2-.5-i)*14}px 0`;
     e.animate([{opacity:0,translate:x,scale:.2},{opacity:1,translate:x,scale:1.6,offset:.35},{opacity:1,translate:"0 0",scale:1}],{duration:850,delay:1400+i*25,easing:"cubic-bezier(.3,1.5,.5,1)",fill:"backwards"})})};
 const vestir=()=>{const rv=document.getElementById("rv");if(!rv)return;
-  const t={t1:"fuego",t2:"flores",t3:"oro",t4:"naipe"}[rv.dataset.t]||"";
+  const t="";   // v6.50: los frentes de las cartas 1-6 los pone barajas.js
   rv.querySelectorAll(".bj-pos").forEach(pos=>{
     const f=pos.querySelector(".bj-ft"),slot=pos.querySelector(".bj-slot"),fi=pos.querySelector(".bj-fi");
     if(!f||!slot||!fi)return;
@@ -432,7 +432,7 @@ const base={a:BJ_IMG.a,b:BJ_IMG.b},hay={},vistos=new Set();
 const probar=nombre=>["png","jpg","webp"].forEach(ext=>{const u=`cartas/${nombre}.${ext}`,i=new Image();
   i.onload=()=>{hay[nombre]=hay[nombre]||u};i.src=u});
 const preparar=n=>{if(n>9||vistos.has(n))return;vistos.add(n);["",".1",".2"].forEach(x=>probar("CartaAct"+n+x))};
-const dorso=(n,l)=>{const k="CartaAct"+n,propio=hay[k+(l==="a"?".1":".2")],otro=hay[k+(l==="a"?".2":".1")];
+const dorso=(n,l)=>{if(n<=6)return `cartas/r${n}a.webp?v=650`;const k="CartaAct"+n,propio=hay[k+(l==="a"?".1":".2")],otro=hay[k+(l==="a"?".2":".1")];
   return propio||hay[k]||otro||base[l]};
 ["a","b"].forEach(l=>Object.defineProperty(BJ_IMG,l,{get:()=>dorso(rvMode.n||1,l)}));
 const revisar=()=>{const n=S&&S.rounds?S.rounds.length:0;for(let i=1;i<=n+1;i++)preparar(i)};
