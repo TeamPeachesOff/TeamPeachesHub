@@ -152,3 +152,63 @@ ${B} .col.fc .mt::before,${B} .col.fc .mt::after{content:""!important;position:a
 ${B} .col.fc .mt::before{left:-11px;right:auto;border-right:0}
 ${B} .col.fc .mt::after{right:-11px;left:auto;border-left:0}
 ${B} .col.fc .bm .s .chip{zoom:.72}`;document.head.appendChild(c)}
+
+/* v6.81: llave general calcada del diseño de referencia */
+{const U=x=>`url("data:image/svg+xml,${encodeURIComponent(x)}")`,sv=(w,h,c)=>`<svg xmlns='http://www.w3.org/2000/svg' width='${w}' height='${h}' viewBox='0 0 ${w} ${h}'>${c}</svg>`;
+const G=(w,h)=>`<defs><linearGradient id='g' gradientUnits='userSpaceOnUse' x1='0' y1='0' x2='${w}' y2='${h}'><stop stop-color='#f6d999'/><stop offset='.5' stop-color='#c8974c'/><stop offset='1' stop-color='#efd08a'/></linearGradient></defs>`;
+const gema=(x,y,r)=>`<path d='M${x} ${y-r}L${x+r*.75} ${y}L${x} ${y+r}L${x-r*.75} ${y}Z' fill='#d8486c' stroke='url(#g)' stroke-width='1'/>`;
+const esp=c=>`<g>${c}</g><g transform='matrix(-1 0 0 1 200 0)'>${c}</g>`;
+/* marco: doble filete, rizos en las esquinas y gema en cada punta */
+const marco=(a,b)=>U(sv(200,44,`${G(200,44)}<defs><linearGradient id='f' x1='0' y1='0' x2='0' y2='1'><stop stop-color='${a}'/><stop offset='1' stop-color='${b}'/></linearGradient></defs><path d='M20 4H180Q181 13 192 17L198 22L192 27Q181 31 180 40H20Q19 31 8 27L2 22L8 17Q19 13 20 4Z' fill='url(#f)' stroke='url(#g)' stroke-width='1.4'/>`+
+ esp(`<g fill='none' stroke='url(#g)' stroke-width='.9' stroke-linecap='round'><path d='M32 7.500H23Q22 16 11 19.500L7 22L11 24.500Q22 28 23 36.500H32'/><path d='M20 4C12 1 9 9 15 10C18 10 18 7 16 7M20 40C12 43 9 35 15 34C18 34 18 37 16 37'/></g>${gema(6,22,5)}`)+
+ `<path d='M31 7.500H169M31 36.500H169' stroke='url(#g)' stroke-width='.9'/>`));
+/* remates: rizos arriba y abajo de las placas */
+const rizos="<path d='M50 13C40 13 34 4 25 6C19 8 21 14 26 12M50 13C45 9 45 4 50 4M25 6C18 6 14 13 2 13'/>";
+const remate=(gemaY,flip)=>U(sv(120,18,`${G(120,18)}<g ${flip?"transform='matrix(1 0 0 -1 0 18)'":""}><g fill='none' stroke='url(#g)' stroke-width='1.1' stroke-linecap='round'>${rizos}<g transform='matrix(-1 0 0 1 120 0)'>${rizos}</g></g>${gemaY?gema(60,gemaY,6):""}</g>`));
+const palo={s:"M6 0C8 3 12 5 12 7.500c0 3-4 3.300-5.300 1.300L8 12H4l1.300-3.200C4 10.800 0 10.500 0 7.500 0 5 4 3 6 0Z",h:"M6 11C2 8 0 6 0 3.500 0 0 5 0 6 3 7 0 12 0 12 3.500 12 6 10 8 6 11Z",d:"M6 0 11 6 6 12 1 6Z",c:"M6 0a2.800 2.800 0 0 1 2 4.800 2.800 2.800 0 1 1-1.3 4.200L8 12H4l1.300-3A2.800 2.800 0 1 1 4 4.800 2.800 2.800 0 0 1 6 0Z"};
+const fondo=U(sv(81,168,"<g fill='#c4395f' opacity='.17'>"+[["s",19,44],["h",59,86],["d",19,126],["c",59,168],["c",59,0]].map(([k,x,y])=>`<path transform='translate(${x-9} ${y-9}) scale(1.5)' d='${palo[k]}'/>`).join("")+"</g>"));
+const esq=t=>U(sv(170,170,`${G(170,170)}<g transform='${t}'><g fill='none' stroke='url(#g)' stroke-linecap='round'><path stroke-width='2' d='M2 155V2H163'/><path stroke-width='1.4' d='M10 112V10H136M41 17H114M17 41V114'/><path stroke-width='2' d='M10 66C10 52 20 44 30 46C40 49 39 63 30 62C24 61 24 53 30 54M66 10C52 10 44 20 46 30C49 40 63 39 62 30C61 24 53 24 54 30M17 52C17 31 31 17 52 17M17 78a5 5 0 1 0 .1 0M78 17a5 5 0 1 0 .1 0'/></g><g fill='#d9ab5e'><path d='M17 17 30 21 34 34 21 30ZM37 40l7 3 3 8-7-3ZM137 5l5 5-5 5-5-5ZM10 111l5 5-5 5-5-5Z'/></g></g>`));
+const L="html body[data-t=llave]",B=L+" #bracket",V="'Cinzel Decorative',serif",c=document.createElement("style");c.textContent=`
+${L}{background:${fondo} 0 0/81px 168px,radial-gradient(ellipse at 50% 45%,#2e0b18,#1f060f 55%,#170409)!important}
+${L} #esc::before{inset:22px!important;background:${esq("")} left top,${esq("matrix(-1 0 0 1 170 0)")} right top,${esq("matrix(1 0 0 -1 0 170)")} left bottom,${esq("matrix(-1 0 0 -1 170 170)")} right bottom!important;background-size:min(170px,22vw)!important;background-repeat:no-repeat!important}
+${L} #ttl span,${L} #ttl span *{font-family:${V}!important;font-weight:400!important}
+${L} :is(#ejCro,#ejPr,#bPart){border-width:0 24px!important;border-image:${marco("#5a0f2a","#3c0819")} 0 32 fill/0 24px stretch!important;height:38px;min-height:0;padding-top:0!important;padding-bottom:0!important;box-shadow:none!important;filter:none}
+${B} .col h3{border-width:0 20px!important;border-image:${marco("#4d0c24","#320716")} 0 32 fill/0 20px stretch!important;height:32px;padding:0!important;display:flex;align-items:center;justify-content:center;font-weight:400!important;white-space:nowrap;filter:none!important}
+${B} .col h3.act{border-image-source:${marco("#b81a4a","#7c0d30")}!important}
+${B} .col h3::before{content:""!important;position:absolute;left:50%;top:-12px;width:80px;height:13px;transform:translateX(-50%);background:${remate(10)} center/contain no-repeat!important}
+${B} .col h3.fin{height:44px;min-height:44px;border-width:0 26px!important;border-image:${marco("#5c0f2c","#390818")} 0 32 fill/0 26px stretch!important}
+${B} .col h3.fin::before{top:-17px;width:130px;height:19px;background:url(corona.png) center top/auto 18px no-repeat,${remate(0)} center bottom/contain no-repeat!important}
+${B} .col h3.fin::after{content:"";position:absolute;left:50%;bottom:-13px;width:110px;height:15px;transform:translateX(-50%);background:${remate(10,1)} center/contain no-repeat}
+#llvGo{height:54px!important;bottom:36px!important;border-width:0 44px!important;border-image:${marco("#c21d50","#8c0e35")} 0 32 fill/0 44px stretch!important;font-family:${V};filter:drop-shadow(0 0 10px #ff3d6e55)!important;box-shadow:none!important;animation:none!important}
+#llvGo::before{width:200px!important;height:30px!important;top:-24px!important;background:url(corona.png) center top/auto 27px no-repeat,${remate(0)} center bottom/contain no-repeat!important}
+#llvGo::after{content:"";position:absolute;left:50%;bottom:-17px;width:200px;height:20px;transform:translateX(-50%);background:${remate(10,1)} center/contain no-repeat}
+#llvGo small,#llvGo b{font-family:${V}!important;font-weight:400!important}
+#llvGo small::before{content:"✦  "}#llvGo b::after{content:"  ✦"!important;margin:0!important}
+@media (min-width:900px) and (min-height:650px){
+body.en-llave #ttl{margin-top:3.1vh!important}
+body.en-llave #ejBar{margin-top:1vh!important;position:relative;top:.3vh}
+body.en-llave #rail{margin-top:1.6vh!important}
+body.en-llave .hb{translate:-176px 8px}
+${B}{margin-top:1.6vh!important;width:calc(100% - 116px)!important;margin-left:auto!important;margin-right:auto!important}
+${B}::before{left:-42px}${B}::after{right:-42px}
+${B} .col .bm .s .chip{width:min(31px,4.1vh)!important;height:min(31px,4.1vh)!important;min-width:0;zoom:1!important}
+${B} .col .bm .s :is(b){font-size:15px!important;font-weight:600!important}}`;
+document.head.appendChild(c)}
+{const L="html body[data-t=llave]",B=L+" #bracket",c=document.createElement("style");c.textContent=`
+${L} #ttl span,${L} #ttl span *{text-transform:capitalize!important}
+${B} .col h3{font-weight:700!important;color:#f8dfa6!important}
+html body ${"#fases button"}{font:700 12px system-ui,sans-serif!important}
+${B} .col.fc .bm .s .chip{width:min(31px,4.1vh)!important;height:min(31px,4.1vh)!important;min-width:0;zoom:1!important}
+@media (min-width:900px) and (min-height:650px){
+body.en-llave #ejBar{top:2.9vh}
+body.en-llave #fases{position:relative;top:2vh}
+html body.en-llave #rail #bPart,html body.en-llave #rail #bNext{top:-1.9vh}
+${B}{position:relative;top:1.5vh}
+${B} .col:not(.fc) h3{position:relative}
+${B} .col .bm{position:relative;top:.6vh}}`;document.head.appendChild(c)}
+{const c=document.createElement("style");c.textContent=`@media (min-width:900px) and (min-height:650px){html body[data-t=llave] #ttl{translate:0 1.7vh}}`;document.head.appendChild(c)}
+{const L="html body[data-t=llave]",B=L+" #bracket",c=document.createElement("style");c.textContent=`@media (max-width:700px){
+${L} #esc::before{inset:6px!important;background-size:13vw!important}
+${B} .col h3::before,${B} .col h3::after{display:none!important}
+${B} .col h3{border-width:0 4px!important;height:28px;min-height:28px;line-height:1.1;white-space:normal;text-align:center}
+${B} .col .bm .s .chip,${B} .col.fc .bm .s .chip{width:13px!important;height:13px!important}}`;document.head.appendChild(c)}
