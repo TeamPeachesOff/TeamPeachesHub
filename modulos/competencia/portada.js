@@ -68,17 +68,17 @@ const m=mostrar;mostrar=function(k){const p=m(k),v=document.querySelector("#pz s
 /* v6.78: repaso del recorrido */
 (()=>{
 const U=x=>`url("data:image/svg+xml,${encodeURIComponent(x)}")`,sv=(w,h,c)=>`<svg xmlns='http://www.w3.org/2000/svg' width='${w}' height='${h}' viewBox='0 0 ${w} ${h}'>${c}</svg>`;
-const placa=U(sv(200,44,"<path d='M16 4H184L190 15L198 22L190 29L184 40H16L10 29L2 22L10 15Z' fill='#4a0c22' stroke='#d9a94f' stroke-width='2'/><path d='M20 8H180L187 22L180 36H20L13 22Z' fill='none' stroke='#d9a94f88'/>"));
+const placa=U(sv(200,44,"<path d='M16 4H184L190 15L198 22L190 29L184 40H16L10 29L2 22L10 15Z' fill='#4a0c22' stroke='#b89867' stroke-width='2'/><path d='M20 8H180L187 22L180 36H20L13 22Z' fill='none' stroke='#b8986788'/>"));
 const palos=U(sv(96,96,"<g fill='#ff5c8a' opacity='.09' font-size='24' font-family='serif'><text x='10' y='30'>♠</text><text x='58' y='30'>♥</text><text x='10' y='78'>♦</text><text x='58' y='78'>♣</text></g>"));
-const esq=t=>U(sv(150,150,`<g transform='${t}' fill='none' stroke='#d9a94f' stroke-width='2'><path d='M6 146V6H146M14 110V14H110'/><path d='M14 44c30 6 36-30 12-28s-6 26 14 14M44 14c6 30-30 36-28 12s26-6 14 14'/></g>`));
+const esq=t=>U(sv(150,150,`<g transform='${t}' fill='none' stroke='#b89867' stroke-width='2'><path d='M6 146V6H146M14 110V14H110'/><path d='M14 44c30 6 36-30 12-28s-6 26 14 14M44 14c6 30-30 36-28 12s26-6 14 14'/></g>`));
 const fondo=`${esq("")} left 8px top 8px/clamp(70px,11vw,150px) no-repeat,${esq("matrix(-1 0 0 1 150 0)")} right 8px top 8px/clamp(70px,11vw,150px) no-repeat,${esq("matrix(1 0 0 -1 0 150)")} left 8px bottom 8px/clamp(70px,11vw,150px) no-repeat,${esq("rotate(180 75 75)")} right 8px bottom 8px/clamp(70px,11vw,150px) no-repeat,${palos},radial-gradient(ellipse at 50% 45%,#5a1030,#2c0717 55%,#14030a)`;
-const boton=`background:none!important;border-style:solid!important;border-color:transparent!important;border-width:0 22px!important;border-image:${placa} 0 32 fill/0 22px stretch!important;border-radius:0!important;box-shadow:none!important;clip-path:none!important;outline:0!important;color:#ffe9ae!important;-webkit-text-fill-color:#ffe9ae;min-height:44px`;
+const boton=`background:none!important;border-style:solid!important;border-color:transparent!important;border-width:0 22px!important;border-image:${placa} 0 32 fill/0 22px stretch!important;border-radius:0!important;box-shadow:none!important;clip-path:none!important;outline:0!important;color:#d8cbb7!important;-webkit-text-fill-color:#d8cbb7;min-height:44px`;
 const F=":is([data-t=llave],[data-t=final])",s=document.createElement("style");
 s.textContent=`
 html body${F} :is(#bPart,#ejCro,#ejPr,#bNext,#vsSig,#bStand),html #wn${F} #wnGo,html #rep:not(.desp)>button{${boton}}
 html body${F} :is(#bPart,#ejCro,#ejPr,#bNext,#vsSig,#bStand)::before,html body${F} :is(#bPart,#ejCro,#ejPr,#bNext,#vsSig,#bStand)::after{display:none!important}
 html #wn${F},html #rep:not(.desp){background:${fondo}!important}
-html #rep:not(.desp) h2{color:#f0c875}
+html #rep:not(.desp) h2{color:#c6ad86}
 /* sin cortinas: la ronda 4 entra con un fundido suave sobre su carta */
 .tel.l{left:0!important;width:100%!important;transform:none!important;background:url(cartas/r4a.webp) center/auto min(56%,430px) no-repeat,radial-gradient(ellipse at 50% 45%,#4a0d22,#270712 55%,#130308)!important;animation:suave 1.9s ease both!important}
 .tel.r{display:none!important}

@@ -60,37 +60,37 @@ $("bFinal").addEventListener("click",()=>{vsRonda=null;suiza=false;$("bracket").
 const st=document.createElement("style");st.textContent=`
 #fases{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;flex:1 1 100%;order:-1}
 #fases[hidden],#vsSig[hidden]{display:none}
-#fases button{padding:9px 18px;border:1.5px solid #d9b26a88;border-radius:30px;background:#2a0a1ccc;color:#ffe9b8;font:700 14px "Cinzel Decorative",serif;cursor:pointer}
-#fases button.on{background:linear-gradient(180deg,#ffe6a3,#d39a3a);color:#3a1204;border-color:#fff1c9;box-shadow:0 0 14px #ffd16688}
+#fases button{padding:9px 18px;border:1.5px solid #bc9e7088;border-radius:30px;background:#2a0a1ccc;color:#dbd0bd;font:700 14px "Cinzel Decorative",serif;cursor:pointer}
+#fases button.on{background:linear-gradient(180deg,#d5c7b0,#af8b56);color:#3a1204;border-color:#e1d7c7;box-shadow:0 0 14px #c6ad8688}
 #fases button:disabled{opacity:.35;cursor:default}
 #fases button[data-a=suiza]{border-style:dashed}
-#vsSig{align-self:center;margin:6px auto;padding:12px 30px;border:2px solid #ffe6a3;border-radius:40px;background:linear-gradient(#a8143f,#5c0822);color:#fff3d0;font:700 17px "Cinzel Decorative",serif;cursor:pointer}
+#vsSig{align-self:center;margin:6px auto;padding:12px 30px;border:2px solid #d5c7b0;border-radius:40px;background:linear-gradient(#a8143f,#5c0822);color:#e3dacb;font:700 17px "Cinzel Decorative",serif;cursor:pointer}
 body.en-llave #foot{visibility:hidden;min-height:118px}
-html body[data-t] #bracket .col h3{padding:7px 4px;border:1.5px solid #e2b563;border-radius:30px;background:linear-gradient(#6a1238,#300719);color:#ffe9ae;font-family:"Cinzel Decorative",serif;font-size:clamp(8px,.85vw,14px);text-transform:uppercase;box-shadow:0 0 0 3px #0005,0 0 0 4px #e2b56377,0 4px 12px #0008}
-html body[data-t] #bracket .col h3.fin{font-size:clamp(12px,1.4vw,21px);box-shadow:0 0 0 3px #0005,0 0 0 4px #e2b563,0 0 20px #ffd16688}
-#llvGo{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:40;width:min(400px,88vw);padding:10px 16px 14px;border:3px solid #ffe6a3;border-radius:18px;background:linear-gradient(#b0174a,#560720);color:#fff3d0;box-shadow:0 0 0 4px #3a0717,0 0 0 6px #d9a94f,0 0 30px #ff4d8a99;cursor:pointer;font-family:"Cinzel Decorative",serif;animation:llvLate 1.6s ease-in-out infinite alternate}
+html body[data-t] #bracket .col h3{padding:7px 4px;border:1.5px solid #bd9f72;border-radius:30px;background:linear-gradient(#6a1238,#300719);color:#d8cbb7;font-family:"Cinzel Decorative",serif;font-size:clamp(8px,.85vw,14px);text-transform:uppercase;box-shadow:0 0 0 3px #0005,0 0 0 4px #bd9f7277,0 4px 12px #0008}
+html body[data-t] #bracket .col h3.fin{font-size:clamp(12px,1.4vw,21px);box-shadow:0 0 0 3px #0005,0 0 0 4px #bd9f72,0 0 20px #c6ad8688}
+#llvGo{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:40;width:min(400px,88vw);padding:10px 16px 14px;border:3px solid #d5c7b0;border-radius:18px;background:linear-gradient(#b0174a,#560720);color:#e3dacb;box-shadow:0 0 0 4px #3a0717,0 0 0 6px #b89867,0 0 30px #ff4d8a99;cursor:pointer;font-family:"Cinzel Decorative",serif;animation:llvLate 1.6s ease-in-out infinite alternate}
 #llvGo[hidden]{display:none}
 #llvGo small{display:block;font-size:15px;letter-spacing:.3em;text-transform:uppercase}
-#llvGo b{display:block;font-size:clamp(30px,4vw,46px);line-height:1.15;text-shadow:0 3px 0 #3a0717,0 0 18px #ffd166}
+#llvGo b{display:block;font-size:clamp(30px,4vw,46px);line-height:1.15;text-shadow:0 3px 0 #3a0717,0 0 18px #c6ad86}
 #llvGo b::before,#llvGo b::after{content:"✦";font-size:.45em;vertical-align:middle;margin:0 12px}
-@keyframes llvLate{to{box-shadow:0 0 0 4px #3a0717,0 0 0 6px #ffe6a3,0 0 48px #ff4d8acc}}
+@keyframes llvLate{to{box-shadow:0 0 0 4px #3a0717,0 0 0 6px #d5c7b0,0 0 48px #ff4d8acc}}
 @media (prefers-reduced-motion:reduce){#llvGo{animation:none}}`;
 document.head.appendChild(st);
 /* v6.71: diseño de la llave (fondo de palos, placas doradas y línea de fases) */
 {const U=x=>`url("data:image/svg+xml,${encodeURIComponent(x)}")`,sv=(w,h,c)=>`<svg xmlns='http://www.w3.org/2000/svg' width='${w}' height='${h}' viewBox='0 0 ${w} ${h}'>${c}</svg>`;
-const oro=(w,h)=>`<defs><linearGradient id='g' gradientUnits='userSpaceOnUse' x1='0' y1='0' x2='${w}' y2='${h}'><stop stop-color='#f8e2a6'/><stop offset='.5' stop-color='#c6974a'/><stop offset='1' stop-color='#ecd08c'/></linearGradient></defs>`;
-const placa=f=>U(sv(200,44,`${oro(200,44)}<path d='M20 6H180C181 12 185 15 191 16L198 22L191 28C185 29 181 32 180 38H20C19 32 15 29 9 28L2 22L9 16C15 15 19 12 20 6Z' fill='${f}' stroke='url(#g)' stroke-width='1.3'/><path d='M23 9.500H177C179 15 183 18 188 19L191 22L188 25C183 26 179 29 177 34.500H23C21 29 17 26 12 25L9 22L12 19C17 18 21 15 23 9.500Z' fill='none' stroke='url(#g)' stroke-width='.6' opacity='.75'/><path d='M9 19.500 11.500 22 9 24.500 6.500 22ZM191 19.500 193.500 22 191 24.500 188.500 22Z' fill='#f3d48c'/>`));
+const oro=(w,h)=>`<defs><linearGradient id='g' gradientUnits='userSpaceOnUse' x1='0' y1='0' x2='${w}' y2='${h}'><stop stop-color='#d3c5ae'/><stop offset='.5' stop-color='#b08d58'/><stop offset='1' stop-color='#ccb592'/></linearGradient></defs>`;
+const placa=f=>U(sv(200,44,`${oro(200,44)}<path d='M20 6H180C181 12 185 15 191 16L198 22L191 28C185 29 181 32 180 38H20C19 32 15 29 9 28L2 22L9 16C15 15 19 12 20 6Z' fill='${f}' stroke='url(#g)' stroke-width='1.3'/><path d='M23 9.500H177C179 15 183 18 188 19L191 22L188 25C183 26 179 29 177 34.500H23C21 29 17 26 12 25L9 22L12 19C17 18 21 15 23 9.500Z' fill='none' stroke='url(#g)' stroke-width='.6' opacity='.75'/><path d='M9 19.500 11.500 22 9 24.500 6.500 22ZM191 19.500 193.500 22 191 24.500 188.500 22Z' fill='#ceb896'/>`));
 const palos=U(sv(60,60,"<g fill='#c4607e' opacity='.11'><path transform='translate(9 9)' d='M6 0C8 3 12 5 12 7.500c0 3-4 3.300-5.300 1.300L8 12H4l1.300-3.200C4 10.800 0 10.500 0 7.500 0 5 4 3 6 0Z'/><path transform='translate(39 9)' d='M6 11C2 8 0 6 0 3.500 0 0 5-1 6 2.500 7-1 12 0 12 3.500 12 6 10 8 6 11Z'/><path transform='translate(9 39)' d='M6 0 11 6 6 12 1 6Z'/><g transform='translate(39 39)'><circle cx='6' cy='3' r='2.800'/><circle cx='2.800' cy='7.500' r='2.800'/><circle cx='9.200' cy='7.500' r='2.800'/><path d='M6 6 8 12H4Z'/></g></g>"));
-const esq=t=>U(sv(150,150,`${oro(150,150)}<g transform='${t}' fill='none' stroke='url(#g)' stroke-linecap='round'><path stroke-width='1.2' d='M4 148V4H148'/><path stroke-width='.6' d='M9 122V9H122'/><path stroke-width='1' d='M9 58C32 58 52 44 50 26C48 13 31 13 31 24C31 32 42 33 43 26M58 9C58 32 44 52 26 50C13 48 13 31 24 31C32 31 33 42 26 43M50 26C58 13 76 11 98 17C86 17 80 25 70 22M26 50C13 58 11 76 17 98C17 86 25 80 22 70M14 14 34 34'/><path stroke='none' fill='#f3d48c' d='M14 9 19 14 14 19 9 14ZM36 32 39 36 36 40 32 36ZM132 4 137 9 132 14 127 9ZM4 127 9 132 14 127 9 137Z'/></g>`));
-const corona=U(sv(40,24,`${oro(40,24)}<g fill='none' stroke='url(#g)' stroke-width='1.2' stroke-linejoin='round'><path d='M9 19 6 8l8 5 6-9 6 9 8-5-3 11Z' fill='#5c0d28'/><path d='M9 22H31'/></g><g fill='#f3d48c'><circle cx='6' cy='7' r='1.700'/><circle cx='20' cy='3' r='1.900'/><circle cx='34' cy='7' r='1.700'/><path d='M20 12 22 15 20 18 18 15Z'/></g>`));
+const esq=t=>U(sv(150,150,`${oro(150,150)}<g transform='${t}' fill='none' stroke='url(#g)' stroke-linecap='round'><path stroke-width='1.2' d='M4 148V4H148'/><path stroke-width='.6' d='M9 122V9H122'/><path stroke-width='1' d='M9 58C32 58 52 44 50 26C48 13 31 13 31 24C31 32 42 33 43 26M58 9C58 32 44 52 26 50C13 48 13 31 24 31C32 31 33 42 26 43M50 26C58 13 76 11 98 17C86 17 80 25 70 22M26 50C13 58 11 76 17 98C17 86 25 80 22 70M14 14 34 34'/><path stroke='none' fill='#ceb896' d='M14 9 19 14 14 19 9 14ZM36 32 39 36 36 40 32 36ZM132 4 137 9 132 14 127 9ZM4 127 9 132 14 127 9 137Z'/></g>`));
+const corona=U(sv(40,24,`${oro(40,24)}<g fill='none' stroke='url(#g)' stroke-width='1.2' stroke-linejoin='round'><path d='M9 19 6 8l8 5 6-9 6 9 8-5-3 11Z' fill='#5c0d28'/><path d='M9 22H31'/></g><g fill='#ceb896'><circle cx='6' cy='7' r='1.700'/><circle cx='20' cy='3' r='1.900'/><circle cx='34' cy='7' r='1.700'/><path d='M20 12 22 15 20 18 18 15Z'/></g>`));
 const L="html body[data-t=llave]",F="#fases",c=document.createElement("style");c.textContent=`
 ${L}{background:${palos},radial-gradient(ellipse at 50% 45%,#35101f,#1f0a14 55%,#10050a)!important}
 ${L} #esc>*{display:none!important}
 ${L} #esc::before{content:""!important;position:fixed!important;inset:8px!important;pointer-events:none;opacity:1!important;background:${esq("")} left top,${esq("matrix(-1 0 0 1 150 0)")} right top,${esq("matrix(1 0 0 -1 0 150)")} left bottom,${esq("rotate(180 75 75)")} right bottom!important;background-repeat:no-repeat!important;background-size:clamp(46px,11vw,150px)!important}
 ${L} #esc::after{display:none!important}
-${L} #ttl span{font-family:"Cinzel Decorative",serif!important;color:#f0c875!important;-webkit-text-fill-color:#f0c875;background:none!important;font-size:clamp(22px,4.4vw,48px)!important;white-space:nowrap}
+${L} #ttl span{font-family:"Cinzel Decorative",serif!important;color:#c6ad86!important;-webkit-text-fill-color:#c6ad86;background:none!important;font-size:clamp(22px,4.4vw,48px)!important;white-space:nowrap}
 ${L} #ttl small{color:#ff4d8a!important;-webkit-text-fill-color:#ff4d8a}
-${L} :is(#ejCro,#ejPr,#bPart,#bNext,#vsSig){background:none!important;border-style:solid!important;border-color:transparent!important;border-width:0 18px!important;border-image:${placa("#4a0c22")} 0 32 fill/0 18px stretch!important;border-radius:0!important;box-shadow:none!important;clip-path:none!important;height:40px!important;min-height:40px;padding:0 6px!important;color:#ffe9c0!important;-webkit-text-fill-color:#ffe9c0}
+${L} :is(#ejCro,#ejPr,#bPart,#bNext,#vsSig){background:none!important;border-style:solid!important;border-color:transparent!important;border-width:0 18px!important;border-image:${placa("#4a0c22")} 0 32 fill/0 18px stretch!important;border-radius:0!important;box-shadow:none!important;clip-path:none!important;height:40px!important;min-height:40px;padding:0 6px!important;color:#ded3c2!important;-webkit-text-fill-color:#ded3c2}
 ${L} :is(#ejCro,#ejPr,#bPart)::before,${L} :is(#ejCro,#ejPr,#bPart)::after{display:none!important}
 ${L} :is(#bNext,#vsSig){border-image-source:${placa("#a3153f")}!important}
 body:is(.en-llave,.en-vs) #rail{flex-wrap:wrap!important}
@@ -98,16 +98,16 @@ body:is(.en-llave,.en-vs) #rail #bPart{order:0;flex:none!important;margin:0 auto
 body:is(.en-llave,.en-vs) #rail #bNext{order:2;flex:none;margin-left:auto}
 #vsSig{flex:none}
 ${F}{position:relative;box-sizing:border-box;gap:0!important;flex:0 0 100%!important;width:100%;max-width:none!important;padding:0 max(0px,calc(50% - 280px))}
-${F}::before{content:"";position:absolute;left:calc(max(0px,50% - 280px) + 7%)!important;right:calc(max(0px,50% - 280px) + 7%)!important;top:13px;height:2px;background:#c8964a}
-html body ${F} button{position:relative;flex:1;min-width:0;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;color:#f0c875!important;font:700 clamp(10px,2.8vw,13px) "Cinzel Decorative",serif!important;display:flex;flex-direction:column;align-items:center;gap:5px;white-space:nowrap}
-html body ${F} button:not(.fin)::before{content:"";width:12px;height:12px;margin:5px 0;border:3px solid #2c0717;outline:2px solid #e8bd62;border-radius:50%;background:#e8bd62}
+${F}::before{content:"";position:absolute;left:calc(max(0px,50% - 280px) + 7%)!important;right:calc(max(0px,50% - 280px) + 7%)!important;top:13px;height:2px;background:#b18d59}
+html body ${F} button{position:relative;flex:1;min-width:0;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;color:#c6ad86!important;font:700 clamp(10px,2.8vw,13px) "Cinzel Decorative",serif!important;display:flex;flex-direction:column;align-items:center;gap:5px;white-space:nowrap}
+html body ${F} button:not(.fin)::before{content:"";width:12px;height:12px;margin:5px 0;border:3px solid #2c0717;outline:2px solid #bea175;border-radius:50%;background:#bea175}
 html body ${F} button.on:not(.fin)::before{background:#ff3d6e;box-shadow:0 0 12px 4px #ff3d6e99}
 html body ${F} button:disabled{opacity:.5}
-${F} .fin svg{box-sizing:border-box;width:28px;height:28px;padding:4px;border-radius:50%;border:2px solid #e8bd62;background:#4a0c22;fill:#ffd66b}
+${F} .fin svg{box-sizing:border-box;width:28px;height:28px;padding:4px;border-radius:50%;border:2px solid #bea175;background:#4a0c22;fill:#c8b089}
 ${F} .fin.on svg{background:#c01d4c;box-shadow:0 0 14px 4px #ff3d6e99}
-${L} #bracket .col h3{position:relative;overflow:visible;border-style:solid!important;border-color:transparent!important;border-width:0 14px!important;border-image:${placa("#3d0a1d")} 0 32 fill/0 14px stretch!important;background:none!important;box-shadow:none!important;border-radius:0!important;min-height:30px;display:flex;align-items:center;justify-content:center;padding:0!important;color:#f0c875!important}
-${L} #bracket .col h3.act{border-image-source:${placa("#a3153f")}!important;color:#fff0cc!important}
-${L} #bracket .col h3.fin{border-image-source:${placa("#5c0d28")}!important;min-height:42px;filter:drop-shadow(0 0 10px #ffd16699)}
+${L} #bracket .col h3{position:relative;overflow:visible;border-style:solid!important;border-color:transparent!important;border-width:0 14px!important;border-image:${placa("#3d0a1d")} 0 32 fill/0 14px stretch!important;background:none!important;box-shadow:none!important;border-radius:0!important;min-height:30px;display:flex;align-items:center;justify-content:center;padding:0!important;color:#c6ad86!important}
+${L} #bracket .col h3.act{border-image-source:${placa("#a3153f")}!important;color:#e2d8c9!important}
+${L} #bracket .col h3.fin{border-image-source:${placa("#5c0d28")}!important;min-height:42px;filter:drop-shadow(0 0 10px #c6ad8699)}
 ${L} #bracket .col h3.fin::before{content:"";position:absolute;left:50%;top:-17px;width:32px;height:20px;transform:translateX(-50%);background:${corona} center/contain no-repeat}
 #llvGo{display:flex;align-items:center;justify-content:center;gap:.45em;width:max-content;max-width:94vw;padding:0 8px;height:52px;background:none;border-style:solid;border-color:transparent;border-width:0 34px;border-image:${placa("#a3153f")} 0 32 fill/0 34px stretch;border-radius:0;box-shadow:none;animation:none;filter:drop-shadow(0 0 12px #ff4d8a88)}
 #llvGo::before{content:"";position:absolute;left:50%;top:-15px;width:36px;height:22px;transform:translateX(-50%);background:${corona} center/contain no-repeat}
@@ -120,9 +120,9 @@ if(S)render();
 
 /* v6.76: llave general como el diseño de referencia (sin recuadros) */
 {const U=x=>`url("data:image/svg+xml,${encodeURIComponent(x)}")`,sv=(w,h,c)=>`<svg xmlns='http://www.w3.org/2000/svg' width='${w}' height='${h}' viewBox='0 0 ${w} ${h}'>${c}</svg>`;
-const flor=U(sv(100,24,"<g fill='none' stroke='#d9b66c' stroke-linecap='round'><path stroke-width='.9' d='M2 12H60C72 12 76 3 85 4C93 5 93 15 86 15C81 15 81 9 85 9M60 12C72 12 76 21 85 20'/><path stroke-width='.6' d='M20 15.500H58C66 16 70 20 76 19M20 8.500H58C66 8 70 4 76 5'/></g><path fill='#f3d48c' d='M96 9 99 12 96 15 93 12ZM10 10 12 12 10 14 8 12Z'/>"));
-const copa=U(sv(24,24,"<path fill='#e8bd62' d='M7 3h10v2h4v2a4 4 0 0 1-4.3 4A5 5 0 0 1 13 14.9V18h3v3H8v-3h3v-3.1A5 5 0 0 1 7.3 11 4 4 0 0 1 3 7V5h4zM5 7a2 2 0 0 0 2 2V7zm12 0v2a2 2 0 0 0 2-2z'/>"));
-const rombo=U(sv(20,20,"<path d='M10 1 19 10 10 19 1 10Z' fill='#3d0a1d' stroke='#d9a94f' stroke-width='1.6'/><path d='M10 6 14 10 10 14 6 10Z' fill='#e8bd62'/>"));
+const flor=U(sv(100,24,"<g fill='none' stroke='#bd9f72' stroke-linecap='round'><path stroke-width='.9' d='M2 12H60C72 12 76 3 85 4C93 5 93 15 86 15C81 15 81 9 85 9M60 12C72 12 76 21 85 20'/><path stroke-width='.6' d='M20 15.500H58C66 16 70 20 76 19M20 8.500H58C66 8 70 4 76 5'/></g><path fill='#ceb896' d='M96 9 99 12 96 15 93 12ZM10 10 12 12 10 14 8 12Z'/>"));
+const copa=U(sv(24,24,"<path fill='#bea175' d='M7 3h10v2h4v2a4 4 0 0 1-4.3 4A5 5 0 0 1 13 14.9V18h3v3H8v-3h3v-3.1A5 5 0 0 1 7.3 11 4 4 0 0 1 3 7V5h4zM5 7a2 2 0 0 0 2 2V7zm12 0v2a2 2 0 0 0 2-2z'/>"));
+const rombo=U(sv(20,20,"<path d='M10 1 19 10 10 19 1 10Z' fill='#3d0a1d' stroke='#b89867' stroke-width='1.6'/><path d='M10 6 14 10 10 14 6 10Z' fill='#bea175'/>"));
 const L="html body[data-t=llave]",B=L+" #bracket",c=document.createElement("style");c.textContent=`
 #fases{padding:0 max(0px,calc(50% - 250px))!important}
 #fases::before{left:calc(max(0px,50% - 250px) + min(42px,8.33%))!important;right:calc(max(0px,50% - 250px) + min(42px,8.33%))!important}
@@ -134,16 +134,16 @@ ${L} #ttl span::after{transform:scaleX(-1)}
 html body.en-llave #rail #bPart{order:0!important;margin:-52px auto 0 0!important;position:relative;z-index:2}
 html body.en-llave #rail #bNext{order:1!important;margin:-52px 0 0 auto!important;position:relative;z-index:2}}
 ${B}{position:relative;--line:#b0405c}
-${B}::before,${B}::after{content:"";position:absolute;top:0;bottom:0;width:16px;pointer-events:none;background:${rombo} center/16px no-repeat,linear-gradient(#0000,#d9a94f 12%,#d9a94f 88%,#0000) center/1.5px 100% no-repeat}
+${B}::before,${B}::after{content:"";position:absolute;top:0;bottom:0;width:16px;pointer-events:none;background:${rombo} center/16px no-repeat,linear-gradient(#0000,#b89867 12%,#b89867 88%,#0000) center/1.5px 100% no-repeat}
 ${B}::before{left:-17px}${B}::after{right:-17px}
 ${B} .col .bm{background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important;outline:0!important;filter:none!important}
 ${B} .col .bm .s{background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important;outline:0!important;border-bottom:1px solid #ff6f8f2e!important}
 ${B} .col .bm .s::before,${B} .col .bm .s::after{display:none!important}
-${B} .col .bm .s.win{background:linear-gradient(90deg,#e8bd6240,#0000)!important}
+${B} .col .bm .s.win{background:linear-gradient(90deg,#bea17540,#0000)!important}
 ${B} .col .bm .s.lose{opacity:.5}
 ${B} .col .bm .s .chip{border-radius:50%!important;box-shadow:0 0 0 1.5px #e0466e!important}
 ${B} .col .bm .s.empty{color:#f6e3e6!important;opacity:1}
-${B} .col .bm .s.empty .chip{box-shadow:0 0 0 1.5px #d9a94f!important;background:none!important}
+${B} .col .bm .s.empty .chip{box-shadow:0 0 0 1.5px #b89867!important;background:none!important}
 ${B} .col .bm .s.empty .chip::after{display:none!important}
 ${B} .col.fc .bm{position:relative;gap:calc(var(--u)*30)}
 ${B} .col.fc .bm::after{content:"";position:absolute;left:6%;right:6%;top:50%;height:26px;translate:0 -50%;pointer-events:none;background:${copa} center/26px no-repeat,linear-gradient(90deg,#0000,#d8486c 25% 36%,#0000 37% 63%,#d8486c 64% 75%,#0000) center/100% 1.5px no-repeat}
@@ -155,7 +155,7 @@ ${B} .col.fc .bm .s .chip{zoom:.72}`;document.head.appendChild(c)}
 
 /* v6.81: llave general calcada del diseño de referencia */
 {const U=x=>`url("data:image/svg+xml,${encodeURIComponent(x)}")`,sv=(w,h,c)=>`<svg xmlns='http://www.w3.org/2000/svg' width='${w}' height='${h}' viewBox='0 0 ${w} ${h}'>${c}</svg>`;
-const G=(w,h)=>`<defs><linearGradient id='g' gradientUnits='userSpaceOnUse' x1='0' y1='0' x2='${w}' y2='${h}'><stop stop-color='#f6d999'/><stop offset='.5' stop-color='#c8974c'/><stop offset='1' stop-color='#efd08a'/></linearGradient></defs>`;
+const G=(w,h)=>`<defs><linearGradient id='g' gradientUnits='userSpaceOnUse' x1='0' y1='0' x2='${w}' y2='${h}'><stop stop-color='#d3bfa1'/><stop offset='.5' stop-color='#b18e5a'/><stop offset='1' stop-color='#ccb693'/></linearGradient></defs>`;
 const gema=(x,y,r)=>`<path d='M${x} ${y-r}L${x+r*.75} ${y}L${x} ${y+r}L${x-r*.75} ${y}Z' fill='#d8486c' stroke='url(#g)' stroke-width='1'/>`;
 const esp=c=>`<g>${c}</g><g transform='matrix(-1 0 0 1 200 0)'>${c}</g>`;
 /* marco: doble filete, rizos en las esquinas y gema en cada punta */
@@ -167,7 +167,7 @@ const rizos="<path d='M50 13C40 13 34 4 25 6C19 8 21 14 26 12M50 13C45 9 45 4 50
 const remate=(gemaY,flip)=>U(sv(120,18,`${G(120,18)}<g ${flip?"transform='matrix(1 0 0 -1 0 18)'":""}><g fill='none' stroke='url(#g)' stroke-width='1.1' stroke-linecap='round'>${rizos}<g transform='matrix(-1 0 0 1 120 0)'>${rizos}</g></g>${gemaY?gema(60,gemaY,6):""}</g>`));
 const palo={s:"M6 0C8 3 12 5 12 7.500c0 3-4 3.300-5.300 1.300L8 12H4l1.300-3.200C4 10.800 0 10.500 0 7.500 0 5 4 3 6 0Z",h:"M6 11C2 8 0 6 0 3.500 0 0 5 0 6 3 7 0 12 0 12 3.500 12 6 10 8 6 11Z",d:"M6 0 11 6 6 12 1 6Z",c:"M6 0a2.800 2.800 0 0 1 2 4.800 2.800 2.800 0 1 1-1.3 4.200L8 12H4l1.300-3A2.800 2.800 0 1 1 4 4.800 2.800 2.800 0 0 1 6 0Z"};
 const fondo=U(sv(81,168,"<g fill='#c4395f' opacity='.17'>"+[["s",19,44],["h",59,86],["d",19,126],["c",59,168],["c",59,0]].map(([k,x,y])=>`<path transform='translate(${x-9} ${y-9}) scale(1.5)' d='${palo[k]}'/>`).join("")+"</g>"));
-const esq=t=>U(sv(170,170,`${G(170,170)}<g transform='${t}'><g fill='none' stroke='url(#g)' stroke-linecap='round'><path stroke-width='2' d='M2 155V2H163'/><path stroke-width='1.4' d='M10 112V10H136M41 17H114M17 41V114'/><path stroke-width='2' d='M10 66C10 52 20 44 30 46C40 49 39 63 30 62C24 61 24 53 30 54M66 10C52 10 44 20 46 30C49 40 63 39 62 30C61 24 53 24 54 30M17 52C17 31 31 17 52 17M17 78a5 5 0 1 0 .1 0M78 17a5 5 0 1 0 .1 0'/></g><g fill='#d9ab5e'><path d='M17 17 30 21 34 34 21 30ZM37 40l7 3 3 8-7-3ZM137 5l5 5-5 5-5-5ZM10 111l5 5-5 5-5-5Z'/></g></g>`));
+const esq=t=>U(sv(170,170,`${G(170,170)}<g transform='${t}'><g fill='none' stroke='url(#g)' stroke-linecap='round'><path stroke-width='2' d='M2 155V2H163'/><path stroke-width='1.4' d='M10 112V10H136M41 17H114M17 41V114'/><path stroke-width='2' d='M10 66C10 52 20 44 30 46C40 49 39 63 30 62C24 61 24 53 30 54M66 10C52 10 44 20 46 30C49 40 63 39 62 30C61 24 53 24 54 30M17 52C17 31 31 17 52 17M17 78a5 5 0 1 0 .1 0M78 17a5 5 0 1 0 .1 0'/></g><g fill='#b89869'><path d='M17 17 30 21 34 34 21 30ZM37 40l7 3 3 8-7-3ZM137 5l5 5-5 5-5-5ZM10 111l5 5-5 5-5-5Z'/></g></g>`));
 const L="html body[data-t=llave]",B=L+" #bracket",V="'Cinzel Decorative',serif",c=document.createElement("style");c.textContent=`
 ${L}{background:${fondo} 0 0/81px 168px,radial-gradient(ellipse at 50% 45%,#2e0b18,#1f060f 55%,#170409)!important}
 ${L} #esc::before{inset:22px!important;background:${esq("")} left top,${esq("matrix(-1 0 0 1 170 0)")} right top,${esq("matrix(1 0 0 -1 0 170)")} left bottom,${esq("matrix(-1 0 0 -1 170 170)")} right bottom!important;background-size:min(170px,22vw)!important;background-repeat:no-repeat!important}
@@ -196,7 +196,7 @@ ${B} .col .bm .s :is(b){font-size:15px!important;font-weight:600!important}}`;
 document.head.appendChild(c)}
 {const L="html body[data-t=llave]",B=L+" #bracket",c=document.createElement("style");c.textContent=`
 ${L} #ttl span,${L} #ttl span *{text-transform:capitalize!important}
-${B} .col h3{font-weight:700!important;color:#f8dfa6!important}
+${B} .col h3{font-weight:700!important;color:#d3c5ae!important}
 html body ${"#fases button"}{font:700 12px system-ui,sans-serif!important}
 ${B} .col.fc .bm .s .chip{width:min(31px,4.1vh)!important;height:min(31px,4.1vh)!important;min-width:0;zoom:1!important}
 @media (min-width:900px) and (min-height:650px){
@@ -212,3 +212,5 @@ ${L} #esc::before{inset:6px!important;background-size:13vw!important}
 ${B} .col h3::before,${B} .col h3::after{display:none!important}
 ${B} .col h3{border-width:0 4px!important;height:28px;min-height:28px;line-height:1.1;white-space:normal;text-align:center}
 ${B} .col .bm .s .chip,${B} .col.fc .bm .s .chip{width:13px!important;height:13px!important}}`;document.head.appendChild(c)}
+/* v6.82: letra marfil en los botones de la llave (sin amarillo) */
+{const c=document.createElement("style");c.textContent=`html body[data-t=llave] :is(#ejCro,#ejPr,#bPart,#bNext,#vsSig),html body[data-t=llave] :is(#ejCro,#ejPr,#bPart,#bNext,#vsSig) *{color:#e6dccb!important;-webkit-text-fill-color:#e6dccb}`;document.head.appendChild(c)}
