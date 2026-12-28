@@ -198,15 +198,15 @@ function sincronizarFechas(cambiada){
 #llv .sube{animation:llvSube .7s cubic-bezier(.2,.9,.3,1.2) both}
 @keyframes llvSube{from{opacity:0;transform:translate(var(--x),120px) scale(.5)}}
 body[data-t=t1] #esc>*{display:none!important}
-body[data-t=t1] #esc::before{content:"";position:fixed;inset:0;pointer-events:none;background:#1e0d18 url(cartas/fondo-r1.webp) center/cover no-repeat}
-@media (max-aspect-ratio:1/1){body[data-t=t1] #esc::before{background-position:bottom center;background-size:100% auto}}`;
+body[data-t=t1] #esc::before{content:"";position:fixed;inset:0;pointer-events:none;background:linear-gradient(#1e0d18bd,#1e0d18bd),url(cartas/fondo-r1.webp) center/cover no-repeat #1e0d18}
+@media (max-aspect-ratio:1/1){body[data-t=t1] #esc::before{background-position:center,bottom center;background-size:auto,100% auto}}`;
   /* v6.52: esquinas nuevas de las rondas 2 y 3 (las partículas siguen siendo las animadas) */
   css.textContent+=`
 html body[data-t=t2] #esc>*{display:none!important}
 html body[data-t=t2] #esc::before,html body[data-t=t2] #esc::after,html body[data-t=t3] #esc::before,html body[data-t=t3] #esc::after{content:""!important;position:fixed!important;width:clamp(150px,25vw,460px)!important;aspect-ratio:340/296;inset:auto!important;opacity:1!important;pointer-events:none;background-repeat:no-repeat!important;background-size:contain!important}
 html body[data-t=t2] #esc::before{left:0!important;top:0!important;background-image:url(cartas/e2a.webp)!important}
 html body[data-t=t2] #esc::after{right:0!important;bottom:0!important;background-image:url(cartas/e2b.webp)!important}
-html body[data-t=t3],html body[data-t=t3] #rv{background:radial-gradient(ellipse at 50% 35%,#fffef6,#fffaf000 55%),radial-gradient(circle at 100% 0,#e8dceb,#e8dceb00 45%),radial-gradient(circle at 0 100%,#e8dceb,#e8dceb00 45%),#fbe7dc!important}
+html body[data-t=t3],html #rv[data-t=t3]{background:radial-gradient(ellipse at 50% 35%,#fffef6,#fffaf000 55%),radial-gradient(circle at 100% 0,#e8dceb,#e8dceb00 45%),radial-gradient(circle at 0 100%,#e8dceb,#e8dceb00 45%),#fbe7dc!important}
 html body[data-t=t3] #esc{display:block!important}
 html body[data-t=t3] #esc::before{inset:0!important;width:auto!important;height:auto!important;aspect-ratio:auto;background:url(cartas/e3a.webp) left top/clamp(110px,22vw,420px) auto no-repeat,url(cartas/e3b.webp) right top/clamp(110px,22vw,420px) auto no-repeat,url(cartas/e3c.webp) left bottom/clamp(110px,22vw,420px) auto no-repeat,url(cartas/e3d.webp) right bottom/clamp(110px,22vw,420px) auto no-repeat!important}
 html body[data-t=t3] #esc::after{display:none!important}`;
@@ -278,4 +278,4 @@ html body[data-t=t3] #esc::after{display:none!important}`;
   document.head.appendChild(st);
 })();
 
-;{const s=document.createElement("script");s.src="barajas.js?v=654";document.body.appendChild(s)}
+;{const s=document.createElement("script");s.src="barajas.js?v=656";document.body.appendChild(s)}

@@ -125,6 +125,7 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;padding:8px clamp(8p
 #cnts span{display:flex;align-items:center;gap:6px}
 #cnts .q{color:var(--rosa-comp)}#cnts .e{color:#ff4d6d}
 #stTxt{text-align:right}
+#foot{display:flex!important;justify-content:center}#cnts,#stTxt{display:none!important}
 #mains{justify-self:center;display:flex;align-items:center;justify-content:center;gap:clamp(10px,1.6vw,18px)}
 #bStand,#bTema{display:flex;align-items:center;justify-content:center;gap:10px;padding:13px clamp(22px,3vw,40px);border-radius:var(--r);font-size:16px;font-weight:900;letter-spacing:.14em;text-transform:uppercase;white-space:nowrap;color:#fff;background-size:200% 100%;animation:shine 3s linear infinite;transition:transform .2s}
 #bStand{background-image:linear-gradient(90deg,#8e1c48,var(--peach-2),#8e1c48);box-shadow:0 0 0 2px rgba(255,143,177,.65),0 0 22px rgba(239,8,112,.55)}
@@ -146,6 +147,27 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;padding:8px clamp(8p
 .pr span.n{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pr.q{--c:#0DEF8A}.pr.q span.n{color:var(--rosa-comp)}
 .pr.e{--c:#7a6a76;opacity:.45}.pr.e span.n{text-decoration:line-through}
+
+
+/* posiciones: tarjetas con los colores de la fase */
+#standing{--p-bg:radial-gradient(ellipse at 50% 0,#4a1030,#12060e 70%);--p-card:linear-gradient(#ffffff14,#ffffff07);--p-line:#ff2a8566;--p-tx:#fff;--p-ac:#ff8fb1;--p-f:inherit;--p-r:14px;background:var(--p-bg);color:var(--p-tx)}
+body[data-t=t1] #standing{--p-bg:radial-gradient(ellipse at 50% 100%,#7a1a2c,#1e0a10 65%);--p-card:linear-gradient(#4a1418e6,#2a0b10e6);--p-line:#e0892f;--p-ac:#ffc14d;--p-f:"Cinzel Decorative",serif;--p-r:4px 16px}
+body[data-t=t2] #standing{--p-bg:radial-gradient(ellipse at 50% 0,#fffdf6,#e3eeda 75%);--p-card:linear-gradient(#fff,#f6faf0);--p-line:#8fb37a;--p-tx:#2f4d33;--p-ac:#b0245f;--p-f:"Great Vibes",cursive;--p-r:22px}
+body[data-t=t3] #standing{--p-bg:radial-gradient(ellipse at 50% 0,#fffef6,#fbe7dc 75%);--p-card:linear-gradient(#fff8e8,#f8e8c4);--p-line:#c8934a;--p-tx:#6d4019;--p-ac:#a86f1f;--p-f:"Great Vibes",cursive;--p-r:12px}
+body[data-t=t4] #standing{--p-bg:radial-gradient(ellipse at 50% 30%,#4a0d22,#130308 70%);--p-card:linear-gradient(#4d0d20e6,#22050ee6);--p-line:#c59a52;--p-tx:#f9e7ea;--p-ac:#e8cf9c;--p-f:"Playfair Display",serif;--p-r:4px}
+body[data-t=tr] #standing{--p-bg:radial-gradient(ellipse at 50% 0,#6b1622,#1d050a 72%);--p-card:linear-gradient(#5a141fe6,#330a12e6);--p-line:#ff6a5a;--p-ac:#ffa96b;--p-f:"Berkshire Swash",cursive}
+#standing .top{justify-content:center;position:relative;min-height:48px}
+#standing h2{flex:none;font:700 clamp(26px,4vw,40px) var(--p-f);color:var(--p-ac)}
+#standing .top .mx{position:absolute;right:0;top:4px;color:var(--p-ac)}
+#standing .lgd{justify-content:center;color:var(--p-tx);margin-bottom:10px}
+#standing #stList{flex:1;min-height:0;overflow:auto;display:grid!important;grid-template-columns:repeat(auto-fill,minmax(230px,1fr))!important;grid-auto-rows:54px!important;gap:8px!important;align-content:start;width:100%;max-width:1300px;margin:0 auto}
+#standing .pr{box-sizing:border-box;width:100%!important;max-width:none!important;justify-self:stretch;height:54px;min-width:0;gap:10px;padding:0 12px 0 8px;font-size:15px;color:var(--p-tx);background:var(--p-card)!important;border:1px solid var(--p-line);border-radius:var(--p-r);box-shadow:0 3px 10px #0003}
+#standing .pr .chip{flex:none;width:40px!important;height:40px!important;min-height:0;aspect-ratio:1;padding:0!important;margin:0!important;border-radius:50%!important;clip-path:none!important;overflow:hidden;background:none!important;border:2px solid var(--p-line)!important;outline:0!important;box-shadow:none!important;transform:none!important;animation:none!important}
+#standing .pr .chip::before,#standing .pr .chip::after{display:none!important}
+#standing .pr .chip img{width:100%!important;height:100%!important;object-fit:cover;border-radius:50%!important;clip-path:none!important;border:0!important;padding:0!important}
+#standing .pr span.n{font-family:inherit;color:var(--p-tx)}
+#standing .pr.q{border:2px solid #10b870}#standing .pr.q span.n{color:#10b870}
+#standing .pr .rec i{width:8px;background:#8884}#standing .pr .rec .gw i.on{background:#10c878}#standing .pr .rec .gl i.on{background:#f0456a}
 
 /* ---------- llave final: dos lados hacia el centro ---------- */
 #bracket{flex:1;min-height:0;display:flex;align-items:stretch;gap:clamp(8px,1.6vw,26px);--u:1px}
@@ -586,7 +608,7 @@ function fit(el,bw,bh,max){
   el.style.setProperty("--cols",best.c+.001);el.style.setProperty("--rows",best.r);el.style.setProperty("--u",Math.min(best.u,max)+"px");el.style.setProperty("--mh",bh*1.25);
 }
 function fitAll(){
-  fit($("matches"),244,138,1.9);fit($("wnGrid"),96,108,2.1);fit($("pgrid"),84,98,1.7);fit($("stList"),210,40,1.5);
+  fit($("matches"),244,138,1.9);fit($("wnGrid"),96,108,2.1);fit($("pgrid"),84,98,1.7);
   const br=$("bracket");if(br.clientHeight&&br._rows){
     const cols=br.children.length,h=br.clientHeight-22,w=br.clientWidth/(cols+.25);
     br.style.setProperty("--u",Math.min(h/br._rows/72,w/130,1.7)+"px");
@@ -1970,7 +1992,7 @@ function celebra(){
   $("ejCro").addEventListener("click",()=>refresh(),true);
 })();
 </script>
-<script src="mejoras.js"></script>
-<script src="actividad-fases.js?v=654"></script>
+<script src="mejoras.js?v=655"></script>
+<script src="actividad-fases.js?v=656"></script>
 </body>
 </html>
