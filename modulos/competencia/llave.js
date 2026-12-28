@@ -78,12 +78,13 @@ html body[data-t] #bracket .col h3.fin{font-size:clamp(12px,1.4vw,21px);box-shad
 document.head.appendChild(st);
 /* v6.71: diseño de la llave (fondo de palos, placas doradas y línea de fases) */
 {const U=x=>`url("data:image/svg+xml,${encodeURIComponent(x)}")`,sv=(w,h,c)=>`<svg xmlns='http://www.w3.org/2000/svg' width='${w}' height='${h}' viewBox='0 0 ${w} ${h}'>${c}</svg>`;
-const placa=f=>U(sv(200,44,`<path d='M16 4H184L190 15L198 22L190 29L184 40H16L10 29L2 22L10 15Z' fill='${f}' stroke='#d9a94f' stroke-width='2'/><path d='M20 8H180L187 22L180 36H20L13 22Z' fill='none' stroke='#d9a94f88'/>`));
-const palos=U(sv(96,96,"<g fill='#ff5c8a' opacity='.09' font-size='24' font-family='serif'><text x='10' y='30'>♠</text><text x='58' y='30'>♥</text><text x='10' y='78'>♦</text><text x='58' y='78'>♣</text></g>"));
-const esq=t=>U(sv(150,150,`<g transform='${t}' fill='none' stroke='#d9a94f' stroke-width='2'><path d='M6 146V6H146M14 110V14H110'/><path d='M14 44c30 6 36-30 12-28s-6 26 14 14M44 14c6 30-30 36-28 12s26-6 14 14'/></g>`));
-const corona=U(sv(32,20,"<path d='M3 18 1 4l8 6 7-9 7 9 8-6-2 14Z' fill='#e8bd62'/>"));
+const oro=(w,h)=>`<defs><linearGradient id='g' gradientUnits='userSpaceOnUse' x1='0' y1='0' x2='${w}' y2='${h}'><stop stop-color='#f8e2a6'/><stop offset='.5' stop-color='#c6974a'/><stop offset='1' stop-color='#ecd08c'/></linearGradient></defs>`;
+const placa=f=>U(sv(200,44,`${oro(200,44)}<path d='M20 6H180C181 12 185 15 191 16L198 22L191 28C185 29 181 32 180 38H20C19 32 15 29 9 28L2 22L9 16C15 15 19 12 20 6Z' fill='${f}' stroke='url(#g)' stroke-width='1.3'/><path d='M23 9.500H177C179 15 183 18 188 19L191 22L188 25C183 26 179 29 177 34.500H23C21 29 17 26 12 25L9 22L12 19C17 18 21 15 23 9.500Z' fill='none' stroke='url(#g)' stroke-width='.6' opacity='.75'/><path d='M9 19.500 11.500 22 9 24.500 6.500 22ZM191 19.500 193.500 22 191 24.500 188.500 22Z' fill='#f3d48c'/>`));
+const palos=U(sv(60,60,"<g fill='#c4607e' opacity='.11'><path transform='translate(9 9)' d='M6 0C8 3 12 5 12 7.500c0 3-4 3.300-5.300 1.300L8 12H4l1.300-3.200C4 10.800 0 10.500 0 7.500 0 5 4 3 6 0Z'/><path transform='translate(39 9)' d='M6 11C2 8 0 6 0 3.500 0 0 5-1 6 2.500 7-1 12 0 12 3.500 12 6 10 8 6 11Z'/><path transform='translate(9 39)' d='M6 0 11 6 6 12 1 6Z'/><g transform='translate(39 39)'><circle cx='6' cy='3' r='2.800'/><circle cx='2.800' cy='7.500' r='2.800'/><circle cx='9.200' cy='7.500' r='2.800'/><path d='M6 6 8 12H4Z'/></g></g>"));
+const esq=t=>U(sv(150,150,`${oro(150,150)}<g transform='${t}' fill='none' stroke='url(#g)' stroke-linecap='round'><path stroke-width='1.2' d='M4 148V4H148'/><path stroke-width='.6' d='M9 122V9H122'/><path stroke-width='1' d='M9 58C32 58 52 44 50 26C48 13 31 13 31 24C31 32 42 33 43 26M58 9C58 32 44 52 26 50C13 48 13 31 24 31C32 31 33 42 26 43M50 26C58 13 76 11 98 17C86 17 80 25 70 22M26 50C13 58 11 76 17 98C17 86 25 80 22 70M14 14 34 34'/><path stroke='none' fill='#f3d48c' d='M14 9 19 14 14 19 9 14ZM36 32 39 36 36 40 32 36ZM132 4 137 9 132 14 127 9ZM4 127 9 132 14 127 9 137Z'/></g>`));
+const corona=U(sv(40,24,`${oro(40,24)}<g fill='none' stroke='url(#g)' stroke-width='1.2' stroke-linejoin='round'><path d='M9 19 6 8l8 5 6-9 6 9 8-5-3 11Z' fill='#5c0d28'/><path d='M9 22H31'/></g><g fill='#f3d48c'><circle cx='6' cy='7' r='1.700'/><circle cx='20' cy='3' r='1.900'/><circle cx='34' cy='7' r='1.700'/><path d='M20 12 22 15 20 18 18 15Z'/></g>`));
 const L="html body[data-t=llave]",F="#fases",c=document.createElement("style");c.textContent=`
-${L}{background:${palos},radial-gradient(ellipse at 50% 45%,#5a1030,#2c0717 55%,#14030a)!important}
+${L}{background:${palos},radial-gradient(ellipse at 50% 45%,#35101f,#1f0a14 55%,#10050a)!important}
 ${L} #esc>*{display:none!important}
 ${L} #esc::before{content:""!important;position:fixed!important;inset:8px!important;pointer-events:none;opacity:1!important;background:${esq("")} left top,${esq("matrix(-1 0 0 1 150 0)")} right top,${esq("matrix(1 0 0 -1 0 150)")} left bottom,${esq("rotate(180 75 75)")} right bottom!important;background-repeat:no-repeat!important;background-size:clamp(46px,11vw,150px)!important}
 ${L} #esc::after{display:none!important}
@@ -119,7 +120,7 @@ if(S)render();
 
 /* v6.76: llave general como el diseño de referencia (sin recuadros) */
 {const U=x=>`url("data:image/svg+xml,${encodeURIComponent(x)}")`,sv=(w,h,c)=>`<svg xmlns='http://www.w3.org/2000/svg' width='${w}' height='${h}' viewBox='0 0 ${w} ${h}'>${c}</svg>`;
-const flor=U(sv(100,24,"<g fill='none' stroke='#d9a94f' stroke-width='1.6'><path d='M2 12H62C76 12 80 2 90 4s8 14-2 13-6-10 1-8M40 12c14 0 22 10 34 8'/></g><path d='m94 12 4-4 0 8z' fill='#d9a94f'/>"));
+const flor=U(sv(100,24,"<g fill='none' stroke='#d9b66c' stroke-linecap='round'><path stroke-width='.9' d='M2 12H60C72 12 76 3 85 4C93 5 93 15 86 15C81 15 81 9 85 9M60 12C72 12 76 21 85 20'/><path stroke-width='.6' d='M20 15.500H58C66 16 70 20 76 19M20 8.500H58C66 8 70 4 76 5'/></g><path fill='#f3d48c' d='M96 9 99 12 96 15 93 12ZM10 10 12 12 10 14 8 12Z'/>"));
 const copa=U(sv(24,24,"<path fill='#e8bd62' d='M7 3h10v2h4v2a4 4 0 0 1-4.3 4A5 5 0 0 1 13 14.9V18h3v3H8v-3h3v-3.1A5 5 0 0 1 7.3 11 4 4 0 0 1 3 7V5h4zM5 7a2 2 0 0 0 2 2V7zm12 0v2a2 2 0 0 0 2-2z'/>"));
 const rombo=U(sv(20,20,"<path d='M10 1 19 10 10 19 1 10Z' fill='#3d0a1d' stroke='#d9a94f' stroke-width='1.6'/><path d='M10 6 14 10 10 14 6 10Z' fill='#e8bd62'/>"));
 const L="html body[data-t=llave]",B=L+" #bracket",c=document.createElement("style");c.textContent=`
@@ -130,8 +131,8 @@ ${L} #ttl span{display:inline-flex;align-items:center;gap:14px}
 ${L} #ttl span::before,${L} #ttl span::after{content:"";width:clamp(0px,8vw,100px);height:24px;background:${flor} center/contain no-repeat}
 ${L} #ttl span::after{transform:scaleX(-1)}
 @media (min-width:900px){
-html body.en-llave #rail #bPart{order:1!important;margin:-52px 0 0 auto!important;position:relative;z-index:2}
-html body.en-llave #rail #bNext{order:0!important;margin:-52px auto 0 0!important;position:relative;z-index:2}}
+html body.en-llave #rail #bPart{order:0!important;margin:-52px auto 0 0!important;position:relative;z-index:2}
+html body.en-llave #rail #bNext{order:1!important;margin:-52px 0 0 auto!important;position:relative;z-index:2}}
 ${B}{position:relative;--line:#b0405c}
 ${B}::before,${B}::after{content:"";position:absolute;top:0;bottom:0;width:16px;pointer-events:none;background:${rombo} center/16px no-repeat,linear-gradient(#0000,#d9a94f 12%,#d9a94f 88%,#0000) center/1.5px 100% no-repeat}
 ${B}::before{left:-17px}${B}::after{right:-17px}
@@ -149,4 +150,5 @@ ${B} .col.fc .bm::after{content:"";position:absolute;left:6%;right:6%;top:50%;he
 ${B} .col.fc .mt{position:relative}
 ${B} .col.fc .mt::before,${B} .col.fc .mt::after{content:""!important;position:absolute;top:calc(50% - var(--u)*48);bottom:calc(50% - var(--u)*48);width:9px;height:auto;background:none;border:1.5px solid #b0405c}
 ${B} .col.fc .mt::before{left:-11px;right:auto;border-right:0}
-${B} .col.fc .mt::after{right:-11px;left:auto;border-left:0}`;document.head.appendChild(c)}
+${B} .col.fc .mt::after{right:-11px;left:auto;border-left:0}
+${B} .col.fc .bm .s .chip{zoom:.72}`;document.head.appendChild(c)}
