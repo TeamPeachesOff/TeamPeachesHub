@@ -73,7 +73,6 @@
 
   function vista(){
     const f = leerFase(), a = actividadDe(f);
-    const n = f.s ? (f.s.pl||[]).filter(p=>!p.inactivo).length : 0;
     // En la llave la línea cambia a Octavos, Cuartos, Semis, Final (según cuántos clasificaron)
     const R = (f.tipo==="llave"||f.tipo==="final"||f.tipo==="campeon") && f.s.br.rounds;
     let etapas = null, paso = f.paso;
@@ -83,13 +82,16 @@
       paso = f.tipo==="campeon" ? R.length : f.tipo==="final" ? R.length-1 : i;
     }
     const v = {etapas, tipo:f.tipo, paso, boton:"Entrar al torneo", arte:f.tipo==="pre"?"":ART+f.tipo+".svg", foto:a&&a.imagenUrl||""};
-    const info = a ? [[corta(a.fechaInicio),corta(a.fechaFin)].filter(Boolean).join(" al "), n?n+" participantes":""].filter(Boolean).join(" · ") : "Actividad por revelar";
+    const info = a ? [corta(a.fechaInicio),corta(a.fechaFin)].filter(Boolean).join(" al ") : "";   // solo las fechas
     if(f.tipo==="pre"){ v.antes="Muy pronto:"; v.fuerte="prepárense"; v.info="Las parejas se sortean pronto"; v.foto=""; }
     else if(f.tipo==="campeon"){ v.antes="Gana:"; v.fuerte=f.gana||""; v.info=""; v.arte="modulos/competencia/corona.png"; v.foto=""; v.ganador=/^https?:|^data:/.test(f.foto)?f.foto:""; v.boton="Ver la llave"; }
     else {
-      v.antes = ""; v.fuerte = a ? a.titulo||"" : "Actividad por revelar"; v.info = a ? info : (n?n+" participantes":"");   // la ronda se lee en la línea de abajo
+      v.antes = ""; v.fuerte = a ? a.titulo||"" : "Actividad por revelar"; v.info = info;   // la ronda se lee en la línea de abajo
       if(f.tipo==="llave"||f.tipo==="final") v.boton="Ver la llave";
     }
+    v.tema = TEMA[v.tipo];
+    if(v.tipo==="llave" && R[paso] && R[paso].length===8){ v.tema="despecho"; if(!v.foto) v.arte="modulos/competencia/cartas/r6a.webp"; }
+    v.entera = !v.foto && v.tema==="despecho";
     return v;
   }
 
@@ -101,21 +103,22 @@
     firma = nueva;
     const nombres = v.etapas || ["R1","R2","R3","R4","R5","Final"];
     const pasos = nombres.map((t,i)=>{
+      const fin = i===nombres.length-1;
       const c = i<v.paso ? "hecho" : i===v.paso ? "actual" : "";
-      const corto = v.etapas && c!=="actual" ? t.replace(" de final","").replace("Semifinales","Semis") : t;
-      return `<li class="${c}"><i>${c==="hecho"?"✓":i===nombres.length-1?"♛":v.etapas?"":i+1}</i><span>${corto}</span></li>`;
+      const corto = t.replace(" de final","").replace("Semifinales","Semis");
+      return `<li class="${c}${fin?" copa":""}"><b><i>${c==="hecho"&&!fin?"✓":""}</i></b><span>${corto}</span></li>`;
     }).join("");
     // Tamaño: se elige en index.html con data-tamano="compacto" o "grande"
     const tamano = wrap.dataset.tamano==="grande" ? "" : " compacta";
     const portada = v.ganador ? `<div class="tc-portada ganador"><img class="tc-cor" src="${v.arte}" alt=""><img class="tc-cara" src="${escAttr(v.ganador)}" alt="" decoding="async"></div>`
-      : v.arte||v.foto ? `<div class="tc-portada${v.tipo==="campeon"?" corona":""}"><img src="${escAttr(v.foto||v.arte)}" alt="" decoding="async"></div>` : "";   // «Muy pronto» va sin portada
-    wrap.innerHTML = `<article class="torneo-card${v.tipo==="campeon"?" campeon":""}${tamano}${portada?"":" sin-portada"}" data-tema="${TEMA[v.tipo]}">
+      : v.arte||v.foto ? `<div class="tc-portada${v.tipo==="campeon"?" corona":""}${v.entera?" entera":""}"><img src="${escAttr(v.foto||v.arte)}" alt="" decoding="async"></div>` : "";   // «Muy pronto» va sin portada
+    wrap.innerHTML = `<article class="torneo-card${v.tipo==="campeon"?" campeon":""}${tamano}${portada?"":" sin-portada"}" data-tema="${v.tema}">
       ${portada}
       <div class="tc-info">
         <h2>Torneo Peaches</h2>
         <p class="tc-fase">${v.antes?escHtml(v.antes)+" ":""}<b>${escHtml(v.fuerte)}</b></p>
         ${v.info?`<p class="tc-dato">${escHtml(v.info)}</p>`:""}
-        <ol class="tc-pasos${v.etapas?" llave":""}" aria-label="Avance del torneo">${pasos}</ol>
+        <ol class="tc-pasos" aria-label="Avance del torneo">${pasos}</ol>
         <button type="button" class="tc-entrar">${v.boton}</button>
       </div>
     </article>`;
