@@ -214,3 +214,55 @@ ${B} .col h3{border-width:0 4px!important;height:28px;min-height:28px;line-heigh
 ${B} .col .bm .s .chip,${B} .col.fc .bm .s .chip{width:13px!important;height:13px!important}}`;document.head.appendChild(c)}
 /* v6.82: letra marfil en los botones de la llave (sin amarillo) */
 {const c=document.createElement("style");c.textContent=`html body[data-t=llave] :is(#ejCro,#ejPr,#bPart,#bNext,#vsSig),html body[data-t=llave] :is(#ejCro,#ejPr,#bPart,#bNext,#vsSig) *{color:#e6dccb!important;-webkit-text-fill-color:#e6dccb}`;document.head.appendChild(c)}
+
+/* v6.84: adornos calcados de la imagen de referencia (esquinas, placas, botones y título) */
+{const U=x=>`url("data:image/svg+xml,${encodeURIComponent(x)}")`,sv=(w,h,c)=>`<svg xmlns='http://www.w3.org/2000/svg' width='${w}' height='${h}' viewBox='0 0 ${w} ${h}'>${c}</svg>`;
+const G=(w,h)=>`<defs><linearGradient id='g' gradientUnits='userSpaceOnUse' x1='0' y1='0' x2='${w}' y2='${h}'><stop stop-color='#e8c88e'/><stop offset='.5' stop-color='#b4844a'/><stop offset='1' stop-color='#e2bd80'/></linearGradient></defs>`;
+const T=(d,w)=>`<path d='${d}' fill='none' stroke='url(#g)' stroke-width='${w}' stroke-linecap='round'/>`,O=d=>`<path d='${d}' fill='url(#g)'/>`;
+const rombo=(x,y,r,f='url(#g)')=>`<path d='M${x} ${y-r}L${x+r*.8} ${y}L${x} ${y+r}L${x-r*.8} ${y}Z' fill='${f}' stroke='url(#g)' stroke-width='1'/>`;
+/* esquina: coordenadas tomadas de la referencia ampliada 4x */
+const E=T("M96 705V95H738",7)+T("M128 590V128H622",6)+T("M96 285C105 245 140 224 180 224H226C214 170 245 100 305 95",6)
++T("M128 320C118 272 140 248 172 247C205 247 224 270 220 298C216 325 180 335 165 318C152 302 162 282 180 283C190 284 193 293 187 299",6)
++T("M247 224C244 180 262 138 298 130C328 128 346 150 362 165C378 184 405 178 403 157C401 137 375 132 370 147C368 158 380 162 385 155",6)
++T("M250 180C250 150 275 136 297 140C325 148 335 180 320 202C305 224 272 222 263 203C255 184 268 168 285 170C297 172 299 186 290 191",6)
++T("M128 318C135 345 178 352 178 380C178 406 140 410 138 386C137 370 157 365 162 377M405 157H545M157 405V540",6)
++O("M150 152 192 165 196 196 160 188ZM243 241 283 252 295 294 258 280Z")+rombo(637,128,18)+rombo(129,614,18);
+const esq=t=>U(sv(800,800,`${G(800,800)}<g transform='${t}'>${E}</g>`));
+/* placa: doble filete, rizos en las 4 puntas y gema a los lados */
+const lado=T("M24 6C24 14 18 17 9 20L4 22L9 24C18 27 24 30 24 38",1.4)+T("M24 6C24 1 15 1 15 7C15 11 21 11 20 7M24 38C24 43 15 43 15 37C15 33 21 33 20 37M9 20C4 14 12 11 13 16M9 24C4 30 12 33 13 28",1)+T("M32 10C30 16 24 20 15 22C24 24 30 28 32 34",.7)+rombo(8,22,5.5,'#c9345c');
+const placa=(a,b)=>U(sv(200,44,`${G(200,44)}<defs><linearGradient id='f' x1='0' y1='0' x2='0' y2='1'><stop stop-color='${a}'/><stop offset='1' stop-color='${b}'/></linearGradient></defs><path d='M24 6H176C176 14 182 17 191 20L196 22L191 24C182 27 176 30 176 38H24C24 30 18 27 9 24L4 22L9 20C18 17 24 14 24 6Z' fill='url(#f)'/>${T("M24 6H176M24 38H176",1.4)}${T("M32 10H168M32 34H168",.7)}<g>${lado}</g><g transform='matrix(-1 0 0 1 200 0)'>${lado}</g>`));
+/* remate de rizos: mitad izquierda y su espejo */
+const M=T("M67 17C62 8 50 8 48 15C47 21 56 22 57 17C57 14 54 13 53 15M50 10C42 5 33 8 34 14C35 19 42 18 41 15M36 17C26 17 20 15 6 18M6 19H62",1.2);
+const rem=(extra,flip)=>U(sv(160,28,`${G(160,28)}<g ${flip?"transform='matrix(1 0 0 -1 0 28)'":""}><g transform='translate(12 6)'>${M}</g><g transform='matrix(-1 0 0 1 148 6)'>${M}</g>${extra}</g>`));
+const corona=rem(O("M68 20 65 8 73 13 80 2 87 13 95 8 92 20Z")+rombo(80,15,4,'#c9345c'));
+const joya=rem(rombo(80,19,8,'#c9345c'));
+const flor=U(sv(110,32,`${G(110,32)}${T("M2 17H62C76 17 84 6 96 7C108 9 108 28 96 28C86 28 85 16 94 15C100 15 101 22 96 22M30 17C45 27 66 28 90 14M42 17C52 9 66 9 76 14",1.2)}<circle cx='28' cy='17' r='2.5' fill='none' stroke='url(#g)'/>`+O("M88 1 90 5 95 4 92 8 95 11 90 10 89 14 87 9 82 9 87 6Z")));
+const L="html body[data-t=llave]",B=L+" #bracket",c=document.createElement("style");c.textContent=`
+${L} #esc::before{inset:0!important;background:${esq("")} left top,${esq("matrix(-1 0 0 1 800 0)")} right top,${esq("matrix(1 0 0 -1 0 800)")} left bottom,${esq("matrix(-1 0 0 -1 800 800)")} right bottom!important;background-repeat:no-repeat!important;background-size:min(200px,24vw)!important}
+${L} #ttl span{color:#dfb978!important;-webkit-text-fill-color:#dfb978}
+${L} #ttl span::before,${L} #ttl span::after{background-image:${flor}!important;width:clamp(0px,8vw,110px);height:32px}
+${L} :is(#ejCro,#ejPr,#bPart){border-image-source:${placa("#5c0f2b","#3a0718")}!important;height:40px}
+${B} .col h3{border-image-source:${placa("#4d0c24","#320716")}!important;color:#f0dbb4!important}
+${B} .col h3.act{border-image-source:${placa("#b81a4a","#800d31")}!important}
+${B} .col h3.fin{border-image-source:${placa("#5c0f2c","#390818")}!important}
+${B} .col h3::before{top:-15px!important;width:96px!important;height:17px!important;background:${rem(rombo(80,19,6,'#c9345c'))} center/contain no-repeat!important}
+${B} .col h3.fin::before{top:-27px!important;width:160px!important;height:28px!important;background:${corona} center/contain no-repeat!important}
+${B} .col h3.fin::after{width:160px!important;height:28px!important;bottom:-25px!important;background:${joya} center/contain no-repeat!important;transform:translateX(-50%) scaleY(1)}
+#llvGo{border-image-source:${placa("#c92055","#930f39")}!important}
+#llvGo::before{width:240px!important;height:42px!important;top:-36px!important;background:${corona} center/contain no-repeat!important}
+#llvGo::after{width:240px!important;height:42px!important;bottom:-34px!important;background:${rem(rombo(80,18,9,'#c9345c'),false)} center/contain no-repeat!important}
+@media (max-width:700px){${L} #esc::before{background-size:22vw!important}}`;document.head.appendChild(c)}
+{const c=document.createElement("style");c.textContent=`@media (min-width:701px){html body[data-t=llave] #bracket .col h3{font-size:10px!important;letter-spacing:0!important}html body[data-t=llave] #bracket .col h3.fin{font-size:18px!important}}
+html body[data-t=llave] #llvGo{bottom:48px!important}`;document.head.appendChild(c)}
+/* v6.84: en teléfono la llave se desliza de lado, con nombres completos */
+{const B="html body[data-t=llave] #bracket",c=document.createElement("style");c.textContent=`@media (max-width:700px){
+${B}{display:flex!important;justify-content:flex-start!important;overflow-x:auto!important;overflow-y:hidden;width:100%!important;gap:14px!important;padding:0 8px!important;scroll-snap-type:x proximity}
+${B}::before,${B}::after{display:none!important}
+${B} .col{flex:0 0 138px!important;width:138px!important;min-width:138px!important;scroll-snap-align:start}
+${B} .col h3{font-size:10px!important;border-width:0 14px!important;white-space:nowrap!important;margin-top:16px!important}
+${B} .col h3.fin{font-size:14px!important}
+${B} .col .bm .s .chip,${B} .col.fc .bm .s .chip{width:22px!important;height:22px!important}
+${B} .col .bm .s b{font-size:12px!important}
+html body[data-t=llave] #llvGo{bottom:30px!important}
+html body[data-t=llave] #llvGo::before,html body[data-t=llave] #llvGo::after{scale:.7}}`;document.head.appendChild(c)}
+{const c=document.createElement("style");c.textContent=`@media (max-width:700px){html body[data-t=llave] #bracket .col .bm .s{min-height:27px!important}}`;document.head.appendChild(c)}

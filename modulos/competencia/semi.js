@@ -69,3 +69,6 @@ const base=render;render=function(){base();
   document.documentElement.toggleAttribute("data-semi",!!(S&&!creating&&S.br&&S.phase==="br"&&vsRonda!==null&&vsRonda===S.br.rounds.length-2))};
 if(S)render();
 })();
+/* v6.84: en teléfono, VS más grande y botón separado de los bordes */
+{const c=document.createElement("style");c.textContent=`@media (max-width:700px){html[data-semi] body[data-t] #matches .vs{width:84px!important;height:84px!important}
+html[data-semi] body[data-t] #bStand{margin-bottom:18px!important;max-width:calc(100vw - 56px)}}`;document.head.appendChild(c)}
