@@ -93,10 +93,10 @@ function sincronizarFechas(cambiada){
     lis.forEach((li,i)=>{
       const f=S&&S.fa&&S.fa[i],abierta=li.hasAttribute("data-t"),a=abierta&&temaDe("r"+(i+1));
       if(!abierta){if(f&&f[2])li.querySelector("p").textContent="Se revela el "+fechaLarga(f[2]);return}
-      if(!a){   // la ronda ya empezó pero su actividad no está publicada: no se enseña nada más que la fecha
-        const cuando=f&&f[2]?"Se revela el "+fechaLarga(f[2]):"Se revela pronto";
-        li.className="no";li.removeAttribute("data-t");li.onclick=li.onkeydown=null;li.tabIndex=-1;
-        li.innerHTML=`<div class="art"><span class="pista q q-t${i<4?i+1:4}" aria-hidden="true">?</span></div><div><h3>Por revelar</h3><p>${cuando}</p></div>`;
+      if(!a){   // ronda jugada sin actividad publicada: se ve abierta, sin adelantar nada de la actividad
+        li.querySelector("h3").textContent="Ronda "+(i+1);
+        li.querySelector(".fch").innerHTML=f&&(f[0]||f[1])?`Inicio ${fechaCorta(f[0])}<br>Final ${fechaCorta(f[1])}`:"";
+        li.querySelector(".ins").textContent="Actividad sin publicar";
         return;
       }
       li.querySelector("h3").textContent=a.titulo||"Actividad";
@@ -309,4 +309,4 @@ html body[data-t=t3] #esc::after{display:none!important}`;
   document.head.appendChild(st);
 })();
 
-;{const s=document.createElement("script");s.src="barajas.js?v=662";document.body.appendChild(s)}
+;{const s=document.createElement("script");s.src="barajas.js?v=663";document.body.appendChild(s)}
