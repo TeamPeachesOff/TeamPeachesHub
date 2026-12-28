@@ -119,7 +119,7 @@ const s=document.createElement("style");let c="";
 for(const t of ["t1","t2","t3","t4","tr"]){const u=t==="t3"?`url("cartas/vs-t3.svg?v=653")`:t==="tr"?`url("cartas/vs-tr5.webp?v=655")`:`url("cartas/vs-${t}.webp?v=647")`,sh=t==="t2"||t==="t3"?"#3a2a1066":"#000a";
 c+=`html body[data-t=${t}],html #rv[data-t=${t}]{--vs:${u}!important}
 html body[data-t=${t}] #matches .m .vs{font-size:0!important;color:transparent!important;width:calc(var(--u)*40)!important;min-height:calc(var(--u)*40);background:${u} center/contain no-repeat!important;scale:1.25;filter:drop-shadow(0 2px 3px ${sh})}
-html #rv[data-t=${t}] .rv-vs::after,html #rv[data-t=${t}] .rv-pair em::after{content:""!important;display:block;aspect-ratio:1;background:${u} center/contain no-repeat!important;filter:drop-shadow(0 4px 8px ${sh})}
+html #rv[data-t=${t}] .rv-vs::after,html #rv[data-t=${t}] .rv-pair em::after{display:block!important;content:""!important;display:block;aspect-ratio:1;background:${u} center/contain no-repeat!important;filter:drop-shadow(0 4px 8px ${sh})}
 html #rv[data-t=${t}] .rv-vs::after{width:clamp(80px,20vmin,190px)}html #rv[data-t=${t}] .rv-pair em::after{width:calc(var(--u)*46)}
 html #rp[data-t=${t}] .d>span{width:clamp(56px,17vw,96px);aspect-ratio:1;font-size:0!important;background:${u} center/contain no-repeat;filter:drop-shadow(0 3px 6px ${sh})}\n`}
 s.textContent=c;document.head.appendChild(s);
@@ -132,12 +132,12 @@ const ala=g('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 30 34"><path d
 const B="html body[data-t=t3] :is(#ejCro,#ejPr,#bPart,#bStand)",D="html body[data-t=t3] #dots";
 const s=document.createElement("style");s.textContent=`
 ${B}{background:linear-gradient(#fff8e8,#f8e2b4 55%,#efd094)!important;color:#8a5422!important;border:2px solid #c8934a!important;border-radius:12px!important;box-shadow:inset 0 0 0 3px #fff7,inset 0 0 0 4px #d9ab62,0 4px 12px #b8804033!important;clip-path:none!important;transform:none;text-shadow:0 1px 0 #fff;overflow:visible!important}
-${B}::before,${B}::after{content:""!important;position:absolute!important;top:50%!important;bottom:auto!important;width:24px!important;height:24px!important;margin:-12px 0 0!important;background:${flor} center/contain no-repeat!important;border:0!important;opacity:1!important;transform:none!important;animation:none!important;pointer-events:none}
+${B}::before,${B}::after{display:block!important;content:""!important;position:absolute!important;top:50%!important;bottom:auto!important;width:24px!important;height:24px!important;margin:-12px 0 0!important;background:${flor} center/contain no-repeat!important;border:0!important;opacity:1!important;transform:none!important;animation:none!important;pointer-events:none}
 ${B}::before{left:-12px!important;right:auto!important}${B}::after{right:-12px!important;left:auto!important}
 ${D} .dt i{background:#fbefdc!important;color:#8a5422!important;border:2px solid #ddb87c!important;border-radius:50%!important;box-shadow:none!important;transform:none!important;clip-path:none!important;position:relative;overflow:visible!important}
 ${D} .dt:is(.done,.cur) i{background:linear-gradient(#f3d596,#c8934a)!important;color:#fff!important;border-color:#b57f38!important}
 ${D} .dt.cur i{background:#fff6e4!important;color:#a8502c!important;box-shadow:0 0 0 4px #f3d59688!important}
-${D} .dt.cur i::before,${D} .dt.cur i::after{content:""!important;position:absolute;top:-6px;width:22px;height:26px;background:${ala} center/contain no-repeat}
+${D} .dt.cur i::before,${D} .dt.cur i::after{display:block!important;content:""!important;position:absolute;top:-6px;width:22px;height:26px;background:${ala} center/contain no-repeat}
 ${D} .dt.cur i::before{right:calc(100% - 4px);left:auto}${D} .dt.cur i::after{left:calc(100% - 4px);transform:scaleX(-1)}
 ${D} .dt span{color:#8a5422!important}
 html body[data-t=t3] :is(#ejCro,#ejPr,#bStand,#bPart){position:relative!important}
@@ -156,7 +156,7 @@ ${R},html #rv[data-t=t4]{background:radial-gradient(ellipse at 50% 45%,#4a0d22,#
 ${R} #esc{display:block!important}${R} #esc>*,${R} #esc::after{display:none!important}
 ${R} #esc::before{content:""!important;position:fixed!important;inset:0!important;width:auto!important;height:auto!important;opacity:.7!important;pointer-events:none;background:${c}!important}
 ${B}{position:relative!important;overflow:visible!important;clip-path:none!important;transform:none;background:linear-gradient(#4d0d20,#22050e)!important;color:#f3d9a4!important;border:1.5px solid #c59a52!important;border-radius:4px!important;box-shadow:inset 0 0 0 3px #22050e,inset 0 0 0 4px #c59a5270,0 4px 14px #0009!important;text-shadow:0 2px 6px #000}
-${B}::before,${B}::after{content:""!important;position:absolute!important;top:50%!important;bottom:auto!important;width:14px!important;height:18px!important;margin:-9px 0 0!important;background:${rubi} center/contain no-repeat!important;border:0!important;opacity:1!important;transform:none!important;animation:none!important;pointer-events:none}
+${B}::before,${B}::after{display:block!important;content:""!important;position:absolute!important;top:50%!important;bottom:auto!important;width:14px!important;height:18px!important;margin:-9px 0 0!important;background:${rubi} center/contain no-repeat!important;border:0!important;opacity:1!important;transform:none!important;animation:none!important;pointer-events:none}
 ${B}::before{left:-7px!important;right:auto!important}${B}::after{right:-7px!important;left:auto!important}
 ${R} #ejBar{gap:20px!important}
 ${D} .dt i{background:#2a0711!important;color:#e8cf9c!important;border:1.5px solid #8d6c38!important;border-radius:50%!important;box-shadow:none!important;transform:none!important;clip-path:none!important}
@@ -173,7 +173,7 @@ const R="html body[data-t=tr]",V="html #rv[data-t=tr]",D=R+" #dots",fondo="radia
 const chip=(sel)=>`${sel}{position:relative!important;overflow:visible!important;background:#fff4f1!important;padding:0!important;border:0!important;outline:0!important;box-shadow:none!important;clip-path:none!important;border-radius:50%!important;aspect-ratio:1;filter:none!important}
 ${sel}::before{display:none!important}
 ${sel} img{width:100%!important;height:100%!important;object-fit:cover;border-radius:50%!important;clip-path:none!important;border:0!important;padding:0!important}
-${sel}::after{content:""!important;position:absolute!important;left:-28.7%!important;top:-22.2%!important;right:auto!important;bottom:auto!important;width:145.4%!important;height:139.8%!important;background:${u("ring")} center/100% 100% no-repeat!important;border:0!important;border-radius:0!important;box-shadow:none!important;opacity:1!important;pointer-events:none;z-index:2}`;
+${sel}::after{display:block!important;content:""!important;position:absolute!important;left:-28.7%!important;top:-22.2%!important;right:auto!important;bottom:auto!important;width:145.4%!important;height:139.8%!important;background:${u("ring")} center/100% 100% no-repeat!important;border:0!important;border-radius:0!important;box-shadow:none!important;opacity:1!important;pointer-events:none;z-index:2}`;
 const btn=(sel,img,l,r,color)=>`${R} ${sel}{position:relative!important;background:none!important;border-style:solid!important;border-color:transparent!important;border-width:0 ${r}px 0 ${l}px!important;border-image:${u(img)} 0 ${r*2} 0 ${l*2} fill / 0 ${r}px 0 ${l}px stretch!important;box-shadow:none!important;clip-path:none!important;border-radius:0!important;transform:none;color:${color}!important;height:42px!important;min-height:42px;padding:0 4px!important;text-shadow:none!important;animation:none!important;letter-spacing:.02em!important}
 ${R} ${sel}::before,${R} ${sel}::after{display:none!important}`;
 const s=document.createElement("style");s.textContent=`
@@ -222,8 +222,29 @@ const B=`html body[data-t=${t}]`,V=`html #rv[data-t=${t}]`;
 for(const s of [`${B} #matches .m .chip`,`${B} #standing .pr .chip`,`${V} .rv-pair .hxo`])c+=`${s}{position:relative!important;overflow:visible!important;background:none!important;padding:0!important;border:0!important;outline:0!important;box-shadow:none!important;clip-path:none!important;border-radius:50%!important;aspect-ratio:1;filter:none!important}
 ${s}::before{display:none!important}
 ${s} img{width:100%!important;height:100%!important;object-fit:cover;border-radius:50%!important;clip-path:none!important;border:0!important;padding:0!important;outline:0!important;box-shadow:none!important}
-${s}::after{content:""!important;position:absolute!important;left:${l}%!important;top:${u}%!important;right:auto!important;bottom:auto!important;width:${w}%!important;height:${h}%!important;background:url(cartas/${m}.webp?v=657) center/100% 100% no-repeat!important;border:0!important;border-radius:0!important;box-shadow:none!important;opacity:1!important;filter:none!important;transform:none!important;animation:none!important;mask:none!important;-webkit-mask:none!important;pointer-events:none;z-index:2}\n`;
+${s}::after{display:block!important;content:""!important;position:absolute!important;left:${l}%!important;top:${u}%!important;right:auto!important;bottom:auto!important;width:${w}%!important;height:${h}%!important;background:url(cartas/${m}.webp?v=657) center/100% 100% no-repeat!important;border:0!important;border-radius:0!important;box-shadow:none!important;opacity:1!important;filter:none!important;transform:none!important;animation:none!important;mask:none!important;-webkit-mask:none!important;pointer-events:none;z-index:2}\n`;
 c+=`${V} .rv-pair .hxo{display:block!important;width:calc(var(--u)*54)!important;margin:calc(var(--u)*7) auto!important}
 ${V} .rv-pair .hx{display:block!important;width:100%!important;height:100%!important;background:none!important;padding:0!important;clip-path:none!important;border:0!important;box-shadow:none!important;border-radius:50%!important}\n`}
 const s=document.createElement("style");s.textContent=c;document.head.appendChild(s);
+})();
+
+/* v6.58: botones legibles, perdedor más tenue y posiciones sin tarjetas, a pantalla completa */
+(()=>{
+const s=document.createElement("style");s.textContent=`
+html body[data-t] :is(#bPart,#ejCro,#ejPr,#bStand){font-family:system-ui,"Segoe UI",sans-serif!important;font-style:normal!important;font-weight:800!important;font-size:13.5px!important;letter-spacing:.02em!important;text-transform:none!important}
+html body[data-t=tr] :is(#bPart,#ejCro,#ejPr,#bStand){color:#561222!important;-webkit-text-fill-color:#561222}
+html body #matches .m .s.lose{opacity:.26!important}html body #matches .m .s.lose .chip{filter:grayscale(1)!important}
+html body #standing #stList{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-template-rows:repeat(var(--n,6),minmax(62px,132px))!important;grid-auto-rows:minmax(62px,132px)!important;grid-auto-flow:column;gap:0 clamp(24px,5vw,90px)!important;align-content:center;width:min(1180px,82vw)!important;max-width:none;counter-reset:lugar;padding:0 8px}
+html body #standing .pr{counter-increment:lugar;container-type:size;height:auto!important;min-height:0;display:flex;align-items:center;gap:clamp(12px,2vw,30px);padding:0 6px!important;background:none!important;border:0!important;border-bottom:1px solid var(--p-line)!important;border-radius:0!important;box-shadow:none!important;clip-path:none!important}
+html body #standing .pr::before{content:counter(lugar)!important;display:block!important;position:static!important;flex:none;width:1.6em;background:none!important;border:0!important;font:700 clamp(18px,36cqh,40px) var(--p-f);color:var(--p-ac);text-align:center}
+html body #standing .pr::after{display:none!important}
+html body #standing .pr .chip{width:min(66cqh,92px)!important;height:min(66cqh,92px)!important;margin:0 8px!important}
+html body #standing .pr span.n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:clamp(17px,30cqh,32px);font-weight:700;text-align:left}
+html body #standing .pr .rec i{width:clamp(8px,11cqh,14px);height:clamp(8px,11cqh,14px)}
+html body #standing .pr.q{border-bottom:2px solid #10b870!important}
+@media (max-width:700px){html body #standing #stList{width:100%!important;display:flex!important;flex-direction:column;flex-wrap:nowrap!important;align-items:stretch;justify-content:flex-start}html body #standing .pr{flex:none;height:68px!important}}`;
+document.head.appendChild(s);
+const abre=window.openStanding;
+window.openStanding=()=>{const l=$("stList");l.style.setProperty("--n",Math.ceil(l.children.length/2)||1);abre()};
+const bt=$("bStand");if(bt&&bt.onclick===abre)bt.onclick=window.openStanding;
 })();

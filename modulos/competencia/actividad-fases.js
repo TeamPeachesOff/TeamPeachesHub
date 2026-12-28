@@ -144,17 +144,34 @@ function sincronizarFechas(cambiada){
   /* v6.51: la llave se juega como la fase suiza: cartas, duelos de la fase y avance */
   const turno=()=>S&&S.br?S.br.rounds.findIndex(x=>!x.every(Boolean)):-1;
   const parejas=r=>S.br.rounds[r].map((w,i)=>({i,a:brP(r,i,0),b:brP(r,i,1),w}));
+  /* v6.58: las cartas se reparten como en una mesa: mesa 1 carta, carta; mesa 2 carta, carta… */
   function repartir(r=turno()){
+    const pares=parejas(r).filter(m=>m.a&&m.b);if(!pares.length)return Promise.resolve();
     return new Promise(ok=>{
-      const b=S.br,pares=parejas(r).filter(m=>m.a&&m.b).map(m=>[m.a,m.b]),lejos=b.rounds.length-1-r;
-      if(!pares.length)return ok();
-      rvBuild();rvPl=S.pl;rvName=S.name;rvPlan={pairs:pares,bye:null};
-      rvMode={n:9-Math.min(lejos,3),recs:recs(),ver:true,etq:rname(b.rounds[r].length)};
-      const go=$("rvGo");go.textContent="Ver los duelos";go.onclick=()=>rvMode.ver?rvClose():rvCommit();
-      rv.classList.add("on");document.documentElement.style.overflow="hidden";
-      rvPlay();rv.dataset.t=["final","llave","llave","t5"][Math.min(lejos,3)];
-      const o=new MutationObserver(()=>{if(!rv.classList.contains("on")){o.disconnect();ok()}});
-      o.observe(rv,{attributes:true,attributeFilter:["class"]});
+      const d=document.createElement("div");d.id="rep";
+      const carta=p=>`<div class="c"><div class="g"><span class="dorso"></span><span class="frente">${avatar(p)}<b>${esc(p.n)}</b></span></div></div>`;
+      d.innerHTML=`<h2>${rname(S.br.rounds[r].length)}</h2><div class="mazo"></div><div class="mesas">${pares.map((m,i)=>`<section><h3>Mesa ${i+1}</h3><div>${carta(m.a)}${carta(m.b)}</div></section>`).join("")}</div><button type="button">Saltar</button>`;
+      document.body.appendChild(d);
+      const cs=[...d.querySelectorAll(".c")],mazo=d.querySelector(".mazo"),bt=d.querySelector("button");
+      const quieto=matchMedia("(prefers-reduced-motion:reduce)").matches;
+      let fin=false;
+      const acabar=()=>{fin=true;cs.forEach(c=>c.classList.add("ya","ver"));mazo.style.visibility="hidden";bt.textContent="Ver los duelos"};
+      bt.onclick=()=>{if(!fin)return acabar();d.remove();ok()};
+      const espera=t=>new Promise(f=>setTimeout(f,t));
+      (async()=>{
+        if(quieto)return acabar();
+        await espera(500);
+        for(const c of cs){
+          if(fin)return;
+          c.scrollIntoView({block:"nearest"});
+          const o=mazo.getBoundingClientRect(),t=c.getBoundingClientRect();
+          c.classList.add("ya");
+          c.animate([{transform:`translate(${o.left-t.left}px,${o.top-t.top}px) rotate(-25deg)`},{transform:"none"}],{duration:380,easing:"cubic-bezier(.2,.8,.3,1)"});
+          try{SFX.unlock()}catch(e){}
+          await espera(360);c.classList.add("ver");await espera(200);
+        }
+        if(!fin)acabar();
+      })();
     });
   }
   const capa=document.createElement("div");capa.id="llv";document.body.appendChild(capa);
@@ -202,6 +219,20 @@ body[data-t=t1] #esc::before{content:"";position:fixed;inset:0;pointer-events:no
 @media (max-aspect-ratio:1/1){body[data-t=t1] #esc::before{background-position:center,bottom center;background-size:auto,100% auto}}`;
   /* v6.52: esquinas nuevas de las rondas 2 y 3 (las partículas siguen siendo las animadas) */
   css.textContent+=`
+#rep{position:fixed;inset:0;z-index:320;overflow:auto;display:flex;flex-direction:column;align-items:center;gap:14px;padding:16px 10px 30px;background:radial-gradient(ellipse at 50% 40%,#7a1f45,#1a0711 75%);color:#ffe9d6;text-align:center}
+#rep h2{margin:0;font:700 28px "Playfair Display",serif}
+#rep .dorso,#rep .mazo{background:url(cartas/dorso-rosa.png) center/cover;border-radius:10px;box-shadow:0 4px 10px #0007}
+#rep .mazo{flex:none;width:62px;height:88px;box-shadow:3px 3px 0 #d9a47c,6px 6px 0 #8e2a50,0 8px 16px #0008}
+#rep .mesas{display:flex;flex-wrap:wrap;justify-content:center;gap:18px 40px;max-width:1200px}
+#rep h3{margin:0 0 8px;font-size:15px}#rep section>div{display:flex;gap:10px}
+#rep .c{width:clamp(96px,11vw,128px);aspect-ratio:5/7;border:1px dashed #ffe9d640;border-radius:10px;perspective:700px}
+#rep .g{position:relative;width:100%;height:100%;visibility:hidden;transform-style:preserve-3d;transition:transform .35s}
+#rep .c.ya .g{visibility:visible}#rep .c.ver .g{transform:rotateY(180deg)}
+#rep .g>span{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+#rep .frente{transform:rotateY(180deg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:linear-gradient(#fff9f4,#fde0e0);border:3px double #c59a52;border-radius:10px;color:#561222;box-sizing:border-box;padding:6px}
+#rep .frente :is(img,.av){width:70%;aspect-ratio:1;height:auto;border-radius:50%;object-fit:cover}
+#rep .frente b{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}
+#rep>button{flex:none;padding:11px 30px;border:2px solid #d9a47c;border-radius:40px;background:#fff4f1;color:#561222;font:800 15px system-ui,sans-serif;cursor:pointer}
 html body[data-t=t2] #esc>*{display:none!important}
 html body[data-t=t2] #esc::before,html body[data-t=t2] #esc::after,html body[data-t=t3] #esc::before,html body[data-t=t3] #esc::after{content:""!important;position:fixed!important;width:clamp(150px,25vw,460px)!important;aspect-ratio:340/296;inset:auto!important;opacity:1!important;pointer-events:none;background-repeat:no-repeat!important;background-size:contain!important}
 html body[data-t=t2] #esc::before{left:0!important;top:0!important;background-image:url(cartas/e2a.webp)!important}
@@ -278,4 +309,4 @@ html body[data-t=t3] #esc::after{display:none!important}`;
   document.head.appendChild(st);
 })();
 
-;{const s=document.createElement("script");s.src="barajas.js?v=657";document.body.appendChild(s)}
+;{const s=document.createElement("script");s.src="barajas.js?v=658";document.body.appendChild(s)}
