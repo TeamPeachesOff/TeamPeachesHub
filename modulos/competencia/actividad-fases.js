@@ -6,7 +6,7 @@ const ICO_SX=(()=>{const s=d=>`<svg viewBox="0 0 24 24" width="20" height="20" f
 /* las imágenes del repo vienen con ruta relativa a la app, no a esta carpeta */
 function urlImg(u){u=String(u||"").trim();return !u?"":/^(https?:|data:|blob:)/i.test(u)?u:"../../"+u.replace(/^\.?\//,"")}
 /* cruce de la llave que toca jugar (0 = el primero); -1 si no hay llave o ya se llegó a la final */
-function cruceActual(){const R=S&&S.br&&S.br.rounds;if(!R)return -1;let i=0;while(i<R.length-1&&R[i].every(Boolean))i++;return i>=R.length-1?-1:i}
+function cruceActual(){const R=S&&S.br&&S.br.rounds;if(!R)return -1;let i=window.brCerradas?brCerradas():0;return i>=R.length-1?-1:i}
 const claveCruce=i=>"ll"+Math.min(i+1,3);
 let cruceVisto=null;   // «Ver presentación» de un cruce ya jugado
 function nombreFase(k){
@@ -137,7 +137,7 @@ function sincronizarFechas(cambiada){
 
   /* la misma animación de las rondas, con las parejas que ya marca la llave (no cambia nada) */
   /* v6.51: la llave se juega como la fase suiza: cartas, duelos de la fase y avance */
-  const turno=()=>S&&S.br?S.br.rounds.findIndex(x=>!x.every(Boolean)):-1;
+  const turno=()=>S&&S.br&&window.brCerradas&&brCerradas()<S.br.rounds.length?brCerradas():-1;
   const parejas=r=>S.br.rounds[r].map((w,i)=>({i,a:brP(r,i,0),b:brP(r,i,1),w}));
   /* v6.58: las cartas se reparten como en una mesa: mesa 1 carta, carta; mesa 2 carta, carta… */
   function repartir(r=turno()){
@@ -162,14 +162,21 @@ function sincronizarFechas(cambiada){
           const par=[cs[i],cs[i+1]],o=mazo.getBoundingClientRect(),w=cs[i].offsetWidth,W=Math.min(230,innerWidth*.4),k=W/w;
           const pos=par.map((c,n)=>{const q=c.getBoundingClientRect(),cx=q.left+q.width/2,cy=q.top+q.height/2;
             return{mazo:`${o.left+o.width/2-cx}px ${o.top+o.height/2-cy}px`,centro:`${innerWidth/2+(n?1:-1)*(W/2+10)-cx}px ${innerHeight/2-cy}px`}});
-          const g=par.map(c=>(c.classList.add("ya","vuela"),c.querySelector(".g")));
-          g.forEach((e,n)=>e.animate([{translate:pos[n].mazo,scale:o.width/w},{translate:pos[n].centro,scale:k}],{duration:450,easing:"cubic-bezier(.2,.8,.3,1)",fill:"forwards"}));
-          try{SFX.unlock()}catch(e){}
-          await espera(500);if(fin)return;par.forEach(c=>c.classList.add("ver"));
-          await espera(1100);if(fin)return;
-          g.forEach((e,n)=>e.animate([{translate:pos[n].centro,scale:k},{translate:"0px 0px",scale:1}],{duration:500,easing:"cubic-bezier(.4,0,.2,1)",fill:"forwards"}));
-          await espera(520);if(fin)return;
-          g.forEach(e=>e.getAnimations().forEach(a=>a.cancel()));par.forEach(c=>c.classList.remove("vuela"));
+          /* v6.73: cada carta vuela en arco, se voltea en el aire y aterriza suave: pam, pam centro; pam, pam mesa */
+          const g=par.map(c=>c.querySelector(".g")),giro=n=>n?5:-5,xy=t=>t.split(" ").map(parseFloat),
+            paso=(t,sc,r,sombra)=>({translate:t,scale:sc,rotate:r+"deg",filter:`drop-shadow(0 ${sombra}px ${sombra}px #000a)`}),
+            medio=(a,b,alto)=>{const [x,y]=xy(a),[X,Y]=xy(b);return `${(x+X)/2}px ${(y+Y)/2-alto}px`},
+            sonar=()=>{try{SFX.unlock();SFX.flick&&SFX.flick()}catch(e){}};
+          for(let n=0;n<2;n++){par[n].classList.add("ya","vuela");sonar();
+            g[n].animate([paso(pos[n].mazo,o.width/w,-28,2),{...paso(medio(pos[n].mazo,pos[n].centro,60),k*.82,giro(n)*2.4,18),offset:.45},paso(pos[n].centro,k,giro(n),10)],{duration:560,easing:"cubic-bezier(.22,.8,.24,1)",fill:"forwards"});
+            await espera(140);if(fin)return;par[n].classList.add("ver");
+            await espera(170);if(fin)return}
+          await espera(750);if(fin)return;
+          for(let n=0;n<2;n++){sonar();
+            g[n].animate([paso(pos[n].centro,k,giro(n),10),{...paso(medio(pos[n].centro,"0px 0px",45),(k+1)/2,giro(n)*-1.6,16),offset:.5},{...paso("0px 0px",.95,0,2),offset:.88},paso("0px 0px",1,0,3)],{duration:540,easing:"cubic-bezier(.55,0,.2,1)",fill:"forwards"});
+            await espera(200);if(fin)return}
+          await espera(380);if(fin)return;
+          g.forEach(e=>e.getAnimations().forEach(x=>x.cancel()));par.forEach(c=>c.classList.remove("vuela"));
         }
         if(!fin)acabar();
       })();
@@ -210,7 +217,7 @@ body[data-t=t1] #esc::before{content:"";position:fixed;inset:0;pointer-events:no
 #rep h3{margin:0 0 8px;font:700 13px "Cinzel Decorative",serif}#rep section>div{display:flex;gap:8px}
 #rep .c{width:clamp(70px,8vw,128px);aspect-ratio:5/7;border:1px dashed #ffe9d640;border-radius:10px}
 #rep .c.vuela{position:relative;z-index:5}
-#rep .g{position:relative;width:100%;height:100%;visibility:hidden;transform-style:preserve-3d;transition:transform .35s}
+#rep .g{position:relative;width:100%;height:100%;visibility:hidden;transform-style:preserve-3d;transition:transform .55s cubic-bezier(.3,.7,.25,1)}
 #rep .c.ya .g{visibility:visible}#rep .c.ver .g{transform:rotateY(180deg)}
 #rep .g>span{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
 #rep .frente{transform:rotateY(180deg);overflow:hidden;border:3px solid #e9e2e6;border-radius:10px;background:#1a0a12;box-sizing:border-box}
@@ -295,4 +302,4 @@ html body[data-t=t3] #esc::after{display:none!important}`;
   document.head.appendChild(st);
 })();
 
-;{const s=document.createElement("script");s.src="barajas.js?v=669";document.body.appendChild(s)}
+;{const s=document.createElement("script");s.src="barajas.js?v=670";document.body.appendChild(s)}

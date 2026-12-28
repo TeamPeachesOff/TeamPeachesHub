@@ -16,12 +16,12 @@ html body[data-t=t5],html #rv${T},html #pz${T}{--vs:${u("vs")}!important}
 ${B} #matches .m .vs{width:calc(var(--u)*52)!important;height:calc(var(--u)*52)!important;transform:none!important}
 /* barra de fases: solo florece la elegida */
 ${B} #fases{flex-wrap:nowrap;gap:0;max-width:640px;width:100%;margin:0 auto;align-items:flex-start;position:relative}
-${B} #fases::before{content:"";position:absolute;left:8%;right:8%;top:19px;height:2px;background:#a8545a}
+${B} #fases::before{content:"";position:absolute;left:10%;right:10%;top:19px;height:2px;background:#a8545a}
 ${B} #fases button{flex:1;min-width:0;position:relative;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;color:#d9a9a4;font-size:clamp(9px,1.2vw,13px)}
 ${B} #fases button::before{content:"";display:block;height:40px;margin-bottom:3px;background:center/28px no-repeat;filter:saturate(.45) brightness(.7)}
 ${B} #fases button:disabled{opacity:1;color:#8d6a6c}
 ${B} #fases button.on{color:#ffe3d6}
 ${B} #fases button.on::before{background-size:42px;filter:drop-shadow(0 0 7px #ff5a6e)}`;
-["r2","r4","r1","r2","r3","copa"].forEach((r,i)=>css+=`\n${B} #fases button:nth-child(${i+1})::before{background-image:${u(r)}}`);
+["r2","r1","r2","r3","copa"].forEach((r,i)=>css+=`\n${B} #fases button:nth-child(${i+1})::before{background-image:${u(r)}}`);
 const s=document.createElement("style");s.textContent=css;document.head.appendChild(s);
 })();

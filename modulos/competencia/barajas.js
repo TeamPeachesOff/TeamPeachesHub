@@ -304,14 +304,37 @@ html body #standing div#stList .pr .rec i{width:var(--pt);height:var(--pt)}
 html body #standing div#stList .pr.e{opacity:.62}`;
 const s=document.createElement("style");s.textContent=c;document.head.appendChild(s);
 const lista=$("stList");
-const ajustar=()=>{const n=lista.children.length,W=lista.clientWidth,H=lista.clientHeight;if(!n||!H)return;
-  let C=1,mejor=0;for(let k=1;k<=7;k++){const v=Math.min(W/k/4.3,H/Math.ceil(n/k));if(v>mejor){mejor=v;C=k}}
-  const R=Math.ceil(n/C),g=W<700?6:28,w=(W-g*(C-1))/C,h=H/R,p=(v)=>v+"px";
-  const chip=Math.min(h*.92,w*.24,92);
-  for(const [k,v] of [["--c",C],["--r",R],["--g",p(g)],["--chip",p(chip)],["--fs",p(Math.max(10,Math.min(h*.34,w*.085,26)))],["--pt",p(Math.max(4,Math.min(h*.11,w*.03,11)))],["--sp",p(Math.min(14,w*.03))]])lista.style.setProperty(k,v);
-  for(const [k,v] of [["grid-template-columns",`repeat(${C},minmax(0,1fr))`],["grid-template-rows",`repeat(${R},${Math.floor(Math.min(h,104))}px)`],["grid-auto-rows","auto"],["align-content","center"]])lista.style.setProperty(k,v,"important")};
+/* v6.70: con clasificados o eliminados, cada grupo va aparte (en teléfono, los dos lado a lado abajo) */
+const ajustar=()=>{const it=[...lista.children],n=it.length,W=lista.clientWidth,H=lista.clientHeight;if(!n||!H)return;
+  const G=[["q","Clasificados"],["a","En juego"],["e","Eliminados"]].map(([k,t])=>({k,t,l:it.filter(x=>(x.classList.contains("q")?"q":x.classList.contains("e")?"e":"a")===k)})).filter(g=>g.l.length);
+  it.forEach(x=>x.removeAttribute("data-g"));
+  const cel=W<700,titulos=G.length>1||G[0].k!=="a",HH=titulos?30:0,g=cel?6:22,pos=[];let cols=[],R=0,filas=[],C=1;
+  const mete=(gr,c0,nc,r0)=>{const r=Math.ceil(gr.l.length/nc);gr.l.forEach((x,i)=>pos.push([x,c0+Math.floor(i/r),r0+i%r]));if(titulos){gr.l[0].dataset.g=`${gr.t} ${gr.l.length}`;gr.l[0].style.setProperty("--gw",nc)}return r};
+  if(cel){C=2;let row=1;const arriba=G.filter(x=>x.k==="a"),abajo=G.filter(x=>x.k!=="a");
+    const bloque=(lst,anchos)=>{if(titulos)filas[row++-1]=HH;let max=0,c=1;lst.forEach((gr,i)=>{max=Math.max(max,mete(gr,c,anchos[i],row));c+=anchos[i]});for(let i=0;i<max;i++)filas[row++-1]=0};
+    if(arriba.length)bloque(arriba,[2]);if(abajo.length)bloque(abajo,abajo.length>1?[1,1]:[2]);
+    cols=["minmax(0,1fr)","minmax(0,1fr)"];R=filas.filter(x=>!x).length}
+  else{let mejor=0;for(let r=1;r<=n;r++){const k=G.reduce((t,x)=>t+Math.ceil(x.l.length/r),0),v=Math.min(W/k/4.3,(H-HH)/r);if(v>mejor){mejor=v;R=r;C=k}}
+    let c=1;if(titulos)filas.push(HH);for(let i=0;i<R;i++)filas.push(0);
+    G.forEach((gr,j)=>{const nc=Math.ceil(gr.l.length/R);if(j){cols.push(g+"px");c++}mete(gr,c,nc,titulos?2:1);for(let i=0;i<nc;i++)cols.push("minmax(0,1fr)");c+=nc})}
+  const w=(W-g*(C+G.length))/C,h=Math.min(104,(H-filas.reduce((t,x)=>t+x,0))/R),p=v=>v+"px",chip=Math.min(h*.92,w*.24,92);
+  pos.forEach(([x,c,r])=>{x.style.gridColumn=c;x.style.gridRow=r});
+  for(const [k,v] of [["--g",p(g)],["--chip",p(chip)],["--fs",p(Math.max(10,Math.min(h*.36,w*.085,26)))],["--pt",p(Math.max(4,Math.min(h*.11,w*.03,11)))],["--sp",p(Math.min(14,w*.03))]])lista.style.setProperty(k,v);
+  for(const [k,v] of [["grid-template-columns",cols.join(" ")],["grid-template-rows",filas.map(x=>p(x||Math.floor(h))).join(" ")],["grid-auto-rows","auto"],["grid-auto-flow","row"],["align-content","center"]])lista.style.setProperty(k,v,"important")};
+/* fondo de la ronda: el mismo de la pantalla de Ganadores */
+const fondo=()=>{const d=$("standing"),w=$("wn"),t=document.body.dataset.t;if(!w||!t)return;const antes=w.dataset.t;w.dataset.t=t;const c=getComputedStyle(w);
+  for(const k of ["background-image","background-size","background-position","background-repeat","background-color"])d.style.setProperty(k,c.getPropertyValue(k),"important");
+  if(antes)w.dataset.t=antes};
+{const x=document.createElement("style"),L="html body #standing div#stList",M="html body[data-t=t1] #standing div#stList .pr .chip";x.textContent=`
+${L} .pr{position:relative;border:0!important}
+${L} .pr[data-g]::after{content:attr(data-g)!important;display:block!important;position:absolute!important;left:0;top:-28px;right:auto;bottom:auto;width:auto;height:auto;background:none!important;border:0!important;font:700 17px/26px var(--p-f,serif);color:var(--p-ac,var(--text));white-space:nowrap}
+@media (min-width:700px){${L}{width:min(1300px,86vw)!important;margin:0 auto 10px!important}}
+${M}{position:relative;overflow:visible!important;background:none!important;padding:0!important;border:0!important;box-shadow:none!important;clip-path:none!important;border-radius:0!important;scale:.95}
+${M}::before{display:none!important}
+${M} img{width:100%;height:100%;object-fit:cover;border:0!important;border-radius:0!important;clip-path:polygon(50% 0,96.3% 21.4%,90.7% 76.7%,50% 100%,9.5% 76.7%,3.2% 21.4%)}
+${M}::after{content:""!important;display:block!important;position:absolute!important;left:-14.4%!important;top:-18.9%!important;width:128.8%!important;height:128.8%!important;background:url(cartas/r1-marco.webp?v=660) center/100% 100% no-repeat!important}`;document.head.appendChild(x)}
 const abre=window.openStanding;
-window.openStanding=()=>{abre();ajustar()};
+window.openStanding=()=>{abre();fondo();ajustar()};
 const bt=$("bStand");if(bt)bt.onclick=window.openStanding;
 new MutationObserver(ajustar).observe(lista,{childList:true});
 addEventListener("resize",()=>requestAnimationFrame(ajustar));

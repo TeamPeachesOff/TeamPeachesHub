@@ -48,7 +48,7 @@
     if(br && (ult.closed || llaveIniciada)){
       const R = br.rounds, n = R.length, ref = R[n-1][0];
       if(ref){ const p = (s.pl||[]).find(x=>x.id===ref.$p); return {tipo:"campeon", s, paso:6, gana:p?p.nombre:"", foto:p&&p.foto||""}; }
-      let i = 0; while(i<n-1 && R[i].every(Boolean)) i++;
+      let i = 0; while(i<n-1 && (br.closed!=null ? i<br.closed : R[i].every(Boolean))) i++;
       if(i>=n-1) return {tipo:"final", s, paso:5, claves:["g2","g1"]};
       const cruce = Math.min(i+1,3);
       return {tipo:"llave", s, paso:5, cruce, claves:["ll"+cruce]};
@@ -79,7 +79,7 @@
     let etapas = null, paso = f.paso;
     if(R){
       etapas = R.map(x=>({1:"Final",2:"Semifinales",4:"Cuartos de final",8:"Octavos de final",16:"Dieciseisavos"})[x.length]||"Ronda de "+x.length*2);
-      let i = 0; while(i<R.length-1 && R[i].every(Boolean)) i++;
+      const c = f.s.br.closed; let i = 0; while(i<R.length-1 && (c!=null ? i<c : R[i].every(Boolean))) i++;
       paso = f.tipo==="campeon" ? R.length : f.tipo==="final" ? R.length-1 : i;
     }
     const v = {etapas, tipo:f.tipo, paso, boton:"Entrar al torneo", arte:f.tipo==="pre"?"":ART+f.tipo+".svg", foto:a&&a.imagenUrl||""};
