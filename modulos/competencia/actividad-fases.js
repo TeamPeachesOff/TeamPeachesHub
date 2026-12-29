@@ -129,8 +129,8 @@ const indicacion=a=>{const m=String(a&&a.descripcion||"").match(/Indicaci[oó]n(
   document.head.appendChild(s);
 })();
 
-/* Llave final: el primer cruce se presenta como actividad y reparte las parejas; los siguientes presentan su actividad.
-   Sale una vez por dispositivo, al entrar a la llave. */
+/* Llave final: al entrar sale su portada, una vez por dispositivo.
+   La actividad de cada cruce se anuncia solo al tocar «Ver versus» (ajustes.js). */
 (()=>{
   const K="tph_comp_llave_vista";
   const vistas=()=>{try{return JSON.parse(localStorage.getItem(K))||[]}catch(e){return[]}};
@@ -266,18 +266,10 @@ html body[data-t=t3] #esc::after{display:none!important}`;
   document.head.appendChild(css);
   async function revisar(){
     if(ocupado||!S||creating||!S.br||S.phase!=="br"||!isClosed(S.rounds.length-1)||!libre())return;
-    const i=cruceActual();if(i<0)return;
-    const k=claveCruce(i),a=temaDe(k);
-    if(!a&&S.temas&&S.temas[k]&&isStaff()&&!secretasListas)return;   // aún cargando las secretas
-    const kS=S.id+"|sorteo",kA=[S.id,i,a?a.id:""].join("|"),v=vistas();
-    const sortear=i===0&&!v.includes(kS),presenta=a&&!v.includes(kA);
-    if(!sortear&&!presenta)return;
+    const kS=S.id+"|sorteo";
+    if(cruceActual()!==0||vistas().includes(kS))return;
     ocupado=true;
-    try{
-      if(sortear)await presentar("llave");
-      if(presenta){marcar(kA);await presentar("t5")}
-      if(sortear)marcar(kS);
-    }finally{ocupado=false}
+    try{await presentar("llave");marcar(kS)}finally{ocupado=false}
   }
   setInterval(revisar,900);
   /* «<» en la portada de «Llave final» sigue a lo siguiente; si solo se quitaba la pantalla, la fila quedaba trabada */

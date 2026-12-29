@@ -19,12 +19,17 @@ function pintar(){
   if(!en){vsRonda=null;suiza=false}
   document.body.classList.toggle("en-llave",en&&vsRonda===null);
   document.body.classList.toggle("en-vs",en&&vsRonda!==null);
-  barra.hidden=!en||suiza;dots.style.display=barra.hidden?"":"none";
+  /* v6.95: la fase suiza, con la llave ya abierta, usa la misma línea dorada (cambian textos y orden) */
+  const ls=!!(S&&!creating&&S.br&&isClosed(S.rounds.length-1)&&(S.phase==="swiss"||en&&suiza));
+  document.body.classList.toggle("ln-suiza",ls&&!en);
+  barra.hidden=!en&&!ls;dots.style.display=barra.hidden?"":"none";
   sig.hidden=true;
-  if(!en){vsPares=[];return}
+  const lineaSuiza=()=>setHTML(barra,S.rounds.map((x,i)=>`<button type="button" data-a="r${i}" class="${!en&&S.view===i?"on":""}">R${i+1}</button>`).join("")+`<button type="button" data-a="fin" class="${en?"on":""}">Final</button>`);
+  if(!en){vsPares=[];if(ls)lineaSuiza();return}
   const R=S.br.rounds,t=turno();
   setHTML(barra,`<button type="button" data-a="suiza">Suiza</button><button type="button" data-a="llave" class="${vsRonda===null?"on":""}">Llave</button>`+
     R.map((x,i)=>`<button type="button" data-a="${i}" class="${vsRonda===i?"on":""}" ${t>=0&&i>t?"disabled":""}>${corto(x.length)}</button>`).join(""));
+  if(ls)lineaSuiza();
   const cur=brCerradas();
   if(puede()&&(vsRonda===null||vsRonda===cur)){$("bNext").className="";setHTML($("bNext"),`${ico("check")}<span>Cerrar ronda</span>`)}
   const cs=$("bracket").children;[...cs].forEach((c,k)=>c.querySelector("h3")?.classList.toggle("act",Math.min(k,cs.length-1-k)===cur));
@@ -58,6 +63,8 @@ const vest=vestir;vestir=function(){
 window.verVs=r=>{vsRonda=r;suiza=false;clave="";render()};
 barra.onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled)return;
   const a=b.dataset.a;
+  if(a[0]==="r"){goRound(+a.slice(1));return}
+  if(a==="fin"){$("bFinal").click();return}
   if(a==="suiza"){suiza=true;vsRonda=null;clave="";$("bracket")._br=null;render();return}
   vsRonda=a==="llave"?null:+a;clave="";$("bracket")._br=null;render()};
 /* el trofeo de la línea de rondas vuelve a la llave general */
@@ -100,7 +107,7 @@ ${L} #ttl small{color:#ff4d8a!important;-webkit-text-fill-color:#ff4d8a}
 ${L} :is(#ejCro,#ejPr,#bPart,#bNext,#vsSig){background:none!important;border-style:solid!important;border-color:transparent!important;border-width:0 18px!important;border-image:${placa("#4a0c22")} 0 32 fill/0 18px stretch!important;border-radius:0!important;box-shadow:none!important;clip-path:none!important;height:40px!important;min-height:40px;padding:0 6px!important;color:#ded3c2!important;-webkit-text-fill-color:#ded3c2}
 ${L} :is(#ejCro,#ejPr,#bPart)::before,${L} :is(#ejCro,#ejPr,#bPart)::after{display:none!important}
 ${L} :is(#bNext,#vsSig){border-image-source:${placa("#a3153f")}!important}
-body:is(.en-llave,.en-vs) #rail{flex-wrap:wrap!important}
+body:is(.en-llave,.en-vs,.ln-suiza) #rail{flex-wrap:wrap!important}
 body:is(.en-llave,.en-vs) #rail #bPart{order:0;flex:none!important;margin:0 auto 0 0!important}
 body:is(.en-llave,.en-vs) #rail #bNext{order:2;flex:none;margin-left:auto}
 #vsSig{flex:none}
@@ -284,3 +291,7 @@ ${B} .col .bm .s b{font-size:12px!important}
 html body[data-t=llave] #llvGo{bottom:30px!important}
 html body[data-t=llave] #llvGo::before,html body[data-t=llave] #llvGo::after{scale:.7}}`;document.head.appendChild(c)}
 {const c=document.createElement("style");c.textContent=`@media (max-width:700px){html body[data-t=llave] #bracket .col .bm .s{min-height:27px!important}}`;document.head.appendChild(c)}
+/* v6.95: teléfono — cada cruce conserva su alto; si no caben (Octavos en pantallas bajas), la llave se desliza hacia abajo */
+{const B="html body[data-t=llave] #bracket#bracket",c=document.createElement("style");c.textContent=`@media (max-width:700px){
+${B}{display:grid!important;grid-auto-flow:column;grid-auto-columns:138px;grid-template-rows:minmax(100%,max-content);overflow-y:auto!important}
+${B} .col .mt{flex:1 0 auto;min-height:64px}}`;document.head.appendChild(c)}
