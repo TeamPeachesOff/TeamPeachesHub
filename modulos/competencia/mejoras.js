@@ -117,10 +117,10 @@ addEventListener("click",ev=>{
   // si el toque llegó al botón o a otro control visible, no se intercepta
   if(a.contains(ev.target)||ev.target.closest("button,a,input,select,label")||modal.style.display==="flex"||document.getElementById("telon"))return;
   ev.stopPropagation();ev.preventDefault();
-  const on=SFX.on;SFX.on=false;
+  const vol=SFX.vol;SFX.setVol(0);
   const pf=document.querySelector("#pf button");if(pf){pf.click();pf.click()}
   document.querySelector("#pz.on .go")?.click();
-  SFX.on=on;
+  SFX.setVol(vol);
   document.getElementById("pz")?.classList.remove("on");
   ["gana","llave","tf"].forEach(id=>document.getElementById(id)?.remove());
   document.querySelectorAll(".fs").forEach(e=>e.remove());

@@ -19,5 +19,23 @@ ${B} #matches .m .vs{width:calc(var(--u)*52)!important;height:calc(var(--u)*52)!
 css+=`
 ${B} #esc::before{--c:clamp(80px,14vw,200px);background-size:var(--c) auto!important;-webkit-mask:${["left top","right top","left bottom","right bottom"].map(p=>`radial-gradient(farthest-side at ${p},#000 70%,#0000 99%) ${p}/var(--c) var(--c) no-repeat`)};mask:${["left top","right top","left bottom","right bottom"].map(p=>`radial-gradient(farthest-side at ${p},#000 70%,#0000 99%) ${p}/var(--c) var(--c) no-repeat`)}}
 ${B} #matches .m .duel b{translate:0 9px;text-shadow:0 1px 3px #000,0 0 8px #000}`;
+/* v6.89: octavos — fotos redondas sin deformar, esquinas en presentación y ganadores, carta sin recuadro, sin 💔 */
+const F=`${B} #matches .m .chip,html #wn${T} .wn-grid .wn-w .chip`,P=`html body #pz${T}`,pos=["left top","right top","left bottom","right bottom"],
+  mk=pos.map(p=>`radial-gradient(farthest-side at ${p},#000 70%,#0000 99%) ${p}/var(--c) var(--c) no-repeat`);
+css+=`
+${F}{aspect-ratio:1!important;height:auto!important;box-sizing:border-box}
+${B} #matches .m .chip img,html #wn${T} .wn-grid .wn-w .chip :is(img,.av){display:block;width:100%!important;height:100%!important;aspect-ratio:1;object-fit:cover}
+${P}::after,html #wn${T}::after{content:""!important;display:block!important;position:fixed!important;inset:6px!important;z-index:3;width:auto!important;height:auto!important;--c:clamp(80px,13vw,190px);pointer-events:none;background:${pos.map((p,i)=>`${u("esq"+(i+1))} ${p}/var(--c) var(--c) no-repeat`)}!important;-webkit-mask:${mk};mask:${mk}}
+${P} :is(.go,.vsb)::before{content:none!important}
+${P} .cov,${P} .cov .art,${P}.on .cov.in .art{background:none!important;border:0!important;box-shadow:none!important}
+${P} .cov .art svg{background:none!important;filter:drop-shadow(0 12px 18px #000a)}
+@media (max-width:700px){${P}::after,html #wn${T}::after{--c:22vw}}`;
 const s=document.createElement("style");s.textContent=css;document.head.appendChild(s);
+/* v6.89: en Octavos caen las rosas aprobadas en vez de 💔💧🥀 (o del confeti de la llave); la animación es la misma */
+const llover=window.confetti;
+window.confetti=window.rvConfetti=function(...a){
+  const antes=new Set(document.body.children);llover.apply(this,a);
+  if(!(document.body.dataset.t==="t5"||document.querySelector("#wn.on[data-t=t5],#rv.on[data-t=t5]")))return;
+  [...document.body.children].filter(e=>!antes.has(e)).forEach((e,n)=>{e.innerHTML=`<img src="cartas/dp-r${n%4+1}.webp" alt="" style="display:block;width:1.3em;height:auto">`});
+};
 })();

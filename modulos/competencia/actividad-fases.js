@@ -153,7 +153,11 @@ const indicacion=a=>{const m=String(a&&a.descripcion||"").match(/Indicaci[oó]n(
       const cs=[...d.querySelectorAll(".c")],mazo=d.querySelector(".mazo"),bt=d.querySelector("button");
       const quieto=matchMedia("(prefers-reduced-motion:reduce)").matches;
       let fin=false;
-      const acabar=()=>{fin=true;cs.forEach(c=>{c.querySelector(".g").getAnimations().forEach(a=>a.cancel());c.classList.remove("vuela");c.classList.add("ya","ver")});mazo.style.visibility="hidden";bt.textContent="Comenzar competencia"};
+      /* v6.89: cartas contadas — el mazo enseña solo las que quedan; con una no hay canto debajo y con cero desaparece */
+      const contar=n=>{mazo.dataset.quedan=n;mazo.style.visibility=n>0?"":"hidden";
+        mazo.style.boxShadow=Array.from({length:Math.max(0,n-1)},(_,k)=>`${(k+1)*1.5}px ${(k+1)*1.5}px 0 ${k%2?"#4a1226":"#c9bfc4"}`).join(",")||"none"};
+      contar(cs.length);
+      const acabar=()=>{fin=true;cs.forEach(c=>{c.querySelector(".g").getAnimations().forEach(a=>a.cancel());c.classList.remove("vuela");c.classList.add("ya","ver")});contar(0);bt.textContent="Comenzar competencia"};
       bt.onclick=()=>{if(!fin)return acabar();d.remove();ok()};
       const espera=t=>new Promise(f=>setTimeout(f,t));
       (async()=>{
@@ -170,7 +174,7 @@ const indicacion=a=>{const m=String(a&&a.descripcion||"").match(/Indicaci[oó]n(
             paso=(t,sc,r)=>({translate:t,scale:sc,rotate:r+"deg"}),
             sonar=()=>{try{SFX.unlock();SFX.flick&&SFX.flick()}catch(e){}},
             turnoCarta=async(t,fn)=>{if(fin)return false;sonar();fn();await espera(t);return !fin};
-          for(let n=0;n<2;n++)if(!await turnoCarta(360,()=>{par[n].classList.add("ya","vuela");
+          for(let n=0;n<2;n++)if(!await turnoCarta(360,()=>{par[n].classList.add("ya","vuela");contar(cs.length-i-n-1);
             g[n].animate([paso(pos[n].mazo,o.width/w,-20),paso(pos[n].centro,k,giro(n))],{duration:340,easing:"cubic-bezier(.22,.8,.24,1)",fill:"forwards"})}))return;
           for(let n=0;n<2;n++)if(!await turnoCarta(480,()=>par[n].classList.add("ver")))return;
           await espera(450);if(fin)return;
@@ -220,7 +224,7 @@ body[data-t=t1] #esc::before{content:"";position:fixed;inset:0;pointer-events:no
 #rep h2{margin:0;font:700 30px "Cinzel Decorative",serif}
 #rep .dorso,#rep .mazo{background:url(cartas/dorso-rosa.png) center/cover;border-radius:10px;box-shadow:0 4px 10px #0007}
 #rep.desp .dorso,#rep.desp .mazo{background-image:url(cartas/r6a.webp)}
-#rep .mazo{flex:none;width:78px;height:108px;box-shadow:3px 3px 0 #c9bfc4,6px 6px 0 #4a1226,0 8px 16px #0008}
+#rep .mazo{flex:none;width:78px;height:108px}
 #rep .mesas{flex:1;display:flex;flex-wrap:wrap;align-content:center;justify-content:center;gap:18px 34px;max-width:1300px}
 #rep h3{margin:0 0 8px;font:700 13px "Cinzel Decorative",serif}#rep section>div{display:flex;gap:8px}
 #rep .c{width:clamp(70px,8vw,128px);aspect-ratio:5/7;border:1px dashed #ffe9d640;border-radius:10px}
@@ -230,10 +234,15 @@ body[data-t=t1] #esc::before{content:"";position:fixed;inset:0;pointer-events:no
 #rep .g>span{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
 #rep .frente{transform:rotateY(180deg);overflow:hidden;border:3px solid #e9e2e6;border-radius:10px;background:#1a0a12;box-sizing:border-box}
 #rep.desp .frente{border:0}
+#rep.desp .c{border-color:transparent}
+#rep.desp .frente :is(img,.av):not(.marco){left:5%;top:4%;width:90%;height:92%;border-radius:8px}
+#rep.desp .frente b{left:11%;right:11%;bottom:17%}
 #rep .frente :is(img,.av):not(.marco){position:absolute;inset:4%;width:92%;height:92%;border-radius:6px;object-fit:cover}
 #rep .frente .marco{position:absolute;inset:0;width:100%;height:100%}
 #rep .frente b{position:absolute;left:8%;right:8%;bottom:8%;padding:2px 4px;border-radius:20px;background:#000a;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:700 clamp(10px,1vw,15px) "Cinzel Decorative",serif}
 #rep>button{flex:none;padding:12px 34px;border:2px solid #ffe6a3;border-radius:40px;background:linear-gradient(#a8143f,#5c0822);color:#fff3d0;font:700 17px "Cinzel Decorative",serif;cursor:pointer}
+@media (max-height:450px){#rep{gap:6px;padding:8px 10px}#rep h2{font-size:22px}#rep .mazo{width:40px;height:56px}
+html body #rep#rep>button{padding-top:4px;padding-bottom:4px;border-top-width:8px!important;border-bottom-width:8px!important;min-height:40px}}
 html body[data-t=t2] #esc>*{display:none!important}
 html body[data-t=t2] #esc::before,html body[data-t=t2] #esc::after,html body[data-t=t3] #esc::before,html body[data-t=t3] #esc::after{content:""!important;position:fixed!important;width:clamp(150px,25vw,460px)!important;aspect-ratio:340/296;inset:auto!important;opacity:1!important;pointer-events:none;background-repeat:no-repeat!important;background-size:contain!important}
 html body[data-t=t2] #esc::before{left:0!important;top:0!important;background-image:url(cartas/e2a.webp)!important}

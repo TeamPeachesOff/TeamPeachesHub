@@ -38,12 +38,18 @@ $("ejCro").onclick=function(){
   abre.apply(this,arguments);
   T.forEach(([t],i)=>{const li=document.querySelector(`#cro ol>li[data-t=${t}]`),art=li&&li.querySelector(".art");
     if(art&&!art.querySelector("img"))art.innerHTML=`<img src="cartas/r${i+1}a.webp" alt="">`});
-  const cro=$("cro"),w=$("wn"),actual=document.body.dataset.t;
-  if(w&&actual){const antes=w.dataset.t;w.dataset.t=actual;const c=getComputedStyle(w);
+  const cro=$("cro"),w=$("wn");
+  /* v6.89: Despecho es el primer cruce de la llave; «Nuevo torneo» conserva su fondo de casino */
+  const desp=!creating&&!!(S&&S.br&&S.phase==="br"&&(window.vsRonda===0||(window.vsRonda==null&&window.brCerradas&&brCerradas()===0)));
+  if(desp)cro.dataset.t="t5";
+  const actual=desp?"t5":cro.dataset.t==="casino"?"casino":document.body.dataset.t;
+  for(const k of ["background-image","background-size","background-position","background-repeat","background-color"])cro.style.removeProperty(k);
+  if(w&&actual&&actual!=="casino"){const antes=w.dataset.t;w.dataset.t=actual;const c=getComputedStyle(w);
     for(const k of ["background-image","background-size","background-position","background-repeat","background-color"])cro.style.setProperty(k,c.getPropertyValue(k),"important");
     if(antes)w.dataset.t=antes;else delete w.dataset.t}
   const volver=[...cro.querySelectorAll("button")].find(b=>/Volver/.test(b.textContent));
-  if(volver){const c=getComputedStyle($("ejCro"));
+  if(volver)volver.removeAttribute("style");
+  if(volver&&actual!=="casino"&&!desp){const c=getComputedStyle($("ejCro"));
     for(const k of ["background-image","background-color","border-image-source","border-image-slice","border-image-width","border-image-repeat","border-style","border-width","border-color","border-radius","color","-webkit-text-fill-color","font-family","font-style","box-shadow"])volver.style.setProperty(k,c.getPropertyValue(k),"important")}
 };
 })();
@@ -82,7 +88,7 @@ html body #matches .m .s b{padding:0 3px;margin-top:3px;white-space:nowrap;text-
 html body #matches .m .s .tag{white-space:nowrap;justify-content:center}
 @media (max-width:700px){
 html body #matches{overflow-y:auto!important;padding-bottom:8px}
-html body #matches .m .s b{font-size:10px!important;padding:0 1px;letter-spacing:0;max-width:none!important;width:max-content;min-width:100%;margin-inline:-8px;align-self:center;position:relative}}`;
+html body #matches .m .s b{font-size:10px!important;padding:0 1px;letter-spacing:0;white-space:normal!important;overflow-wrap:anywhere;line-height:1.15;max-width:calc(25vw - 6px)!important;width:max-content;min-width:100%;margin-inline:-8px;align-self:center;position:relative}}`;
 document.head.appendChild(s);
 let pend=0;
 const centrar=()=>{pend=0;document.querySelectorAll("#matches .m .duel").forEach(d=>{const v=d.querySelector(".vs"),c=d.querySelector(".chip");if(!v||!c)return;
@@ -99,3 +105,23 @@ html body[data-t=llave] #ttl,html body[data-t=llave] #ttl *{white-space:nowrap;t
 html body[data-t=llave] #ttl span{font-size:min(22px,6.4vw)!important}}
 @media (max-width:360px){html body[data-t=llave] #ttl,html body[data-t=llave] #ttl *{letter-spacing:0!important}
 html body[data-t=llave] #ttl~*,html body[data-t=llave] #ttl small{font-size:9px!important;letter-spacing:0!important}}`;document.head.appendChild(e)}
+
+/* v6.89: botón «Cronograma» de «Nuevo torneo» y cronogramas de casino y Despecho, sin recuadros */
+(()=>{
+const N='html body:has(#vSetup:not([style*="none"]))',C="html body #cro[data-t=casino]",D="html body #cro[data-t=t5]",u=n=>`url(cartas/dp-${n}.webp)`;
+const s=document.createElement("style");s.textContent=`
+/* en su propia franja: sin los desplazamientos que dejaba la llave */
+${N} #ejBar#ejBar{position:relative!important;top:0!important;margin:0!important;padding:8px 12px 12px!important;justify-content:center!important}
+${N} #ejCro#ejCro{display:inline-flex;align-items:center;gap:10px;min-height:42px;margin:0!important;padding:0 22px!important;border:1px solid #e6c17a!important;border-radius:99px!important;clip-path:none!important;background:#2a0d16!important;color:#fbeaf2!important;-webkit-text-fill-color:#fbeaf2;box-shadow:0 0 0 3px #160509,0 0 0 4px #e6c17a80!important;font:700 15px PeachesSans,sans-serif!important;letter-spacing:.06em}
+${N} #ejCro#ejCro::before{content:"\\2660";color:#ff8fb1;-webkit-text-fill-color:#ff8fb1}
+${N} #ejCro#ejCro::after{content:"\\2665";color:#ff8fb1;-webkit-text-fill-color:#ff8fb1}
+:is(${C},${D}) ol>li:not(.sep){background:none!important;border:0!important;border-bottom:1px solid #e6c17a45!important;border-radius:0!important;box-shadow:none!important;outline:0!important}
+${C} .x{background:linear-gradient(90deg,#EF0870,#ff8fb1)!important;color:#fff!important;border:0!important;border-radius:99px!important;font-family:PeachesSans,sans-serif!important}
+${D} .x{border-style:solid!important;border-width:20px 36px!important;border-image:${u("btn")} 26 44 26 44 stretch!important;border-radius:0!important;background:#2c0b14 padding-box!important;box-shadow:none!important;clip-path:none!important;padding:0 6px!important;min-height:44px;color:#f3c4b8!important}
+${D}::before{content:""!important;display:block!important;position:fixed;inset:6px;pointer-events:none;background:${u("esq1")} left top,${u("esq2")} right top,${u("esq3")} left bottom,${u("esq4")} right bottom;background-size:clamp(70px,14vw,200px) auto;background-repeat:no-repeat}
+${D} :is(h2,.sub),${D} ol>li[data-t] :is(h3,p,.fch,.ins),${D} ol>li:not([data-t]) :is(h3,p){color:#f3c4b8!important;-webkit-text-fill-color:#f3c4b8}`;
+document.head.appendChild(s);
+})();
+
+/* v6.89: un nombre de torneo largo termina en «…» en el teléfono, no cortado */
+{const e=document.createElement("style");e.textContent="@media (max-width:700px){html body #ttl#ttl small{display:block;box-sizing:border-box;width:100%;max-width:100%;margin-inline:auto;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}}";document.head.appendChild(e)}
