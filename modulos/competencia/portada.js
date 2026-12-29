@@ -125,3 +125,18 @@ document.head.appendChild(s);
 
 /* v6.89: un nombre de torneo largo termina en «…» en el teléfono, no cortado */
 {const e=document.createElement("style");e.textContent="@media (max-width:700px){html body #ttl#ttl small{display:block;box-sizing:border-box;width:100%;max-width:100%;margin-inline:auto;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}}";document.head.appendChild(e)}
+
+/* v6.90: Gran final */
+(()=>{
+const ultima=()=>S.br.rounds.length-1;
+/* al entrar al versus de la final salen sus portadas (g1 y g2) si aún no se vieron */
+const v=window.verVs;window.verVs=r=>{v(r);if(S&&S.br&&r===ultima())refresh()};
+/* «Versus» en esas portadas abría los cuartos: ahora lleva a la final */
+const pz=$("pz");
+if(pz)new MutationObserver(()=>{
+  const b=pz.querySelector(".vsb");
+  if(!b||b.dataset.final||!S||!S.br||cruceVisto!=null||cruceActual()>=0||!["acapella","doblaje","final"].includes(pz.dataset.t))return;
+  b.dataset.final=1;
+  b.onclick=()=>{pz.querySelector(".go:not(.vsb)").click();setTimeout(()=>{$("cro").classList.remove("on");v(ultima())},0)};
+}).observe(pz,{childList:true,subtree:true});
+})();

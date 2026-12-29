@@ -29,6 +29,7 @@ ${P}::after,html #wn${T}::after{content:""!important;display:block!important;pos
 ${P} :is(.go,.vsb)::before{content:none!important}
 ${P} .cov,${P} .cov .art,${P}.on .cov.in .art{background:none!important;border:0!important;box-shadow:none!important}
 ${P} .cov .art svg{background:none!important;filter:drop-shadow(0 12px 18px #000a)}
+html #wn${T} .wn-grid .wn-w b{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;overflow-wrap:anywhere;line-height:1.15;max-width:100%;text-align:center}
 @media (max-width:700px){${P}::after,html #wn${T}::after{--c:22vw}}`;
 const s=document.createElement("style");s.textContent=css;document.head.appendChild(s);
 /* v6.89: en Octavos caen las rosas aprobadas en vez de 💔💧🥀 (o del confeti de la llave); la animación es la misma */

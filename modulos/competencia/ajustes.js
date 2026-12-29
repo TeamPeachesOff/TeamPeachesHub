@@ -41,7 +41,7 @@ css(`.abz.a3 .b{position:absolute;left:50%;top:50%;height:min(48%,400px);transla
 @keyframes a3h{40%{scale:1.09}70%{scale:.98}}
 @keyframes a3s{from{opacity:0;transform:scale(0)}45%{opacity:1}to{opacity:0;transform:scale(1.4) rotate(90deg)}}`);
 const m=mostrar;mostrar=function(k){const p=m(k),v=document.querySelector("#pz .abz");
-  if(v){const d=document.createElement("div");d.className="abz a3";d.innerHTML=[-54,54,-36,36,-18,18,0].map(r=>`<img class="b" style="--ang:${r}deg" src="cartas/r3a.webp" alt="">`).join("")+
+  if(v){const d=document.createElement("div");d.className="abz a3";d.innerHTML=[-54,54,-36,36,-18,18,0].map(r=>`<img class="b" style="--ang:${r}deg" src="cartas/r3a.webp?v=690" alt="">`).join("")+
     [[31,28],[68,25],[27,62],[72,66],[50,16],[60,80]].map(([x,y],i)=>`<i style="left:${x}%;top:${y}%;animation-delay:${2.1+i*.09}s"></i>`).join("");v.replaceWith(d)}
   return p};
 

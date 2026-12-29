@@ -413,7 +413,7 @@ const base={a:BJ_IMG.a,b:BJ_IMG.b},hay={},vistos=new Set();
 const probar=nombre=>["png","jpg","webp"].forEach(ext=>{const u=`cartas/${nombre}.${ext}`,i=new Image();
   i.onload=()=>{hay[nombre]=hay[nombre]||u};i.src=u});
 const preparar=n=>{if(n>9||vistos.has(n))return;vistos.add(n);["",".1",".2"].forEach(x=>probar("CartaAct"+n+x))};
-const dorso=(n,l)=>{if(n<=6)return `cartas/r${n}a.webp?v=650`;const k="CartaAct"+n,propio=hay[k+(l==="a"?".1":".2")],otro=hay[k+(l==="a"?".2":".1")];
+const dorso=(n,l)=>{if(n<=6)return `cartas/r${n}a.webp?v=690`;const k="CartaAct"+n,propio=hay[k+(l==="a"?".1":".2")],otro=hay[k+(l==="a"?".2":".1")];
   return propio||hay[k]||otro||base[l]};
 ["a","b"].forEach(l=>Object.defineProperty(BJ_IMG,l,{get:()=>dorso(rvMode.n||1,l)}));
 const revisar=()=>{const n=S&&S.rounds?S.rounds.length:0;for(let i=1;i<=n+1;i++)preparar(i)};
@@ -506,6 +506,8 @@ html body .atras{width:44px!important;height:44px!important;background:transpare
 #rail #bFinal{display:none!important}
 html body .dt.dt-copa i{width:34px!important;height:34px!important;margin-top:-5px;border-radius:50%!important;clip-path:none!important;transform:none!important;display:grid;place-items:center;align-items:center;background:color-mix(in srgb,var(--text) 10%,transparent)!important;box-shadow:inset 0 0 0 2px color-mix(in srgb,#ffd166 45%,transparent)!important;color:#b8904a!important}
 .dt-copa i svg{width:19px;height:19px;transform:none!important}
+.dt-copa i image{opacity:.55}.dt-copa.lista i image,.dt-copa.sel i image{opacity:1}
+html body .dt.dt-copa.lista i svg{filter:brightness(.35) saturate(1.6)}
 .dt-copa span{margin-top:5px}
 html body .dt.dt-copa.lista i{background:linear-gradient(140deg,#fff1c9,#ffd166 45%,#b8863b)!important;color:#4a1c00!important;box-shadow:0 0 0 3px #ffd16655,0 0 16px #ffd166!important;animation:copaLate 1.3s ease-in-out infinite alternate}
 html body .dt.dt-copa.sel i{scale:1.15}

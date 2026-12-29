@@ -150,6 +150,11 @@ const indicacion=a=>{const m=String(a&&a.descripcion||"").match(/Indicaci[oó]n(
       const carta=p=>`<div class="c"><div class="g"><span class="dorso"></span><span class="frente">${avatar(p)}${r===0?'<img class="marco" src="cartas/r6f.webp" alt="">':""}<b>${esc(p.n)}</b></span></div></div>`;
       d.innerHTML=`<h2>${rname(S.br.rounds[r].length)}</h2><div class="mesas">${pares.map((m,i)=>`<section><h3>Mesa ${i+1}</h3><div>${carta(m.a)}${carta(m.b)}</div></section>`).join("")}</div><div class="mazo"></div><button type="button">Saltar</button>`;
       document.body.appendChild(d);
+      /* v6.90: nombre completo — hasta dos líneas y la letra baja hasta que quepa sin partir palabras */
+      const ajustar=()=>d.querySelectorAll(".frente b").forEach(b=>{b.style.fontSize=b.style.overflowWrap="";
+        let t=parseFloat(getComputedStyle(b).fontSize);const sobra=()=>b.scrollWidth>b.clientWidth||b.scrollHeight>t*2.3+5;
+        while(sobra()&&t>6.5)b.style.fontSize=(t-=.5)+"px";if(sobra())b.style.overflowWrap="anywhere"});
+      ajustar();document.fonts&&document.fonts.ready.then(ajustar);
       const cs=[...d.querySelectorAll(".c")],mazo=d.querySelector(".mazo"),bt=d.querySelector("button");
       const quieto=matchMedia("(prefers-reduced-motion:reduce)").matches;
       let fin=false;
@@ -240,6 +245,8 @@ body[data-t=t1] #esc::before{content:"";position:fixed;inset:0;pointer-events:no
 #rep .frente :is(img,.av):not(.marco){position:absolute;inset:4%;width:92%;height:92%;border-radius:6px;object-fit:cover}
 #rep .frente .marco{position:absolute;inset:0;width:100%;height:100%}
 #rep .frente b{position:absolute;left:8%;right:8%;bottom:8%;padding:2px 4px;border-radius:20px;background:#000a;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:700 clamp(10px,1vw,15px) "Cinzel Decorative",serif}
+#rep .frente b,#rep.desp .frente b{left:6%;right:6%;padding:2px 3px;border-radius:8px;white-space:normal;line-height:1.1;text-overflow:clip}
+@media (max-width:359px){#rep .frente b,#rep.desp .frente b{left:2%;right:2%;padding:2px 1px}}
 #rep>button{flex:none;padding:12px 34px;border:2px solid #ffe6a3;border-radius:40px;background:linear-gradient(#a8143f,#5c0822);color:#fff3d0;font:700 17px "Cinzel Decorative",serif;cursor:pointer}
 @media (max-height:450px){#rep{gap:6px;padding:8px 10px}#rep h2{font-size:22px}#rep .mazo{width:40px;height:56px}
 html body #rep#rep>button{padding-top:4px;padding-bottom:4px;border-top-width:8px!important;border-bottom-width:8px!important;min-height:40px}}
@@ -320,4 +327,4 @@ html body[data-t=t3] #esc::after{display:none!important}`;
   document.head.appendChild(st);
 })();
 
-;{const s=document.createElement("script");s.src="barajas.js?v=677";document.body.appendChild(s)}
+;{const s=document.createElement("script");s.src="barajas.js?v=690";document.body.appendChild(s)}

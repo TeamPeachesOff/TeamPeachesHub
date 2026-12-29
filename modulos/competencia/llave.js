@@ -42,6 +42,13 @@ function pintar(){
   requestAnimationFrame(fitAll);
 }
 const base=render;render=function(){base();pintar()};
+/* v6.90: «Nuevo torneo» solo refresca, así que aquí se quitan las marcas de la llave anterior */
+const rf=refresh;refresh=function(){rf.apply(this,arguments);if(creating){pintar();document.documentElement.removeAttribute("data-semi")}};
+/* v6.90: en teléfono la llave se desliza; al haber campeón se centra su columna para que no quede cortado */
+new MutationObserver(()=>requestAnimationFrame(()=>{const el=$("bracket"),c=el.querySelector(".champ-b");if(!c||innerWidth>700)return;
+  const col=c.closest(".col").getBoundingClientRect(),v=el.getBoundingClientRect();
+  el.style.setProperty("scroll-snap-type","none","important");
+  if(v.width)el.scrollLeft+=col.left+col.width/2-v.left-v.width/2})).observe($("bracket"),{childList:true});
 const vest=vestir;vestir=function(){
   vest();
   if(!S||creating||!S.br||S.phase!=="br")return;
@@ -121,7 +128,7 @@ if(S)render();
 /* v6.76: llave general como el diseño de referencia (sin recuadros) */
 {const U=x=>`url("data:image/svg+xml,${encodeURIComponent(x)}")`,sv=(w,h,c)=>`<svg xmlns='http://www.w3.org/2000/svg' width='${w}' height='${h}' viewBox='0 0 ${w} ${h}'>${c}</svg>`;
 const flor=U(sv(100,24,"<g fill='none' stroke='#bd9f72' stroke-linecap='round'><path stroke-width='.9' d='M2 12H60C72 12 76 3 85 4C93 5 93 15 86 15C81 15 81 9 85 9M60 12C72 12 76 21 85 20'/><path stroke-width='.6' d='M20 15.500H58C66 16 70 20 76 19M20 8.500H58C66 8 70 4 76 5'/></g><path fill='#ceb896' d='M96 9 99 12 96 15 93 12ZM10 10 12 12 10 14 8 12Z'/>"));
-const copa=U(sv(24,24,"<path fill='#bea175' d='M7 3h10v2h4v2a4 4 0 0 1-4.3 4A5 5 0 0 1 13 14.9V18h3v3H8v-3h3v-3.1A5 5 0 0 1 7.3 11 4 4 0 0 1 3 7V5h4zM5 7a2 2 0 0 0 2 2V7zm12 0v2a2 2 0 0 0 2-2z'/>"));
+const copa="url(trofeo.webp)";
 const rombo=U(sv(20,20,"<path d='M10 1 19 10 10 19 1 10Z' fill='#3d0a1d' stroke='#b89867' stroke-width='1.6'/><path d='M10 6 14 10 10 14 6 10Z' fill='#bea175'/>"));
 const L="html body[data-t=llave]",B=L+" #bracket",c=document.createElement("style");c.textContent=`
 #fases{padding:0 max(0px,calc(50% - 250px))!important}
@@ -146,7 +153,7 @@ ${B} .col .bm .s.empty{color:#f6e3e6!important;opacity:1}
 ${B} .col .bm .s.empty .chip{box-shadow:0 0 0 1.5px #b89867!important;background:none!important}
 ${B} .col .bm .s.empty .chip::after{display:none!important}
 ${B} .col.fc .bm{position:relative;gap:calc(var(--u)*30)}
-${B} .col.fc .bm::after{content:"";position:absolute;left:6%;right:6%;top:50%;height:26px;translate:0 -50%;pointer-events:none;background:${copa} center/26px no-repeat,linear-gradient(90deg,#0000,#d8486c 25% 36%,#0000 37% 63%,#d8486c 64% 75%,#0000) center/100% 1.5px no-repeat}
+${B} .col.fc .bm::after{content:"";position:absolute;left:6%;right:6%;top:50%;height:26px;translate:0 -50%;pointer-events:none;background:${copa} center/auto 20px no-repeat,linear-gradient(90deg,#0000,#d8486c 25% 36%,#0000 37% 63%,#d8486c 64% 75%,#0000) center/100% 1.5px no-repeat}
 ${B} .col.fc .mt{position:relative}
 ${B} .col.fc .mt::before,${B} .col.fc .mt::after{content:""!important;position:absolute;top:calc(50% - var(--u)*48);bottom:calc(50% - var(--u)*48);width:9px;height:auto;background:none;border:1.5px solid #b0405c}
 ${B} .col.fc .mt::before{left:-11px;right:auto;border-right:0}
@@ -212,6 +219,17 @@ ${L} #esc::before{inset:6px!important;background-size:13vw!important}
 ${B} .col h3::before,${B} .col h3::after{display:none!important}
 ${B} .col h3{border-width:0 4px!important;height:28px;min-height:28px;line-height:1.1;white-space:normal;text-align:center}
 ${B} .col .bm .s .chip,${B} .col.fc .bm .s .chip{width:13px!important;height:13px!important}}`;document.head.appendChild(c)}
+/* v6.90: teléfono — nombres de fase con aire entre ellos */
+{const c=document.createElement("style");c.textContent=`@media (max-width:700px){html body #fases{padding:0!important}
+html body #fases#fases button{flex:1 1 auto!important;font-size:10.5px!important;letter-spacing:0!important}
+html body #fases#fases button+button{margin-left:4px!important}}
+@media (max-width:700px){html body #bracket#bracket .champ-b{bottom:calc(50% + 40px)!important}
+html body #bracket#bracket .champ-b h2{font-size:20px!important}}
+@media (max-width:700px) and (max-height:650px){html body #bracket#bracket .champ-b{bottom:calc(50% + 30px)!important;gap:0!important}
+html body #bracket#bracket .champ-b img:not(.corona){width:30px!important;min-width:0}
+html body #bracket#bracket .champ-b img.corona{width:22px!important;margin-bottom:-6px!important;height:auto!important}
+html body #bracket#bracket .champ-b h2{font-size:14px!important}}
+@media (max-width:359px){html body #fases#fases button{font-size:9px!important}}`;document.head.appendChild(c)}
 /* v6.82: letra marfil en los botones de la llave (sin amarillo) */
 {const c=document.createElement("style");c.textContent=`html body[data-t=llave] :is(#ejCro,#ejPr,#bPart,#bNext,#vsSig),html body[data-t=llave] :is(#ejCro,#ejPr,#bPart,#bNext,#vsSig) *{color:#e6dccb!important;-webkit-text-fill-color:#e6dccb}`;document.head.appendChild(c)}
 
