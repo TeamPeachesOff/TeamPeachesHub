@@ -84,6 +84,16 @@ html body #wn#wn .rv-head p{font-size:10.5px!important;letter-spacing:.06em!impo
 html body #wn#wn .rv-head p::before,html body #wn#wn .rv-head p::after{display:none!important}}`);
 {const c=document.getElementById("cro");if(c){const b=()=>{if(!c.querySelector(":scope>.barra")){const d=document.createElement("div");d.className="barra";c.appendChild(d)}};b();new MutationObserver(b).observe(c,{childList:true})}}
 
+/* ---- presentación: título contenido y letra 20% menor (solo aquí) ---- */
+css(`html body #pz#pz .inf h1{font-size:clamp(26px,3.2vw,44px)!important;line-height:1.15!important;overflow-wrap:break-word;word-break:normal;hyphens:manual;text-wrap:balance}
+html body #pz#pz .inf p{font-size:clamp(12px,1.45vw,14px)!important}`);
+
+/* ---- arriba: ?  ⋮  × juntos y a la misma altura ---- */
+css(`html body header{justify-content:flex-end!important}
+html body header :is(#bAdmin#bAdmin,#bHelp#bHelp,#bClose#bClose){position:static!important;margin:18px 0 0 8px!important;align-self:flex-start!important;transform:none!important;translate:none!important}
+html body header #bHelp#bHelp{order:1;margin-left:auto!important}html body header #bAdmin#bAdmin{order:2}html body header #bClose#bClose{order:3;margin-right:24px!important}
+@media (max-width:700px){html body header :is(#bAdmin#bAdmin,#bClose#bClose){margin:4px 0 0 3px!important}html body header #bHelp#bHelp{margin:4px 0 0 auto!important}html body header #bClose#bClose{margin-right:6px!important}}`);
+
 /* ================= final: UI kit ================= */
 const O="fill='none' stroke='#d3a978' stroke-linecap='round' stroke-linejoin='round'";
 const G="<defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop stop-color='#f0d3a8'/><stop offset='.5' stop-color='#b98a58'/><stop offset='1' stop-color='#e6c498'/></linearGradient></defs>";

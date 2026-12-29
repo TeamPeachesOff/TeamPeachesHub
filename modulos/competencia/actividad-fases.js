@@ -55,6 +55,9 @@ function sincronizarFechas(cambiada){
   };
 })();
 
+/* Solo la «Indicación:» (la misma marca que resalta la app): el resto de esa línea o, si va sola, el párrafo que sigue */
+const indicacion=a=>{const m=String(a&&a.descripcion||"").match(/Indicaci[oó]n(?:es)?[ \t*]*:([^\n]*)((?:\s*\n(?:[^\n]*\S[^\n]*(?:\n|$))+)?)/i);if(!m)return "";
+  let t=m[1].replace(/^[\s*]+$/,"").trim()||m[2].trim();if((t.match(/\*\*/g)||[]).length%2)t=t.replace(/^\*\*|\*\*$/,"");return t};
 /* Presentación: portada elegida (1:1) y un solo texto, sin rótulos */
 (()=>{
   const fase=k=>({t1:"r1",t2:"r2",t3:"r3",t4:"r4",tr:"r5",acapella:"g1",doblaje:"g2",final:"g1"}[k]||(k==="t5"?claveCruce(cruceVisto??Math.max(0,cruceActual())):""));
@@ -67,7 +70,7 @@ function sincronizarFechas(cambiada){
     const p=m(k),el=document.getElementById("pz"),inf=el&&el.querySelector(".inf");
     if(inf){
       inf.querySelectorAll(":scope>div").forEach(d=>d.remove());
-      if(a&&a.descripcion)inf.querySelector(".go").insertAdjacentHTML("beforebegin",`<p class="unico">${textoAct(a)}</p>`);
+      const ind=indicacion(a);if(ind)inf.querySelector(".go").insertAdjacentHTML("beforebegin",`<p class="unico">${textoAct({descripcion:ind})}</p>`);
       const art=el.querySelector(".cov .art"),u=a&&urlImg(a.imagenUrl);
       if(u&&art){const dibujo=art.innerHTML;art.innerHTML=`<img src="${esc(u)}" alt="">`;art.firstChild.onerror=()=>{art.innerHTML=dibujo}}
     }
@@ -259,12 +262,13 @@ html body[data-t=t3] #esc::after{display:none!important}`;
   /* «<» en la portada de «Llave final» sigue a lo siguiente; si solo se quitaba la pantalla, la fila quedaba trabada */
   addEventListener("click",e=>{const x=e.target.closest("#llave>.atras");if(x){e.stopPropagation();x.parentNode.querySelector("button:not(.atras)").click()}},true);
 
-  /* «Versus» en la presentación del primer cruce: repite el reparto de parejas */
+  /* «Versus» en las presentaciones de la llave: repite el reparto para revisarlo */
   const pz=$("pz");
   if(pz)new MutationObserver(()=>{
-    if(ocupado||pz.dataset.t!=="t5"||!S||!S.br||(cruceVisto??cruceActual())!==0||!pz.querySelector(".go")||pz.querySelector(".vsb"))return;
-    const b=document.createElement("button");b.type="button";b.className="vsb";b.textContent="Versus";
-    b.onclick=()=>{pz.querySelector(".go").click();setTimeout(()=>{$("cro").classList.remove("on");comenzar()},0)};
+    if(!["t5","llave","final"].includes(pz.dataset.t)||!S||!S.br||S.phase!=="br"||!pz.querySelector(".go")||pz.querySelector(".vsb"))return;
+    const b=document.createElement("button");b.type="button";b.className="go vsb";b.textContent="Versus";
+    const i=Math.max(0,cruceVisto??cruceActual());
+    b.onclick=()=>{pz.querySelector(".go").click();setTimeout(async()=>{$("cro").classList.remove("on");await repartir(i);verVs(i)},0)};
     pz.appendChild(b);
   }).observe(pz,{childList:true});
 
