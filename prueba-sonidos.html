@@ -16,6 +16,7 @@ button{padding:8px 14px;border:1px solid #d3a978;border-radius:20px;background:#
 button:disabled{opacity:.35;cursor:default}
 tr.on td{background:#e42a7d22}
 th{padding:4px;text-align:left;font-size:13px;color:#c9a9a0;font-weight:600}td button{padding:8px 12px}
+#msg{min-height:1.4em;margin:10px 0;position:sticky;top:0;background:#1a0a12;padding:4px 0;z-index:1}td{font-size:14px}td,th{padding-left:2px!important;padding-right:2px!important}td button{padding:7px 9px!important}
 .no{color:#ff8a9a}.si{color:#7ee2a0}
 </style>
 </head>
@@ -24,15 +25,42 @@ th{padding:4px;text-align:left;font-size:13px;color:#c9a9a0;font-weight:600}td b
 <h1>Prueba de sonidos</h1>
 <p id="res">Buscando archivos…</p>
 <p id="err" class="no"></p>
+<p><small><b>Subir</b> usa tu sesión de staff de la app (en este mismo navegador) y guarda el mp3 en el repo con su nombre. Sin sesión, lo descarga ya renombrado.</small></p>
+<p id="msg" role="status"></p>
+<input id="pick" type="file" accept=".mp3,audio/mpeg" hidden>
 <p><button id="alto" type="button">Detener</button></p>
 <p><b>Claude</b>: el sonido sintetizado original. <b>Audio</b>: el mp3, como suena hoy en la app.</p>
-<table><thead><tr><th>Sonido</th><th>Existe</th><th>Claude</th><th>Audio</th></tr></thead><tbody id="lista"></tbody></table>
+<table><thead><tr><th>Sonido</th><th>Existe</th><th>Claude</th><th>Audio</th><th>Subir</th></tr></thead><tbody id="lista"></tbody></table>
 </main>
 <script>
 const RUTA="modulos/competencia/sonidos/";
 const S=[["mazo-inicio","Aparece el mazo en el sorteo"],["barajar","Barajar en cada contrincante"],["revelar-rival","Se voltea la carta del rival"],["versus","Choque de versus"],["repartir","Repartir carta"],["pase-libre","Pase libre"],["resumen","Resumen de enfrentamientos"],["ganador","Celebración del campeón"],["portada-fase-suiza","Portada de la fase suiza"],["portada-llave","Portada de la llave (hoy no suena en la app)"],
 ["actividad-1","Presentación Ronda 1"],["actividad-2","Presentación Ronda 2"],["actividad-3","Presentación Ronda 3"],["actividad-4","Presentación Ronda 4"],["actividad-5","Presentación Ronda 5"],["actividad-6","Presentación llave, cruce 1"],["actividad-7","Presentación llave, cruce 2"],["actividad-8","Presentación llave, cruce 3"],["actividad-9","Gran final, actividad 1"],["actividad-10","Gran final, actividad 2"],["musica-portada","Música de fondo en las portadas"]];
 let actual=null,fila=null,hay=0,listos=0;
+const SERVIDOR="https://script.google.com/macros/s/AKfycbwcnPM10DeRLE6ReNX_AqeViRfKkHjpflT-QCw05oW_L8n5ohrDhfR_iPuzTqYNrG8H4A/exec";
+const sesion=()=>{try{return localStorage.getItem("tph_session_rol")!=="miembro"&&localStorage.getItem("tph_session_token")||""}catch(e){return""}};
+const msg=(t,c)=>{const m=document.getElementById("msg");m.textContent=t;m.className=c||""};
+const pick=document.getElementById("pick");
+const b64=f=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result.split(",")[1]);r.onerror=no;r.readAsDataURL(f)});
+const esMp3=async f=>{const h=new Uint8Array(await f.slice(0,3).arrayBuffer());return (h[0]===73&&h[1]===68&&h[2]===51)||(h[0]===255&&(h[1]&224)===224)};
+async function subir(n,f,boton,usar,existe){
+  if(!await esMp3(f))return msg(`«${f.name}» no es un mp3 de verdad (cambiar la extensión no basta).`,"no");
+  if(f.size>10e6)return msg("Pesa más de 10 MB; usa uno más corto.","no");
+  const token=sesion(),archivo=n+".mp3";
+  if(!token){
+    const a=document.createElement("a");a.href=URL.createObjectURL(f);a.download=archivo;document.body.appendChild(a);a.click();a.remove();
+    usar(f,"Sin subir");return msg(`No hay sesión de staff: se descargó como ${archivo}. Inicia sesión en la app, o súbelo a ${RUTA}`,"no");
+  }
+  if(existe&&!confirm(`${archivo} ya existe. ¿Reemplazarlo?`))return msg("No se cambió nada.");
+  boton.disabled=true;msg(`Subiendo ${archivo}…`);
+  try{
+    const r=await (await fetch(SERVIDOR,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action:"uploadSonido",nombre:n,base64Data:await b64(f),token})})).json();
+    if(!r.ok)return msg(/desconocida/i.test(r.error)?"Falta publicar la versión nueva del Apps Script.":r.error||"No se pudo subir.","no");
+    usar(f,"Subido");msg(`Listo: ${archivo} quedó en el repo. Se publica en un par de minutos.`,"si");
+  }catch(c){
+    msg("Sin respuesta del servidor. Recarga en un minuto y revisa si aparece antes de repetir.","no");
+  }finally{boton.disabled=false}
+}
 // Los sonidos originales se leen del propio competencia.html: son los mismos de la app.
 let SFX=null,esperas=[];
 const despues=(ms,f)=>esperas.push(setTimeout(f,ms));
@@ -62,19 +90,29 @@ const parar=()=>{esperas.forEach(clearTimeout);esperas=[];if(SFX)SFX.cortar();if
 document.getElementById("alto").onclick=parar;
 S.forEach(([n,d])=>{
   const tr=document.createElement("tr");
-  tr.innerHTML=`<td>${d}<small>${n}.mp3</small></td><td class="e">…</td><td class="c">${ORIG[n]?'<button type="button" disabled>Probar</button>':"—"}</td><td><button type="button" class="au" disabled>Probar</button></td>`;
+  tr.innerHTML=`<td>${d}<small>${n}.mp3</small></td><td class="e">…</td><td class="c">${ORIG[n]?'<button type="button" disabled>Probar</button>':"—"}</td><td><button type="button" class="au" disabled>Probar</button></td><td><button type="button" class="up">Subir</button></td>`;
   document.getElementById("lista").appendChild(tr);
   const e=tr.querySelector(".e"),b=tr.querySelector(".au"),c=tr.querySelector(".c button");
   if(c){botonesClaude.push(c);c.disabled=!SFX;c.onclick=()=>{parar();fila=tr;tr.classList.add("on");ORIG[n](SFX)}}
-  const falta=t=>{e.textContent=t;e.className="e no";b.disabled=true};
+  const falta=t=>{if(audio&&t!=="Archivo dañado")return;e.textContent=t;e.className="e no";b.disabled=true};
+  let audio=null,contado=false;
+  const total=()=>{if(listos===S.length)document.getElementById("res").textContent=`${hay} de ${S.length} archivos en el repo.`};
+  const cargar=(blob,estado)=>{
+    parar();
+    const x=audio=new Audio(URL.createObjectURL(blob));x.volume=n==="musica-portada"?.35:.9;
+    if(estado!=="Sin subir"&&!contado){contado=true;hay++;total()}
+    e.textContent=estado;e.className="e "+(estado==="Sin subir"?"no":"si");b.disabled=false;
+    x.onerror=()=>falta("Archivo dañado");
+    x.onended=()=>{if(actual===x)parar()};
+  };
+  b.onclick=()=>{parar();const x=actual=audio;fila=tr;tr.classList.add("on");x.play().catch(()=>{parar();e.textContent="No se pudo reproducir";e.className="e no"})};
+  const u=tr.querySelector(".up");
+  u.onclick=()=>{pick.value="";pick.onchange=()=>{const f=pick.files[0];if(f)subir(n,f,u,cargar,contado)};pick.click()};
   fetch(RUTA+n+".mp3",{cache:"no-store"}).then(async r=>{
+    if(audio)return;
     if(!r.ok)return falta("No existe");
-    const a=new Audio(URL.createObjectURL(await r.blob()));
-    a.volume=n==="musica-portada"?.35:.9;hay++;e.textContent="Existe";e.className="e si";b.disabled=false;
-    a.onerror=()=>falta("Archivo dañado");
-    a.onended=()=>{if(actual===a)parar()};
-    b.onclick=()=>{parar();actual=a;fila=tr;tr.classList.add("on");a.play().catch(()=>{parar();e.textContent="No se pudo reproducir";e.className="e no"})};
-  }).catch(()=>falta("Sin conexión")).finally(()=>{if(++listos===S.length)document.getElementById("res").textContent=`${hay} de ${S.length} archivos en el repo.`});
+    cargar(await r.blob(),"Existe");
+  }).catch(()=>falta("Sin conexión")).finally(()=>{++listos;total()});
 });
 </script>
 </body>
