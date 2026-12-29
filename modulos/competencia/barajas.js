@@ -94,7 +94,7 @@ new MutationObserver(vestir).observe(document.body,{subtree:true,childList:true,
 /* v6.47: VS ilustrados por ronda, sin fondo */
 (()=>{
 const s=document.createElement("style");let c="";
-for(const t of ["t1","t2","t3","t4","tr"]){const u=t==="t3"?`url("cartas/vs-t3.svg?v=653")`:t==="tr"?`url("cartas/vs-tr5.webp?v=655")`:`url("cartas/vs-${t}.webp?v=660")`,sh=t==="t2"||t==="t3"?"#3a2a1066":"#000a";
+for(const t of ["t1","t2","t3","t4","tr"]){const u=t==="t3"?`url("cartas/vs-t3.svg?v=653")`:t==="tr"?`url("cartas/vs-tr5.webp?v=655")`:t==="t2"?`url("cartas/a2-vs.webp")`:`url("cartas/vs-${t}.webp?v=660")`,sh=t==="t2"||t==="t3"?"#3a2a1066":"#000a";
 c+=`html body[data-t=${t}],html #rv[data-t=${t}]{--vs:${u}!important}
 html body[data-t=${t}] #matches .m .vs{font-size:0!important;color:transparent!important;width:calc(var(--u)*40)!important;min-height:calc(var(--u)*40);background:${u} center/contain no-repeat!important;scale:1.25;filter:drop-shadow(0 2px 3px ${sh})}
 html #rv[data-t=${t}] .rv-vs::after,html #rv[data-t=${t}] .rv-pair em::after{display:block!important;content:""!important;display:block;aspect-ratio:1;background:${u} center/contain no-repeat!important;filter:drop-shadow(0 4px 8px ${sh})}
@@ -195,7 +195,7 @@ document.head.appendChild(s);
 /* v6.57: marcos de miembro de las rondas 2, 3 y 4 */
 (()=>{
 let c="";
-for(const [t,m,l,u,w,h] of [["t2","m2",-10.8,-11.3,119,119.7],["t3","m3",-8.4,-10,116.7,118.6],["t4","m4",-13.2,-14.2,126.8,129.1]]){
+for(const [t,m,l,u,w,h] of [["t2","a2-marco",-22.5,-18.5,145,140.6],["t3","m3",-8.4,-10,116.7,118.6],["t4","m4",-13.2,-14.2,126.8,129.1]]){
 const B=`html body[data-t=${t}]`,V=`html #rv[data-t=${t}]`;
 for(const s of [`${B} #matches .m .chip`,`${B} #standing .pr .chip`,`${V} .rv-pair .hxo`])c+=`${s}{position:relative!important;overflow:visible!important;background:none!important;padding:0!important;border:0!important;outline:0!important;box-shadow:none!important;clip-path:none!important;border-radius:50%!important;aspect-ratio:1;filter:none!important}
 ${s}::before{display:none!important}
@@ -361,7 +361,7 @@ const R={
  tr:{bar:"#fdeceb",bg:`${esq("e5",24)},radial-gradient(ellipse at 50% 40%,#fffaf8,#fdeceb 65%,#fadcdf)`,tx:"#6b2f3b",card:"#fff4f1",
      btn:`background:url(cartas/bs.webp?v=655) center/100% 100% no-repeat!important;border:0!important;border-image:none!important;border-radius:0!important;color:#561222!important`,
      p:["#f28ba6","#e8617f","#f7b7c6"],f:"corazon"}};
-const MARCO={t1:[`${img("r1-marco")}`,-14.4,-18.9,128.8,128.8],t2:[img("m2"),-10.8,-11.3,119,119.7],t3:[img("m3"),-8.4,-10,116.7,118.6],t4:[img("m4"),-13.2,-14.2,126.8,129.1],tr:[img("ring"),-28.7,-22.2,145.4,139.8]};
+const MARCO={t1:[`${img("r1-marco")}`,-14.4,-18.9,128.8,128.8],t2:[img("a2-marco"),-22.5,-18.5,145,140.6],t3:[img("m3"),-8.4,-10,116.7,118.6],t4:[img("m4"),-13.2,-14.2,126.8,129.1],tr:[img("ring"),-28.7,-22.2,145.4,139.8]};
 let c="";
 for(const [t,d] of Object.entries(R)){
  const B=`html body[data-t=${t}]`,RV=`html body #rv[data-t=${t}]`,PZ=`html body #pz[data-t=${t}]`,WN=`${B} #wn`,PA=`${B} .fs.part`;
@@ -426,3 +426,28 @@ html body #rv[data-t=tr] #rvGo#rvGo{background:url(cartas/bs.webp?v=655) center/
 /* v6.77: ronda 3 sin la línea que cruzaba el VS y sin la cursiva anterior */
 {const e=document.createElement("style");e.textContent=`html body[data-t=t3] #matches .m .duel::before{display:none!important}
 html body[data-t=t3] #ttl,html body[data-t=t3] #ttl *,html body[data-t=t3] :is(#ejCro,#ejPr,#bPart,#bStand,#bNext),html #rv[data-t=t3],html #rv[data-t=t3] :is(h1,h2,h3,b,span,p,div,button){font-family:TCinzel,Georgia,serif!important;font-style:normal!important}`;document.head.appendChild(e)}
+
+/* v6.91: ronda 2 — marco, VS y línea de progreso de la lámina assets-act2 */
+(()=>{
+const u=n=>`url(cartas/a2-${n}.webp)`,B="html body[data-t=t2]",M=B+" #matches .m",D=B+" #rail#rail #dots";
+const s=document.createElement("style");s.textContent=`
+${M} .s .chip{background:none!important;box-shadow:none!important;padding:0!important;margin:calc(var(--u)*5) 0 calc(var(--u)*9)!important}
+${M} .s.win .chip{filter:drop-shadow(0 0 calc(var(--u)*7) #ff2a85) drop-shadow(0 0 calc(var(--u)*3) #ff2a85)!important}
+${M} .duel{column-gap:calc(var(--u)*20)!important}
+${M} .vs{scale:1.5!important;z-index:3!important}
+${M} .duel::before{display:none!important}
+html #rv#rv[data-t=t2] .rv-pair .d::before{display:none!important}
+html #rv#rv[data-t=t2] .rv-pair em{z-index:3;opacity:1!important;color:transparent!important;text-shadow:none!important}
+html #rv#rv[data-t=t2] .rv-pair em::after{width:calc(var(--u)*56)!important;flex:none;opacity:1!important;filter:none!important}
+${D} .dt:not(.dt-copa) i{position:relative;width:26px!important;height:26px!important;margin:0!important;padding:0!important;background:none!important;border:0!important;border-radius:0!important;clip-path:none!important;box-shadow:none!important;transform:none!important;color:transparent!important;overflow:visible!important}
+${D} .dt:not(.dt-copa) i>*{display:none!important}
+${D} .dt:not(.dt-copa) i::before{display:none!important}
+${D} .dt:not(.dt-copa) i::after{content:""!important;display:block!important;position:absolute!important;inset:auto!important;left:50%!important;top:50%!important;width:27px!important;height:27px!important;translate:-50% -50%;transform:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;opacity:1!important;animation:none!important;background:${u("vacia")} center/100% 100% no-repeat!important}
+${D} .dt.reached:not(.dt-copa) i::after{background-image:${u("hecha")}!important}
+${D} .dt.sel:not(.dt-copa) i::after{width:60px!important;height:60px!important;background-image:${u("actual")}!important}
+${D} .dt:not(.dt-copa)::after{display:none!important}
+${D} .dt+.dt::before{content:""!important;top:14px!important;height:7px!important;left:calc(-50% + 13px)!important;right:calc(50% + 13px)!important;border-radius:0!important;opacity:1!important;background:${u("via-pend")} center/100% 100% no-repeat!important}
+${D} .dt+.dt.reached::before{top:9.5px!important;height:16px!important;background-image:${u("via")}!important}
+${D} .dt+.dt.sel::before{background-image:${u("via-fin")}!important}`;
+document.head.appendChild(s);
+})();

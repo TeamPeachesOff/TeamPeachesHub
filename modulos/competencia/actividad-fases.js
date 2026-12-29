@@ -299,8 +299,8 @@ html body[data-t=t3] #esc::after{display:none!important}`;
     const oculta=fase=>li0("no",`<div class="art"><span class="pista q" aria-hidden="true">?</span></div><div class="info"><h3>Por revelar</h3><p>${fase}</p></div>`);
     /* fase suiza: solo las rondas que se jugaron */
     [...ol.children].filter(x=>x!==ultimo).slice(S.rounds.length).forEach(x=>x.remove());
-    ol.insertBefore(li0("sep","Fase suiza"),ol.firstChild);
-    ol.insertBefore(li0("sep","Llave final"),ultimo);
+    ol.insertBefore(li0("sep suiza","Fase suiza"),ol.firstChild);
+    ol.insertBefore(li0("sep llavef","Llave final"),ultimo);
     const fila=(k,i,a)=>{
       const ver=i<0?(k==="g1"?"acapella":"doblaje"):"t5";
       const u=urlImg(a.imagenUrl),f=[fecha(a.fechaInicio),fecha(a.fechaFin)];
@@ -323,8 +323,19 @@ html body[data-t=t3] #esc::after{display:none!important}`;
     else{const h=ultimo.querySelector("h3");if(h)h.textContent="Gran final"}
   };
   const st=document.createElement("style");
-  st.textContent='html body #cro ol>li.sep{all:unset;display:block;grid-column:1/-1;flex:0 0 100%;width:100%;text-align:center;font-weight:800;font-size:15px;letter-spacing:.22em;text-transform:uppercase;padding:14px 0 4px}html body #cro ol>li.sep::before,html body #cro ol>li.sep::after{content:"";display:inline-block;width:44px;height:2px;margin:0 12px;vertical-align:middle;background:currentColor;opacity:.5}#cro .art img[src="corona.png"]{object-fit:contain}html body #gana .corona{width:clamp(96px,17vh,210px)}';
+  /* v6.91: separadores sin recuadros. Fase suiza = palos de la baraja; Llave final = ramas de llave que llegan al título */
+  const rama="url(\'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 60 40%22 fill=%22none%22 stroke=%22black%22 stroke-width=%222.5%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22M2 5H22V35H2M22 20H50%22/%3E%3Ccircle cx=%2254%22 cy=%2220%22 r=%223%22 fill=%22black%22/%3E%3C/svg%3E\') center/contain no-repeat";
+  const S0="html body #cro#cro ol>li.sep";
+  st.textContent=S0+'{all:unset;display:flex;align-items:center;justify-content:center;gap:12px;grid-column:1/-1;flex:0 0 100%;width:100%;white-space:nowrap;line-height:1.2;--a:#ff8fb1;--o:#f3cf8a}'
+  +'html body #cro#cro:is([data-t=t2],[data-t=t3]) ol>li.sep{--a:#b81862;--o:#8a5a10}'
+  +S0+'.suiza{padding:18px 0 8px;font:italic 700 23px TFraunces,Georgia,serif;color:var(--a);-webkit-text-fill-color:var(--a)}'
+  +S0+'.suiza::before,'+S0+'.suiza::after{content:"\\2660\\FE0E  \\2665\\FE0E";white-space:pre;font:400 13px serif;color:var(--o);-webkit-text-fill-color:var(--o);padding-bottom:2px;border-bottom:1px solid var(--o)}'
+  +S0+'.suiza::after{content:"\\2663\\FE0E  \\2666\\FE0E"}'
+  +S0+'.llavef{gap:8px;padding:30px 0 10px;font:700 clamp(20px,6.4vw,28px) "Cinzel Decorative",Cinzel,Georgia,serif;color:var(--o);-webkit-text-fill-color:var(--o);text-shadow:0 0 14px color-mix(in srgb,var(--o) 55%,transparent)}'
+  +S0+'.llavef::before,'+S0+'.llavef::after{content:"";flex:0 1 74px;min-width:30px;height:40px;background:var(--o);-webkit-mask:'+rama+';mask:'+rama+'}'
+  +S0+'.llavef::after{transform:scaleX(-1)}'
+  +'#cro .art img[src="corona.png"]{object-fit:contain}html body #gana .corona{width:clamp(96px,17vh,210px)}';
   document.head.appendChild(st);
 })();
 
-;{const s=document.createElement("script");s.src="barajas.js?v=690";document.body.appendChild(s)}
+;{const s=document.createElement("script");s.src="barajas.js?v=691";document.body.appendChild(s)}

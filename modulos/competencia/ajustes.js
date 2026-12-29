@@ -151,3 +151,31 @@ const base=render;render=function(){base();
   document.documentElement.toggleAttribute("data-fin",!!(S&&!creating&&S.br&&S.phase==="br"&&vsRonda!==null&&vsRonda===S.br.rounds.length-1))};
 if(S)render();
 })();
+
+/* v6.91: «Ver presentación» y «Cronograma» siempre en una sola línea, en todos los temas */
+(()=>{const s=document.createElement("style");s.textContent=`
+html body :is(#ejCro#ejCro,#ejPr#ejPr,#cro#cro .go){white-space:nowrap!important;word-break:keep-all!important;overflow-wrap:normal!important;flex:0 0 auto!important;min-width:max-content!important;max-width:none!important}
+html body #ejBar#ejBar{flex-wrap:wrap!important}`;
+document.head.appendChild(s)})();
+
+/* v6.91: el confeti se detiene y desaparece al salir de la pantalla o cambiar de vista */
+(()=>{
+const SEL=".fall,.cae,.rv-cf";
+const quita=()=>document.querySelectorAll(SEL).forEach(e=>e.remove());
+const vista=()=>[S&&S.id,S&&S.phase,S&&S.view,creating,$("modal").style.display,
+  ...["wn","rv","pz","cro"].map(id=>!!$(id)?.classList.contains("on")),
+  !!$("gana")].join("|");   // los telones de paso (#telon, #tf…) no cuentan como cambio de vista
+let reloj=0,cierre=0;
+const vigila=()=>{clearInterval(reloj);let antes=null;   // la vista se anota cuando termina de armarse
+  setTimeout(()=>{antes=vista();reloj=setInterval(()=>{
+    const hay=document.querySelector(SEL);if(hay&&vista()===antes)return;
+    quita();clearInterval(reloj)},150)},0)};
+/* si cierran al ganador antes de que arranque su lluvia (2,6 s), ya no sale */
+new MutationObserver(ms=>{if(ms.some(m=>[...m.removedNodes].some(e=>e.id==="gana"))&&!$("gana"))cierre=Date.now()}).observe(document.body,{childList:true});
+const base=window.confetti;
+window.confetti=window.rvConfetti=function(...a){
+  if(document.hidden||(!$("gana")&&Date.now()-cierre<3000&&a[0]))return;
+  base.apply(this,a);vigila()};
+document.addEventListener("visibilitychange",()=>{if(document.hidden)quita()});
+addEventListener("pagehide",quita);
+})();
