@@ -48,23 +48,6 @@ $("ejCro").onclick=function(){
 };
 })();
 
-/* v6.77: el abrazo usa las piezas de la ronda 3: su carta y sus plumas la rodean */
-(()=>{
-const s=document.createElement("style");s.textContent=`
-.abz.a3{overflow:hidden;background:radial-gradient(ellipse at 50% 40%,#fffef6,#fbe7dc 60%,#e8dceb)}
-.a3 img{position:absolute;left:50%;top:50%;translate:-50% -50%}
-.a3 .ca{height:min(52%,430px);filter:drop-shadow(0 12px 26px #b0605055);animation:a3c .9s .1s cubic-bezier(.2,.9,.3,1.2) both}
-.a3 .al{width:min(64vmin,520px);animation:a3i 1.4s .35s cubic-bezier(.3,.8,.25,1) both}
-.a3 .al.d{animation-name:a3d}
-@keyframes a3c{from{opacity:0;scale:.6}}
-@keyframes a3i{0%{opacity:0;transform:translateX(-80vw) rotate(-75deg)}70%{opacity:1;transform:translateX(-13vmin) rotate(-45deg) scale(1)}100%{transform:translateX(-10vmin) rotate(-40deg) scale(.96)}}
-@keyframes a3d{0%{opacity:0;transform:translateX(80vw) rotate(75deg)}70%{opacity:1;transform:translateX(13vmin) rotate(45deg) scale(1)}100%{transform:translateX(10vmin) rotate(40deg) scale(.96)}}`;
-document.head.appendChild(s);
-const m=mostrar;mostrar=function(k){const p=m(k),v=document.querySelector("#pz svg.abz");
-  if(v){const d=document.createElement("div");d.className="abz a3";d.innerHTML='<img class="ca" src="cartas/r3a.webp" alt=""><img class="al" src="cartas/e3a.webp" alt=""><img class="al d" src="cartas/e3b.webp" alt="">';v.replaceWith(d)}
-  return p};
-})();
-
 /* v6.78: repaso del recorrido */
 (()=>{
 const U=x=>`url("data:image/svg+xml,${encodeURIComponent(x)}")`,sv=(w,h,c)=>`<svg xmlns='http://www.w3.org/2000/svg' width='${w}' height='${h}' viewBox='0 0 ${w} ${h}'>${c}</svg>`;
