@@ -15,6 +15,7 @@ small{display:block;color:#c9a9a0;overflow-wrap:anywhere}
 button{padding:8px 14px;border:1px solid #d3a978;border-radius:20px;background:#3a0d22;color:#f3e3d2;font:inherit;cursor:pointer}
 button:disabled{opacity:.35;cursor:default}
 tr.on td{background:#e42a7d22}
+th{padding:4px;text-align:left;font-size:13px;color:#c9a9a0;font-weight:600}td button{padding:8px 12px}
 .no{color:#ff8a9a}.si{color:#7ee2a0}
 </style>
 </head>
@@ -22,26 +23,54 @@ tr.on td{background:#e42a7d22}
 <main>
 <h1>Prueba de sonidos</h1>
 <p id="res">Buscando archivos…</p>
+<p id="err" class="no"></p>
 <p><button id="alto" type="button">Detener</button></p>
-<table><tbody id="lista"></tbody></table>
+<p><b>Claude</b>: el sonido sintetizado original. <b>Audio</b>: el mp3, como suena hoy en la app.</p>
+<table><thead><tr><th>Sonido</th><th>Existe</th><th>Claude</th><th>Audio</th></tr></thead><tbody id="lista"></tbody></table>
 </main>
 <script>
 const RUTA="modulos/competencia/sonidos/";
 const S=[["mazo-inicio","Aparece el mazo en el sorteo"],["barajar","Barajar en cada contrincante"],["revelar-rival","Se voltea la carta del rival"],["versus","Choque de versus"],["repartir","Repartir carta"],["pase-libre","Pase libre"],["resumen","Resumen de enfrentamientos"],["ganador","Celebración del campeón"],["portada-fase-suiza","Portada de la fase suiza"],["portada-llave","Portada de la llave (hoy no suena en la app)"],
 ["actividad-1","Presentación Ronda 1"],["actividad-2","Presentación Ronda 2"],["actividad-3","Presentación Ronda 3"],["actividad-4","Presentación Ronda 4"],["actividad-5","Presentación Ronda 5"],["actividad-6","Presentación llave, cruce 1"],["actividad-7","Presentación llave, cruce 2"],["actividad-8","Presentación llave, cruce 3"],["actividad-9","Gran final, actividad 1"],["actividad-10","Gran final, actividad 2"],["musica-portada","Música de fondo en las portadas"]];
 let actual=null,fila=null,hay=0,listos=0;
-const parar=()=>{if(actual){actual.pause();actual.currentTime=0;actual=null}if(fila){fila.classList.remove("on");fila=null}};
+// Los sonidos originales se leen del propio competencia.html: son los mismos de la app.
+let SFX=null,esperas=[];
+const despues=(ms,f)=>esperas.push(setTimeout(f,ms));
+const acorde=x=>{x.chime();x.chord()};
+const ORIG={
+  "mazo-inicio":x=>{x.flick();x.riffle(.45,12);for(let i=0;i<12;i++)despues(450+i*48,()=>x.pick(i/12));despues(450+12*48,()=>x.thump())},
+  "barajar":x=>{x.flick();for(let k=0;k<10;k++)despues(k*90,()=>x.pick(k/10))},
+  "revelar-rival":x=>{x.riser(.3);despues(330,()=>x.snap());despues(710,()=>x.chime())},
+  "versus":x=>x.impact(),
+  "repartir":x=>x.deal(),
+  "pase-libre":x=>x.whoosh(),
+  "resumen":x=>{x.riffle(.77,13);acorde(x)},
+  "ganador":x=>{x.roll(2.4);despues(2600,()=>{x.impact();x.chord();x.chime()})},
+  "portada-fase-suiza":acorde,"portada-llave":acorde};
+for(let i=1;i<=10;i++)ORIG["actividad-"+i]=acorde;
+const botonesClaude=[];
+fetch("modulos/competencia/competencia.html",{cache:"no-store"}).then(r=>r.ok?r.text():Promise.reject()).then(h=>{
+  const i=h.indexOf("const SFX=(()=>{"),j=h.indexOf("/* ---- plan de la primera ronda",i);
+  if(i<0||j<0)throw 0;
+  const code=h.slice(i,j)
+    .replace('try{on=localStorage.getItem("rvSnd")!=="0"}catch(e){}',"")   // suena aunque la app esté silenciada
+    .replace("unlock(){init()},","unlock(){init()},cortar(){if(ctx){ctx.close();ctx=null}},");
+  SFX=new Function(code+";return SFX")();
+  botonesClaude.forEach(b=>b.disabled=false);
+}).catch(()=>{document.getElementById("err").textContent="No se pudieron cargar los sonidos de Claude."});
+const parar=()=>{esperas.forEach(clearTimeout);esperas=[];if(SFX)SFX.cortar();if(actual){actual.pause();actual.currentTime=0;actual=null}if(fila){fila.classList.remove("on");fila=null}};
 document.getElementById("alto").onclick=parar;
 S.forEach(([n,d])=>{
   const tr=document.createElement("tr");
-  tr.innerHTML=`<td>${d}<small>${n}.mp3</small></td><td class="e">…</td><td><button type="button" disabled>Probar</button></td>`;
+  tr.innerHTML=`<td>${d}<small>${n}.mp3</small></td><td class="e">…</td><td class="c">${ORIG[n]?'<button type="button" disabled>Probar</button>':"—"}</td><td><button type="button" class="au" disabled>Probar</button></td>`;
   document.getElementById("lista").appendChild(tr);
-  const e=tr.querySelector(".e"),b=tr.querySelector("button");
+  const e=tr.querySelector(".e"),b=tr.querySelector(".au"),c=tr.querySelector(".c button");
+  if(c){botonesClaude.push(c);c.disabled=!SFX;c.onclick=()=>{parar();fila=tr;tr.classList.add("on");ORIG[n](SFX)}}
   const falta=t=>{e.textContent=t;e.className="e no";b.disabled=true};
   fetch(RUTA+n+".mp3",{cache:"no-store"}).then(async r=>{
     if(!r.ok)return falta("No existe");
     const a=new Audio(URL.createObjectURL(await r.blob()));
-    hay++;e.textContent="Existe";e.className="e si";b.disabled=false;
+    a.volume=n==="musica-portada"?.35:.9;hay++;e.textContent="Existe";e.className="e si";b.disabled=false;
     a.onerror=()=>falta("Archivo dañado");
     a.onended=()=>{if(actual===a)parar()};
     b.onclick=()=>{parar();actual=a;fila=tr;tr.classList.add("on");a.play().catch(()=>{parar();e.textContent="No se pudo reproducir";e.className="e no"})};
