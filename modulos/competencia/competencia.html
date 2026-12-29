@@ -1511,7 +1511,7 @@ const rvReduced=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /* ---- sonidos sintetizados (sin archivos): se pueden silenciar con el botón ---- */
 const SFX=(()=>{
-  let ctx=null,mg=null,nb=null,vol=.8;   // volumen general 0..1; 80 % por defecto
+  let ctx=null,mg=null,nb=null,bus=null,vol=.8;   // volumen general 0..1; 80 % por defecto
   try{const v=localStorage.getItem("rvVol");if(v!==null&&isFinite(+v))vol=Math.min(1,Math.max(0,+v/100));else if(localStorage.getItem("rvSnd")==="0")vol=0}catch(e){}
   const init=()=>{
     if(ctx){if(ctx.state==="suspended")ctx.resume();return ctx}
@@ -1522,8 +1522,8 @@ const SFX=(()=>{
     return ctx;
   };
   const env=(g,t,pk,d)=>{g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(pk,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+.008+d)};
-  const osc=(type,f0,f1,t,d,v)=>{const o=ctx.createOscillator(),g=ctx.createGain();o.type=type;o.frequency.setValueAtTime(f0,t);if(f1)o.frequency.exponentialRampToValueAtTime(f1,t+d);env(g,t,v,d);o.connect(g);g.connect(mg);o.start(t);o.stop(t+d+.05)};
-  const noise=(t,d,v,f0,f1,type)=>{const s=ctx.createBufferSource(),g=ctx.createGain(),f=ctx.createBiquadFilter();s.buffer=nb;f.type=type||"bandpass";f.frequency.setValueAtTime(f0,t);if(f1)f.frequency.exponentialRampToValueAtTime(f1,t+d);env(g,t,v,d);s.connect(f);f.connect(g);g.connect(mg);s.start(t);s.stop(t+d+.05)};
+  const osc=(type,f0,f1,t,d,v)=>{const o=ctx.createOscillator(),g=ctx.createGain();o.type=type;o.frequency.setValueAtTime(f0,t);if(f1)o.frequency.exponentialRampToValueAtTime(f1,t+d);env(g,t,v,d);o.connect(g);g.connect(bus||mg);o.start(t);o.stop(t+d+.05)};
+  const noise=(t,d,v,f0,f1,type)=>{const s=ctx.createBufferSource(),g=ctx.createGain(),f=ctx.createBiquadFilter();s.buffer=nb;f.type=type||"bandpass";f.frequency.setValueAtTime(f0,t);if(f1)f.frequency.exponentialRampToValueAtTime(f1,t+d);env(g,t,v,d);s.connect(f);f.connect(g);g.connect(bus||mg);s.start(t);s.stop(t+d+.05)};
   const play=fn=>{if(!vol||!init())return;try{fn(ctx.currentTime+.01)}catch(e){}};
   return{
     get on(){return vol>0},
@@ -1531,6 +1531,7 @@ const SFX=(()=>{
     setVol(v){vol=Math.min(1,Math.max(0,+v||0));try{localStorage.setItem("rvVol",Math.round(vol*100))}catch(e){}
       if(init())mg.gain.setTargetAtTime(.45*vol,ctx.currentTime,.02);if(typeof AU!=="undefined")AU.volumen(vol)},
     unlock(){init()},
+    medio(f){if(!init())return f();const g=ctx.createGain();g.gain.value=.5;g.connect(mg);bus=g;try{return f()}finally{bus=null}},   // lo que suene dentro va al 50 %
     thump(){play(t=>{osc("sine",95,38,t,.3,.9);osc("sine",95,38,t+.19,.3,.6)})},
     whoosh(){play(t=>noise(t,.5,.45,300,3200))},
     impact(){play(t=>{osc("sine",150,30,t,.75,1);osc("sawtooth",70,32,t,.5,.22);noise(t,.4,.7,2000,200,"lowpass")})},
@@ -1690,8 +1691,9 @@ async function fnPick(st,run,g,pos,kind){
   const t=libres[Math.floor(Math.random()*libres.length)];
   await fnSweep(run,g,t,kind);
   g.cards[t].classList.remove("hl");
-  SFX.whoosh();fnFly(g,t,pos);await run.wait(640);
-  if(!AU.play("repartir"))SFX.deal();await fnFlip(st,run,pos);
+  const mp3=AU.play("repartir");if(!mp3)SFX.whoosh();   // suena al sacar la carta
+  fnFly(g,t,pos);await run.wait(640);
+  if(!mp3)SFX.deal();await fnFlip(st,run,pos);
 }
 async function duelAb(st,run,[a,b],i){
   st.innerHTML=`<div class="rv-duel bj fn"><div class="fn-fan"></div>${bjCard(a,"a")}${bjCard(b,"b")}<div class="bj-vsw"><div class="rv-vs">VS</div></div></div>`;
@@ -1749,7 +1751,9 @@ async function rvPlay(){
   run.hold=hold;   // las animaciones también pueden pedir un toque en medio del duelo
   try{
     st.innerHTML=`<div class="rv-title sm">${rvMode.etq?rvMode.etq+"<br>":rvMode.n>1?"Ronda "+rvMode.n+"<br>":""}Listo para revelar<br>${pr.length} ${pr.length==1?"duelo":"duelos"}</div>`;
+    AU.play("listo-duelos");   // opcional: sin archivo no suena nada
     await hold("Toca para comenzar");
+    AU.callar();
     $("rvRound").textContent=rvMode.etq||(rvMode.n==1?"Primera ronda":"Ronda "+rvMode.n);
     await step(()=>INTRO[rvTheme](st,run));
     for(let i=0;i<pr.length;i++){
@@ -1934,7 +1938,7 @@ init();
 <script>
 /* Sonidos propios (carpeta sonidos/): se bajan al entrar. Si falta uno, suena el de siempre. */
 const AU=(()=>{
-  const N=["mazo-inicio","barajar","revelar-rival","versus","repartir","pase-libre","resumen","ganador","portada-fase-suiza","portada-llave","actividad-1","actividad-2","actividad-3","actividad-4","actividad-5","actividad-6","actividad-7","actividad-8","actividad-9","actividad-10","musica-portada"];
+  const N=["mazo-inicio","barajar","revelar-rival","versus","repartir","pase-libre","resumen","ganador","portada-fase-suiza","portada-llave","listo-duelos","actividad-1","actividad-2","actividad-3","actividad-4","actividad-5","actividad-6","actividad-7","actividad-8","actividad-9","actividad-10","musica-portada"];
   const A=window.AudioContext||window.webkitAudioContext,c=A?new A():null,buf={};let mus=null,mg=null;const vivos=new Set();   // sonidos de actividad que siguen sonando
   if(c){N.forEach(async n=>{try{const r=await fetch("sonidos/"+n+".mp3",{cache:"no-cache"});if(r.ok)buf[n]=await c.decodeAudioData(await r.arrayBuffer())}catch(e){}});
     ["pointerdown","keydown"].forEach(ev=>addEventListener(ev,()=>c.resume(),true))}
@@ -1943,7 +1947,7 @@ const AU=(()=>{
   return{
     has:n=>!!buf[n],
     volumen(v){if(vg)vg.gain.setTargetAtTime(v,c.currentTime,.02)},
-    play(n){if(!buf[n])return false;if(SFX.on){c.resume();const [s,g]=fuente(n,.9);s.start();if(/^(actividad-|portada-llave)/.test(n)){const x={s,g};vivos.add(x);s.onended=()=>vivos.delete(x)}if(mg){const t=c.currentTime;mg.gain.setValueAtTime(.1,t);mg.gain.linearRampToValueAtTime(.35,t+buf[n].duration+.6)}}return true},
+    play(n){if(!buf[n])return false;if(SFX.on){c.resume();const [s,g]=fuente(n,/^actividad-/.test(n)?.45:.9);s.start();if(/^(actividad-|portada-llave|listo-duelos)/.test(n)){const x={s,g};vivos.add(x);s.onended=()=>vivos.delete(x)}if(mg){const t=c.currentTime;mg.gain.setValueAtTime(.1,t);mg.gain.linearRampToValueAtTime(.35,t+buf[n].duration+.6)}}return true},
     callar(){if(!vivos.size)return;const t=c.currentTime;   // fundido corto
       vivos.forEach(({s,g})=>{g.gain.setValueAtTime(g.gain.value,t);g.gain.linearRampToValueAtTime(0,t+.6);s.stop(t+.65)});vivos.clear()},
     musica(on){if(mus){mus.stop();mus=mg=null}if(on&&SFX.on&&buf["musica-portada"]){[mus,mg]=fuente("musica-portada",.35);mus.loop=true;mus.start()}}
@@ -2026,11 +2030,15 @@ function celebra(){
 </script>
 <script src="mejoras.js?v=690"></script>
 <script src="actividad-fases.js?v=696"></script>
-<script src="llave.js?v=696"></script>
+<script src="llave.js?v=698"></script>
 <script src="semi.js?v=684"></script>
 <script src="despecho.js?v=690"></script>
 <script src="portada.js?v=697"></script>
 <script src="ajustes.js?v=694"></script>
 <script src="ronda1.js?v=692"></script>
+<script>
+/* Sonido de las actividades (R1 a la final) al 50 %: también el acorde que suena si falta el archivo */
+(()=>{const play=AU.play;AU.play=k=>/^actividad-/.test(k)&&!AU.has(k)?SFX.medio(()=>play(k)):play(k)})();
+</script>
 </body>
 </html>

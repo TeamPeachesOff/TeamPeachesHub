@@ -295,3 +295,5 @@ html body[data-t=llave] #llvGo::before,html body[data-t=llave] #llvGo::after{sca
 {const B="html body[data-t=llave] #bracket#bracket",c=document.createElement("style");c.textContent=`@media (max-width:700px){
 ${B}{display:grid!important;grid-auto-flow:column;grid-auto-columns:138px;grid-template-rows:minmax(100%,max-content);overflow-y:auto!important}
 ${B} .col .mt{flex:1 0 auto;min-height:64px}}`;document.head.appendChild(c)}
+/* v6.97: temas claros (rondas 2, 3 y 5) — letras de la línea de rondas en oro oscuro para que se lean */
+{const c=document.createElement("style");c.textContent=`html body:is([data-t=t2],[data-t=t3],[data-t=tr]) #fases button{color:#6b4308!important}`;document.head.appendChild(c)}

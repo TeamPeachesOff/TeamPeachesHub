@@ -34,7 +34,8 @@ th{padding:4px;text-align:left;font-size:13px;color:#c9a9a0;font-weight:600}td b
 </main>
 <script>
 const RUTA="modulos/competencia/sonidos/";
-const S=[["mazo-inicio","Aparece el mazo en el sorteo"],["barajar","Barajar en cada contrincante"],["revelar-rival","Se voltea la carta del rival"],["versus","Choque de versus"],["repartir","Repartir carta"],["pase-libre","Pase libre"],["resumen","Resumen de enfrentamientos"],["ganador","Celebración del campeón"],["portada-fase-suiza","Portada de la fase suiza"],["portada-llave","Portada de la llave (hoy no suena en la app)"],
+const S=[["mazo-inicio","Aparece el mazo en el sorteo"],["barajar","Barajar en cada contrincante"],["revelar-rival","Se voltea la carta del rival"],["versus","Choque de versus"],["repartir","Repartir carta"],["pase-libre","Pase libre"],["resumen","Resumen de enfrentamientos"],["ganador","Celebración del campeón"],["portada-fase-suiza","Portada de la fase suiza"],["portada-llave","Portada de la llave"],
+["listo-duelos","Listo para revelar duelos (opcional)"],
 ["actividad-1","Presentación Ronda 1"],["actividad-2","Presentación Ronda 2"],["actividad-3","Presentación Ronda 3"],["actividad-4","Presentación Ronda 4"],["actividad-5","Presentación Ronda 5"],["actividad-6","Presentación llave, cruce 1"],["actividad-7","Presentación llave, cruce 2"],["actividad-8","Presentación llave, cruce 3"],["actividad-9","Gran final, actividad 1"],["actividad-10","Gran final, actividad 2"],["musica-portada","Música de fondo en las portadas"]];
 let actual=null,fila=null,hay=0,listos=0;
 const SERVIDOR="https://script.google.com/macros/s/AKfycbwcnPM10DeRLE6ReNX_AqeViRfKkHjpflT-QCw05oW_L8n5ohrDhfR_iPuzTqYNrG8H4A/exec";
@@ -75,7 +76,7 @@ const ORIG={
   "resumen":x=>{x.riffle(.77,13);acorde(x)},
   "ganador":x=>{x.roll(2.4);despues(2600,()=>{x.impact();x.chord();x.chime()})},
   "portada-fase-suiza":acorde,"portada-llave":acorde};
-for(let i=1;i<=10;i++)ORIG["actividad-"+i]=acorde;
+for(let i=1;i<=10;i++)ORIG["actividad-"+i]=x=>x.medio(()=>acorde(x));
 const botonesClaude=[];
 fetch("modulos/competencia/competencia.html",{cache:"no-store"}).then(r=>r.ok?r.text():Promise.reject()).then(h=>{
   const i=h.indexOf("const SFX=(()=>{"),j=h.indexOf("/* ---- plan de la primera ronda",i);
@@ -99,7 +100,7 @@ S.forEach(([n,d])=>{
   const total=()=>{if(listos===S.length)document.getElementById("res").textContent=`${hay} de ${S.length} archivos en el repo.`};
   const cargar=(blob,estado)=>{
     parar();
-    const x=audio=new Audio(URL.createObjectURL(blob));x.volume=n==="musica-portada"?.35:.9;
+    const x=audio=new Audio(URL.createObjectURL(blob));x.volume=n==="musica-portada"?.35:n.startsWith("actividad-")?.45:.9;
     if(estado!=="Sin subir"&&!contado){contado=true;hay++;total()}
     e.textContent=estado;e.className="e "+(estado==="Sin subir"?"no":"si");b.disabled=false;
     x.onerror=()=>falta("Archivo dañado");

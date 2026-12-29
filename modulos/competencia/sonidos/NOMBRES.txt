@@ -19,3 +19,5 @@ actividad-8.mp3
 actividad-9.mp3
 actividad-10.mp3
 musica-portada.mp3
+
+listo-duelos.mp3
