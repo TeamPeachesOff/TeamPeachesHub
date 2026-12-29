@@ -179,3 +179,70 @@ window.confetti=window.rvConfetti=function(...a){
 document.addEventListener("visibilitychange",()=>{if(document.hidden)quita()});
 addEventListener("pagehide",quita);
 })();
+
+/* v6.92: fase final — «Torneo final» > Continuar > llave; cada actividad se anuncia solo al tocar «Ver versus» */
+(()=>{
+const lee=K=>{try{return JSON.parse(localStorage.getItem(K))||[]}catch(e){return[]}};
+const pon=(K,id,n)=>{const v=lee(K);if(!v.includes(id))try{localStorage.setItem(K,JSON.stringify(v.concat(id).slice(-n)))}catch(e){}};
+const LL="tph_comp_llave_vista",PO="tph_comp_portadas",MIA="tph_comp_anunciada";   // las dos primeras son de actividad-fases.js y competencia.html
+const esFinal=r=>r===S.br.rounds.length-1;
+const actividadesDe=r=>(esFinal(r)?["g1","g2"]:[claveCruce(r)]).map(k=>[k,temaDe(k)]).filter(x=>x[1]);
+/* se marcan como vistas antes de que la portada automática las muestre */
+function preparar(){
+  if(!S||creating||!S.br)return;
+  const i=cruceActual(),a=i>=0&&temaDe(claveCruce(i));
+  if(a)pon(LL,[S.id,i,a.id].join("|"),40);
+  if(faseActual()==="g1")for(const [k,x] of actividadesDe(S.br.rounds.length-1))pon(PO,[S.id,k,x.id,x.titulo].join("|"),60);
+  /* quien no cerró la ronda: la portada sale en el mismo instante que la llave, no después */
+  if(S.phase==="br"&&i===0&&isClosed(S.rounds.length-1)&&!lee(LL).includes(S.id+"|sorteo")&&!document.querySelector("#wn.on,#rv.on,#pz.on,#cro.on,#gana,#llave,#pf,#tf,#telon,.fs")){
+    pon(LL,S.id+"|sorteo",40);presentar("llave")}
+}
+const r0=render;render=function(){const x=r0.apply(this,arguments);preparar();return x};
+const f0=refresh;refresh=function(){preparar();const x=f0.apply(this,arguments);preparar();return x};
+setInterval(preparar,200);preparar();
+
+const m=mostrar;mostrar=function(k){const p=m(k);if(k==="llave"){const b=document.querySelector("#llave button:not(.atras)");if(b)b.textContent="Continuar"}return p};
+const s=document.createElement("style");   // fondo opaco mientras la portada aparece: la llave no se asoma antes
+s.textContent="html:has(#llave)::before{content:'';position:fixed;inset:0;z-index:1000;background:#10040b}";
+document.head.appendChild(s);
+
+const ir=document.getElementById("llvGo");if(!ir)return;
+const seguir=ir.onclick;let anunciando=false,volvio=false;
+ir.onclick=async function(){
+  if(anunciando||!S||!S.br)return;
+  const r=brCerradas();anunciando=true;volvio=false;
+  try{
+    for(const [k,a] of actividadesDe(r)){
+      const id=[S.id,k,a.id].join("|");if(lee(MIA).includes(id))continue;
+      await(esFinal(r)?portadaActividad(k):presentar("t5"));
+      if(volvio)return;
+      pon(MIA,id,60);
+    }
+  }finally{anunciando=false}
+  return seguir.call(this);
+};
+addEventListener("click",e=>{
+  if(!anunciando)return;
+  if(e.target.closest("#pz>.atras"))volvio=true;
+  /* «Versus» aquí repetiría el reparto que ya viene al continuar */
+  else if(e.target.closest("#pz .vsb")){e.stopPropagation();document.querySelector("#pz .go:not(.vsb)").click()}
+},true);
+})();
+
+/* v6.92: tarjeta de la actividad — fotos y nombres a la misma altura aunque un nombre ocupe dos líneas */
+{const s=document.createElement("style");s.textContent=`
+html body #rp .d{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:start;column-gap:6px}
+html body #rp .d>.p{align-self:start;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;min-width:0;padding:0}
+html body #rp .d>.p b{max-width:100%;overflow-wrap:anywhere;line-height:1.15}
+html body #rp .d>span{display:flex;align-items:center;height:calc(min(122px,25vw) + 12px)}
+@media (max-width:600px){html body #rp .d>.p b{font-size:clamp(12px,4.6vw,26px)}html body #rp .d>span{font-size:32px}}`;document.head.appendChild(s)}
+
+/* v6.92: el título de la actividad nunca queda bajo los botones de arriba */
+{const s=document.createElement("style");s.textContent=`
+html body header #ttl#ttl{position:static!important;flex:1 1 0;min-width:0;margin:0!important;padding:8px 0 0 130px;text-align:center;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;line-height:1.1!important;font-size:clamp(20px,3.2vw,40px)}
+html body header #ttl#ttl small{margin-top:3px!important}
+html body header #ttl#ttl span{white-space:normal!important;overflow:visible!important;overflow-wrap:break-word;text-wrap:balance}
+@media (max-width:700px){
+html body header{flex-wrap:wrap;row-gap:0}
+html body header #ttl#ttl{order:9;flex:0 0 100%;padding:4px 0 0;font-size:clamp(17px,6vw,26px)}
+html body header #ttl#ttl span{font-size:inherit!important}}`;document.head.appendChild(s)}

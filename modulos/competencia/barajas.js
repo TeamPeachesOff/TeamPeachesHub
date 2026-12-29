@@ -451,3 +451,50 @@ ${D} .dt+.dt.reached::before{top:9.5px!important;height:16px!important;backgroun
 ${D} .dt+.dt.sel::before{background-image:${u("via-fin")}!important}`;
 document.head.appendChild(s);
 })();
+
+/* v6.92: ronda 3 — fondo, marco de pantalla, marco de miembro, VS y línea de progreso (láminas act3) */
+(()=>{
+const u=n=>`url(cartas/a3-${n}.webp)`,B="html body[data-t=t3]",V="html body #rv#rv[data-t=t3]",D=B+" #rail#rail #dots";
+const fondo=`${u("fondo")} right bottom/cover no-repeat #fbe6ee`;
+/* en vertical van las 4 esquinas recortadas (el marco 16:9 estirado se deformaría); apaisado, el marco entero */
+const esq=["left top","right top","left bottom","right bottom"].map((p,i)=>`${u("e"+(i+1))} ${p}/clamp(92px,27vw,230px) auto no-repeat`).join(",");
+const todo=`${u("pantalla")} center/100% 100% no-repeat`;
+const pant=`${B},${V},html body #pz#pz[data-t=t3],html body[data-t=t3] #wn#wn,html body[data-t=t3] .fs.part.part`;
+let c=`${B} #esc#esc{display:block!important}
+${B} #esc#esc>*,${B} #esc#esc::after{display:none!important}
+${B} #esc#esc::before{content:""!important;position:fixed!important;inset:0!important;width:auto!important;height:auto!important;aspect-ratio:auto!important;opacity:1!important;pointer-events:none;background:${esq}!important}
+${pant}{background:${esq},${fondo}!important}
+@media (min-aspect-ratio:4/3){${B} #esc#esc::before{background:${todo}!important}${pant}{background:${todo},${fondo}!important}}
+${B}{background:${fondo}!important;background-attachment:fixed!important}
+@media (min-aspect-ratio:4/3){${B}{background:${fondo}!important}}\n`;
+/* marco de miembro: el hueco queda sobre la foto */
+for(const s of [`${B} #matches#matches .m .chip`,`${B} #standing#standing .pr .chip`,`${V} .rv-pair .hxo`,`${B} #wn#wn .wn-w .chip`,`${B} .fs.part.part .pc .ficha`])
+  c+=`${s}::after{left:-15.7%!important;top:-16.4%!important;width:131%!important;height:129.5%!important;background:${u("marco")} center/100% 100% no-repeat!important}\n`;
+/* VS */
+c+=`${B} #matches#matches .m .duel .vs{background:${u("vs")} center/contain no-repeat!important;opacity:1!important;scale:1.65!important;filter:none!important;z-index:3}
+${B} #matches#matches .m .duel{column-gap:calc(var(--u)*14)!important}
+${V} .rv-vs::after,${V} .rv-pair em::after,html body #rp[data-t=t3] .d>span{background:${u("vs")} center/contain no-repeat!important;opacity:1!important}
+${V} .rv-pair em::after{width:calc(var(--u)*62)!important}
+${D} .dt i{position:relative;width:26px!important;height:26px!important;margin:0!important;padding:0!important;background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;scale:1!important;color:transparent!important;overflow:visible!important}
+${D} .dt i>*,${D} .dt i::before{display:none!important}
+${D} .dt i::after{content:""!important;display:block!important;position:absolute!important;left:50%!important;right:auto!important;top:50%!important;width:25px!important;height:23px!important;translate:-50% -50%;transform:none!important;background:${u("vacia")} center/contain no-repeat!important}
+${D} .dt.reached i::after{background-image:${u("hecha")}!important}
+${D} .dt.sel:not(.dt-copa) i::after{width:58px!important;height:32px!important;background-image:${u("actual")}!important;animation:a3p 1.8s ease-in-out infinite}
+@keyframes a3p{50%{scale:1.1}}
+${D} .dt.dt-copa i::after{width:32px!important;height:31px!important;background-image:${u("copa")}!important}
+${D} .dt::after{display:none!important}
+${D} .dt+.dt::before{content:""!important;top:15px!important;height:2px!important;left:calc(-50% + 13px)!important;right:calc(50% + 13px)!important;opacity:1!important;border-radius:0!important;background:${u("via-pend")} center/100% 100% no-repeat!important}
+${D} .dt+.dt.reached:not(.dt-copa)::before{top:12px!important;height:8px!important;background-image:${u("via")}!important}
+@media (prefers-reduced-motion:reduce){${D} .dt i::after{animation:none!important}}
+/* v6.92: ronda 2 — casi sin glow y marcos más chicos, para que se lean el verde y el rosa y no choquen */
+html body[data-t=t2] #matches#matches .m .s .chip{scale:.8}
+html body[data-t=t2] #matches#matches .m .s b{white-space:normal!important;line-height:1.05;display:block;width:calc(var(--u)*46);min-width:0;font-size:calc(var(--u)*11.5)!important;overflow-wrap:normal!important;word-break:normal!important;margin-left:auto!important;margin-right:auto!important;text-align:center;overflow:visible!important}
+html body[data-t=t2] #matches#matches .m .s.win .chip{filter:drop-shadow(0 0 2px #e0558f99)!important}
+html body[data-t=t2] #matches#matches .m .s b{text-shadow:none!important}
+html body[data-t=t2] #matches#matches .m .s .chip::before{display:none!important}
+/* v6.92: ronda 1 — la ronda que se ve queda decorada; la actual, resaltada */
+html body[data-t=t1] #rail#rail #dots .dt.sel:not(.dt-copa) i{width:42px!important;height:42px!important;margin:-18px 0 -6px!important;background:url(cartas/r1-fuego.svg) center/contain no-repeat!important;border:0!important;outline:0!important;font-size:0!important;filter:drop-shadow(0 0 8px #ff4d6d)!important}
+html body[data-t=t1] #rail#rail #dots .dt.cur:not(.sel) i{width:30px!important;height:30px!important;margin:-9px 0 -3px!important}
+html body[data-t=t1] #rail#rail #dots .dt.sel span{color:#ffe7bd!important}`;
+const s=document.createElement("style");s.textContent=c;document.head.appendChild(s);
+})();

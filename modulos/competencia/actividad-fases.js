@@ -168,24 +168,25 @@ const indicacion=a=>{const m=String(a&&a.descripcion||"").match(/Indicaci[oó]n(
       (async()=>{
         if(quieto)return acabar();
         await espera(500);
-        for(let i=0;i<cs.length;i+=2){
-          if(fin)return;
-          cs[i].scrollIntoView({block:"nearest"});
-          const par=[cs[i],cs[i+1]],o=mazo.getBoundingClientRect(),w=cs[i].offsetWidth,W=Math.min(230,innerWidth*.4),k=W/w;
-          const pos=par.map((c,n)=>{const q=c.getBoundingClientRect(),cx=q.left+q.width/2,cy=q.top+q.height/2;
-            return{mazo:`${o.left+o.width/2-cx}px ${o.top+o.height/2-cy}px`,centro:`${innerWidth/2+(n?1:-1)*(W/2+10)-cx}px ${innerHeight/2-cy}px`}});
-          /* v6.77: saca, saca; gira, gira; coloca, coloca. Sin filter: aplana el 3D y la carta no llega a girar */
-          const g=par.map(c=>c.querySelector(".g")),giro=n=>n?4:-4,
-            paso=(t,sc,r)=>({translate:t,scale:sc,rotate:r+"deg"}),
-            sonar=()=>{try{SFX.unlock();SFX.flick&&SFX.flick()}catch(e){}},
-            turnoCarta=async(t,fn)=>{if(fin)return false;sonar();fn();await espera(t);return !fin};
-          for(let n=0;n<2;n++)if(!await turnoCarta(360,()=>{par[n].classList.add("ya","vuela");contar(cs.length-i-n-1);
-            g[n].animate([paso(pos[n].mazo,o.width/w,-20),paso(pos[n].centro,k,giro(n))],{duration:340,easing:"cubic-bezier(.22,.8,.24,1)",fill:"forwards"})}))return;
-          for(let n=0;n<2;n++)if(!await turnoCarta(480,()=>par[n].classList.add("ver")))return;
-          await espera(450);if(fin)return;
-          for(let n=0;n<2;n++)if(!await turnoCarta(380,()=>g[n].animate([paso(pos[n].centro,k,giro(n)),paso("0px 0px",1,0)],{duration:360,easing:"cubic-bezier(.55,0,.2,1)",fill:"forwards"})))return;
-          await espera(380);if(fin)return;
-          g.forEach(e=>e.getAnimations().forEach(x=>x.cancel()));par.forEach(c=>c.classList.remove("vuela"));
+        /* v6.92: una carta a la vez (saca, gira y coloca) con repartir.mp3; cada mesa nueva espera un toque */
+        const sonar=()=>{try{SFX.unlock();if(!AU.play("repartir"))SFX.deal()}catch(e){}},pasoBt=bt.textContent;
+        const toque=()=>new Promise(seguir=>{
+          const listo=e=>{if(e.target.closest("button")&&e.target!==bt&&!bt.contains(e.target))return;e.stopPropagation();d.removeEventListener("click",listo,true);bt.textContent=pasoBt;seguir()};
+          bt.textContent="Siguiente mesa";d.addEventListener("click",listo,true)});
+        for(let i=0;i<cs.length;i++){
+          if(i&&i%2===0){await toque();if(fin)return}
+          const c=cs[i],g=c.querySelector(".g");c.scrollIntoView({block:"nearest"});
+          const o=mazo.getBoundingClientRect(),q=c.getBoundingClientRect(),w=c.offsetWidth,W=Math.min(230,innerWidth*.5),k=W/w,
+            desde=`${o.left+o.width/2-q.left-q.width/2}px ${o.top+o.height/2-q.top-q.height/2}px`,
+            centro=`${innerWidth/2-q.left-q.width/2}px ${innerHeight/2-q.top-q.height/2}px`,
+            paso=(t,sc,r)=>({translate:t,scale:sc,rotate:r+"deg"});
+          sonar();c.classList.add("ya","vuela");contar(cs.length-i-1);
+          g.animate([paso(desde,o.width/w,-20),paso(centro,k,0)],{duration:380,easing:"cubic-bezier(.22,.8,.24,1)",fill:"forwards"});
+          await espera(400);if(fin)return;
+          c.classList.add("ver");await espera(900);if(fin)return;
+          g.animate([paso(centro,k,0),paso("0px 0px",1,0)],{duration:380,easing:"cubic-bezier(.55,0,.2,1)",fill:"forwards"});
+          await espera(420);if(fin)return;
+          g.getAnimations().forEach(x=>x.cancel());c.classList.remove("vuela");
         }
         if(!fin)acabar();
       })();
@@ -199,6 +200,10 @@ const indicacion=a=>{const m=String(a&&a.descripcion||"").match(/Indicaci[oó]n(
 #rep.desp section>div{position:relative;gap:26px}
 #rep.desp section>div::after{content:"";position:absolute;left:50%;top:50%;width:52px;height:46px;translate:-50% -50%;z-index:2;pointer-events:none;background:url(cartas/dp-vs.webp) center/contain no-repeat}`;
   document.head.appendChild(e)}
+  /* v6.92: «Ver versus» entra con animación (translate/scale: el transform ya centra el botón) */
+  {const e=document.createElement("style");e.textContent=`html body #llvGo#llvGo:not([hidden]){animation:llvEntra .8s cubic-bezier(.2,.9,.3,1.3) both,llvLate 1.6s ease-in-out .8s infinite alternate!important}
+@keyframes llvEntra{from{opacity:0;translate:0 46px;scale:.6}}
+@media (prefers-reduced-motion:reduce){html body #llvGo#llvGo:not([hidden]){animation:none!important}}`;document.head.appendChild(e)}
   /* v6.67: «Avanzan a…» usa la misma pantalla de ganadores de la fase suiza */
   window.avanzar=r=>{
     const gan=S.br.rounds[r],fase=rname(S.br.rounds[r+1].length);
@@ -338,4 +343,4 @@ html body[data-t=t3] #esc::after{display:none!important}`;
   document.head.appendChild(st);
 })();
 
-;{const s=document.createElement("script");s.src="barajas.js?v=691";document.body.appendChild(s)}
+;{const s=document.createElement("script");s.src="barajas.js?v=695";document.body.appendChild(s)}

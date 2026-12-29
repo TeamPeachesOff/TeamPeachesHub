@@ -140,3 +140,20 @@ if(pz)new MutationObserver(()=>{
   b.onclick=()=>{pz.querySelector(".go:not(.vsb)").click();setTimeout(()=>{$("cro").classList.remove("on");v(ultima())},0)};
 }).observe(pz,{childList:true,subtree:true});
 })();
+
+/* v6.92: telón que se abre, «?» sobre el título, cronograma angosto y fuego de Fénix */
+(()=>{
+const s=document.createElement("style");s.textContent=`
+#telon.abre{opacity:1!important}
+#telon.abre i:first-child{transform:translateX(-100%)}
+#telon.abre i:last-child{transform:translateX(100%)}
+html body header button#bHelp#bHelp,html body header button#bAdmin#bAdmin{position:relative!important;z-index:5}
+@media (max-width:360px){html body #cro#cro ol>li.now{grid-template-columns:110px minmax(0,1fr)}}`;
+document.head.appendChild(s);
+/* la imagen ocupa el lugar del fuego dibujado, con el mismo recorrido */
+const src="cartas/fenix-fuego.webp";new Image().src=src;
+const m=mostrar;mostrar=function(k){const p=m(k),v=document.querySelector("#pz svg.fuego");
+  if(v){const i=new Image();i.src=src;i.alt="";i.className="fuego";i.style.objectFit="cover";v.replaceWith(i);
+    i.animate([{transform:"translateY(100%)"},{transform:"translateY(-22%)",offset:.45},{transform:"translateY(-135%)"}],{duration:2000,easing:"cubic-bezier(.4,.15,.6,.85)",fill:"both"}).onfinish=()=>i.remove()}
+  return p};
+})();
