@@ -45,6 +45,9 @@ html body #rep.desp,html body #wn${T}{padding-top:calc(env(safe-area-inset-top,0
 ${capas}{border:0!important;border-image:none!important;background-image:${[1,2,3,4].map(i=>u("m"+i)).join()},${fondo}!important;background-position:left top,right top,left bottom,right bottom,0 0!important;background-size:50% auto,50% auto,50% auto,50% auto,100% 100%!important;background-repeat:no-repeat!important}
 ${capas.replace("html body[data-t=t5] #esc::before,","")}{background-image:${[1,2,3,4].map(i=>u("m"+i)).join()}!important;background-color:transparent!important;background-size:50% auto!important}
 }`;
+/* PC: el título baja para quedar por dentro de las líneas del marco */
+css+=`
+@media (min-width:701px) and (min-aspect-ratio:1/1){html body[data-t=t5] :has(>#ttl){margin-top:calc(${k} * 80)!important}}`;
 const s=document.createElement("style");s.textContent=css;document.head.appendChild(s);
 /* v6.89: en Octavos caen las rosas aprobadas en vez de 💔💧🥀 (o del confeti de la llave); la animación es la misma */
 const llover=window.confetti;

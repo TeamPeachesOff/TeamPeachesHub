@@ -408,11 +408,12 @@ body[data-t=t3] #esc::before{content:"";position:fixed;inset:0;pointer-events:no
 const s=document.createElement("style");s.textContent=css;document.head.appendChild(s);
 
 /* Dorsos: cartas/CartaActN.png (uno para las dos) o CartaActN.1 y CartaActN.2 (uno por lado).
-   Actividades 1-5: rondas suizas; 6-8: cruces de la llave; 9: gran final. Sin archivo, se usan los de siempre. */
+   Solo 7-8 (cruces de la llave) y 9 (gran final); 1-6 usan r1a-r6a. Sin archivo, se usan los de siempre. */
 const base={a:BJ_IMG.a,b:BJ_IMG.b},hay={},vistos=new Set();
 const probar=nombre=>["png","jpg","webp"].forEach(ext=>{const u=`cartas/${nombre}.${ext}`,i=new Image();
   i.onload=()=>{hay[nombre]=hay[nombre]||u};i.src=u});
-const preparar=n=>{if(n>9||vistos.has(n))return;vistos.add(n);["",".1",".2"].forEach(x=>probar("CartaAct"+n+x))};
+const preparar=n=>{if(n<7||n>9||vistos.has(n))return;   /* 1-6 usan r1a-r6a: no hay nada que precargar */
+  vistos.add(n);["",".1",".2"].forEach(x=>probar("CartaAct"+n+x))};
 const dorso=(n,l)=>{if(n<=6)return `cartas/r${n}a.webp?v=701`;const k="CartaAct"+n,propio=hay[k+(l==="a"?".1":".2")],otro=hay[k+(l==="a"?".2":".1")];
   return propio||hay[k]||otro||base[l]};
 ["a","b"].forEach(l=>Object.defineProperty(BJ_IMG,l,{get:()=>dorso(rvMode.n||1,l)}));

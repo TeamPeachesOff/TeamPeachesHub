@@ -10,6 +10,7 @@ const st=document.createElement("style");st.textContent=`
 #rp .m{position:relative;overflow:hidden;width:min(560px,100%);max-height:100%;border:2px solid var(--c);border-radius:18px;background:var(--bg);color:var(--c);text-align:center;padding:22px 16px 48px;font-family:var(--f),serif}
 #rp .k{position:absolute;bottom:-60px;width:130px;opacity:.28;left:-34px;rotate:14deg;pointer-events:none}#rp .k+.k{left:auto;right:-34px;rotate:-14deg}
 #rp h2{margin:0;color:var(--t);font-size:36px;font-weight:700}
+#rp h2.act{padding:0 26px;font-size:clamp(22px,6.5vw,36px);line-height:1.15;overflow-wrap:anywhere;text-wrap:balance}
 #rp .x{position:absolute;left:10px;top:4px;font-size:34px}#rp button,#rp label{background:none;border:0;color:var(--c);cursor:pointer;font-family:inherit;position:relative}
 #rp .d{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;margin:26px 0 0;color:var(--t);font-size:28px}
 #rp .p img{width:min(122px,26vw);aspect-ratio:1;border-radius:50%;object-fit:cover;border:3px solid var(--c);padding:4px;box-shadow:0 0 22px var(--c)}
@@ -39,7 +40,7 @@ function abrir(m,a){
   const antes=rvMode.n;rvMode.n=Math.min(9,1+["r1","r2","r3","r4","r5","ll1","ll2","ll3","g1","g2"].indexOf(claveVs()));let ka=BJ_IMG.a,kb=BJ_IMG.b;rvMode.n=antes;
   /* cartas propias de cuartos y semifinal */
   const n=S.phase==="br"&&vsRonda!==null&&S.br.rounds[vsRonda].length,nueva={4:"c4a",2:"sfa"}[n];if(nueva)ka=kb="cartas/"+nueva+".webp?v=701";
-  d.id="rp";d.dataset.t=t;d.innerHTML=`<div class="m" style="--bg:${c[0]};--c:${c[1]};--t:${c[2]};--f:'${c[3]}'"><img class="k" src="${ka}" alt=""><img class="k" src="${kb}" alt=""><button class="x" aria-label="Cerrar">‹</button><h2>${c[4]}</h2><small>${esc(a.titulo||"Actividad")}</small>
+  d.id="rp";d.dataset.t=t;d.innerHTML=`<div class="m" style="--bg:${c[0]};--c:${c[1]};--t:${c[2]};--f:'${c[3]}'"><img class="k" src="${ka}" alt=""><img class="k" src="${kb}" alt=""><button class="x" aria-label="Cerrar">‹</button>${nueva?`<h2 class="act">${esc(a.titulo||"Actividad")}</h2>`:`<h2>${c[4]}</h2><small>${esc(a.titulo||"Actividad")}</small>`}
   <div class="d">${ps.map((p,i)=>`<button class="p" data-i="${i}">${avatar(p)}<b>${esc(p.n)}</b></button>`).join("<span>VS</span>")}</div></div>`;
   document.body.appendChild(d);
   d.onclick=e=>{const b=e.target.closest(".p");
@@ -234,7 +235,7 @@ const bt=$("bStand");if(bt&&bt.onclick===abre)bt.onclick=window.openStanding;
 html body[data-t=t1] #matches .m .chip{position:relative!important;overflow:visible!important;background:none!important;padding:0!important;border:0!important;box-shadow:none!important;clip-path:none!important;border-radius:0!important;aspect-ratio:1;filter:none!important}
 html body[data-t=t1] #matches .m .chip::before{display:none!important}
 html body[data-t=t1] #matches .m .chip img{width:100%!important;height:100%!important;object-fit:cover;border:0!important;padding:0!important;box-shadow:none!important;border-radius:0!important;clip-path:polygon(50% 0,100% 22%,100% 73%,50% 100%,0 73%,0 22%)!important}
-html body[data-t=t1] #matches .m .chip::after{display:block!important;content:""!important;position:absolute!important;left:-20.6%!important;top:-23%!important;width:141.2%!important;height:152.9%!important;background:url(cartas/r1-marco.svg) center/100% 100% no-repeat!important;border:0!important;border-radius:0!important;box-shadow:none!important;pointer-events:none;z-index:2}
+html body[data-t=t1] #matches .m .chip::after{display:block!important;content:""!important;position:absolute!important;left:-20.6%!important;top:-23%!important;width:141.2%!important;height:152.9%!important;background:url(cartas/r1-marco.webp?v=660) center/100% 100% no-repeat!important;border:0!important;border-radius:0!important;box-shadow:none!important;pointer-events:none;z-index:2}
 html body[data-t=t1] :is(#bPart,#ejCro,#ejPr,#bStand){background:none!important;border-style:solid!important;border-color:transparent!important;border-width:0 30px!important;border-image:url(cartas/r1-btn.svg) 0 30 fill/0 30px stretch!important;border-radius:0!important;clip-path:none!important;box-shadow:none!important;outline:0!important;height:46px!important;min-height:46px;padding:0!important;color:#ff9d92!important;-webkit-text-fill-color:#ff9d92;display:flex;align-items:center;justify-content:center;gap:8px;animation:none!important}
 html body[data-t=t1] #bStand{border-image-source:url(cartas/r1-btnp.svg)!important;height:54px!important;min-width:min(330px,100%);color:#ffe7bd!important;-webkit-text-fill-color:#ffe7bd;text-transform:uppercase!important;font-size:16px!important}
 html body[data-t=t1] #bStand::before,html body[data-t=t1] #bStand::after,html body[data-t=t1] :is(#bPart,#ejCro,#ejPr)::after{display:none!important}
