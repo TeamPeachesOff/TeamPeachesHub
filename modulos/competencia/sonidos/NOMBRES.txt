@@ -5,6 +5,7 @@ versus.mp3
 repartir.mp3
 pase-libre.mp3
 resumen.mp3
+fin-ronda.mp3
 ganador.mp3
 portada-fase-suiza.mp3
 portada-llave.mp3

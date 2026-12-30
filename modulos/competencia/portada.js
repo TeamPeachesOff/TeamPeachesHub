@@ -150,40 +150,13 @@ const s=document.createElement("style");s.textContent=`
 html body header button#bHelp#bHelp,html body header button#bAdmin#bAdmin{position:relative!important;z-index:5}
 @media (max-width:360px){html body #cro#cro ol>li.now{grid-template-columns:110px minmax(0,1fr)}}`;
 document.head.appendChild(s);
-/* el fuego dibujado se cambia por capas de la misma imagen, con el mismo recorrido y duración */
+/* el fuego dibujado se cambia por la imagen plana, con el mismo recorrido y duración.
+   En vertical se recorta por los lados; en horizontal se estira un poco para no cortar las puntas. */
 const src="cartas/fenix-fuego.webp";new Image().src=src;
 s.textContent+=`
-#pz .fuego .pll{position:absolute;inset:0}
-#pz .fuego img{position:absolute;top:0;left:-10%;width:120%;height:100%;max-width:none;object-fit:cover;transform-origin:50% 100%;will-change:transform}
-#pz .fuego .brillo{position:absolute;left:-30%;width:160%;top:-12%;height:62%;background:radial-gradient(closest-side,#ffc45ccc,#ff5a1f66 45%,#ff2a5500);transform-origin:50% 100%}
-#pz .fuego .brillo.frente{top:34%;height:52%;background:radial-gradient(closest-side,#ffd16673,#ff7a2a40 50%,#ff5a1f00)}
-#pz .fuego .chispa{position:absolute;width:5px;height:9px;margin-left:-2px;border-radius:50%;background:#ffe3a0;box-shadow:0 0 8px 3px #ff8a2acc;opacity:0}`;
-/* capa: opacidad (la de atrás se ve más oscura), lado (-1 = volteada), encuadre, altura, recorrido propio, ciclo y desfase del parpadeo */
-const CAPAS=[
-  {o:.5, x:1, pos:"22%",top:"-9%",de:-4,a:7, t:430,d:-90},
-  {o:.85,x:-1,pos:"72%",top:"-2%",de:2, a:-1,t:350,d:-210},
-  {o:1,  x:1, pos:"50%",top:"7%", de:9, a:-8,t:290,d:-40}];
-const F=[[1,0],[1.06,2.5],[.97,-1],[1.09,-2.5],[1,1],[1,0]];
-const fuegoVivo=()=>{
-  const c=document.createElement("div");c.className="fuego";
-  /* resplandor: uno detrás de las llamas, en la punta, y otro suave por delante */
-  const brillo=()=>{const e=document.createElement("div");e.className="brillo";
-    e.animate([{opacity:.55,transform:"scale(1)"},{opacity:1,transform:"scale(1.08,1.14)"},{opacity:.65,transform:"scale(.97,1)"}],{duration:370,iterations:Infinity,direction:"alternate",easing:"ease-in-out"});
-    return c.appendChild(e)};
-  brillo();
-  for(const k of CAPAS){
-    const w=c.appendChild(document.createElement("div")),i=w.appendChild(new Image());
-    w.className="pll";w.style.opacity=k.o;i.src=src;i.alt="";i.style.objectPosition=k.pos+" 50%";i.style.top=k.top;
-    w.animate([{transform:`translateY(${k.de}%)`},{transform:`translateY(${k.a}%)`}],{duration:2000,fill:"both"});
-    i.animate(F.map(([y,g])=>({transform:`scale(${k.x},${y}) skewX(${g*k.x}deg)`})),{duration:k.t,delay:k.d,iterations:Infinity,easing:"ease-in-out"});
-  }
-  brillo().classList.add("frente");
-  for(let n=0;n<22;n++){
-    const e=c.appendChild(document.createElement("i")),x=(n*29%22-11)*3,s=.6+n%4*.25;
-    e.className="chispa";e.style.left=(4+n*41%93)+"%";e.style.top=(6+n*17%52)+"%";
-    e.animate([{opacity:0,transform:`translate(0,30px) scale(${s})`},{opacity:1,offset:.2},{opacity:0,transform:`translate(${x}px,-${90+n%5*30}px) scale(${s*.3})`}],{duration:550+n%5*110,delay:-n*83,iterations:Infinity,easing:"ease-out"});
-  }
-  return c};
+#pz img.fuego{max-width:none;object-fit:cover;will-change:transform}
+@media (orientation:landscape){#pz img.fuego{object-fit:fill}}`;
+const fuegoVivo=()=>{const i=new Image();i.className="fuego";i.src=src;i.alt="";return i};
 const m=mostrar;mostrar=function(k){const p=m(k),v=document.querySelector("#pz svg.fuego");
   if(v){const c=fuegoVivo();v.replaceWith(c);
     c.animate([{transform:"translateY(100%)"},{transform:"translateY(-22%)",offset:.45},{transform:"translateY(-135%)"}],{duration:2000,easing:"cubic-bezier(.4,.15,.6,.85)",fill:"both"}).onfinish=()=>c.remove()}

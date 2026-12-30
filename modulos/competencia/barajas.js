@@ -498,3 +498,14 @@ html body[data-t=t1] #rail#rail #dots .dt.cur:not(.sel) i{width:30px!important;h
 html body[data-t=t1] #rail#rail #dots .dt.sel span{color:#ffe7bd!important}`;
 const s=document.createElement("style");s.textContent=c;document.head.appendChild(s);
 })();
+
+/* VS centrado en «Parejas listas» (el arte era más ancho que su caja y se corría a la derecha) y título de la ronda 3 centrado con el adorno */
+(()=>{
+const V="html body #rv#rv#rv:is([data-t=t1],[data-t=t2],[data-t=t3],[data-t=t4],[data-t=tr]) .rv-pair em";
+const s=document.createElement("style");s.textContent=`
+${V}{position:relative;font-size:0!important}
+${V}::after{position:absolute!important;left:50%!important;top:50%!important;translate:-50% -50%}
+html body #rv#rv#rv[data-t=t1] .rv-pair em::after{top:calc(var(--u)*56)!important}
+@media (min-width:700px){html body[data-t=t3] #ttl{padding-left:96px!important}}`;
+document.head.appendChild(s);
+})();

@@ -180,11 +180,11 @@ document.addEventListener("visibilitychange",()=>{if(document.hidden)quita()});
 addEventListener("pagehide",quita);
 })();
 
-/* v6.92: fase final — «Torneo final» > Continuar > llave; cada actividad se anuncia solo al tocar «Ver versus» */
+/* v6.92: fase final — «Torneo final» > Continuar > llave; la actividad se presenta cada vez que se toca «Ver versus», y nunca sola */
 (()=>{
 const lee=K=>{try{return JSON.parse(localStorage.getItem(K))||[]}catch(e){return[]}};
 const pon=(K,id,n)=>{const v=lee(K);if(!v.includes(id))try{localStorage.setItem(K,JSON.stringify(v.concat(id).slice(-n)))}catch(e){}};
-const LL="tph_comp_llave_vista",PO="tph_comp_portadas",MIA="tph_comp_anunciada";   // las dos primeras son de actividad-fases.js y competencia.html
+const LL="tph_comp_llave_vista",PO="tph_comp_portadas";   // claves de actividad-fases.js y competencia.html
 const esFinal=r=>r===S.br.rounds.length-1;
 const actividadesDe=r=>(esFinal(r)?["g1","g2"]:[claveCruce(r)]).map(k=>[k,temaDe(k)]).filter(x=>x[1]);
 /* se marcan como vistas antes de que la portada automática las muestre */
@@ -206,17 +206,18 @@ const s=document.createElement("style");   // fondo opaco mientras la portada ap
 s.textContent="html:has(#llave)::before{content:'';position:fixed;inset:0;z-index:1000;background:#10040b}";
 document.head.appendChild(s);
 
+/* disenos.js presentaba la gran final sola al marcar un ganador */
+visto.final=1;
+
 const ir=document.getElementById("llvGo");if(!ir)return;
 const seguir=ir.onclick;let anunciando=false,volvio=false;
 ir.onclick=async function(){
   if(anunciando||!S||!S.br)return;
   const r=brCerradas();anunciando=true;volvio=false;
   try{
-    for(const [k,a] of actividadesDe(r)){
-      const id=[S.id,k,a.id].join("|");if(lee(MIA).includes(id))continue;
+    for(const [k] of actividadesDe(r)){
       await(esFinal(r)?portadaActividad(k):presentar("t5"));
       if(volvio)return;
-      pon(MIA,id,60);
     }
   }finally{anunciando=false}
   return seguir.call(this);
@@ -239,7 +240,7 @@ html body #rp .d>span{display:flex;align-items:center;height:calc(min(122px,25vw
 
 /* v6.92: el título de la actividad nunca queda bajo los botones de arriba */
 {const s=document.createElement("style");s.textContent=`
-html body header #ttl#ttl{position:static!important;flex:1 1 0;min-width:0;margin:0!important;padding:8px 0 0 130px;text-align:center;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;line-height:1.1!important;font-size:clamp(20px,3.2vw,40px)}
+html body header #ttl#ttl{position:static!important;flex:1 1 0;min-width:0;margin:0!important;padding:8px 0 0 96px;text-align:center;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;line-height:1.1!important;font-size:clamp(20px,3.2vw,40px)}
 html body header #ttl#ttl small{margin-top:3px!important}
 html body header #ttl#ttl span{white-space:normal!important;overflow:visible!important;overflow-wrap:break-word;text-wrap:balance}
 @media (max-width:700px){
