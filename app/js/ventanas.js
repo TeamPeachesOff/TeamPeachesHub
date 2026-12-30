@@ -192,3 +192,51 @@ function closeModal(id){
   // roundtrip nuevo al servidor.
   if(id==="asignarImgModal") renderActividades();
 }
+
+/* ---------- teclado y foco en las ventanas (.modal-overlay) ---------- */
+(function(){
+  const abiertas=new Map(); // ventana -> elemento que tenía el foco al abrirla
+  const enfocables=c=>[...c.querySelectorAll('a[href],button,input,select,textarea,summary,[tabindex]:not([tabindex="-1"])')]
+    .filter(e=>!e.disabled&&e.type!=="hidden"&&e.getClientRects().length&&getComputedStyle(e).visibility!=="hidden");
+  const arriba=()=>[...abiertas.keys()].sort((a,b)=>((+getComputedStyle(a).zIndex||0)-(+getComputedStyle(b).zIndex||0))||(a.compareDocumentPosition(b)&4?-1:1)).pop();
+  document.querySelectorAll(".modal-overlay").forEach(ov=>{
+    const caja=ov.querySelector(".modal-box")||ov;
+    caja.setAttribute("role","dialog"); caja.setAttribute("aria-modal","true"); caja.tabIndex=-1; caja.style.outline="none";
+    const revisar=()=>{
+      const abierta=ov.classList.contains("open");
+      if(abierta===abiertas.has(ov)) return;
+      if(abierta){
+        abiertas.set(ov,document.activeElement);
+        const h=caja.querySelector("h1,h2,h3,h4"), msg=caja.querySelector("#confirmDialogMsg");
+        const t=h||msg; if(t){ if(!t.id) t.id=ov.id+"_titulo"; caja.setAttribute("aria-labelledby",t.id); }
+        // se enfoca la ventana y no un campo: así en el teléfono no salta el teclado ni se activa nada con Enter
+        setTimeout(()=>{ if(ov.classList.contains("open")&&!ov.contains(document.activeElement)) caja.focus({preventScroll:true}); },60);
+      }else{
+        const antes=abiertas.get(ov); abiertas.delete(ov);
+        const a=document.activeElement;
+        if(a===document.body||ov.contains(a)){
+          if(antes&&antes!==document.body&&antes.isConnected&&!antes.closest("[inert]")) antes.focus({preventScroll:true});
+          else if(a&&a!==document.body) a.blur();
+        }
+      }
+    };
+    new MutationObserver(revisar).observe(ov,{attributes:true,attributeFilter:["class"]});
+    revisar();
+  });
+  document.addEventListener("keydown",e=>{
+    if(e.defaultPrevented||(e.key!=="Escape"&&e.key!=="Tab")) return;
+    const ov=arriba(); if(!ov) return;
+    // si hay otra capa encima (visor, piano, aviso de actualización…), la tecla es de esa capa
+    const centro=document.elementFromPoint(innerWidth/2,innerHeight/2);
+    if(centro&&!ov.contains(centro)) return;
+    if(e.key==="Escape"){
+      // se usa el mismo botón que la persona: respeta el aviso de «cambios sin guardar» y las promesas de cancelar
+      const b=ov.querySelector("#confirmDialogNo, .modal-close");
+      if(b){ e.preventDefault(); b.click(); }
+      return;
+    }
+    const l=enfocables(ov), a=document.activeElement, i=l.indexOf(a);
+    if(!l.length){ e.preventDefault(); return; }
+    if(!ov.contains(a)||(e.shiftKey&&i<=0)||(!e.shiftKey&&i===l.length-1)){ e.preventDefault(); l[e.shiftKey?l.length-1:0].focus(); }
+  });
+})();

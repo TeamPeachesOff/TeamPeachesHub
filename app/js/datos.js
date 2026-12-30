@@ -76,8 +76,53 @@ async function restaurarCacheDesdeIDB_(){
 // descarta por completo (nunca pinta nada ni toca sessionToken/memberPin) -- así SIEMPRE gana la
 // petición más reciente, nunca la que simplemente tardó más en volver.
 let cargaDatosSeq_ = 0;
+
+// DAT-002/005: al cerrar sesión o perder permisos no debe quedar nada privado en memoria ni en pantalla,
+// aunque no haya conexión para pedir la versión pública. credDB_ = con qué credenciales se cargó lo que hay en DB.
+let credDB_ = {token:null, pin:null};
+function perdioAcceso_(){ return !!((credDB_.token && !sessionToken) || (credDB_.pin && !memberPin)); }
+// Cierra las ventanas abiertas y vacía lo que se dibuja con datos de miembros.
+function cerrarVistasPrivadas_(){
+  if(!sessionToken) enlacesStaff = null;
+  document.querySelectorAll(".modal-overlay.open").forEach(m=>{ if(m.id && m.id!=="confirmDialog") closeModal(m.id); });
+  document.querySelectorAll(".modal-overlay form").forEach(f=>f.reset());
+  document.querySelectorAll("#memberEditModal input:not([type=checkbox]):not([type=radio]):not([type=file]), #memberEditModal textarea").forEach(i=>{ i.value=""; });
+  ["memberModalContent","medallasContent","miembrosConteoContenido","vipResumen","vipImportLog","boteInfo","boteLista","en_chipGrid","ee_info","ee_chipGrid",
+   "asignarEntregaInfo","asignarChipGrid","aa_body","importRevisionResumen","importRevisionLista","pasarListaMultiLista","pasarListaBody","faltantesInfo",
+   "faltantesLista","mundoResultados"].forEach(id=>{ const el=document.getElementById(id); if(el) el.innerHTML=""; });
+  try{ if(globoInstancia) globoInstancia.htmlElementsData([]); }catch(e){}
+  try{ localStorage.removeItem("tph_torneo_card"); }catch(e){}
+}
+// Suelta los datos cargados con un acceso que ya no se tiene (lo público vuelve con la carga siguiente).
+function olvidarDatosPrivados_(){
+  DB = { actividades: [], entregas: [], miembros: [], bote: [], anuario: [], periodos: [], historialCastigos: [],
+    enlacesPublicos: DB.enlacesPublicos, googleClientId: DB.googleClientId };
+  nivel = memberPin ? "miembro" : "publico";
+  credDB_ = {token:sessionToken, pin:memberPin};
+  cerrarVistasPrivadas_();
+  aplicarUIRol_(nivel);
+  aplicarModulos(); aplicarVisibilidadBuzon(); aplicarVisibilidadMundo();
+  renderTodoPreservandoScroll_();
+}
+// Si en OTRA pestaña se cierra la sesión o se sale del modo miembro, esta también lo suelta.
+window.addEventListener("storage", e=>{
+  if(e.newValue!==null) return;
+  const sinSesion = e.key==="tph_session_token" && !!sessionToken;
+  const sinClave = e.key==="tph_member_clave" && !!memberPin;
+  if(!sinSesion && !sinClave) return;
+  if(sinSesion){
+    sessionToken = null; staffPin = null;
+    ["memberToolsRow1","memberToolsRow2","memberToolsRow3","memberToolsRow4","memberToolsToggle"].forEach(id=>document.getElementById(id).classList.add("hidden"));
+    setMemberTools(false);
+    guardarPerfil_(null);
+  }
+  if(sinClave) memberPin = null;
+  cargarDatos();
+});
+
 async function cargarDatos(){
   const miSeq_ = ++cargaDatosSeq_;
+  if(perdioAcceso_()) olvidarDatosPrivados_();
   const cachePrevio = leerCacheDatos();
   let rawCachePrevio = null; try{ rawCachePrevio = localStorage.getItem(CACHE_DATOS_KEY); }catch(e){}
   const yaHabiaAlgoEnPantalla = !!cachePrevio || (DB && Array.isArray(DB.actividades) && (DB.actividades.length > 0 || DB.anuario.length > 0));
@@ -170,6 +215,8 @@ function aplicarDatosCargados_(datos, esCache, sinRepintar){
       // no tiene sentido dejar datos de staff/miembro (teléfonos, links privados) guardados en el
       // navegador de alguien cuya sesión ya no es válida.
       sessionToken = null;
+      staffPin = null;
+      enlacesStaff = null;
       localStorage.removeItem("tph_session_token");
       localStorage.removeItem("tph_session_rol");
       guardarPerfil_(null);
@@ -197,6 +244,9 @@ function aplicarDatosCargados_(datos, esCache, sinRepintar){
       // conserva.
     }
   }
+  // La respuesta del servidor acaba de quitar un acceso (sesión vencida o clave cambiada): se cierra lo que estaba abierto.
+  if(!esCache && perdioAcceso_()) cerrarVistasPrivadas_();
+  credDB_ = {token:sessionToken, pin:memberPin};
   // Rol en pantalla YA: con caché vieja que dice "publico" pero con credenciales guardadas, se mantiene el rol optimista
   // (no se apaga ni parpadea); con la respuesta real del servidor se aplica el rol verdadero.
   aplicarUIRol_((esCache && nivel==="publico") ? rolGuardadoOptimista_() : nivel);

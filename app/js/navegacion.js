@@ -45,6 +45,25 @@ document.getElementById("hamburgerBtn").onclick=()=>{ document.getElementById("d
 document.getElementById("drawerOverlay").onclick=closeDrawer;
 function closeDrawer(){ document.getElementById("drawer").classList.remove("open"); document.getElementById("drawerOverlay").style.display="none"; }
 
+/* Menú lateral: cerrado no recibe foco; abierto se puede cerrar con Escape y el foco vuelve a su botón. */
+(function(){
+  const d=document.getElementById("drawer"), h=document.getElementById("hamburgerBtn");
+  d.tabIndex=-1; d.style.outline="none";
+  let estaba=null;
+  const sync=()=>{
+    const abierto=d.classList.contains("open"); if(abierto===estaba) return;
+    const habiaFoco=d.contains(document.activeElement);
+    d.inert=!abierto; h.setAttribute("aria-expanded",String(abierto));
+    if(abierto) setTimeout(()=>{ if(d.classList.contains("open")) d.focus({preventScroll:true}); },60);
+    else if(estaba&&(habiaFoco||document.activeElement===document.body)&&!document.querySelector(".modal-overlay.open")) h.focus({preventScroll:true});
+    estaba=abierto;
+  };
+  new MutationObserver(sync).observe(d,{attributes:true,attributeFilter:["class"]}); sync();
+  document.addEventListener("keydown",e=>{
+    if(e.key==="Escape"&&!e.defaultPrevented&&d.classList.contains("open")&&!document.querySelector(".modal-overlay.open")){ e.preventDefault(); closeDrawer(); }
+  });
+})();
+
 /* ---------- Gesto: deslizar hacia la derecha abre el sidebar; hacia la izquierda lo cierra (sigue al dedo) ---------- */
 (function(){
   const drawer = document.getElementById("drawer"), overlay = document.getElementById("drawerOverlay");

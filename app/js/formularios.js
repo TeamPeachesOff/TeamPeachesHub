@@ -396,7 +396,7 @@ async function sincronizarEntregasForm_(act, silencioso){
       if(ya.has(k)) continue;
       ya.add(k); n++;
       const data={ id:"ENT-"+Date.now()+"-"+n, idActividad:String(act.id), tituloActividad:act.titulo||"", categoria:act.categoria||"", nombreUsuario:usuario, detalleEntrega:detalle, linkGrabacion:enlace };
-      try{ const r=await apiPost({action:"addEntrega",data},"",true); if(r&&r.ok) nuevas++; else errores++; }catch(_){ errores++; }
+      try{ const r=await apiPost({action:"addEntrega",data, sinDuplicar:true},"",true); if(r&&r.ok) nuevas++; else errores++; }catch(_){ errores++; }
     }
     if(nuevas) await cargarDatos();
     return {ok:true,nuevas,errores,total:coinciden.length};
@@ -641,7 +641,7 @@ let importAnio_=null;
 let importFilasCrudas_=[];
 let importGrupos_=[];
 let importEnCurso_=false;
-const IMPORT_UMBRAL_=0.6; // 60% de parecido (más permisivo que el 75% de miembros: los títulos de actividad suelen traer prefijos/variaciones)
+const IMPORT_UMBRAL_=0.85; // parecido mínimo para preseleccionar; además debe ganar claro y coincidir en los números
 
 function candidatasDelAnioImport_(anio){
   return (DB.actividades||[]).filter(a=>{
@@ -680,13 +680,15 @@ function agruparFilasImport_(filas){
 }
 function matchearGruposImport_(grupos, candidatas, umbral){
   grupos.forEach(g=>{
-    let mejor=null, mejorScore=0;
-    candidatas.forEach(a=>{
-      const score=similitud_(g.texto, a.titulo||"");
-      if(score>mejorScore){ mejorScore=score; mejor=a; }
-    });
-    g.score=mejor?mejorScore:0;
-    g.candidatoId=(mejor && mejorScore>=umbral)?String(mejor.id):null;
+    // DAT-004: solo se preselecciona una coincidencia clara; las dudosas se eligen a mano
+    const orden=candidatas.map(a=>({a, score:similitud_(g.texto, a.titulo||"")})).sort((x,y)=>y.score-x.score);
+    const [x,y]=orden, numeros=s=>(String(s||"").match(/\d+/g)||[]).join(",");
+    const exactas=orden.filter(o=>normalizarTexto_(o.a.titulo)===normalizarTexto_(g.texto));
+    const clara=exactas.length===1 ? exactas[0]
+      : !exactas.length && x && x.score>=umbral && (!y||x.score-y.score>=0.1) && numeros(x.a.titulo)===numeros(g.texto) ? x : null;
+    g.score=clara?clara.score:(x?x.score:0);
+    g.candidatoId=clara?String(clara.a.id):null;
+    g.sugerencia=!clara && x && x.score>=0.6 ? (x.a.titulo||"") : "";
   });
 }
 
@@ -742,10 +744,10 @@ function renderImportRevision_(){
   const totalFilas=importFilasCrudas_.length;
   const confiados=importGrupos_.filter(g=>g.candidatoId).length;
   document.getElementById("importRevisionResumen").textContent=
-    `Año ${importAnio_} · ${totalFilas} fila(s) en ${importGrupos_.length} actividad(es) del Excel · ${confiados}/${importGrupos_.length} detectadas automáticamente (${Math.round(IMPORT_UMBRAL_*100)}% de parecido o más)`;
+    `Año ${importAnio_} · ${totalFilas} fila(s) en ${importGrupos_.length} actividad(es) del Excel · ${confiados}/${importGrupos_.length} detectadas automáticamente (${Math.round(IMPORT_UMBRAL_*100)}% de parecido o más, sin empates)`;
   document.getElementById("importRevisionLista").innerHTML=importGrupos_.map((g,i)=>{
     const opciones=candidatas.map(a=>`<option value="${escAttr(a.id)}" ${String(a.id)===g.candidatoId?"selected":""}>${escAttr(a.titulo||"(sin título)")} ${a.categoria==="canto"?"🎤":a.categoria==="doblaje"?"🎙️":""}</option>`).join("");
-    const badge=g.candidatoId?`<span class="import-match-ok">✅ ${Math.round(g.score*100)}% coincidencia</span>`:`<span class="import-match-no">⚠️ Sin coincidencia — elegí manualmente</span>`;
+    const badge=g.candidatoId?`<span class="import-match-ok">✅ ${Math.round(g.score*100)}% coincidencia</span>`:`<span class="import-match-no">⚠️ ${g.sugerencia?`Dudosa (¿${escHtml(g.sugerencia)}?)`:"Sin coincidencia"} — elegí manualmente</span>`;
     return `<div class="import-grupo-card">
       <div class="import-grupo-titulo">${escHtml(g.texto)}</div>
       <div class="import-grupo-meta"><span>${g.filas.length} fila(s)</span>${badge}</div>
@@ -766,14 +768,20 @@ document.getElementById("importConfirmarBtn").onclick=async()=>{
   const asignables=importGrupos_.filter(g=>g.candidatoId);
   if(!asignables.length){ toast("No hay ninguna actividad asignada todavía"); return; }
   const totalFilas=asignables.reduce((s,g)=>s+g.filas.length,0);
-  if(!await confirmarAccion(`Se van a crear ${totalFilas} entrega(s) en ${asignables.length} actividad(es). ¿Continuar?`)) return;
+  if(!await confirmarAccion(`Se van a crear ${totalFilas} entrega(s) en ${asignables.length} actividad(es).${importGrupos_.length>asignables.length?` Quedan fuera ${importGrupos_.filter(g=>!g.candidatoId).reduce((s,g)=>s+g.filas.length,0)} fila(s) sin actividad elegida.`:""} ¿Continuar?`)) return;
   importEnCurso_=true;
   const btn=document.getElementById("importConfirmarBtn"); btn.disabled=true;
-  let hechos=0, errores=0, idx=0;
+  let hechos=0, errores=0, repetidas=0, idx=0;
+  const fallidas=[];
+  const vistas=await entregasRegistradas_();
+  if(!vistas){ importEnCurso_=false; btn.disabled=false; toast(SIN_COMPROBAR_); return; }
   for(const g of asignables){
     const actividad=DB.actividades.find(a=>String(a.id)===String(g.candidatoId));
     for(const f of g.filas){
       idx++;
+      const k=claveEntrega_(g.candidatoId,f.usuario,f.detalle,f.enlace);
+      if(vistas.has(k)){ repetidas++; continue; }
+      vistas.add(k);
       const data={
         id:"ENT-"+Date.now()+"-"+idx,
         idActividad:g.candidatoId,
@@ -784,13 +792,15 @@ document.getElementById("importConfirmarBtn").onclick=async()=>{
         linkGrabacion:f.enlace,
       };
       try{
-        const r=await apiPost({action:"addEntrega", data}, `Importando ${idx} de ${totalFilas}...`);
-        if(r && r.ok) hechos++; else errores++;
-      }catch(err){ errores++; }
+        const r=await apiPost({action:"addEntrega", data, sinDuplicar:true}, `Importando ${idx} de ${totalFilas}...`);
+        if(r && r.ok) hechos++; else fallidas.push(k);
+      }catch(err){ fallidas.push(k); }
     }
   }
+  const despues=fallidas.length ? await entregasRegistradas_() : null;
+  fallidas.forEach(k=>{ if(despues&&despues.has(k)) hechos++; else errores++; });
   importEnCurso_=false; btn.disabled=false;
-  toast(`Importación lista: ${hechos} entrega(s) creada(s)${errores?`, ${errores} con error ⚠️`:" ✅"}`);
+  toast(`Importación lista: ${hechos} entrega(s) creada(s)${repetidas?`, ${repetidas} omitida(s) por repetidas`:""}${errores?`, ${errores} con error ⚠️ (vuelve a importar el archivo: lo ya guardado se omite)`:" ✅"}`);
   closeModal("importRevisionModal");
   await cargarDatos();
 };
@@ -876,6 +886,18 @@ function pegarReiniciar_(){
   document.getElementById("importPegarBody").innerHTML="";
   pegarAgregarFila_(); pegarMantenerFilaVacia_();
 }
+/* DAT-003: clave de una entrega y lectura fresca del servidor, para que reintentar una importación no duplique */
+function claveEntrega_(act,usuario,detalle,enlace){
+  return [act,String(usuario??"").replace(/@/g,"").trim().toLowerCase(),String(detalle??"").trim(),String(enlace??"").trim()].map(v=>String(v??"")).join("\u0001");
+}
+async function entregasRegistradas_(){
+  try{
+    const d=await apiGet(true);
+    return d&&Array.isArray(d.entregas) ? new Set(d.entregas.map(e=>claveEntrega_(e.idActividad,e.nombreUsuario,e.detalleEntrega,e.linkGrabacion))) : null;
+  }catch(err){ return null; }
+}
+const SIN_COMPROBAR_="No pude comprobar lo ya registrado, así que no importé nada. Intenta de nuevo ⚠️";
+
 function abrirPegarEntregas(idActividad){
   document.getElementById("importPegarAct").value=idActividad;
   pegarReiniciar_();
@@ -900,10 +922,16 @@ document.getElementById("importPegarConfirmar").onclick=async()=>{
   if(sinNombre){ toast("Hay filas sin nombre de usuario ⚠️"); sinNombre.tr.querySelector(".paste-cell").focus(); return; }
   if(!await confirmarAccion(`Se van a crear ${filas.length} entrega(s) en esta actividad. ¿Continuar?`)) return;
   const btn=document.getElementById("importPegarConfirmar"); btn.disabled=true;
-  let hechos=0, errores=0;
+  let hechos=0, errores=0, repetidas=0;
+  const fallidas=[];
   try{
+    const vistas=await entregasRegistradas_();
+    if(!vistas){ toast(SIN_COMPROBAR_); return; }
     for(let idx=0; idx<filas.length; idx++){
       const f=filas[idx];
+      const k=claveEntrega_(idActividad,f.usuario,f.detalle,f.enlace);
+      if(vistas.has(k)){ repetidas++; f.tr.remove(); continue; }
+      vistas.add(k);
       const data={
         id:"ENT-"+Date.now()+"-"+(idx+1),
         idActividad:idActividad,
@@ -912,12 +940,15 @@ document.getElementById("importPegarConfirmar").onclick=async()=>{
         nombreUsuario:f.usuario, detalleEntrega:f.detalle, linkGrabacion:f.enlace,
       };
       try{
-        const r=await apiPost({action:"addEntrega", data}, `Importando ${idx+1} de ${filas.length}...`);
-        if(r && r.ok){ hechos++; f.tr.remove(); } else errores++;
-      }catch(err){ errores++; }
+        const r=await apiPost({action:"addEntrega", data, sinDuplicar:true}, `Importando ${idx+1} de ${filas.length}...`);
+        if(r && r.ok){ hechos++; f.tr.remove(); } else fallidas.push({f,k});
+      }catch(err){ fallidas.push({f,k}); }
     }
+    // una respuesta perdida no significa que no se guardó: se confirma contra el servidor
+    const despues=fallidas.length ? await entregasRegistradas_() : null;
+    fallidas.forEach(({f,k})=>{ if(despues&&despues.has(k)){ hechos++; f.tr.remove(); } else errores++; });
   } finally { btn.disabled=false; }
-  toast(`Importación lista: ${hechos} entrega(s) creada(s)${errores?`, ${errores} con error ⚠️ (quedaron en la tabla)`:" ✅"}`);
+  toast(`Importación lista: ${hechos} entrega(s) creada(s)${repetidas?`, ${repetidas} omitida(s) por repetidas`:""}${errores?`, ${errores} con error ⚠️ (quedaron en la tabla)`:" ✅"}`);
   pegarMantenerFilaVacia_();
   if(!errores) closeModal("importPegarModal");
   await cargarDatos();

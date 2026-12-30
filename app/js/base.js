@@ -597,13 +597,22 @@ async function apiPost(payload, msg, silencioso){
 async function cargarEnlacesStaff(silencioso){
   // Con silencioso=true (arranque / login) NO se muestra la pantalla "Guardando...": antes, al abrir la app como Staff,
   // esa pantalla aparecía encima de la vista ya cargada hasta que llegaban los enlaces. Un solo reintento antes de avisar.
+  const tokenPedido = sessionToken;
   let r = await apiPost({action:"obtenerEnlacesStaff"}, null, !!silencioso);
   if(silencioso && !(r && r.ok) && sessionToken){
     await new Promise(res=>setTimeout(res,4000));
     r = await apiPost({action:"obtenerEnlacesStaff"}, null, true);
   }
+  if(sessionToken !== tokenPedido) return; // se cerró o cambió la sesión mientras viajaba: esos enlaces ya no corresponden
   enlacesStaff = (r && r.ok) ? r.enlaces : null;
   if(!enlacesStaff) toast("No se pudieron cargar los enlaces de Staff");
+  else soltarHojasLocales_();
+}
+// La copia local de las hojas de respuestas solo sirve si el servidor no las tiene. Si ya las tiene todas
+// iguales, se borra para que no quede un enlace de Staff guardado en el navegador.
+function soltarHojasLocales_(){
+  const loc = hojasAncladasLocal_();
+  if(Object.keys(loc).every(k=>!loc[k] || (enlacesStaff && enlacesStaff[k]===loc[k]))){ try{ localStorage.removeItem("tph_hojasAncladas"); }catch(e){} }
 }
 // Pide los enlaces cuando el navegador ya terminó de pintar la vista (van siempre al final).
 function programarEnlacesStaff_(){
@@ -739,6 +748,7 @@ function abrirModalEnlaces(){
     const r = await apiPost({action:"guardarEnlacesStaff", enlaces}, "Guardando enlaces...");
     if(r.ok){
       enlacesStaff = r.enlaces;
+      soltarHojasLocales_();
       toast("Enlaces actualizados ✅");
       await cargarDatos(); // refresca DB.enlacesPublicos para que Regalito/Anuario público tomen el cambio
       abrirStaffHub();

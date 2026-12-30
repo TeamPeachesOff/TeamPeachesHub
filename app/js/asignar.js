@@ -74,7 +74,7 @@ function idParecido_(clave){
 // Devuelve {ids, sobran}: personas detectadas y pedazos del texto que no se reconocieron.
 function analizarNombres_(texto){
   indiceNombres_=indiceNombres_||crearIndiceNombres_();
-  const ids=new Set(), sobran=[];
+  const ids=new Set(), sobran=[], seguros=new Set(), parecidos=new Set();
   String(texto||"").normalize("NFKC").split(/\s*(?:[,;\/|&+•·\n]|\s-\s|\s(?:y|e|and|con|ft\.?|feat\.?|x|vs)\s)\s*/i).forEach(trozo=>{
     const pal=trozo.split(/\s+/).flatMap(p=>{
       const partes=p.split("-").filter(Boolean);   // "Cami-Wagner": se separa solo si cada parte es alguien
@@ -84,20 +84,20 @@ function analizarNombres_(texto){
     const soltar=()=>{
       if(!resto.length) return;
       const junto=idParecido_(claveNombre_(resto.join("")));
-      if(junto) ids.add(junto);
+      if(junto){ ids.add(junto); parecidos.add(junto); }
       else resto.forEach(p=>{
-        const id=idParecido_(claveNombre_(p)); if(id) ids.add(id); else sobran.push(p);
+        const id=idParecido_(claveNombre_(p)); if(id){ ids.add(id); parecidos.add(id); } else sobran.push(p);
       });
       resto=[];
     };
     while(i<pal.length){
       let n=Math.min(4,pal.length-i), id=null;
       for(;n>0;n--){ id=idExacto_(claveNombre_(pal.slice(i,i+n).join(""))); if(id) break; }
-      if(id){ soltar(); ids.add(id); i+=n; } else resto.push(pal[i++]);
+      if(id){ soltar(); ids.add(id); seguros.add(id); i+=n; } else resto.push(pal[i++]);
     }
     soltar();
   });
-  return {ids:[...ids], sobran};
+  return {ids:[...ids], sobran, dudosos:[...parecidos].filter(id=>!seguros.has(id))};
 }
 function detectarMiembrosEnTexto_(texto){ return analizarNombres_(texto).ids; }
 // Sin dueño = no apunta a ninguna persona que exista (aunque guarde un id viejo).
@@ -113,10 +113,12 @@ function unirIds_(ids){
 async function autoAsignar_(entregas){
   if(!(DB.miembros||[]).length){ toast("Todavía no cargan los miembros"); return null; }
   indiceNombres_=null;
-  const asignaciones=[], vista=[]; let sinDetectar=0, parciales=0;
+  const asignaciones=[], vista=[], dudosas=[]; let sinDetectar=0, parciales=0;
   entregas.filter(porReparar_).forEach(e=>{
     const r=analizarNombres_(e.nombreUsuario);
     if(!r.ids.length){ sinDetectar++; return; }
+    // DAT-004: un nombre solo «parecido» no se asigna; la entrega queda sin dueño para elegir a mano
+    if(r.dudosos.length){ dudosas.push(`${e.nombreUsuario} → ¿${r.dudosos.map(id=>miembroPorId_(id).nombre).join(" + ")}?`); return; }
     if(r.sobran.length) parciales++;
     // los ids rotos solo se quitan si se reconocieron todos los nombres
     const viejos=idsDeEntrega_(e).filter(id=>!r.sobran.length?!idRoto_(id):true);
@@ -126,12 +128,13 @@ async function autoAsignar_(entregas){
     vista.push(`${e.nombreUsuario} → ${r.ids.map(id=>miembroPorId_(id).nombre).join(" + ")}`);
   });
   indiceNombres_=null;
-  if(!asignaciones.length){ toast(sinDetectar?"No reconocí a nadie, asígnalas a mano":"No hay entregas sin asignar 🎉"); return null; }
+  const porElegir=dudosas.length?`${dudosas.length} dudosa(s), elígelas a mano con 👤 Asignar: ${dudosas.slice(0,10).join("  |  ")}${dudosas.length>10?`  |  …y ${dudosas.length-10} más`:""}.`:"";
+  if(!asignaciones.length){ toast(porElegir||(sinDetectar?"No reconocí a nadie, asígnalas a mano":"No hay entregas sin asignar 🎉")); return porElegir||null; }
   const muestra=vista.slice(0,25).join("  |  ")+(vista.length>25?`  |  …y ${vista.length-25} más`:"");
-  if(!await confirmarAccion(`Voy a asignar ${asignaciones.length} (${parciales} con algún nombre sin reconocer, ${sinDetectar} sin detectar): ${muestra}. ¿Guardar?`)) return null;
+  if(!await confirmarAccion(`Voy a asignar ${asignaciones.length} (${parciales} con algún nombre sin reconocer, ${sinDetectar} sin detectar): ${muestra}. ${porElegir} ¿Guardar?`)) return null;
   const r=await apiPost({action:"asignarEntregas", asignaciones}, "Asignando automáticamente...");
   if(!r.ok){ toast("Error: "+(r.error||"")); return null; }
-  const msg=`✅ ${asignaciones.length} asignada(s), ${parciales} incompletas, ${sinDetectar} sin detectar.`;
+  const msg=`✅ ${asignaciones.length} asignada(s), ${parciales} incompletas, ${sinDetectar} sin detectar${dudosas.length?`, ${dudosas.length} dudosa(s) por elegir a mano`:""}.`;
   toast(msg); await cargarDatos(); return msg;
 }
 
