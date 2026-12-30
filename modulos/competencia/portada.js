@@ -140,7 +140,7 @@ if(pz)new MutationObserver(()=>{
   const b=pz.querySelector(".vsb");
   if(!b||b.dataset.final||!S||!S.br||cruceVisto!=null||cruceActual()>=0||!["acapella","doblaje","final"].includes(pz.dataset.t))return;
   b.dataset.final=1;
-  b.onclick=()=>{sinG2=pz.classList.contains("aca");pz.querySelector(".go:not(.vsb)").click();setTimeout(()=>{$("cro").classList.remove("on");v(ultima())},0)};
+  b.onclick=()=>{sinG2=pz.classList.contains("aca");const k=sinG2?"g1":pz.dataset.t==="final"?null:"g2";pz.querySelector(".go:not(.vsb)").click();setTimeout(()=>{$("cro").classList.remove("on");finalElegida=k;v(ultima())},0)};
 }).observe(pz,{childList:true,subtree:true});
 })();
 

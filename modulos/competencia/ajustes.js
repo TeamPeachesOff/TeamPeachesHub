@@ -213,7 +213,7 @@ const ir=document.getElementById("llvGo");if(!ir)return;
 const seguir=ir.onclick;let anunciando=false,volvio=false;
 ir.onclick=async function(){
   if(anunciando||!S||!S.br)return;
-  const r=brCerradas();anunciando=true;volvio=false;
+  const r=brCerradas();anunciando=true;volvio=false;finalElegida=null;
   try{
     for(const [k] of actividadesDe(r)){
       await(esFinal(r)?portadaActividad(k):presentar("t5"));
@@ -247,3 +247,37 @@ html body header #ttl#ttl span{white-space:normal!important;overflow:visible!imp
 html body header{flex-wrap:wrap;row-gap:0}
 html body header #ttl#ttl{order:9;flex:0 0 100%;padding:4px 0 0;font-size:clamp(17px,6vw,26px)}
 html body header #ttl#ttl span{font-size:inherit!important}}`;document.head.appendChild(s)}
+
+/* sesión D: cartas nuevas en cuartos y semifinal también cuando son la primera fase de la llave (salían las de la ronda anterior) */
+new MutationObserver(ms=>{for(const x of ms)for(const d of x.addedNodes){
+  if(d.id!=="rep"||!S||!S.br)continue;
+  const t=d.querySelector("h2").textContent,k=t===rname(4)?"c4":t===rname(2)?"sf":"";
+  if(!k||d.classList.contains(k))continue;
+  d.className="mrc "+k;
+  d.querySelectorAll(".marco").forEach(i=>i.src="cartas/"+k+"f.webp?v=701");
+  d.querySelectorAll(".frente b").forEach(b=>{b.style.fontSize=b.style.overflowWrap="";
+    let f=parseFloat(getComputedStyle(b).fontSize);const sobra=()=>b.scrollWidth>b.clientWidth||b.scrollHeight>f*2.3+5;
+    while(sobra()&&f>6.5)b.style.fontSize=(f-=.5)+"px";if(sobra())b.style.overflowWrap="anywhere"});
+}}).observe(document.body,{childList:true});
+
+/* sesión D: teléfono, fase suiza R1 y R3 — cada mesa mide lo que ocupan sus nombres (no se enciman) y la lista se desliza */
+{const s=document.createElement("style"),P="html body:is([data-t=t1],[data-t=t3]):not(.en-vs):not(.en-llave) #matches#matches";
+s.textContent=`@media (max-width:700px){
+${P}{align-content:flex-start;row-gap:6px}
+${P}>.m{height:auto!important;max-height:none!important;min-height:0;margin-block:0!important;padding-inline:3px;box-sizing:border-box}
+${P}>.m .duel{justify-content:center;column-gap:4px!important}
+${P}>.m .s{flex:1 1 0;width:auto!important;min-width:0}
+${P}>.m .s b{width:auto!important;min-width:0!important;max-width:100%!important;margin-inline:0!important;align-self:stretch;overflow:visible;text-wrap:balance}
+${P}>.m .vs{flex:none}}`;
+document.head.appendChild(s)}
+/* …y antes de partir una palabra, la letra del nombre baja hasta que quepa */
+{let t=0;const caber=()=>{t=0;const tel=matchMedia("(max-width:700px)").matches,on=tel&&/^t[13]$/.test(document.body.dataset.t)&&!document.body.matches(".en-vs,.en-llave");
+  document.querySelectorAll("#matches .m .s b").forEach(b=>{b.style.removeProperty("font-size");b.style.removeProperty("overflow-wrap");b.style.removeProperty("word-break");
+    if(!on||!b.clientWidth)return;
+    b.style.setProperty("overflow-wrap","normal","important");b.style.setProperty("word-break","normal","important");
+    let f=parseFloat(getComputedStyle(b).fontSize);while(b.scrollWidth>b.clientWidth&&f>7.5)b.style.setProperty("font-size",(f-=.5)+"px","important");
+    if(b.scrollWidth>b.clientWidth)b.style.setProperty("overflow-wrap","anywhere","important")})};
+const pedir=()=>{if(!t)t=setTimeout(caber,150)};
+new MutationObserver(pedir).observe(document.getElementById("matches"),{childList:true,subtree:true});
+new MutationObserver(pedir).observe(document.body,{attributes:true,attributeFilter:["data-t","class"]});
+addEventListener("resize",pedir);document.fonts&&document.fonts.addEventListener("loadingdone",pedir);pedir()}

@@ -31,6 +31,20 @@ ${P} .cov,${P} .cov .art,${P}.on .cov.in .art{background:none!important;border:0
 ${P} .cov .art svg{background:none!important;filter:drop-shadow(0 12px 18px #000a)}
 html #wn${T} .wn-grid .wn-w b{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;overflow-wrap:anywhere;line-height:1.15;max-width:100%;text-align:center}
 @media (max-width:700px){${P}::after,html #wn${T}::after{--c:22vw}}`;
+/* Octavos: marco completo (9 cortes, esquinas sin deformar) sobre degradado; en vertical solo las esquinas */
+const fondo="radial-gradient(120% 95% at 50% 0%,#4b0d23 0%,#33091a 30%,#1c0610 62%,#0b0306 100%)",
+  capas=[`html body[data-t=t5] #esc::before`,`html body #pz${T}::after`,`html body #wn${T}::after`,`html body #rv${T}::after`,`html body #rep.desp::before`,`html body #cro${T}::before`].join(),
+  k="min(100vw / 2688,100vh / 1512)";
+css+=`
+html body[data-t=t5],html body #pz${T},html body #wn${T},html body #rv${T},html body #rep.desp,html body #cro${T}{background:${fondo} #0b0306!important;background-attachment:fixed!important}
+${capas}{content:""!important;display:block!important;position:fixed!important;inset:0!important;width:auto!important;height:auto!important;box-sizing:border-box!important;pointer-events:none!important;-webkit-mask:none!important;mask:none!important;background:none!important;
+border-style:solid!important;border-color:transparent!important;border-width:calc(${k} * 500) calc(${k} * 960)!important;border-image:url(cartas/dp-marco.png) 500 960 stretch!important}
+html body #pz${T}::after,html body #wn${T}::after,html body #rv${T}::after{z-index:3}
+html body #rep.desp,html body #wn${T}{padding-top:calc(env(safe-area-inset-top,0px) + 52px)!important}
+@media (max-aspect-ratio:1/1){
+${capas}{border:0!important;border-image:none!important;background-image:${[1,2,3,4].map(i=>u("m"+i)).join()},${fondo}!important;background-position:left top,right top,left bottom,right bottom,0 0!important;background-size:50% auto,50% auto,50% auto,50% auto,100% 100%!important;background-repeat:no-repeat!important}
+${capas.replace("html body[data-t=t5] #esc::before,","")}{background-image:${[1,2,3,4].map(i=>u("m"+i)).join()}!important;background-color:transparent!important;background-size:50% auto!important}
+}`;
 const s=document.createElement("style");s.textContent=css;document.head.appendChild(s);
 /* v6.89: en Octavos caen las rosas aprobadas en vez de 💔💧🥀 (o del confeti de la llave); la animación es la misma */
 const llover=window.confetti;

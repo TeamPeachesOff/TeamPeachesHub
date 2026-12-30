@@ -1,6 +1,14 @@
 /* v6.66: barra de fases de la llave, versus con el diseño de la fase suiza y placas de cada columna */
 (()=>{
 window.vsRonda=null;window.vsPares=[];
+/* la gran final tiene dos actividades: la elegida desde su portada o, si no, la segunda desde su fecha de inicio */
+window.finalElegida=null;
+window.actFinal=()=>{const a=temaDe("g1"),b=temaDe("g2");if(finalElegida&&temaDe(finalElegida))return finalElegida;
+  const hoy=new Date().toLocaleDateString("en-CA",{timeZone:"America/Costa_Rica"}),ini=b&&String(b.fechaInicio||"").slice(0,10);
+  return b&&(!a||ini&&ini<=hoy)?"g2":"g1"};
+/* actividad del versus que se está viendo (no la de la fase en juego) */
+window.claveVs=()=>S.phase==="br"&&vsRonda!==null?(vsRonda===S.br.rounds.length-1?actFinal():claveCruce(vsRonda)):faseActual();
+let sonada=null;
 let suiza=false,clave="";
 const dots=$("dots"),rail=$("rail"),barra=document.createElement("div"),sig=document.createElement("button");
 barra.id="fases";rail.insertBefore(barra,dots);
@@ -17,6 +25,8 @@ const suizaNext=window.onNext;window.onNext=()=>S&&S.br&&S.phase==="br"?cerrar()
 function pintar(){
   const en=!!(S&&!creating&&S.br&&S.phase==="br");
   if(!en){vsRonda=null;suiza=false}
+  if(vsRonda!==null&&vsRonda!==sonada&&!AU.play("versus"))SFX.impact();
+  sonada=vsRonda;
   document.body.classList.toggle("en-llave",en&&vsRonda===null);
   document.body.classList.toggle("en-vs",en&&vsRonda!==null);
   /* v6.95: la fase suiza, con la llave ya abierta, usa la misma línea dorada (cambian textos y orden) */
@@ -57,15 +67,15 @@ new MutationObserver(()=>requestAnimationFrame(()=>{const el=$("bracket"),c=el.q
 const vest=vestir;vestir=function(){
   vest();
   if(!S||creating||!S.br||S.phase!=="br")return;
-  const R=S.br.rounds,a=vsRonda===null?null:temaDe(vsRonda===R.length-1?"g1":claveCruce(vsRonda));
+  const R=S.br.rounds,a=vsRonda===null?null:temaDe(claveVs());
   setHTML($("ttl"),`<span>${esc(vsRonda===null?"Llave final":a&&a.titulo||rname(R[vsRonda].length))}</span><small>${esc(S.name)}</small>`);
 };
 window.verVs=r=>{vsRonda=r;suiza=false;clave="";render()};
 barra.onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled)return;
-  const a=b.dataset.a;
+  const a=b.dataset.a;finalElegida=null;
   if(a[0]==="r"){goRound(+a.slice(1));return}
-  if(a==="fin"){$("bFinal").click();return}
-  if(a==="suiza"){suiza=true;vsRonda=null;clave="";$("bracket")._br=null;render();return}
+  if(a==="fin"){suiza=false;$("bFinal").click();if(S.br&&S.phase==="br")render();return}
+  if(a==="suiza"){suiza=true;render();return}   /* solo cambian etiquetas y orden: la vista y su diseño se quedan */
   vsRonda=a==="llave"?null:+a;clave="";$("bracket")._br=null;render()};
 /* el trofeo de la línea de rondas vuelve a la llave general */
 addEventListener("click",e=>{if(vsRonda===null||!e.target.closest("#bStand")||!document.body.classList.contains("en-vs"))return;
@@ -129,6 +139,8 @@ ${L} #bracket .col h3.fin::before{content:"";position:absolute;left:50%;top:-17p
 #llvGo small::after{content:" ·"}
 #llvGo b::before,#llvGo b::after{content:none}
 @media (max-width:700px){${L} #bracket .bm .s em{display:none}${L} #bracket .col h3{font-size:6.5px!important;border-width:0 4px!important;white-space:normal!important;line-height:1.15;text-align:center;letter-spacing:0!important}${L} #ttl span{font-size:22px!important}}`;document.head.appendChild(c)}
+/* sesión D: PC — con el aviso de arriba (sin conexión) la fila de Cronograma no baja sobre él */
+{const c=document.createElement("style");c.textContent=`@media (min-width:900px){html body.en-llave:has(#banner:not([style*="none"])) #ejBar#ejBar{top:0!important}}`;document.head.appendChild(c)}
 if(S)render();
 })();
 

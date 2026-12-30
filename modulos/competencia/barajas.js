@@ -35,8 +35,10 @@ const link=(p,id)=>{let a=[];try{a=window.parent.eval("(DB&&DB.entregas)||[]")}c
   const u=a.filter(e=>String(e.idActividad)===String(id)&&(String(e.idMiembro||"").split(",").map(x=>x.trim()).includes(String(p.id))||ig(e.nombreUsuario)===ig(p.n))).map(e=>String(e.linkGrabacion||"").trim()).pop()||"";
   return /^https?:\/\//i.test(u)?u:""};
 function abrir(m,a){
-  const t=["t1","t2","t3","t4","tr","t5","llave","llave","final","final"][["r1","r2","r3","r4","r5","ll1","ll2","ll3","g1","g2"].indexOf(faseActual())]||"t1",c=T[t],ps=[m.a,m.b],d=document.createElement("div");
-  const antes=rvMode.n;rvMode.n=Math.min(9,1+["r1","r2","r3","r4","r5","ll1","ll2","ll3","g1","g2"].indexOf(faseActual()));const ka=BJ_IMG.a,kb=BJ_IMG.b;rvMode.n=antes;
+  const t=["t1","t2","t3","t4","tr","t5","llave","llave","final","final"][["r1","r2","r3","r4","r5","ll1","ll2","ll3","g1","g2"].indexOf(claveVs())]||"t1",c=T[t],ps=[m.a,m.b],d=document.createElement("div");
+  const antes=rvMode.n;rvMode.n=Math.min(9,1+["r1","r2","r3","r4","r5","ll1","ll2","ll3","g1","g2"].indexOf(claveVs()));let ka=BJ_IMG.a,kb=BJ_IMG.b;rvMode.n=antes;
+  /* cartas propias de cuartos y semifinal */
+  const n=S.phase==="br"&&vsRonda!==null&&S.br.rounds[vsRonda].length,nueva={4:"c4a",2:"sfa"}[n];if(nueva)ka=kb="cartas/"+nueva+".webp?v=701";
   d.id="rp";d.dataset.t=t;d.innerHTML=`<div class="m" style="--bg:${c[0]};--c:${c[1]};--t:${c[2]};--f:'${c[3]}'"><img class="k" src="${ka}" alt=""><img class="k" src="${kb}" alt=""><button class="x" aria-label="Cerrar">‹</button><h2>${c[4]}</h2><small>${esc(a.titulo||"Actividad")}</small>
   <div class="d">${ps.map((p,i)=>`<button class="p" data-i="${i}">${avatar(p)}<b>${esc(p.n)}</b></button>`).join("<span>VS</span>")}</div></div>`;
   document.body.appendChild(d);
@@ -45,7 +47,7 @@ function abrir(m,a){
     else if(e.target.closest(".x"))d.remove()};
 }
 document.addEventListener("click",e=>{const v=e.target.closest("#matches .m .vs");if(!v||!S)return;
-  const m=(S.phase==="br"?vsPares:S.rounds[S.view]?.matches)?.[[...document.querySelectorAll("#matches .m")].indexOf(v.closest(".m"))],a=temaDe(faseActual());
+  const m=(S.phase==="br"?vsPares:S.rounds[S.view]?.matches)?.[[...document.querySelectorAll("#matches .m")].indexOf(v.closest(".m"))],a=temaDe(claveVs());
   if(!m||!a)return;e.stopImmediatePropagation();abrir(m,a)},true);
 
 /* Naturaleza B: color = tono dominante de la foto; la forma de la flor sale de ese tono */
