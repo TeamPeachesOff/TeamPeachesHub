@@ -37,7 +37,7 @@ const abre=$("ejCro").onclick;
 $("ejCro").onclick=function(){
   abre.apply(this,arguments);
   T.forEach(([t],i)=>{const li=document.querySelector(`#cro ol>li[data-t=${t}]`),art=li&&li.querySelector(".art");
-    if(art&&!art.querySelector("img"))art.innerHTML=`<img src="cartas/r${i+1}a.webp" alt="">`});
+    if(art&&!art.querySelector("img"))art.innerHTML=`<img src="cartas/r${i+1}a.webp?v=701" alt="">`});
   const cro=$("cro"),w=$("wn");
   /* v6.89: Despecho es el primer cruce de la llave; «Nuevo torneo» conserva su fondo de casino */
   const desp=!creating&&!!(S&&S.br&&S.phase==="br"&&(window.vsRonda===0||(window.vsRonda==null&&window.brCerradas&&brCerradas()===0)));
@@ -77,7 +77,7 @@ html #rep:not(.desp) h2{color:#c6ad86}
 document.head.appendChild(s);
 /* sin imagen de actividad, la presentación usa la carta de la ronda */
 const m=mostrar;mostrar=function(k){const p=m(k),n={t1:1,t2:2,t3:3,t4:4,tr:5}[(TEMAS[k]&&TEMAS[k].tema)||k],art=n&&document.querySelector("#pz .cov .art");
-  if(art&&!art.querySelector("img"))art.innerHTML=`<img src="cartas/r${n}a.webp" alt="" style="width:100%;height:100%;object-fit:contain">`;return p};
+  if(art&&!art.querySelector("img"))art.innerHTML=`<img src="cartas/r${n}a.webp?v=701" alt="" style="width:100%;height:100%;object-fit:contain">`;return p};
 })();
 
 /* v6.79: VS sin línea y a la altura de las fotos; nombres y «Descansa» legibles */
@@ -132,12 +132,15 @@ const ultima=()=>S.br.rounds.length-1;
 /* al entrar al versus de la final salen sus portadas (g1 y g2) si aún no se vieron */
 const v=window.verVs;window.verVs=r=>{v(r);if(S&&S.br&&r===ultima())refresh()};
 /* «Versus» en esas portadas abría los cuartos: ahora lleva a la final */
+/* la gran final encadena g1 y g2: «Versus» en g1 va directo al versus, sin pasar por g2 */
+let sinG2=false;
+const m=mostrar;mostrar=function(k){if(sinG2&&k==="doblaje"){sinG2=false;return Promise.resolve()}return m(k)};
 const pz=$("pz");
 if(pz)new MutationObserver(()=>{
   const b=pz.querySelector(".vsb");
   if(!b||b.dataset.final||!S||!S.br||cruceVisto!=null||cruceActual()>=0||!["acapella","doblaje","final"].includes(pz.dataset.t))return;
   b.dataset.final=1;
-  b.onclick=()=>{pz.querySelector(".go:not(.vsb)").click();setTimeout(()=>{$("cro").classList.remove("on");v(ultima())},0)};
+  b.onclick=()=>{sinG2=pz.classList.contains("aca");pz.querySelector(".go:not(.vsb)").click();setTimeout(()=>{$("cro").classList.remove("on");v(ultima())},0)};
 }).observe(pz,{childList:true,subtree:true});
 })();
 

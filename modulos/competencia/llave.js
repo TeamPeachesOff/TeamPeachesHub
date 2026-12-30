@@ -297,3 +297,28 @@ ${B}{display:grid!important;grid-auto-flow:column;grid-auto-columns:138px;grid-t
 ${B} .col .mt{flex:1 0 auto;min-height:64px}}`;document.head.appendChild(c)}
 /* v6.97: temas claros (rondas 2, 3 y 5) — letras de la línea de rondas en oro oscuro para que se lean */
 {const c=document.createElement("style");c.textContent=`html body:is([data-t=t2],[data-t=t3],[data-t=tr]) #fases button{color:#6b4308!important}`;document.head.appendChild(c)}
+
+/* Adornos laterales fuera de la llave (fijos a la pantalla), nombres completos y «Campeón» sin cortes */
+(()=>{
+const br=$("bracket"),ad=document.createElement("div");ad.id="llvAdornos";ad.setAttribute("aria-hidden","true");ad.innerHTML="<i></i><i></i>";document.body.appendChild(ad);
+/* mismo dibujo de antes (rombo y línea) */
+const rombo=`url("data:image/svg+xml,${encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 20 20'><path d='M10 1 19 10 10 19 1 10Z' fill='#3d0a1d' stroke='#b89867' stroke-width='1.6'/><path d='M10 6 14 10 10 14 6 10Z' fill='#bea175'/></svg>")}")`;
+const B="html body[data-t=llave] #bracket#bracket",s=document.createElement("style");s.textContent=`
+#llvAdornos{display:none}
+html body.en-llave[data-t=llave] #llvAdornos{display:block}
+#llvAdornos i{position:fixed;z-index:1;top:max(210px,30vh);bottom:max(170px,21vh);width:16px;pointer-events:none;background:${rombo} center/16px no-repeat,linear-gradient(#0000,#b89867 12%,#b89867 88%,#0000) center/1.5px 100% no-repeat}
+#llvAdornos i:first-child{left:max(1px,env(safe-area-inset-left))}
+#llvAdornos i:last-child{right:max(1px,env(safe-area-inset-right))}
+html body[data-t=llave] #bracket::before,html body[data-t=llave] #bracket::after{display:none!important}
+@media (max-width:899px),(max-height:649px){${B}{width:calc(100% - 40px)!important;margin-left:auto!important;margin-right:auto!important}}
+@media (min-width:701px){${B} .col .bm .s b{white-space:normal!important;overflow:visible!important;line-height:1.05;overflow-wrap:anywhere;font-size:13px!important}}
+html body.en-vs #matches#matches#matches .m .s b{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;overflow-wrap:anywhere;line-height:1.1;width:calc(var(--u)*100)!important;max-width:none!important;font-size:calc(var(--u)*11)!important}
+@media (max-width:700px){html body.en-vs #matches#matches#matches#matches .m .s b{width:calc(var(--u)*90)!important;font-size:calc(var(--u)*10)!important}}
+@media (max-width:700px){${B} .champ-b h2{white-space:normal!important;overflow:visible!important;width:max-content;max-width:min(260px,80vw);text-align:center;line-height:1.1}}`;
+document.head.appendChild(s);
+/* el centrado del campeón se repite si la llave estaba oculta, cambió de tamaño o llegaron las letras */
+const centra=()=>{const c=br.querySelector(".champ-b"),v=br.getBoundingClientRect();if(!c||innerWidth>700||!v.width)return;
+  const col=c.closest(".col").getBoundingClientRect();br.style.setProperty("scroll-snap-type","none","important");br.scrollLeft+=col.left+col.width/2-v.left-v.width/2};
+new ResizeObserver(()=>requestAnimationFrame(centra)).observe(br);
+document.fonts&&document.fonts.ready.then(centra);
+})();

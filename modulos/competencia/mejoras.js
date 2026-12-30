@@ -72,7 +72,7 @@ const suiza=()=>new Promise(ok=>{
   d.innerHTML="<small>Team Peaches</small><h1>Fase suiza</h1><p>Cinco rondas contra rivales con tu mismo récord. Con 3 victorias clasificas; con 3 derrotas quedas fuera.</p><button type=\"button\">Repartan las cartas</button>";
   /* las 9 cartas del torneo; 7, 8 y 9 quedan pendientes */
   const pend=encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 90 132'><rect width='90' height='132' rx='8' fill='#3b0a1a'/><rect x='6' y='6' width='78' height='120' rx='5' fill='none' stroke='#c99a45' stroke-dasharray='5 4'/><text x='45' y='80' font-size='42' text-anchor='middle' fill='#e0b25c' font-family='serif'>?</text></svg>");
-  for(let i=0;i<9;i++){const c=document.createElement("i");c.style.cssText=`--x:${(i-4)*10}vw;--g:${(i-4)*9}deg;--d:${.5+i*.08}s`;c.style.backgroundImage=i<6?`url(cartas/r${i+1}a.webp)`:`url("data:image/svg+xml,${pend}")`;d.appendChild(c)}
+  for(let i=0;i<9;i++){const c=document.createElement("i");c.style.cssText=`--x:${(i-4)*10}vw;--g:${(i-4)*9}deg;--d:${.5+i*.08}s`;c.style.backgroundImage=i<6?`url(cartas/r${i+1}a.webp?v=701)`:`url("data:image/svg+xml,${pend}")`;d.appendChild(c)}
   d.querySelector("button").onclick=()=>{SFX.unlock();AU.play("portada-fase-suiza");d.remove();ok()};
   document.body.appendChild(d);
 });
@@ -413,7 +413,7 @@ const base={a:BJ_IMG.a,b:BJ_IMG.b},hay={},vistos=new Set();
 const probar=nombre=>["png","jpg","webp"].forEach(ext=>{const u=`cartas/${nombre}.${ext}`,i=new Image();
   i.onload=()=>{hay[nombre]=hay[nombre]||u};i.src=u});
 const preparar=n=>{if(n>9||vistos.has(n))return;vistos.add(n);["",".1",".2"].forEach(x=>probar("CartaAct"+n+x))};
-const dorso=(n,l)=>{if(n<=6)return `cartas/r${n}a.webp?v=690`;const k="CartaAct"+n,propio=hay[k+(l==="a"?".1":".2")],otro=hay[k+(l==="a"?".2":".1")];
+const dorso=(n,l)=>{if(n<=6)return `cartas/r${n}a.webp?v=701`;const k="CartaAct"+n,propio=hay[k+(l==="a"?".1":".2")],otro=hay[k+(l==="a"?".2":".1")];
   return propio||hay[k]||otro||base[l]};
 ["a","b"].forEach(l=>Object.defineProperty(BJ_IMG,l,{get:()=>dorso(rvMode.n||1,l)}));
 const revisar=()=>{const n=S&&S.rounds?S.rounds.length:0;for(let i=1;i<=n+1;i++)preparar(i)};

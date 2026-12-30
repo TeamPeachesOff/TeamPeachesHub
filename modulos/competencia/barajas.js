@@ -82,7 +82,7 @@ const vestir=()=>{const rv=document.getElementById("rv");if(!rv)return;const n8=
     if(f.querySelector(".j8")&&+p.dataset.jn!==n8){p.querySelectorAll(".j8,.j8-pie").forEach(e=>e.remove());delete p.dataset.j8}
     if(!f.querySelector(".j8")){p.dataset.jn=n8;p.classList.add("j8-on");p.querySelector(".j8-pie")?.remove();
       const foto=f.querySelector(".bj-pic img,.bj-ph img"),nom=f.querySelector(".bj-nm2 b,.bj-nm b")?.textContent||"",n=c=>f.querySelectorAll(`.${c} i.on`).length,w=n("gw"),l=n("gl");
-      f.insertAdjacentHTML("beforeend",`<div class="j8"><div class="f">${foto?foto.outerHTML:""}</div><img class="m" src="cartas/r${n8}f.webp?v=690" alt=""></div>`);
+      f.insertAdjacentHTML("beforeend",`<div class="j8"><div class="f">${foto?foto.outerHTML:""}</div><img class="m" src="cartas/r${n8}f.webp?v=701" alt=""></div>`);
       slot.insertAdjacentHTML("beforeend",`<div class="j8-pie n${n8}"><b>${esc(nom)}</b>${[0,1,2].map(i=>`<i class="${i<w?"g":""}"></i>`).join("")}${[0,1,2].map(i=>`<i class="${i<l?"r":""}"></i>`).join("")}</div>`)}
     if(!p.dataset.j8&&p.querySelector(".bj-fi.flip")){p.dataset.j8=1;
       p.querySelector(".j8-pie b").animate([{opacity:0,transform:"translateY(-40px) scale(.4)"},{opacity:1,transform:"none"}],{duration:900,delay:500,easing:"cubic-bezier(.2,.9,.3,1.15)",fill:"backwards"});
@@ -509,3 +509,8 @@ html body #rv#rv#rv[data-t=t1] .rv-pair em::after{top:calc(var(--u)*56)!importan
 @media (min-width:700px){html body[data-t=t3] #ttl{padding-left:96px!important}}`;
 document.head.appendChild(s);
 })();
+
+/* Mesas R2/R3: el hueco extra del duelo no cabía en su columna (con 15 mesas se montaban y la 5.ª columna se salía) */
+(()=>{const s=document.createElement("style");s.textContent=`
+html body:is([data-t=t2],[data-t=t3]) #matches#matches#matches .m .duel{column-gap:calc(var(--u)*6)!important}
+html body[data-t=t2] #matches#matches#matches .m .s b{width:calc(var(--u)*70)!important}`;document.head.appendChild(s)})();

@@ -146,8 +146,11 @@ const indicacion=a=>{const m=String(a&&a.descripcion||"").match(/Indicaci[oó]n(
   function repartir(r=turno()){
     const pares=parejas(r).filter(m=>m.a&&m.b);if(!pares.length)return Promise.resolve();
     return new Promise(ok=>{
-      const d=document.createElement("div");d.id="rep";d.className=r===0?"desp":"";
-      const carta=p=>`<div class="c"><div class="g"><span class="dorso"></span><span class="frente">${avatar(p)}${r===0?'<img class="marco" src="cartas/r6f.webp" alt="">':""}<b>${esc(p.n)}</b></span></div></div>`;
+      const d=document.createElement("div");d.id="rep";
+      /* v7.01: cartas propias en cuartos y semifinal */
+      const nx=r>0&&{4:"c4",2:"sf"}[S.br.rounds[r].length]||"",mk=r===0?"r6":nx;
+      d.className=r===0?"desp":nx?"mrc "+nx:"";
+      const carta=p=>`<div class="c"><div class="g"><span class="dorso"></span><span class="frente">${avatar(p)}${mk?`<img class="marco" src="cartas/${mk}f.webp?v=701" alt="">`:""}<b>${esc(p.n)}</b></span></div></div>`;
       d.innerHTML=`<h2>${rname(S.br.rounds[r].length)}</h2><div class="mesas">${pares.map((m,i)=>`<section><h3>Mesa ${i+1}</h3><div>${carta(m.a)}${carta(m.b)}</div></section>`).join("")}</div><div class="mazo"></div><button type="button">Saltar</button>`;
       document.body.appendChild(d);
       /* v6.90: nombre completo — hasta dos líneas y la letra baja hasta que quepa sin partir palabras */
@@ -155,6 +158,8 @@ const indicacion=a=>{const m=String(a&&a.descripcion||"").match(/Indicaci[oó]n(
         let t=parseFloat(getComputedStyle(b).fontSize);const sobra=()=>b.scrollWidth>b.clientWidth||b.scrollHeight>t*2.3+5;
         while(sobra()&&t>6.5)b.style.fontSize=(t-=.5)+"px";if(sobra())b.style.overflowWrap="anywhere"});
       ajustar();document.fonts&&document.fonts.ready.then(ajustar);
+      /* las letras pueden llegar después de medir: se vuelve a ajustar */
+      document.fonts&&document.fonts.addEventListener("loadingdone",ajustar);
       const cs=[...d.querySelectorAll(".c")],mazo=d.querySelector(".mazo"),bt=d.querySelector("button");
       const quieto=matchMedia("(prefers-reduced-motion:reduce)").matches;
       let fin=false;
@@ -233,7 +238,9 @@ body[data-t=t1] #esc::before{content:"";position:fixed;inset:0;pointer-events:no
 #rep.desp{background:radial-gradient(ellipse at 50% 40%,#5a1730,#12040a 75%)}
 #rep h2{margin:0;font:700 30px "Cinzel Decorative",serif}
 #rep .dorso,#rep .mazo{background:url(cartas/dorso-rosa.png) center/cover;border-radius:10px;box-shadow:0 4px 10px #0007}
-#rep.desp .dorso,#rep.desp .mazo{background-image:url(cartas/r6a.webp)}
+#rep.desp .dorso,#rep.desp .mazo{background-image:url(cartas/r6a.webp?v=701)}
+#rep.c4 .dorso,#rep.c4 .mazo{background-image:url(cartas/c4a.webp?v=701)}
+#rep.sf .dorso,#rep.sf .mazo{background-image:url(cartas/sfa.webp?v=701)}
 #rep .mazo{flex:none;width:78px;height:108px}
 #rep .mesas{flex:1;display:flex;flex-wrap:wrap;align-content:center;justify-content:center;gap:18px 34px;max-width:1300px}
 #rep h3{margin:0 0 8px;font:700 13px "Cinzel Decorative",serif}#rep section>div{display:flex;gap:8px}
@@ -251,6 +258,8 @@ body[data-t=t1] #esc::before{content:"";position:fixed;inset:0;pointer-events:no
 #rep .frente .marco{position:absolute;inset:0;width:100%;height:100%}
 #rep .frente b{position:absolute;left:8%;right:8%;bottom:8%;padding:2px 4px;border-radius:20px;background:#000a;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:700 clamp(10px,1vw,15px) "Cinzel Decorative",serif}
 #rep .frente b,#rep.desp .frente b{left:6%;right:6%;padding:2px 3px;border-radius:8px;white-space:normal;line-height:1.1;text-overflow:clip}
+#rep.mrc .frente{border:0}#rep.mrc .c{border-color:transparent}
+#rep.mrc .frente b{left:14%;right:14%;bottom:17%}
 @media (max-width:359px){#rep .frente b,#rep.desp .frente b{left:2%;right:2%;padding:2px 1px}}
 #rep>button{flex:none;padding:12px 34px;border:2px solid #ffe6a3;border-radius:40px;background:linear-gradient(#a8143f,#5c0822);color:#fff3d0;font:700 17px "Cinzel Decorative",serif;cursor:pointer}
 @media (max-height:450px){#rep{gap:6px;padding:8px 10px}#rep h2{font-size:22px}#rep .mazo{width:40px;height:56px}
@@ -335,4 +344,4 @@ html body[data-t=t3] #esc::after{display:none!important}`;
   document.head.appendChild(st);
 })();
 
-;{const s=document.createElement("script");s.src="barajas.js?v=699";document.body.appendChild(s)}
+;{const s=document.createElement("script");s.src="barajas.js?v=701";document.body.appendChild(s)}
