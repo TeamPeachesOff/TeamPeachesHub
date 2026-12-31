@@ -316,7 +316,7 @@
     try{
       const [lib,r]=await Promise.all([cargarPdfJs(), fetch(ctx.info.url,{mode:"cors",credentials:"omit"}).then(x=>{ if(!x.ok) throw new Error("http"); return x.arrayBuffer(); })]);
       ctx.blob=new Blob([r],{type:"application/pdf"});
-      doc=await lib.getDocument({data:new Uint8Array(r.slice(0))}).promise;
+      doc=await lib.getDocument({data:new Uint8Array(r.slice(0)), isEvalSupported:false}).promise;
     }catch(e){
       mensaje(ctx,"No se pudo mostrar el PDF dentro de la página. Puedes descargarlo con el botón de arriba o abrirlo en otra pestaña.",true); return;
     }

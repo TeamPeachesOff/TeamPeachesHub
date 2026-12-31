@@ -669,7 +669,7 @@ function aBlanco(d){
 }
 async function imprimible(blob,progreso){
   if(!window.pdfjsLib) throw new Error("pdfjs");
-  const L=await cargarPdfLib(), src=await window.pdfjsLib.getDocument({data:new Uint8Array(await blob.arrayBuffer())}).promise, out=await L.PDFDocument.create();
+  const L=await cargarPdfLib(), src=await window.pdfjsLib.getDocument({data:new Uint8Array(await blob.arrayBuffer()), isEvalSupported:false}).promise, out=await L.PDFDocument.create();
   try{
     for(let n=1;n<=src.numPages;n++){
       progreso&&progreso(n,src.numPages);

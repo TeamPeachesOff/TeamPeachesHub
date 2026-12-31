@@ -765,3 +765,12 @@
 
 /* reducir movimiento: el menú lateral aparece sin deslizarse */
 @media (prefers-reduced-motion:reduce){ #drawer,#drawerOverlay{transition:none!important;} }
+
+/* reducir movimiento: el resto de animaciones pasa directo a su estado final (los indicadores de carga siguen girando) */
+@media (prefers-reduced-motion:reduce){
+  *:not(.al-p):not(.al-peach-ring):not(.peach-loader *),
+  *:not(.peach-loader *)::before,*:not(.peach-loader *)::after{
+    animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;
+    transition-duration:.01ms!important;transition-delay:0s!important;scroll-behavior:auto!important;
+  }
+}

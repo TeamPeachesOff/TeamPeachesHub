@@ -79,13 +79,13 @@
 
 */
 </script>
-<link rel="stylesheet" href="app/styles/principal.css?v=7">
+<link rel="stylesheet" href="app/styles/principal.css?v=8">
 <link rel="stylesheet" href="app/styles/pendientes.css?v=4">
 <link rel="stylesheet" href="app/styles/anuario-fonts.css?v=1">
 <link rel="stylesheet" href="app/styles/anuario.css?v=3.70">
 <link rel="stylesheet" href="app/styles/anuario-wrapped.css?v=9">
 <link rel="stylesheet" href="app/styles/rango-piano.css?v=14">
-<link rel="stylesheet" href="app/styles/componentes.css?v=3">
+<link rel="stylesheet" href="app/styles/componentes.css?v=4">
 <link rel="stylesheet" href="app/styles/ui-consistency.css?v=4">
 <link rel="stylesheet" href="app/styles/torneo-card.css?v=6">
 <script src="https://accounts.google.com/gsi/client" async defer></script>
@@ -440,6 +440,9 @@
     <h3 id="memberEditTitle">Editar miembro</h3>
     <form id="memberEditForm" autocomplete="off">
       <input autocomplete="off" type="hidden" id="me_id">
+      <details class="me-sec" id="me_secPerfil" open>
+        <summary>Perfil</summary>
+        <p class="me-aviso">👁️ El usuario de Smule y el cumpleaños se ven en la ficha del miembro (miembros y Staff).</p>
       <div class="form-group"><label>Nombre</label><input autocomplete="off" type="text" id="me_nombre" required></div>
       <div class="form-group"><label>Avatar (URL)</label><input autocomplete="off" type="text" id="me_avatarUrl"></div>
       <div class="form-group">
@@ -449,21 +452,19 @@
       </div>
       <div class="form-group"><label>Usuario Smule (exacto, sin @ ni link)</label><input autocomplete="off" type="text" id="me_smule" placeholder="Ingresa solo tu usuario (ej: TuUsuario)"></div>
       <button type="button" class="btn-small btn-family" id="me_fetchSmuleBtn" style="width:100%;margin:-4px 0 12px;">🔄 Actualizar foto desde Smule</button>
+      <div class="form-group"><label>Cumpleaños</label><input autocomplete="off" type="date" id="me_cumple"></div>
+      </details>
+      <details class="me-sec" id="me_secContacto" open>
+        <summary>Contacto</summary>
+        <p class="me-aviso">👁️ <b>Se ven en la ficha del miembro:</b> quien entra como miembro o Staff puede ver y copiar estos datos, incluido el teléfono. Anota solo lo que la persona quiera compartir.</p>
       <div class="form-group"><label>Usuario Discord</label><input autocomplete="off" type="text" id="me_discord"></div>
       <div class="form-group"><label>Usuario BandLab (exacto, sin @ ni link)</label><input autocomplete="off" type="text" id="me_bandlab" placeholder="usuario exacto"></div>
       <div class="form-group"><label>Usuario Instagram (sin @ ni link, opcional)</label><input autocomplete="off" type="text" id="me_instagram" placeholder="usuario exacto"></div>
       <div class="form-group"><label>Usuario YouTube (con o sin @, o link del canal, opcional)</label><input autocomplete="off" type="text" id="me_youtube" placeholder="@usuario"></div>
       <div class="form-group"><label>Teléfono (WhatsApp, ej: 50688888888)</label><input autocomplete="off" type="text" id="me_telefono"></div>
-      <div class="form-group"><label>Rango vocal</label><input autocomplete="off" type="text" id="me_rango"></div>
-      <div class="form-group"><label>Subtipo vocal (opcional, ej: lírico)</label><input autocomplete="off" type="text" id="me_subtipo"></div>
-      <div class="form-group"><label>Notas exactas (opcional)</label>
-        <div style="display:flex;gap:8px;">
-          <input autocomplete="off" type="text" id="me_notaBaja" placeholder="Más baja: C3 o Do3" style="flex:1;min-width:0;">
-          <input autocomplete="off" type="text" id="me_notaAlta" placeholder="Más alta: A5 o La5" style="flex:1;min-width:0;">
-        </div>
-        <div style="font-size:11.5px;color:var(--text-dim);margin-top:5px;">Para el piano de rangos vocales: solo aparece si registras las dos. Acepta C o Do, # y b (ej: F#3, Sib2).</div>
-      </div>
-      <div class="form-group"><label>Cumpleaños</label><input autocomplete="off" type="date" id="me_cumple"></div>
+      </details>
+      <details class="me-sec" id="me_secEquipo" open>
+        <summary>Equipo</summary>
       <div class="form-group"><label>Miembro desde</label><input autocomplete="off" type="date" id="me_ingreso"></div>
       <div class="form-group"><label>¿Número de generación? (ej: 3, o 0 para Fundadora)</label><input autocomplete="off" type="number" id="me_generacion" min="0" step="1" placeholder="3"></div>
       <!-- 3 grupos independientes de multi-selección (cada uno usa bindToggleGroup/setToggleGroup/getToggleGroupValues por su cuenta):
@@ -490,6 +491,19 @@
           <button type="button" data-val="inactivo">😴 Inactivo</button>
         </div>
       </div>
+      </details>
+      <details class="me-sec" id="me_secVoz" open>
+        <summary>Voz</summary>
+      <div class="form-group"><label>Rango vocal</label><input autocomplete="off" type="text" id="me_rango"></div>
+      <div class="form-group"><label>Subtipo vocal (opcional, ej: lírico)</label><input autocomplete="off" type="text" id="me_subtipo"></div>
+      <div class="form-group"><label>Notas exactas (opcional)</label>
+        <div style="display:flex;gap:8px;">
+          <input autocomplete="off" type="text" id="me_notaBaja" placeholder="Más baja: C3 o Do3" style="flex:1;min-width:0;">
+          <input autocomplete="off" type="text" id="me_notaAlta" placeholder="Más alta: A5 o La5" style="flex:1;min-width:0;">
+        </div>
+        <div style="font-size:11.5px;color:var(--text-dim);margin-top:5px;">Para el piano de rangos vocales: solo aparece si registras las dos. Acepta C o Do, # y b (ej: F#3, Sib2).</div>
+      </div>
+      </details>
       <!-- OJO: no agregar/quitar cierres de div sueltos acá, ya rompió el botón Guardar una vez.
            Cada .form-group de arriba se abre y se cierra solo, este bloque de abajo va afuera de todos ellos.
            me_deleteBtn va DENTRO de .modal-actions (no después) para que con el sticky footer nuevo
@@ -975,7 +989,7 @@
 <script src="app/js/asignar.js?v=2"></script>
 <script src="app/js/rankings.js?v=1"></script>
 <script src="app/js/mundo.js?v=1"></script>
-<script src="app/js/ventanas.js?v=2"></script>
+<script src="app/js/ventanas.js?v=3"></script>
 <script src="app/js/minecraft.js?v=1"></script>
 <script src="app/js/formularios.js?v=4"></script>
 <script src="app/js/navegacion.js?v=11"></script>
@@ -1182,7 +1196,7 @@
 <script src="app/js/rango-piano.js?v=14"></script>
 <script src="app/js/compartir-faltas.js?v=2"></script>
 <script src="app/js/reproducir-todo.js?v=20"></script>
-<script src="app/js/visor-archivos.js?v=16"></script>
-<script src="app/js/resaltar-lineas.js?v=29"></script>
+<script src="app/js/visor-archivos.js?v=17"></script>
+<script src="app/js/resaltar-lineas.js?v=30"></script>
 </body>
 </html>

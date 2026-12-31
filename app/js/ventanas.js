@@ -36,9 +36,14 @@ function openMemberEditForm(id){
   setToggleGroup("me_rangoToggle", rango);
   const especial=[]; if(m&&esTrue(m.conserje)) especial.push("conserje"); if(m&&esTrue(m.inactivo)) especial.push("inactivo");
   setToggleGroup("me_especialToggle", especial);
+  // en teléfono solo se abre Perfil; en pantalla ancha, todas las secciones
+  const angosta=matchMedia("(max-width:600px)").matches;
+  document.querySelectorAll("#memberEditForm .me-sec").forEach(d=>{ d.open=!angosta||d.id==="me_secPerfil"; });
   document.getElementById("me_deleteBtn").classList.toggle("hidden", !m);
   openModal("memberEditModal");
 }
+// un campo obligatorio dentro de una sección plegada se abre para que el aviso del navegador se vea
+document.getElementById("memberEditForm").addEventListener("invalid",e=>{ const d=e.target.closest(".me-sec"); if(d) d.open=true; },true);
 document.getElementById("me_avatarFile").addEventListener("change", async(e)=>{
   const file=e.target.files[0]; if(!file) return;
   const st=document.getElementById("me_uploadStatus"); st.textContent="Subiendo imagen...";
@@ -68,6 +73,7 @@ document.getElementById("memberEditForm").addEventListener("submit", async(e)=>{
       const P=window.tphParseNota, C=window.tphNotaCanon;
       if(typeof P==="function"){
         const nb=rb?P(rb):null, na=ra?P(ra):null;
+        if((rb&&nb===null)||(ra&&na===null)||(nb!==null&&na!==null&&nb>na)) document.getElementById("me_secVoz").open=true;
         if((rb&&nb===null)||(ra&&na===null)){ btn.disabled=false; toast("Nota no válida. Usa por ejemplo C3, Do3, F#3 o Sib2 (entre A0 y C8)",4500); return; }
         if(nb!==null&&na!==null&&nb>na){ btn.disabled=false; toast("La nota más baja no puede ser más alta que la otra",4500); return; }
         notaBaja=nb!==null?C(nb):""; notaAlta=na!==null?C(na):"";
@@ -199,18 +205,21 @@ function closeModal(id){
   const enfocables=c=>[...c.querySelectorAll('a[href],button,input,select,textarea,summary,[tabindex]:not([tabindex="-1"])')]
     .filter(e=>!e.disabled&&e.type!=="hidden"&&e.getClientRects().length&&getComputedStyle(e).visibility!=="hidden");
   const arriba=()=>[...abiertas.keys()].sort((a,b)=>((+getComputedStyle(a).zIndex||0)-(+getComputedStyle(b).zIndex||0))||(a.compareDocumentPosition(b)&4?-1:1)).pop();
-  document.querySelectorAll(".modal-overlay").forEach(ov=>{
-    const caja=ov.querySelector(".modal-box")||ov;
+  // se espera a que exista todo el HTML: hay ventanas escritas después de este script
+  const preparar=()=>{
+  // #anuModal es la ventana propia del anuario: se abre con style.display, no con la clase .open
+  document.querySelectorAll(".modal-overlay, #anuModal").forEach(ov=>{
+    const caja=ov.querySelector(".modal-box, #anuModalBox")||ov;
     caja.setAttribute("role","dialog"); caja.setAttribute("aria-modal","true"); caja.tabIndex=-1; caja.style.outline="none";
     const revisar=()=>{
-      const abierta=ov.classList.contains("open");
+      const abierta=ov.id==="anuModal" ? ov.style.display==="flex" : ov.classList.contains("open");
       if(abierta===abiertas.has(ov)) return;
       if(abierta){
         abiertas.set(ov,document.activeElement);
         const h=caja.querySelector("h1,h2,h3,h4"), msg=caja.querySelector("#confirmDialogMsg");
         const t=h||msg; if(t){ if(!t.id) t.id=ov.id+"_titulo"; caja.setAttribute("aria-labelledby",t.id); }
         // se enfoca la ventana y no un campo: así en el teléfono no salta el teclado ni se activa nada con Enter
-        setTimeout(()=>{ if(ov.classList.contains("open")&&!ov.contains(document.activeElement)) caja.focus({preventScroll:true}); },60);
+        setTimeout(()=>{ if(abiertas.has(ov)&&!ov.contains(document.activeElement)) caja.focus({preventScroll:true}); },60);
       }else{
         const antes=abiertas.get(ov); abiertas.delete(ov);
         const a=document.activeElement;
@@ -220,9 +229,11 @@ function closeModal(id){
         }
       }
     };
-    new MutationObserver(revisar).observe(ov,{attributes:true,attributeFilter:["class"]});
+    new MutationObserver(revisar).observe(ov,{attributes:true,attributeFilter:["class","style"]});
     revisar();
   });
+  };
+  if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",preparar); else preparar();
   document.addEventListener("keydown",e=>{
     if(e.defaultPrevented||(e.key!=="Escape"&&e.key!=="Tab")) return;
     const ov=arriba(); if(!ov) return;
@@ -230,8 +241,9 @@ function closeModal(id){
     const centro=document.elementFromPoint(innerWidth/2,innerHeight/2);
     if(centro&&!ov.contains(centro)) return;
     if(e.key==="Escape"){
+      if(ov.id==="anuModal"){ e.preventDefault(); mdHide_(); return; }
       // se usa el mismo botón que la persona: respeta el aviso de «cambios sin guardar» y las promesas de cancelar
-      const b=ov.querySelector("#confirmDialogNo, .modal-close");
+      const b=ov.querySelector("#confirmDialogNo, .modal-close, #avisoMiembroNoBtn, #trofeoNavBtn, #iaAhora");
       if(b){ e.preventDefault(); b.click(); }
       return;
     }

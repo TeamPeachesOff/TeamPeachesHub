@@ -516,3 +516,15 @@
 #af_programar input{width:100%;box-sizing:border-box;color-scheme:dark}
 #af_pubResumen{margin:10px 0 0;font-size:14px;line-height:1.45}
 #af_pubResumen.mal{color:#ffb4b4}
+
+/* ---------- formulario de miembros por secciones ---------- */
+#memberEditForm .me-sec{margin:0 0 10px;}
+#memberEditForm .me-sec>summary{font-weight:800;font-size:15px;padding:10px 0 8px;margin-bottom:10px;border-bottom:1px solid rgba(255,255,255,.14);list-style:none;display:flex;justify-content:space-between;align-items:center;text-align:left;}
+#memberEditForm .me-sec>summary::-webkit-details-marker{display:none;}
+#memberEditForm .me-aviso{margin:0 0 12px;font-size:12px;line-height:1.45;color:var(--text-dim);text-align:left;}
+@media (max-width:600px){
+  #memberEditForm .me-sec>summary{cursor:pointer;min-height:44px;}
+  #memberEditForm .me-sec>summary::after{content:"▾";transition:transform .2s ease;}
+  #memberEditForm .me-sec:not([open])>summary::after{transform:rotate(-90deg);}
+}
+@media (min-width:601px){ #memberEditForm .me-sec>summary{pointer-events:none;} }
