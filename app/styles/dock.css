@@ -1,24 +1,23 @@
 /* pestañas de arriba: solo en Anuario; el regalo, en todas las demás vistas */
 body:not(.anuario-mode) .header-inner .tabs{display:none;}
 body.anuario-mode #regaloTop{display:none;}
-#regaloTop{display:flex;align-items:center;gap:6px;flex:0 0 auto;min-height:44px;margin-left:auto;color:inherit;text-decoration:none;font-weight:800;font-size:13px;}
+#regaloTop{display:flex;align-items:center;justify-content:center;flex:0 0 44px;height:44px;margin-left:auto;color:var(--peach-2);}
 #regaloTop.hidden{display:none;}
-#regaloTop svg{width:46px;height:46px;overflow:visible;filter:drop-shadow(0 3px 5px rgba(0,0,0,.35));}
-.rg-tapa{transform-origin:54px 32px;transition:transform .35s cubic-bezier(.3,1.5,.5,1);}
-.rg-luz{opacity:0;transition:opacity .25s;}
-#regaloTop:focus-visible .rg-tapa,#regaloTop.abierto .rg-tapa{transform:translateY(-9px) rotate(16deg);}
-#regaloTop:focus-visible .rg-luz,#regaloTop.abierto .rg-luz{opacity:1;}
-@media (hover:hover){ #regaloTop:hover .rg-tapa{transform:translateY(-9px) rotate(16deg);} #regaloTop:hover .rg-luz{opacity:1;} }
+#regaloTop svg{width:28px;height:28px;overflow:visible;fill:currentColor;}
+.rg-lazo{fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;}
+.rg-tapa{transform-origin:21px 10px;transition:transform .35s cubic-bezier(.3,1.5,.5,1);}
+#regaloTop:focus-visible .rg-tapa,#regaloTop.abierto .rg-tapa{transform:translateY(-3px) rotate(14deg);}
+@media (hover:hover){ #regaloTop:hover .rg-tapa{transform:translateY(-3px) rotate(14deg);} }
 
 #dock svg{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;}
 #drawer .drawer-mitades{display:grid;grid-template-columns:1fr 1fr;gap:6px;}
 #drawer .drawer-mitades .drawer-nav-btn{background:none!important;border:0!important;box-shadow:none!important;justify-content:center;min-width:0;min-height:44px;padding:6px 2px;margin:0;gap:6px;}
 #drawer .drawer-mitades .drawer-nav-btn.hidden{display:none;}
 
-#dock{position:fixed;left:8px;right:8px;margin:0 auto;max-width:470px;bottom:calc(8px + env(safe-area-inset-bottom,0px));z-index:45;display:flex;align-items:center;height:58px;border-radius:999px;background:var(--card-bg);box-shadow:0 8px 24px rgba(0,0,0,.45);transition:transform .25s ease,opacity .2s ease,visibility .25s;}
+#dock{position:fixed;left:8px;right:8px;margin:0 auto;max-width:470px;bottom:calc(8px + env(safe-area-inset-bottom,0px));z-index:45;display:flex;align-items:center;height:60px;padding:0 8px;border-radius:999px;background:var(--card-bg);box-shadow:0 8px 24px rgba(0,0,0,.45);transition:transform .25s ease,opacity .2s ease,visibility .25s;}
 #dock.fuera{transform:translateY(130%);opacity:0;visibility:hidden;}
-#dock>button{flex:1 1 0;min-width:44px;height:52px;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:none;border:0;color:var(--text-dim);font-family:inherit;font-weight:700;font-size:10px;line-height:1.1;cursor:pointer;}
-#dock>button svg,#dock>button img{width:22px;height:22px;flex:0 0 auto;}
+#dock>button{flex:1 1 0;min-width:0;height:52px;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:none;border:0;color:var(--text-dim);font-family:inherit;font-weight:600;font-size:clamp(9px,2.7vw,11px);letter-spacing:-.2px;line-height:1.1;cursor:pointer;}
+#dock>button svg,#dock>button img{width:24px;height:24px;flex:0 0 auto;}
 #dock img{border-radius:50%;object-fit:cover;}
 #dock>button span{white-space:nowrap;}
 #dock [aria-current]{color:#ff4d9a;}
@@ -31,7 +30,7 @@ body.anuario-mode #regaloTop{display:none;}
 #dockMenu button{display:flex;align-items:center;gap:10px;min-height:46px;padding:0 12px;background:none;border:0;color:var(--text,#fff);font-family:inherit;font-weight:700;font-size:14px;white-space:nowrap;cursor:pointer;}
 #dockMenu svg{width:22px;height:22px;color:#ff4d9a;}
 @media (max-width:600px){ #dock.es-staff>button:not([aria-current]) span{visibility:hidden;} }
-@media (max-width:380px){ #dock>button:not([aria-current]) span{visibility:hidden;} #dock{left:4px;right:4px;} }
+@media (max-width:380px){ #dock{left:4px;right:4px;} }
 
 /* nada queda debajo del pill */
 body.con-dock main{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px));}
@@ -48,5 +47,3 @@ body.con-dock main{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px));}
 html body.con-dock .toast{bottom:calc(136px + env(safe-area-inset-bottom,0px));}
 @media (prefers-reduced-motion:reduce){ #dock,#dock *,.rg-tapa,.rg-luz{transition:none!important;} }
 .add-act-row[hidden]{display:none;}
-/* la etiqueta de los extremos crece hacia dentro para que no se corte */
-@media (max-width:600px){ #dock>button:first-child span{align-self:flex-start;margin-left:3px;} #dock>button[data-ir="cuenta"] span{align-self:flex-end;margin-right:6px;} }
