@@ -281,3 +281,10 @@ const pedir=()=>{if(!t)t=setTimeout(caber,150)};
 new MutationObserver(pedir).observe(document.getElementById("matches"),{childList:true,subtree:true});
 new MutationObserver(pedir).observe(document.body,{attributes:true,attributeFilter:["data-t","class"]});
 addEventListener("resize",pedir);document.fonts&&document.fonts.addEventListener("loadingdone",pedir);pedir()}
+
+/* v7.06: el título queda centrado en la pantalla aunque haya distinto número de botones a cada lado */
+;{const c=()=>{const t=document.getElementById("ttl");if(!t)return;
+  if(innerWidth<=700){t.style.removeProperty("padding-left");t.style.removeProperty("padding-right");return}
+  const r=t.getBoundingClientRect(),d=(document.documentElement.clientWidth-r.right)-r.left;
+  t.style.setProperty("padding-left",Math.max(0,d)+"px","important");t.style.setProperty("padding-right",Math.max(0,-d)+"px","important")};
+const t=document.getElementById("ttl");if(t){new ResizeObserver(c).observe(t,{box:"border-box"});addEventListener("resize",c);c()}}

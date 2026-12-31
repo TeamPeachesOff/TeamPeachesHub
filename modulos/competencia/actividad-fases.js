@@ -237,7 +237,7 @@ body[data-t=t1] #esc::before{content:"";position:fixed;inset:0;pointer-events:no
 #rep{position:fixed;inset:0;z-index:320;overflow:auto;display:flex;flex-direction:column;align-items:center;gap:14px;padding:16px 10px 24px;background:radial-gradient(ellipse at 50% 40%,#2a2233,#08060c 75%);color:#ffe9d6;text-align:center}
 #rep.desp{background:radial-gradient(ellipse at 50% 40%,#5a1730,#12040a 75%)}
 #rep h2{margin:0;font:700 30px "Cinzel Decorative",serif}
-#rep .dorso,#rep .mazo{background:url(cartas/dorso-rosa.png) center/cover;border-radius:10px;box-shadow:0 4px 10px #0007}
+#rep .dorso,#rep .mazo{background:url(cartas/dorso-rosa.png?v=3) center/cover;border-radius:10px;box-shadow:0 4px 10px #0007}
 #rep.desp .dorso,#rep.desp .mazo{background-image:url(cartas/r6a.webp?v=701)}
 #rep.c4 .dorso,#rep.c4 .mazo{background-image:url(cartas/c4a.webp?v=701)}
 #rep.sf .dorso,#rep.sf .mazo{background-image:url(cartas/sfa.webp?v=701)}

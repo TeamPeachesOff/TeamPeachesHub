@@ -70,9 +70,8 @@ const suiza=()=>new Promise(ok=>{
   if(document.querySelector(".fsz"))return;
   const d=document.createElement("div");d.className="fs fsz";d.setAttribute("role","dialog");
   d.innerHTML="<small>Team Peaches</small><h1>Fase suiza</h1><p>Cinco rondas contra rivales con tu mismo récord. Con 3 victorias clasificas; con 3 derrotas quedas fuera.</p><button type=\"button\">Repartan las cartas</button>";
-  /* las 9 cartas del torneo; 7, 8 y 9 quedan pendientes */
-  const pend=encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 90 132'><rect width='90' height='132' rx='8' fill='#3b0a1a'/><rect x='6' y='6' width='78' height='120' rx='5' fill='none' stroke='#c99a45' stroke-dasharray='5 4'/><text x='45' y='80' font-size='42' text-anchor='middle' fill='#e0b25c' font-family='serif'>?</text></svg>");
-  for(let i=0;i<9;i++){const c=document.createElement("i");c.style.cssText=`--x:${(i-4)*10}vw;--g:${(i-4)*9}deg;--d:${.5+i*.08}s`;c.style.backgroundImage=i<6?`url(cartas/r${i+1}a.webp?v=701)`:`url("data:image/svg+xml,${pend}")`;d.appendChild(c)}
+  /* las 9 cartas del torneo */
+  for(let i=0;i<9;i++){const c=document.createElement("i");c.style.cssText=`--x:${(i-4)*10}vw;--g:${(i-4)*9}deg;--d:${.5+i*.08}s`;c.style.backgroundImage=`url(cartas/${i<6?`r${i+1}a.webp?v=701`:["c4a.webp","sfa.webp","gf-a.webp"][i-6]+"?v=706"})`;d.appendChild(c)}
   d.querySelector("button").onclick=()=>{SFX.unlock();AU.play("portada-fase-suiza");d.remove();ok()};
   document.body.appendChild(d);
 });

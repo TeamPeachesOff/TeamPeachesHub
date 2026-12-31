@@ -235,6 +235,10 @@ body[data-t=tr] #standing{--p-bg:radial-gradient(ellipse at 50% 0,#6b1622,#1d050
 .inp:focus{border-color:var(--peach-2)}
 .modal{position:fixed;inset:0;background:rgba(10,4,14,.72);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;z-index:400;padding:16px}
 .mbox{position:relative;width:100%;max-width:440px;max-height:92dvh;overflow:auto;background:#2a1830;border-radius:var(--r);padding:20px;box-shadow:0 0 0 1px rgba(239,8,112,.4),0 20px 60px rgba(0,0,0,.6);animation:pop .3s cubic-bezier(.2,1.3,.4,1)}
+/* v7.06: barra de desplazamiento propia en las ventanas (ayuda «?») */
+.mbox::-webkit-scrollbar{width:10px}.mbox::-webkit-scrollbar-track{background:transparent;margin:14px 0}
+.mbox::-webkit-scrollbar-thumb{background:linear-gradient(180deg,var(--peach-1),var(--peach-2));border-radius:99px;border:2px solid #2a1830}
+@supports not selector(::-webkit-scrollbar){.mbox{scrollbar-width:thin;scrollbar-color:var(--peach-2) transparent}}
 .mbox h3{margin:0 0 8px;font-size:18px;padding-right:34px}.mbox p{color:var(--text-dim);font-size:13.5px;line-height:1.5;margin:6px 0 12px}
 .mbox label{display:block;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--text-dim);font-weight:800;margin:10px 0 6px}
 .mx{position:absolute;top:6px;right:6px;width:44px;height:44px;flex:none;padding:0;border:0;background:transparent;color:#fff;display:grid;place-items:center;cursor:pointer}
@@ -659,6 +663,8 @@ const isStaff=()=>role()==="staff"&&realRole()==="staff";
 /* ================= Estado ================= */
 let P=[],S=null,rev=0,creating=false,dev=false,denied=false,loaded=false;
 let baseStr="null",polling=false,dlgOpen=false,deniedMsg="acceso",backend="remote",bannerMsg="",dirty=false,saving=false,champId=undefined,membersP=null;
+let enviado="";      /* TOR-001: último estado mandado, por si se pierde la respuesta */
+let sinLeer=false;   /* TOR-001: aún no hay respuesta del servidor ni copia local */
 
 /* ================= Base de datos (Apps Script / Sheets) ================= */
 async function call(payload,ka){
@@ -691,7 +697,14 @@ function localApi(p){
   }catch(e){}
   return{ok:false,error:"acción desconocida"};
 }
-function cacheSave(d){try{localStorage.setItem(CACHE,JSON.stringify({rev,base:baseStr,estado:ser(S),dirty:!!d}))}catch(e){}}
+/* TOR-001: la copia local tiene nombres; sin sesión se borra, salvo que guarde cambios sin sincronizar */
+function borrarCopia(){try{if((readCache()||{}).dirty)return false;localStorage.removeItem(CACHE);localStorage.removeItem(DRAFT);return true}catch(e){return false}}
+window.TPH_borrarCopia=borrarCopia;
+window.addEventListener("storage",e=>{if((e.key==="tph_session_token"||e.key==="tph_member_clave")&&!e.newValue)setTimeout(()=>{if(realRole()==="publico")borrarCopia()},300)});
+function cacheSave(d){try{
+  if(!d&&realRole()==="publico")return;
+  if(realRole()!=="staff"&&(readCache()||{}).dirty)return;   /* TOR-001: sin sesión de staff no se pisan cambios pendientes */
+  localStorage.setItem(CACHE,JSON.stringify({rev,base:baseStr,estado:ser(S),dirty:!!d,env:d?enviado:""}))}catch(e){}}
 function readCache(){try{return JSON.parse(localStorage.getItem(CACHE))}catch(e){return null}}
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 
@@ -731,42 +744,92 @@ function applyRemote(str,newRev){
   S=t;rev=newRev;baseStr=str||"null";cacheSave(false);
 }
 
-/* Combina (3 vias) lo que hice yo con lo que guardo otro staff. Gana lo del servidor salvo los duelos que YO cambie. */
-function mergeStates(b,l,r){
-  try{
-    if(!b||b==="null"||!l||l==="null"||!r||r==="null")return null;
-    const B=JSON.parse(b),L=JSON.parse(l),R=JSON.parse(r);
-    if(!B.id||B.id!==L.id||L.id!==R.id)return null;
-    const w=x=>x==null?null:(x.$p!==undefined?x.$p:x);
-    const O=JSON.parse(r);
-    if(L.name!==B.name)O.name=L.name;
-    if(JSON.stringify(L.temas)!==JSON.stringify(B.temas))O.temas=L.temas;
-    if(JSON.stringify(L.fechas)!==JSON.stringify(B.fechas))O.fechas=L.fechas;
-    if(JSON.stringify(L.fa)!==JSON.stringify(B.fa))O.fa=L.fa;
-    (L.rounds||[]).forEach((lr,i)=>{
-      const rr=O.rounds[i];
-      if(!rr){if(i===O.rounds.length)O.rounds.push(lr);return}
-      const br=B.rounds&&B.rounds[i];
-      if(!!lr.closed!==!!(br&&br.closed))rr.closed=lr.closed;
-      lr.matches.forEach((lm,j)=>{
-        const rm=rr.matches[j];
-        if(!rm||w(rm.a)!==w(lm.a)||w(rm.b)!==w(lm.b))return;
-        const bm=br&&br.matches[j];
-        if(w(lm.w)!==(bm?w(bm.w):null))rm.w=lm.w;
-      });
-    });
-    if(L.br){
-      if(!O.br)O.br=L.br;
-      else if(O.br.B===L.br.B){
-        const bb=B.br?B.br.rounds:null;
-        L.br.rounds.forEach((lr,i)=>lr.forEach((lw,j)=>{
-          const bw=bb&&bb[i]?w(bb[i][j]):null;
-          if(w(lw)!==bw)O.br.rounds[i][j]=lw;
-        }));
-      }
+/* TOR-001: combinación a 3 vías (base, mío, servidor). Lo que solo cambió un lado se combina; si ambos cambiaron lo mismo,
+   o algo mío ya no encaja con lo del servidor, NO se decide solo: se pregunta mostrando qué se descarta. */
+const est=v=>v===undefined?undefined:JSON.stringify(v,(k,x)=>x&&typeof x==="object"&&!Array.isArray(x)?Object.keys(x).sort().reduce((o,c)=>(o[c]=x[c],o),{}):x);
+const normal=str=>{if(!str||str==="null")return "null";const t=parseT(str);return t?ser(t):str};
+function planoProg(o){
+  const m={},pon=(k,v)=>{const e=est(v);if(e!==undefined&&e!=="null"&&e!=="false")m[k]=e};
+  (o.rounds||[]).forEach((r,i)=>{for(const k in r)if(k!=="matches")pon("r|"+i+"|."+k,r[k]);(r.matches||[]).forEach((d,j)=>{for(const k in d)pon("r|"+i+"|"+j+"|"+k,d[k])})});
+  if(o.br){m.b="1";for(const k in o.br)if(k!=="rounds"&&!(k==="closed"&&!o.br[k]))pon("b|."+k,o.br[k]);(o.br.rounds||[]).forEach((l,i)=>l.forEach((w,j)=>pon("b|w|"+i+"|"+j,w)))}
+  return m;
+}
+const llaveValida=o=>{const b=o.br;if(!b)return true;const P0=(k,i,s)=>k?b.rounds[k-1][2*i+s]:b.slots[2*i+s],id=x=>x&&x.$p!==undefined?x.$p:x;
+  return b.rounds.every((l,k)=>l.every((w,j)=>!w||id(w)===id(P0(k,j,0))||id(w)===id(P0(k,j,1))))};
+/* Devuelve {auto:estado} o {mio,srv:estado, pierdeMio:[], pierdeSrv:[]} */
+function combinar(base,local,remoto){
+  const L=local==="null"?null:JSON.parse(local),R=remoto==="null"?null:JSON.parse(remoto),B0=base==="null"?null:JSON.parse(base);
+  const resumen=(o,quien)=>o?`${quien} torneo «${o.name}»: ${o.rounds.length} ronda(s), ${Object.entries(planoProg(o)).filter(([k])=>/\|w(\||$)/.test(k)).length} resultado(s)`:`${quien} decisión de eliminar el torneo`;
+  if(!L||!R||L.id!==R.id)return{mio:local,srv:remoto,pierdeMio:[resumen(L,"Tu")],pierdeSrv:[resumen(R,"El")]};
+  const B=B0&&B0.id===L.id?B0:{};
+  const nom={};[R,L].forEach(o=>(o.pl||[]).forEach(p=>nom[p.id]=p.nombre));
+  const quien=v=>{if(v===undefined)return "sin resultado";const x=JSON.parse(v);return x&&x.$p!==undefined?(nom[x.$p]||x.$p):String(x)};
+  const PB=planoProg(B),PL=planoProg(L),PR=planoProg(R);
+  const cambios=(P,Q)=>[...new Set([...Object.keys(P),...Object.keys(Q)])].filter(k=>P[k]!==Q[k]);
+  const CL=cambios(PL,PB),CR=cambios(PR,PB);
+  /* texto de una diferencia, visto desde el lado o */
+  const dice=(k,o,P)=>{const p=k.split("|");
+    if(k==="b")return o.br?"Llave final creada":"Llave final quitada";
+    if(p[0]==="r"){const n="Ronda "+(+p[1]+1),r=o.rounds[+p[1]];
+      if(!r)return n+": no existe";
+      if(p[2]===".closed")return n+(r.closed?": cerrada":": abierta");
+      const d=r.matches&&r.matches[+p[2]];
+      if(p[3]==="w"&&d)return `${n}, mesa ${+p[2]+1} (${quien(est(d.a))} vs ${quien(d.b?est(d.b):undefined)}): ${P[k]?"gana "+quien(P[k]):"sin resultado"}`;
+      return n+": parejas "+r.matches.map(m=>quien(est(m.a))+(m.b?" vs "+quien(est(m.b)):" (descansa)")).join(", ");}
+    if(p[1]==="w"){const l=o.br&&o.br.rounds[+p[2]];return `Llave, ${l?rname(l.length):"fase "+(+p[2]+1)}, cruce ${+p[3]+1}: ${P[k]?"pasa "+quien(P[k]):"sin resultado"}`}
+    if(p[1]===".closed")return `Llave: ${(o.br&&o.br.closed)||0} fase(s) cerrada(s)`;
+    return "Llave final (cruces)";};
+  const lista=(ks,o,P)=>[...new Set(ks.map(k=>dice(k,o,P)))];
+  /* progresión (rondas y llave) */
+  let prog,choques=[],bloque=false;
+  if(CL.every(k=>PL[k]===PR[k]))prog="R";
+  else if(CR.every(k=>PL[k]===PR[k]))prog="L";
+  else{
+    const gana=k=>/^r\|\d+\|\d+\|w$|^b\|w\|/.test(k),cierre=k=>/\|\.closed$/.test(k);
+    bloque=(L.rounds||[]).length!==(R.rounds||[]).length||[...CL,...CR].some(k=>!gana(k)&&!cierre(k)&&PL[k]!==PR[k]);
+    /* un lado cerró la fase y el otro cambió un resultado de esa fase sin que el primero lo viera */
+    [[CL,PL,CR,PR],[CR,PR,CL,PL]].forEach(([CX,PX,CY,PY])=>CX.filter(cierre).forEach(c=>{
+      if(CY.some(k=>PX[k]!==PY[k]&&(c==="b|.closed"?k.startsWith("b|w|")&&+k.split("|")[2]<Math.max(+PX[c]||0,+PB[c]||0):gana(k)&&k.startsWith(c.replace(".closed","")))))bloque=true}));
+    choques=CL.filter(k=>CR.includes(k)&&PL[k]!==PR[k]);
+  }
+  const otros=(lado)=>{ /* lado: quién gana en lo que choca */
+    const O=JSON.parse(remoto),pierdeL=[],pierdeR=[];
+    const tres=(b,l,r,dl,dr)=>{if(est(l)===est(r)||est(l)===est(b))return r;if(est(r)===est(b))return l;pierdeL.push(dl);pierdeR.push(dr);return lado==="L"?l:r};
+    const poner=(o,k,v)=>{if(v===undefined)delete o[k];else o[k]=v};
+    const porClave=(b,l,r,txt)=>{const o={};new Set([...Object.keys(r||{}),...Object.keys(l||{})]).forEach(k=>poner(o,k,tres((b||{})[k],(l||{})[k],(r||{})[k],txt(l,k),txt(r,k))));return o};
+    for(const k of new Set([...Object.keys(R),...Object.keys(L)])){
+      if(k==="rounds"||k==="br"||k==="id")continue;
+      if(k==="pl"){
+        const porId=o=>Object.fromEntries((o.pl||[]).map(p=>[p.id,p]));
+        const m=porClave(porId(B),porId(L),porId(R),(x,id)=>x[id]?`Participante ${x[id].nombre}: ${x[id].inactivo?"inactivo":"activo"}`:`Participante ${nom[id]}: quitado`);
+        const orden=[...new Set([...(R.pl||[]),...(L.pl||[])].map(p=>p.id))];O.pl=orden.filter(id=>m[id]).map(id=>m[id]);
+      }else if(k==="temas")O.temas=porClave(B.temas,L.temas,R.temas,()=>"Actividad asignada a una fase");
+      else poner(O,k,tres(B[k],L[k],R[k],k==="name"?`Nombre del torneo: ${L.name}`:"Ajuste del torneo ("+k+")",k==="name"?`Nombre del torneo: ${R.name}`:"Ajuste del torneo ("+k+")"));
     }
-    return JSON.stringify(O);
-  }catch(e){return null}
+    return{O,pierdeL,pierdeR};
+  };
+  const armar=lado=>{
+    const x=otros(lado),O=x.O;
+    const de=prog?(prog==="L"?L:R):bloque?(lado==="L"?L:R):null;
+    if(de){O.rounds=de.rounds;O.br=de.br}
+    else{ /* mismas parejas en ambos: se combina casilla por casilla */
+      O.rounds=JSON.parse(JSON.stringify(R.rounds));O.br=R.br&&JSON.parse(JSON.stringify(R.br));
+      CL.filter(k=>!choques.includes(k)||lado==="L").forEach(k=>{const p=k.split("|");
+        if(p[0]==="r"){const r=L.rounds[+p[1]],o=O.rounds[+p[1]];if(p[2]===".closed")o.closed=r.closed;else o.matches[+p[2]].w=r.matches[+p[2]].w}
+        else if(p[1]===".closed")O.br.closed=L.br.closed;
+        else if(p[1]==="w")O.br.rounds[+p[2]][+p[3]]=L.br.rounds[+p[2]][+p[3]]});
+    }
+    if(O.br===undefined)O.br=null;
+    return x;
+  };
+  let m=armar("L"),r=armar("R");
+  if(!prog&&!bloque&&(!llaveValida(m.O)||!llaveValida(r.O))){bloque=true;m=armar("L");r=armar("R")}
+  const choca=bloque||choques.length>0||m.pierdeL.length>0;
+  if(!choca)return{auto:JSON.stringify(m.O)};
+  const pierdeMio=[...r.pierdeL],pierdeSrv=[...m.pierdeR];
+  if(bloque){pierdeMio.push(...lista(CL.filter(k=>PL[k]!==PR[k]),L,PL));pierdeSrv.push(...lista(CR.filter(k=>PL[k]!==PR[k]),R,PR))}
+  else if(choques.length){pierdeMio.push(...lista(choques,L,PL));pierdeSrv.push(...lista(choques,R,PR))}
+  return{mio:JSON.stringify(m.O),srv:JSON.stringify(r.O),pierdeMio,pierdeSrv};
 }
 
 let champNew=false,flushT=null,lastChange=Date.now(),lastErr="";
@@ -781,11 +844,12 @@ async function flush(ka){
   if(saving||!dirty||resolving)return;
   const estado=ser(S);
   if(estado.length>MAXLEN){lastErr="El torneo es demasiado grande para guardarse ("+estado.length+" de "+MAXLEN+" caracteres)";setStatus("error");toast(""+lastErr,6500);return}
+  enviado=estado;cacheSave(true);
   saving=true;dirty=false;
   /* keepalive solo si el cuerpo cabe holgado en el límite de 64 KB que impone el navegador a esas peticiones (si no, el guardado al salir fallaba como «sin conexión») */
   const r=await call({action:"guardarTorneo",baseRev:rev,estado},ka===true&&estado.length<40000);
   saving=false;
-  if(r&&r.ok){failN=0;clearOffBanner();rev=r.rev;baseStr=estado;if(dirty)flush();else{cacheSave(false);setStatus("saved")}return}
+  if(r&&r.ok&&typeof r.rev==="number"){failN=0;clearOffBanner();rev=r.rev;baseStr=estado;if(dirty)flush();else{cacheSave(false);setStatus("saved")}return}
   dirty=true;
   if(r&&r.conflict){failN=0;await resolveConflict(r);return}
   lastErr=(r&&r.error)||"";
@@ -805,23 +869,45 @@ async function resolveConflict(r){
   if(again)flush();
 }
 async function resolveConflict_(r){
-  const local=ser(S),remote=r.estado==null?"null":r.estado;
-  /* v3.66: «respuesta perdida». Si el guardado SÍ llegó al servidor pero la respuesta se perdió (señal débil, timeout de 30 s), el reintento choca
-     con su propia versión: el servidor ya tiene EXACTAMENTE lo mismo que yo. No hay nada que combinar ni que preguntar: se da por guardado. */
-  if(remote===local){applyRemote(remote,r.rev);dirty=false;cacheSave(false);setStatus("saved");refresh();return false}
-  const merged=mergeStates(baseStr,local,remote);
-  if(merged!==null){
-    const same=merged===JSON.stringify(JSON.parse(remote));
-    applyRemote(remote,r.rev);
-    if(!same){
-      const t=parseT(merged);
-      if(t){t.view=S?S.view:0;t.phase=S?S.phase:"swiss";S=t;brClean();dirty=true;cacheSave(true);refresh();toast("Se combinaron tus cambios con los de otro staff");return true}
+  const local=ser(S),crudo=r.estado==null?"null":r.estado;
+  /* si el servidor tiene justo lo último que mandé (se perdió la respuesta), esa es la base real */
+  if(enviado&&crudo===enviado)baseStr=enviado;
+  const mio=normal(local),srv=normal(crudo),base=normal(baseStr);
+  if(crudo!=="null"&&!parseT(crudo)){bannerMsg="No se pudo leer el torneo guardado. No se sobrescribió nada; avisa al staff técnico.";renderBanner();setStatus("error");return false}
+  let final,aviso="";
+  if(mio===srv)final=crudo;
+  else if(srv===base)final=local;          /* subió la revisión sin cambiar el torneo */
+  else if(mio===base)final=crudo;
+  else{
+    const c=combinar(base,mio,srv);
+    if(c.auto!==undefined){final=c.auto;aviso="Se combinaron tus cambios con los de otro staff"}
+    else{
+      const eligio=await preguntarChoque(c);
+      if(eligio===null){clearTimeout(flushT);flushT=setTimeout(flush,4000);return false}   /* el diálogo se cerró sin respuesta: sigue pendiente */
+      if(ser(S)!==local)return true;       /* el torneo cambió con el diálogo abierto: se vuelve a comparar */
+      final=eligio?c.mio:c.srv;
     }
-    dirty=false;setStatus("saved");refresh();return false;
   }
-  const keep=await dlg({title:"Otro staff cambió el torneo",msg:"Mientras trabajabas, otro staff reemplazó o eliminó este torneo. ¿Qué versión quieres conservar? La base de datos guarda el historial de ambas.",ok:"Mantener la mía",no:"Cargar la suya"});
-  if(keep){rev=r.rev;baseStr=remote;dirty=true;return true}
-  else{applyRemote(remote,r.rev);dirty=false;setStatus("saved");refresh();return false}
+  const igual=normal(final)===srv;
+  const vista=S&&[S.view,S.phase];
+  applyRemote(crudo,r.rev);
+  if(!igual){
+    const t=parseT(final);
+    if(t){t.view=vista?Math.min(vista[0],t.rounds.length-1):t.rounds.length-1;t.phase=vista&&vista[1]==="br"&&t.br?"br":"swiss"}
+    S=t;dirty=true;cacheSave(true);
+  }else{dirty=false;setStatus("saved")}
+  refresh();if(aviso)toast(aviso);
+  return !igual;
+}
+/* true = lo mío, false = lo del servidor, null = se cerró sin elegir */
+function preguntarChoque(c){
+  const lista=(t,a)=>`<p style="margin-bottom:4px"><b>${t}</b></p><ul style="margin:0 0 10px;padding-left:18px;font-size:13px;line-height:1.45">${(a.length?a:["Nada"]).map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`;
+  return new Promise(res=>{
+    let listo=false,reloj=0;const fin=v=>{if(listo)return;listo=true;clearInterval(reloj);res(v)};
+    dlg({title:"Hay cambios que chocan",msg:"Otro staff guardó cambios antes de que se subieran los tuyos. Elige qué queda en lo que choca; lo demás se combina. Lo que se descarte no se puede recuperar desde aquí.</p>"
+      +lista("Si dejas lo mío, se descarta del servidor:",c.pierdeSrv)+lista("Si dejas lo del servidor, se descarta lo tuyo:",c.pierdeMio)+"<p>",ok:"Dejar lo mío",no:"Dejar lo del servidor"}).then(fin);
+    const boton=$("dlgOk");reloj=setInterval(()=>{if($("dlgOk")!==boton){dlgOpen=false;fin(null)}},500);
+  });
 }
 
 let pollT=null;
@@ -835,8 +921,8 @@ async function poll(){
     const r=await call({action:"obtenerTorneo",desdeRev:rev});
     if(r&&r.error==="Módulo desactivado"){denied=true;deniedMsg="off";refresh()}
     else if(r&&r.error==="Sin acceso"){if(realRole()==="staff")setStatus("session");else{denied=true;refresh()}}
-    else if(r&&r.ok){
-      if(!r.sinCambios&&r.rev>rev&&!dirty&&!saving){applyRemote(r.estado,r.rev);lastChange=Date.now();refresh()}
+    else if(r&&r.ok&&typeof r.rev==="number"){
+      if(!r.sinCambios&&(r.rev>rev||sinLeer)&&!dirty&&!saving){sinLeer=false;applyRemote(r.estado,r.rev);lastChange=Date.now();refresh()}
       if((sync==="offline"||sync==="error")&&!dirty&&!saving)setStatus("saved");
       clearOffBanner();
     }else if(r&&r.network&&!dirty&&!saving)setStatus("offline");
@@ -934,7 +1020,7 @@ function openHelp(){
 /* ================= Vista general ================= */
 function refresh(){
   const staff=isStaff();
-  const showSetup=loaded&&!denied&&staff&&(creating||!S);
+  const showSetup=loaded&&!denied&&!sinLeer&&staff&&(creating||!S);
   const showTour=loaded&&!denied&&!!S&&!showSetup;
   const showEmpty=!showSetup&&!showTour;
   $("vSetup").style.display=showSetup?"":"none";
@@ -944,6 +1030,7 @@ function refresh(){
     setHTML($("vEmpty"),(!loaded?`${ico("redo")}<h3>Cargando…</h3>`
       :denied&&deniedMsg==="off"?`${ico("lock")}<h3>Módulo desactivado</h3><p>El staff aún no ha activado la competencia.</p>`
       :denied?`${ico("lock")}<h3>Sin acceso</h3><p>La competencia es solo para staff y miembros.</p>`
+      :sinLeer?`${ico("redo")}<h3>Sin conexión</h3><p>Todavía no se pudo leer el torneo. Se reintenta solo.</p>`
       :`${ico("cup")}<h3>Aún no hay un torneo activo</h3><p>Cuando el staff cree uno, lo verás aquí.</p>`));
   }
   $("bAdmin").style.display=loaded&&!denied&&staff?"":"none";
@@ -1602,7 +1689,7 @@ const rvCap=(st,txt)=>{const c=rvQ(st,".rv-cap");if(txt)c.textContent=txt;c.clas
 const rvOut=async(st,run)=>{const d=rvQ(st,".rv-duel");if(!d)return;d.classList.add("out");await run.wait(300)};
 
 /* ---- Cartas: piezas compartidas (dorsos, carta con foto y marco, destello al voltear) ---- */
-const BJ_IMG={a:"cartas/dorso-rosa.png?v=2",b:"cartas/dorso-azul.png?v=2"};   // dorsos provisionales (se cambiarán por los definitivos)
+const BJ_IMG={a:"cartas/dorso-rosa.png?v=3",b:"cartas/dorso-azul.png?v=3"};   // dorso por defecto (v7.06)
 const bjPath=(a,b,c,d,k)=>`M${a+k} ${b}H${c-k}Q${c-k} ${b+k} ${c} ${b+k}V${d-k}Q${c-k} ${d-k} ${c-k} ${d}H${a+k}Q${a+k} ${d-k} ${a} ${d-k}V${b+k}Q${a+k} ${b+k} ${a+k} ${b}Z`;
 const BJ_OUT="M24 0H376A24 24 0 0 1 400 24V546A24 24 0 0 1 376 570H24A24 24 0 0 1 0 546V24A24 24 0 0 1 24 0Z",BJ_IN=bjPath(26,26,374,544,22),BJ_LN=bjPath(34,34,366,536,16);
 const BJ_GEM=[[13,13],[387,13],[13,557],[387,557]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3.6" fill="#fff" fill-opacity=".92"/>`).join("")+[[200,13],[200,557],[13,285],[387,285]].map(([x,y])=>`<path d="M${x} ${y-7}l6 7-6 7-6-7z" fill="#fff" fill-opacity=".92"/>`).join("");
@@ -1893,41 +1980,42 @@ async function init(){
   if(ctx().embedded){$("bClose").style.display="";$("bClose").onclick=()=>{try{window.parent.cerrarModulo()}catch(e){}}}
   backend=ctx().standalone?"local":"remote";
   refresh();
-  if(realRole()==="publico"){denied=true;loaded=true;refresh();return}
+  if(realRole()==="publico"){borrarCopia();denied=true;loaded=true;refresh();return}
   setStatus("loading");
   const c0=readCache(),staff=realRole()==="staff";
-  if(c0&&c0.estado&&c0.estado!=="null"){
+  enviado=(c0&&c0.env)||"";
+  const pend=!!(staff&&c0&&c0.dirty&&(c0.estado==="null"||parseT(c0.estado)));
+  if(c0&&(pend||(!c0.dirty&&c0.estado&&c0.estado!=="null"))){
     const t=parseT(c0.estado);
-    if(t){S=t;irActual();rev=c0.rev||0;baseStr=c0.base||c0.estado;loaded=true;refresh()}
+    if(t||pend){S=t;irActual();rev=c0.rev||0;baseStr=c0.base||(pend?"null":c0.estado);dirty=pend;if(t){loaded=true;refresh()}}
   }
-  const pre=parentPre();let r=pre?await pre:null;
+  const rev0=rev,pre=parentPre();let r=pre?await pre:null;
   if(!r)r=await call({action:"obtenerTorneo"});
-  if(r.ok&&typeof r.rev!=="number")r={ok:false,error:"El servidor no reconoce el módulo"};
-  if(!r.ok&&r.network){
-    r={ok:true,rev:c0?c0.rev:0,estado:c0?c0.estado:null,offline:true};
-    bannerMsg="Sin conexión con el servidor. Se reintentará automáticamente.";
-  }else if(!r.ok&&r.error==="Sin acceso"){denied=true}
-  else if(!r.ok&&r.error==="Módulo desactivado"&&staff){
+  if(r.ok&&typeof r.rev!=="number")r={ok:false,error:"Respuesta no reconocida"};
+  if(!r.ok&&r.error==="Sin acceso"){denied=true}
+  else if(!r.ok&&r.error==="Módulo desactivado"&&staff&&!pend){
     /* Staff entra con el botón «Abrir» del panel aunque el módulo siga desactivado para el público: vista PRIVADA.
        Todo se guarda solo en este navegador, no se envía nada al servidor, así los miembros no ven nada. */
     backend="local";
     r=localApi({action:"obtenerTorneo"});
   }
-  else if(!r.ok&&r.error==="Módulo desactivado"){denied=true;deniedMsg="off"}
+  else if(!r.ok&&r.error==="Módulo desactivado"&&!staff){denied=true;deniedMsg="off"}
   else if(!r.ok){
-    backend="local";
-    bannerMsg="El servidor todavía no tiene la versión nueva de Code.gs (Competencia). Modo local temporal.";
-    r=localApi({action:"obtenerTorneo"});
+    /* TOR-001: un error del servidor se trata igual que no tener red (antes pasaba a «modo local» y se perdían cambios) */
+    r={ok:false,offline:true};
+    bannerMsg="Sin conexión con el servidor. Se reintentará automáticamente.";
   }
   if(!denied){
-    if(staff&&c0&&c0.dirty){
-      S=parseT(c0.estado);if(S)S.view=S.rounds.length-1;
-      rev=c0.rev||0;baseStr=c0.base||"null";dirty=true;
-    }else applyRemote(r.estado,r.rev);
+    if(r.offline){
+      if(!dirty&&!saving){
+        if(c0&&!c0.dirty)applyRemote(c0.estado,c0.rev||0);
+        else if(!pend)sinLeer=true;
+      }
+    }else if(!dirty&&!saving&&(rev===rev0||backend==="local"))applyRemote(r.estado,r.rev);
     setStatus(r.offline?"offline":(dirty?"pending":"saved"));
   }
   irActual();loaded=true;refresh();
-  if(dirty&&!r.offline)flush();
+  if(dirty&&!denied)flush();   /* aunque no haya red: flush programa sus propios reintentos */
   schedulePoll();
 }
 init();
@@ -2029,14 +2117,14 @@ function celebra(){
   $("ejCro").addEventListener("click",()=>refresh(),true);
 })();
 </script>
-<script src="mejoras.js?v=703"></script>
-<script src="actividad-fases.js?v=703"></script>
+<script src="mejoras.js?v=706"></script>
+<script src="actividad-fases.js?v=706"></script>
 <script src="llave.js?v=702"></script>
 <script src="semi.js?v=702"></script>
 <script src="cuartos.js?v=702"></script>
 <script src="despecho.js?v=703"></script>
 <script src="portada.js?v=702"></script>
-<script src="ajustes.js?v=702"></script>
+<script src="ajustes.js?v=706"></script>
 <script src="final.js?v=1"></script>
 <script src="ronda1.js?v=692"></script>
 <script>
