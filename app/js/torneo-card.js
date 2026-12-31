@@ -45,7 +45,7 @@
     if(!s || !s.rounds || !s.rounds.length) return {tipo:"pre", s:null, paso:-1};
     const br = s.br, ult = s.rounds[s.rounds.length-1];
     const llaveIniciada = br && br.rounds.reduce((t,x)=>t+x.filter(Boolean).length,0) - (br.auto||0) > 0;
-    if(br && (ult.closed || llaveIniciada)){
+    if(br && (ult.closed || llaveIniciada || s.phase==="br")){
       const R = br.rounds, n = R.length, ref = R[n-1][0];
       if(ref){ const p = (s.pl||[]).find(x=>x.id===ref.$p); return {tipo:"campeon", s, paso:6, gana:p?p.nombre:"", foto:p&&p.foto||""}; }
       let i = 0; while(i<n-1 && (br.closed!=null ? i<br.closed : R[i].every(Boolean))) i++;

@@ -319,15 +319,6 @@ function leerSyncForm_(){
   if(sel==="nuevo"){ const hoja=document.getElementById("af_syncHoja").value.trim(); return hoja?[{sync:true,activo,hoja,hojaClave:"",texto}]:[]; }
   return [{sync:true,activo,hoja:"",hojaClave:sel,texto}];
 }
-// «Texto parecido al del formulario»: se compara sin tildes/mayúsculas/signos y se acepta desde 90 % de parecido (distancia de Levenshtein)
-function normSync_(s){ return String(s==null?"":s).normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/[^a-z0-9]/g,""); }
-function similitudTxt_(x,y){
-  x=normSync_(x); y=normSync_(y); if(!x||!y) return 0; if(x===y) return 1;
-  const m=x.length, n=y.length; if(Math.abs(m-n)/Math.max(m,n)>0.1) return 0;
-  let prev=Array.from({length:n+1},(_,j)=>j);
-  for(let i=1;i<=m;i++){ const cur=[i]; for(let j=1;j<=n;j++) cur[j]=Math.min(prev[j]+1,cur[j-1]+1,prev[j-1]+(x[i-1]===y[j-1]?0:1)); prev=cur; }
-  return 1-prev[n]/Math.max(m,n);
-}
 async function alternarSyncForm_(id){
   const a=(DB.actividades||[]).find(x=>String(x.id)===String(id)); if(!a) return;
   let arr; try{ arr=JSON.parse(a.botonesPersonalizados||"[]"); if(!Array.isArray(arr)) arr=[]; }catch(_){ arr=[]; }
@@ -337,28 +328,6 @@ async function alternarSyncForm_(id){
   if(r&&r.ok){ toast(x.activo?"🔗 Conexión al formulario activada":"⏸️ Conexión al formulario apagada"); await cargarDatos(); if(x.activo){ syncFormUlt_[a.id]=0; autoSyncForms_(); } }
   else toast("Error: "+((r&&r.error)||""));
 }
-function csvParse_(t){
-  const filas=[]; let f=[], c="", q=false;
-  for(let i=0;i<t.length;i++){
-    const ch=t[i];
-    if(q){ if(ch==='"'){ if(t[i+1]==='"'){ c+='"'; i++; } else q=false; } else c+=ch; }
-    else if(ch==='"') q=true;
-    else if(ch===","){ f.push(c); c=""; }
-    else if(ch==="\n"||ch==="\r"){ if(ch==="\r"&&t[i+1]==="\n") i++; f.push(c); c=""; filas.push(f); f=[]; }
-    else c+=ch;
-  }
-  if(c!==""||f.length){ f.push(c); filas.push(f); }
-  return filas;
-}
-async function leerHojaForm_(hoja){
-  const id=(String(hoja).match(/\/d\/([\w-]+)/)||[])[1]; if(!id) throw new Error("El link de la hoja no es válido");
-  const gid=(String(hoja).match(/[#&?]gid=(\d+)/)||[])[1];
-  const r=await fetch("https://docs.google.com/spreadsheets/d/"+id+"/gviz/tq?tqx=out:csv"+(gid?"&gid="+gid:""),{cache:"no-store"});
-  if(!r.ok) throw new Error("No pude leer la hoja (compártela como «Cualquier persona con el enlace: lector»)");
-  const tx=await r.text();
-  if(/^\s*<(!doctype|html)/i.test(tx)) throw new Error("La hoja no es pública: compártela como «Cualquier persona con el enlace: lector»");
-  return csvParse_(tx);
-}
 let syncFormEnCurso_=false;
 async function sincronizarEntregasForm_(act, silencioso){
   const sy=syncFormDe_(act); if(!sy||!sy.texto) return {ok:false,error:"Falta el texto de la columna B"};
@@ -367,40 +336,12 @@ async function sincronizarEntregasForm_(act, silencioso){
   if(syncFormEnCurso_) return {ok:false,error:"Ya hay una sincronización en curso"};
   syncFormEnCurso_=true;
   try{
-    // 1) El servidor (Code.gs v17) lee la hoja con la cuenta del script, serializa con un candado y no necesita que la hoja sea pública.
-    try{
-      const rs=await apiPost({action:"sincronizarEntregasForm",idActividad:String(act.id),hoja:sy.hoja,hojaClave:sy.hojaClave,texto:sy.texto,forzar:!silencioso},"",true);
-      if(rs&&rs.ok){ if(rs.nuevas) await cargarDatos(); return {ok:true,nuevas:rs.nuevas||0,errores:0,total:rs.total||0}; }
-      if(rs&&/en curso/i.test(rs.error||"")) return {ok:false,error:rs.error};
-    }catch(_){}
-    // 2) Respaldo (backend viejo o sin acceso a la hoja): se lee desde el navegador (la hoja debe ser pública).
-    const filas=await leerHojaForm_(sy.hoja);
-    if(filas.length<2) return {ok:true,nuevas:0,total:0};
-    const enc=filas[0].map(h=>normalizarTexto_(h));
-    const col=(excl,...pat)=>enc.findIndex((h,i)=>i>1&&!excl.includes(i)&&pat.some(p=>h.includes(p)));
-    let cEnl=col([],"enlace","link","grabaci","url");
-    let cUsu=col([cEnl],"usuario","nombre","user","smule");
-    let cDet=col([cEnl,cUsu],"escena","cancion","detalle","titulo","tema");
-    // cada fila solo cuenta para la actividad cuyo texto se parece MÁS (evita mezclar «Junio» con «Julio»)
-    const otros=(DB.actividades||[]).filter(x=>String(x.id)!==String(act.id)).map(syncFormDe_).filter(z=>z&&z.texto).map(z=>z.texto);
-    const coinciden=filas.slice(1).filter(f=>{ const sm=similitudTxt_(f[1],sy.texto); return sm>=0.9&&otros.every(o=>similitudTxt_(f[1],o)<=sm); });
-    const ya=new Set((DB.entregas||[]).filter(e=>String(e.idActividad)===String(act.id)).map(e=>normalizarTexto_(e.nombreUsuario)+"|"+normalizarTexto_(e.linkGrabacion||e.detalleEntrega)));
-    let nuevas=0, errores=0, n=0;
-    for(const f of coinciden){
-      let enlace=cEnl>=0?String(f[cEnl]||"").trim():"";
-      if(!enlace){ const u=f.slice(2).find(x=>/^https?:\/\//i.test(String(x||"").trim())); enlace=u?String(u).trim():""; }
-      const usuario=cUsu>=0?String(f[cUsu]||"").trim():String(f.slice(2).find(x=>x&&!/^https?:\/\//i.test(String(x).trim()))||"").trim();
-      const detalle=cDet>=0?String(f[cDet]||"").trim():"";
-      if(!usuario&&!enlace) continue;
-      const k=normalizarTexto_(usuario)+"|"+normalizarTexto_(enlace||detalle);
-      if(ya.has(k)) continue;
-      ya.add(k); n++;
-      const data={ id:"ENT-"+Date.now()+"-"+n, idActividad:String(act.id), tituloActividad:act.titulo||"", categoria:act.categoria||"", nombreUsuario:usuario, detalleEntrega:detalle, linkGrabacion:enlace };
-      try{ const r=await apiPost({action:"addEntrega",data, sinDuplicar:true},"",true); if(r&&r.ok) nuevas++; else errores++; }catch(_){ errores++; }
-    }
-    if(nuevas) await cargarDatos();
-    return {ok:true,nuevas,errores,total:coinciden.length};
-  }catch(err){ return {ok:false,error:err.message||String(err)}; }
+    // Solo el servidor lee la hoja (con la cuenta del script): la hoja puede ser privada.
+    const rs=await apiPost({action:"sincronizarEntregasForm",idActividad:String(act.id),hoja:sy.hoja,hojaClave:sy.hojaClave,texto:sy.texto,forzar:!silencioso},"",true);
+    if(rs&&rs.ok){ if(rs.nuevas) await cargarDatos(); return {ok:true,nuevas:rs.nuevas||0,errores:0,total:rs.total||0}; }
+    const error=(rs&&rs.error)||"el servidor no respondió";
+    return {ok:false,error:/en curso/i.test(error)?error:"No se pudo sincronizar el formulario: "+error,ocupado:/en curso/i.test(error)};
+  }catch(err){ return {ok:false,error:"No se pudo sincronizar el formulario: "+(err.message||err)}; }
   finally{ syncFormEnCurso_=false; }
 }
 document.getElementById("af_syncAhora").onclick=async()=>{
@@ -415,7 +356,7 @@ document.getElementById("af_syncAhora").onclick=async()=>{
   st.textContent=r.ok?(`Listo ✅ ${r.nuevas} entrega(s) nueva(s) de ${r.total} fila(s) con ese texto.`+(r.errores?` ${r.errores} con error.`:"")+" Recuerda Guardar para conservar la configuración."):("⚠️ "+r.error);
 };
 /* Automático: cuando alguien de Staff tiene la página abierta, cada ~5 min revisa las actividades con sincronización y agrega lo nuevo. */
-const syncFormUlt_={};
+const syncFormUlt_={}, syncFormAvisado_={};   // un aviso por actividad hasta que vuelva a funcionar
 async function autoSyncForms_(){
   if(nivel!=="staff"||document.visibilityState!=="visible"||syncFormEnCurso_||!DB||!Array.isArray(DB.actividades)) return;
   for(const a of DB.actividades){
@@ -423,6 +364,8 @@ async function autoSyncForms_(){
     if(Date.now()-(syncFormUlt_[a.id]||0)<300000) continue;
     syncFormUlt_[a.id]=Date.now();
     const r=await sincronizarEntregasForm_(a,true);
+    if(r.ok) delete syncFormAvisado_[a.id];
+    else if(!r.ocupado&&!syncFormAvisado_[a.id]){ syncFormAvisado_[a.id]=true; toast(`⚠️ «${a.titulo||"actividad"}»: ${r.error}`); }
     if(r.ok&&r.nuevas) toast(`🔄 ${r.nuevas} entrega(s) nueva(s) en «${a.titulo||"actividad"}»`);
   }
 }
