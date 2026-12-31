@@ -22,6 +22,7 @@
     const b=e.target.closest("button"); if(!b) return;
     if(b===mas) return abrirMenu(menu.hidden);
     abrirMenu(false);
+    if(document.body.classList.contains("modulo-herr")){ if(b.dataset.ir==="herramientas") return; cerrarModulo(); }
     if(b.dataset.crear==="act") openActivityForm(null,false);
     else if(b.dataset.crear) abrirStreamAgendaModal();
     else ir[b.dataset.ir]();
@@ -44,12 +45,13 @@
     pendiente=false;
     const staff=!oculto("addActBtn");   // mismo indicador que usan los botones de Staff
     clase(dock,"es-staff",staff);
-    const actual=!oculto("viewMiembros")||!oculto("viewMemberPin")?"miembros":!oculto("viewGoogleLogin")?"cuenta":!oculto("viewActividades")?"actividades":"";
+    const herr=document.body.classList.contains("modulo-herr");
+    const actual=herr?"herramientas":!oculto("viewMiembros")||!oculto("viewMemberPin")?"miembros":!oculto("viewGoogleLogin")?"cuenta":!oculto("viewActividades")?"actividades":"";
     dock.querySelectorAll("[data-ir]").forEach(b=>b.dataset.ir===actual?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"));
     const img=$("staffDrawerBtn").querySelector("img"), src=img?img.src:"";
     if(src!==foto){ foto=src; cuenta.querySelector("svg,img").outerHTML=src?`<img src="${escAttr(src)}" alt="" referrerpolicy="no-referrer">`:svgCuenta; }
     const fuera=teclado||document.body.classList.contains("anuario-mode")||$("drawer").classList.contains("open")
-      ||!!document.querySelector(".modal-overlay.open,#moduloOverlay.open")||$("anuModal").style.display==="flex";
+      ||!!document.querySelector(".modal-overlay.open")||(!herr&&!!document.querySelector("#moduloOverlay.open"))||$("anuModal").style.display==="flex";
     clase(dock,"fuera",fuera); dock.inert=fuera;
     clase(document.body,"con-dock",!fuera);
     if((fuera||!staff)&&!menu.hidden) abrirMenu(false);
@@ -73,5 +75,12 @@
       setTimeout(()=>regalo.classList.remove("abierto"),600);
     },420);
   });
+  // la barra sigue en la portada de Herramientas (dentro de sus herramientas no, para no taparlas)
+  document.addEventListener("load",e=>{
+    if(e.target.tagName!=="IFRAME"||!e.target.closest("#moduloOverlay")) return;
+    let p=""; try{ p=e.target.contentWindow.location.pathname; }catch(_){}
+    document.body.classList.toggle("modulo-herr",/\/herramientas\/(index\.html)?$/.test(p));
+  },true);
+  addEventListener("tph:modulo-cerrado",()=>document.body.classList.remove("modulo-herr"));
   pintar();
 })();

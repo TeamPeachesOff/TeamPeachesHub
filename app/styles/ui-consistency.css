@@ -206,3 +206,31 @@ button,
 .tab-btn,.search-field-btn{
   background-origin:border-box;
 }
+
+/* Miembros: mismas distancias que Actividades y hasta 4 personas por línea */
+main:has(> #viewMiembros:not(.hidden)){max-width:884px;}
+#viewMiembros .search-row{margin-bottom:10px;}
+#viewMiembros .section-label,#miembrosList .orden-titulo{margin:26px 0 16px;}
+#viewMiembros .avatar-row,#miembrosList:not(:has(.orden-grupo)),#miembrosList .orden-grupo{display:flex;flex-direction:row;flex-wrap:wrap;align-items:flex-start;justify-content:flex-start;gap:18px 8px;padding:0;overflow:visible;}
+#viewMiembros .avatar-row{justify-content:center;}
+#viewMiembros .avatar-row>*,#miembrosList:not(:has(.orden-grupo))>*,#miembrosList .orden-grupo>*{flex:0 0 calc((100% - 24px)/4);width:auto;min-width:0;}
+#miembrosList>.empty-state{flex-basis:100%!important;}
+#miembrosList .member-row{flex-direction:column;justify-content:flex-start;gap:6px;padding:0;text-align:center;}
+#miembrosList .member-row img{width:64px;height:64px;}
+#miembrosList .member-row .m-info{flex:0 0 auto;width:100%;}
+#miembrosList .member-row .m-name{font-size:12px;line-height:1.25;overflow-wrap:anywhere;}
+#miembrosList .badges-row{justify-content:center;gap:1px 6px;margin-top:2px;}
+#miembrosList .badge{font-size:10px;line-height:1.3;}
+#miembrosList .mes-fila{flex-direction:column;gap:4px;}
+#miembrosList .mes-fila .member-row{width:100%;}
+#miembrosList .mes-dia{flex:none;text-align:center;}
+@media (min-width:900px){ #viewMiembros .search-row{margin-bottom:16px;} }
+/* ficha: Canto / Doblaje tan altos como «Reproducir todo» */
+#memberModal .me-entregas .pa-mem-all,#memberModal .me-filtro .pill-toggle{height:38px;box-sizing:border-box;padding-top:0;padding-bottom:0;}
+/* justificaciones y mis tests */
+.ji-nota{font-size:12.5px;color:var(--text-dim);margin-top:3px;white-space:pre-wrap;overflow-wrap:anywhere;}
+.mis-just{margin-top:16px;text-align:left;}
+.mi-test{display:block;width:100%;text-align:left;margin:0 0 10px;padding:12px 16px;border:1px solid rgba(255,143,177,.25);border-radius:14px;background:var(--card-bg-2);color:var(--text);font:inherit;cursor:pointer;}
+.mi-test b{display:block;font-size:22px;} .mi-test span,.mi-test small{display:block;color:var(--text-dim);font-size:12.5px;}
+/* la barra sigue visible sobre Herramientas */
+body.modulo-herr>#dock:not(.fuera){visibility:visible!important;z-index:9600;}

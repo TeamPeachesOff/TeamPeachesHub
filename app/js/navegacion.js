@@ -383,12 +383,13 @@ function abrirMiTarjeta_(yo){
   const tile=(tag,attrs,ico,txt)=>`<${tag} class="mi-tile" ${attrs}>${icono_(ico)}<span>${txt}</span></${tag}>`;
   cabeza.insertAdjacentHTML("afterend",`<div class="mi-tiles">
     ${tile("button",'type="button" id="miPend"',ICO_PEND,"Mis pendientes")}
-    ${tile("a",'href="herramientas/rango-vocal/?mio=1"',ICO_VOZ,"Mi test de voz")}
+    ${tile("button",'type="button" id="miVoz"',ICO_VOZ,"Mi test de voz")}
     ${tile("button",'type="button" id="miEditar" aria-expanded="false"',ICO_EDITAR,"Editar redes")}
     ${staffPin?tile("button",'type="button" id="menuPanelStaff"',ICO_STAFF,"Panel de Staff"):""}
   </div>
   <div id="miForm" class="hidden">${MIS_REDES.map(([k,t])=>`<div class="form-group"><label>${t}</label><input type="text" autocomplete="off" data-red="${k}" value="${escAttr(yo[k]||"")}"></div>`).join("")}
     <button type="button" class="btn-primary mi-boton" id="miGuardar">Guardar mis redes</button></div>`);
+  caja.insertAdjacentHTML("beforeend",misJustificacionesHTML_(yo));
   caja.insertAdjacentHTML("beforeend",'<button type="button" class="mi-salir" id="menuCerrarSesion">Cerrar sesión</button>');
   document.getElementById("miEditar").onclick=e=>{ const oculto=document.getElementById("miForm").classList.toggle("hidden"); e.currentTarget.setAttribute("aria-expanded",String(!oculto)); };
   document.getElementById("miGuardar").onclick=async()=>{
@@ -399,7 +400,19 @@ function abrirMiTarjeta_(yo){
     const nuevo=miembroPorId_(yo.id); if(nuevo) abrirMiTarjeta_(nuevo);
   };
   document.getElementById("miPend").onclick=window.abrirPendientes_;
+  document.getElementById("miVoz").onclick=()=>abrirMisTests_(yo);
   enlazarMenuSesion_();
+}
+// Ventana con los tests ya hechos; al tocar uno se abre ese resultado en Rango vocal.
+async function abrirMisTests_(yo){
+  const r=await apiPost({action:"miRangoVocal",token:sessionToken},"Cargando tus tests...");
+  if(!r.ok){ toast(r.error||"No se pudo cargar"); return; }
+  const dato=(f,re)=>{ const k=Object.keys(f).find(k=>re.test(k.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim())); return k?String(f[k]||""):""; };
+  const fecha=t=>{ const d=new Date(/^\d{4}-\d\d-\d\d$/.test(t)?t+"T12:00":t); return isNaN(d)?t:d.toLocaleDateString("es",{day:"numeric",month:"short",year:"numeric"}); };
+  const caja=document.getElementById("memberModalContent");
+  caja.innerHTML=`<h3 style="text-align:center;">Mis tests de voz</h3>${(r.filas||[]).map((f,i)=>`<button type="button" class="mi-test" data-i="${i}"><b>${escHtml(dato(f,/^tesitura/)||dato(f,/resultado/)||"Sin resultado")}</b><span>${escHtml(dato(f,/^subtipo/).replace(/\s*\(.*$/,""))}</span><small>${escHtml(fecha(dato(f,/^fecha/)))}</small></button>`).join("")||'<div class="empty-state">Todavía no tienes un test guardado.</div>'}<button type="button" class="mi-salir" data-volver>Volver</button>`;
+  caja.querySelector("[data-volver]").onclick=()=>abrirMiTarjeta_(yo);
+  caja.querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>{ location.href="herramientas/rango-vocal/?mio=1&i="+b.dataset.i; });
 }
 function enlazarMenuSesion_(){
   const panel=document.getElementById("menuPanelStaff"); if(panel) panel.onclick=abrirStaffHub;
