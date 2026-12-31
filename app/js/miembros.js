@@ -230,7 +230,7 @@ function rangosConocidos_(){
 function apodosDe_(m){ return String(m.apodos||m.Apodos||m.apodo||""); }
 function renderMiembros(filtro=""){
   const textoFiltro = filtro.trim();
-  const matchStrikes = textoFiltro.match(/^(\d+)\s*strikes?$/i);
+  const matchStrikes = staffPin && textoFiltro.match(/^(\d+)\s*strikes?$/i);
   const f=normalizar(textoFiltro).replace(/^@+/,"");   // se puede escribir con o sin @
   const conNombre=m=>m.nombre && String(m.nombre).trim()!=="";
   const filtrar = matchStrikes
@@ -292,6 +292,12 @@ function entradaTarjeta_(){
   }
   clearTimeout(entradaTarjeta_.t); entradaTarjeta_.t=setTimeout(()=>mod.classList.remove("mm-entra"),1800);
 }
+// Castigos privados: los ve el staff (todos) o quien entró con Google en SU propia ficha. Con clave de miembro, nadie.
+function veCastigos_(idMiembro){
+  if(staffPin) return true;
+  const yo=sessionToken?String(leerPerfil_().id||""):"";
+  return !!yo && yo===String(idMiembro);
+}
 function openMemberModal(id,desdeAnuario){
   const m=miembroPorId_(id);
   if(!m) return;
@@ -320,7 +326,7 @@ function openMemberModal(id,desdeAnuario){
       </div>
     </div>
     ${enBote?`<div class="bote-banner-fila"><div class="bote-banner">Está en El Bote${m.fechaBote?`<small>Salió el ${escHtml(fmtFecha(m.fechaBote)||"")}</small>`:""}${m.motivoBote?`<small>Motivo: ${escHtml(m.motivoBote)}</small>`:""}</div>${staffPin?botesAccionesHTML_(m.id,"-ficha"):""}</div>`:""}
-    ${(!enBote&&(strikes+strikesPermanentes)>=3)?`<div class="expelled-banner">🛑 EXPULSADO / FUERA DEL TEAM</div>`:""}
+    ${(veCastigos_(m.id)&&!enBote&&(strikes+strikesPermanentes)>=3)?`<div class="expelled-banner">🛑 EXPULSADO / FUERA DEL TEAM</div>`:""}
     <table class="info-table">
       <tr><td>🎵 Rango Vocal</td><td>${escHtml(rangoVocalCompleto_(m)||"—")}</td></tr>
       <tr><td>🎂 Cumpleaños</td><td>${fmtCumple(m.cumpleanos)||"—"}</td></tr>
@@ -342,14 +348,15 @@ function openMemberModal(id,desdeAnuario){
       ${m.usuarioYoutube?`<a class="platform-btn" target="_blank" rel="noopener" data-track="irAYoutube" data-dbl-copy="${escAttr(limpiarUsuarioYoutube(m.usuarioYoutube))}" data-dbl-msg="Usuario de YouTube copiado" title="Clic: abrir YouTube · Mantener presionado: copiar usuario" href="${escUrl(toYoutubeUrl(m.usuarioYoutube))}">
         <img src="https://raw.githubusercontent.com/TeamPeachesOff/TeamPeachesHub/main/media/marca/Logos/YoutubeLogo.png" onerror="this.onerror=null;this.src='https://pngimg.com/uploads/youtube/youtube_PNG102352.png';"><span>YouTube</span></a>`:""}
     </div>
-    <div class="castigos-box">
+    ${veCastigos_(m.id)?`<div class="castigos-box">
       <div class="ct-title">Castigos</div>
       <div class="ct-row"><span>☠️ Strike permanente</span><strong>${strikesPermanentes}</strong></div>
       <div class="ct-row"><span>⚠️ Strikes</span><strong>${strikes}</strong></div>
       <div class="ct-row"><span>📉 Faltas</span><strong>${faltas}</strong></div>
       ${(staffPin&&!enBote)?`<div class="admin-strike-btns"><button class="btn-falta" data-falta="${escAttr(m.id)}">+ Falta</button><button class="btn-strike" data-strike="${escAttr(m.id)}">+ Strike</button><button class="btn-strike-permanente" data-strike-permanente="${escAttr(m.id)}">+ Permanente</button></div>
       <div class="castigos-botones"><button class="btn-reset-castigos" data-historial="${escAttr(m.id)}">📜 Historial</button><button class="btn-reset-castigos" data-justificaciones="${escAttr(m.id)}">🛡️ Justificaciones</button></div>`:""}
-    </div>
+      ${!staffPin?`<div class="castigos-botones"><button class="btn-reset-castigos" data-historial="${escAttr(m.id)}">📜 Historial</button></div>`:""}
+    </div>`:""}
     ${entregasDelMiembroHTML_(m.id)}`;
   openModal("memberModal"); bindAvatarFallbacks();
   if(!yaAbierta && !memSinEntrada_) entradaTarjeta_();
@@ -429,7 +436,7 @@ function pedirJustificacion_(titulo,ayuda,placeholder,okTxt){
   return new Promise(resolve=>{
     const txt=document.getElementById("justTexto");
     document.getElementById("justTitulo").textContent=titulo;
-    document.getElementById("justAyuda").textContent=ayuda||"Queda en el historial de castigos (solo lo ven los admins).";
+    document.getElementById("justAyuda").textContent=ayuda||"Queda en el historial de castigos (lo ven los admins y la persona).";
     txt.placeholder=placeholder||"¿Por qué se le pone?";
     document.getElementById("justOkBtn").textContent=okTxt||"Guardar";
     txt.value="";
@@ -474,7 +481,7 @@ function seccionActiva_(vista,id){ return memSec_.vista===vista && memSec_.id===
 
 /* ----- Historial de castigos ----- */
 function abrirHistorialCastigos_(idMiembro){
-  const m=miembroPorId_(idMiembro); if(!m) return;
+  const m=miembroPorId_(idMiembro); if(!m||!veCastigos_(m.id)) return;
   memSec_={ id:String(idMiembro), vista:"hist", borrando:false, sel:new Set() };
   pintarHistorialSec_(false);
   // Refresca desde el backend al abrir (silencioso) y vuelve a pintar si sigue en esta sección.
@@ -483,19 +490,20 @@ function abrirHistorialCastigos_(idMiembro){
 }
 function pintarHistorialSec_(retroceso,sinAnim){
   const m=miembroPorId_(memSec_.id); if(!m) return;
+  if(!veCastigos_(m.id)){ volverAFichaMiembro_(memSec_.id); return; }   // p. ej. la sesión venció con el historial abierto
   memSec_.vista="hist";
   const lista=hcLista_(memSec_.id);
   const num={}, numeros={};
   lista.slice().sort((a,b)=>(new Date(a.fecha).getTime()||0)-(new Date(b.fecha).getTime()||0)).forEach(x=>{ num[x.tipo]=(num[x.tipo]||0)+1; numeros[x.id]=num[x.tipo]; });
   const orden=lista.slice().sort((a,b)=>(new Date(b.fecha).getTime()||0)-(new Date(a.fecha).getTime()||0));
-  const borrando=memSec_.borrando;
+  const borrando=!!staffPin&&memSec_.borrando;
   const items=orden.length ? orden.map(x=>`<div class="hc-item ${x.auto?"auto":""}">
     ${borrando?`<input type="checkbox" data-hc-sel="${escAttr(x.id)}" ${memSec_.sel.has(x.id)?"checked":""}>`:""}
     <div class="hc-main">
       <div class="hc-head"><span>${x.tipo==="falta"?"📉":x.tipo==="strike"?"⚠️":"☠️"} ${HC_TIPOS_[x.tipo]||x.tipo} ${numeros[x.id]}${x.auto?` <span style="font-weight:600;font-size:11.5px;color:var(--text-dim);">· automático</span>`:""}</span><span class="hc-fecha">${fmtFechaHC_(x.fecha)}</span></div>
       <div class="hc-motivo">${escHtml(x.motivo||"Sin justificación")}</div>
     </div></div>`).join("") : `<div style="color:var(--text-dim);font-size:13px;text-align:center;padding:8px 0;">Sin castigos registrados.</div>`;
-  const acciones=orden.length ? `<div class="modal-actions" style="display:flex;gap:8px;margin-top:14px;">
+  const acciones=(staffPin&&orden.length) ? `<div class="modal-actions" style="display:flex;gap:8px;margin-top:14px;">
       ${borrando?`<button type="button" class="btn-small" data-hc-cancel style="background:var(--card-bg-2);color:var(--text);flex:1;">Cancelar</button>`:""}
       <button type="button" class="btn-small btn-danger" data-hc-borrar style="flex:1;">${borrando?`Eliminar seleccionados (${memSec_.sel.size})`:"🗑️ Borrar castigos"}</button>
     </div>` : "";

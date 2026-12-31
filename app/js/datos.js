@@ -304,7 +304,7 @@ function rolGuardadoOptimista_(){
 function aplicarEnlacesPublicos(){
   const ep = DB.enlacesPublicos || {};
   const regalito = ep.CFG_REGALITO_LINK;
-  const btnRegalito = document.getElementById("regalitoBtn");
+  const btnRegalito = document.getElementById("regaloTop");
   if(regalito) btnRegalito.href = regalito;
   // Oculto para visitantes sin clave; visible para Miembro y Staff.
   btnRegalito.classList.toggle("hidden", nivel==="publico");

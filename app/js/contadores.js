@@ -9,6 +9,17 @@ function getDiasSinCfg_(){
   return null;
 }
 function diasSinInicioMs_(c){ const t=Date.parse(String(c.inicio).slice(0,16)+":00-06:00"); return isNaN(t)?null:t; }
+function diasSinApagado_(c){ return !!c && (c.apagado===true || String(c.apagado).toUpperCase()==="TRUE"); }
+const DS_ICO_POWER_='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v9"/><path d="M6.5 6.8a8 8 0 1 0 11 0"/></svg>';
+document.head.insertAdjacentHTML("beforeend",`<style>
+.ds-power{display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.ds-power svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
+.ds-apagado{display:flex;align-items:center;justify-content:center;gap:10px;margin:0 0 10px;font-size:12.5px;color:var(--text-dim)}
+</style>`);
+function diasSinEncender_(encendido){
+  const c=getDiasSinCfg_(); if(!c||nivel!=="staff") return;
+  guardarDiasSin_({...c,apagado:!encendido});
+}
 function renderDiasSin(){
   const wrap=document.getElementById("diasSinWrap"); if(!wrap) return;
   clearInterval(_diasSinTimer); _diasSinTimer=null;
@@ -16,6 +27,11 @@ function renderDiasSin(){
   const ini=c?diasSinInicioMs_(c):null;
   if(!c||ini===null){
     wrap.innerHTML="";
+    return;
+  }
+  if(diasSinApagado_(c)){
+    wrap.innerHTML=esStaff?`<div class="ds-apagado"><span>Contador apagado</span><button type="button" class="btn-small btn-admin ds-power" id="diasSinOnBtn">${DS_ICO_POWER_} Encender</button></div>`:"";
+    const on=document.getElementById("diasSinOnBtn"); if(on) on.onclick=()=>diasSinEncender_(true);
     return;
   }
   let titulo=c.nombre||"", img=c.imagenUrl||"";
@@ -36,11 +52,12 @@ function renderDiasSin(){
           <div class="diassin-stat"><b id="dsM">0</b><span>MIN</span></div>
           <div class="diassin-stat"><b id="dsS">0</b><span>SEG</span></div>
         </div>
-        ${esStaff?'<div class="card-actions"><button class="btn-small btn-admin" id="diasSinEditBtn">✏️ Editar</button></div>':""}
+        ${esStaff?'<div class="card-actions"><button class="btn-small btn-admin" id="diasSinEditBtn">✏️ Editar</button><button type="button" class="btn-small btn-admin ds-power" id="diasSinOffBtn" title="Apagar contador" aria-label="Apagar contador">'+DS_ICO_POWER_+'</button></div>':""}
       </div>
     </div>
   </div>`;
   const eb=document.getElementById("diasSinEditBtn"); if(eb) eb.onclick=abrirDiasSinModal;
+  const off=document.getElementById("diasSinOffBtn"); if(off) off.onclick=()=>diasSinEncender_(false);
   const ids=["dsD","dsH","dsM","dsS"].map(i=>document.getElementById(i));
   const tick=()=>{
     const v=document.getElementById("viewActividades");
@@ -80,6 +97,8 @@ async function guardarDiasSin_(cfg){
   renderDiasSin();
   closeModal("diasSinModal");
   const r=await apiPost({action:"guardarDiasSin",config:cfg||{}},null,true);
+  // si el servidor responde sin el campo «apagado», el contador volvería solo: avisar
+  if(r&&r.ok&&r.diasSin&&cfg&&diasSinApagado_(cfg)!==diasSinApagado_(r.diasSin)){ toast("⚠️ El servidor no guardó el apagado del contador. Falta actualizar el Code.gs.",6000); return; }
   toast(r&&r.ok?"✅ Contador guardado":"⚠️ Guardado solo en este dispositivo: "+((r&&r.error)||"el servidor no respondió"),3500);
 }
 document.getElementById("diasSinForm").addEventListener("submit",e=>{
@@ -87,7 +106,7 @@ document.getElementById("diasSinForm").addEventListener("submit",e=>{
   const modo=getSwitchPillValue("ds_modoSwitch")||"actividad";
   const cfg={modo,prefijo:document.getElementById("ds_prefijo").value.trim(),
     inicio:document.getElementById("ds_inicio").value,frase:document.getElementById("ds_frase").value.trim(),
-    actividadId:"",nombre:"",imagenUrl:""};
+    actividadId:"",nombre:"",imagenUrl:"",apagado:diasSinApagado_(getDiasSinCfg_())};   // editar no enciende ni apaga
   if(!cfg.inicio){ toast("Falta la fecha y hora de inicio"); return; }
   if(modo==="actividad"){
     const sel=document.getElementById("ds_actividad");
