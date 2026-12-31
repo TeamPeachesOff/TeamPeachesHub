@@ -22,6 +22,7 @@
     const b=e.target.closest("button"); if(!b) return;
     if(b===mas) return abrirMenu(menu.hidden);
     abrirMenu(false);
+    if(b!==mas&&$("memberModal").classList.contains("como-seccion")) closeModal("memberModal");
     if(document.body.classList.contains("modulo-herr")){ if(b.dataset.ir==="herramientas") return; cerrarModulo(); }
     if(b.dataset.crear==="act") openActivityForm(null,false);
     else if(b.dataset.crear) abrirStreamAgendaModal();
@@ -46,12 +47,15 @@
     const staff=!oculto("addActBtn");   // mismo indicador que usan los botones de Staff
     clase(dock,"es-staff",staff);
     const herr=document.body.classList.contains("modulo-herr");
-    const actual=herr?"herramientas":!oculto("viewMiembros")||!oculto("viewMemberPin")?"miembros":!oculto("viewGoogleLogin")?"cuenta":!oculto("viewActividades")?"actividades":"";
+    const tel=matchMedia("(max-width:600px)").matches, panel=$("memberModal");
+    const seccion=tel&&panel.classList.contains("open")&&panel.classList.contains("como-seccion");
+    document.body.style.setProperty("--alto-header",document.querySelector("header").offsetHeight+"px");
+    const actual=seccion?(panel.querySelector(".mi-tarjeta")?"cuenta":"staff"):herr?"herramientas":!oculto("viewMiembros")||!oculto("viewMemberPin")?"miembros":!oculto("viewGoogleLogin")?"cuenta":!oculto("viewActividades")?"actividades":"";
     dock.querySelectorAll("[data-ir]").forEach(b=>b.dataset.ir===actual?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"));
     const img=$("staffDrawerBtn").querySelector("img"), src=img?img.src:"";
     if(src!==foto){ foto=src; cuenta.querySelector("svg,img").outerHTML=src?`<img src="${escAttr(src)}" alt="" referrerpolicy="no-referrer">`:svgCuenta; }
     const fuera=teclado||document.body.classList.contains("anuario-mode")||$("drawer").classList.contains("open")
-      ||!!document.querySelector(".modal-overlay.open")||(!herr&&!!document.querySelector("#moduloOverlay.open"))||$("anuModal").style.display==="flex";
+      ||[...document.querySelectorAll(".modal-overlay.open")].some(m=>!(seccion&&m===panel))||(!herr&&!!document.querySelector("#moduloOverlay.open"))||$("anuModal").style.display==="flex";
     clase(dock,"fuera",fuera); dock.inert=fuera;
     clase(document.body,"con-dock",!fuera);
     if((fuera||!staff)&&!menu.hidden) abrirMenu(false);
@@ -84,6 +88,7 @@
   },true);
   // ☰ o el logo desde Herramientas: primero se cierra su ventana (el regalo abre aparte)
   document.querySelector("header").addEventListener("click",e=>{ if(document.body.classList.contains("modulo-herr")&&!e.target.closest("#regaloTop")) cerrarModulo(); },true);
+  document.querySelector("header").addEventListener("click",e=>{ const p=$("memberModal"); if(p.classList.contains("open")&&p.classList.contains("como-seccion")&&!e.target.closest("#regaloTop")) closeModal("memberModal"); },true);
   addEventListener("tph:modulo-cerrado",()=>document.body.classList.remove("modulo-herr"));
   pintar();
 })();

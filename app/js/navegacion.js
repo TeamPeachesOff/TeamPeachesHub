@@ -184,6 +184,7 @@ async function abrirAsignarTests_(){
 function abrirStaffHub(){
   if(!staffPin){ toast("Activa el modo Staff primero"); return; }
   closeDrawer();
+  document.getElementById("memberModal").classList.add("como-seccion");
   document.getElementById("memberModalContent").innerHTML=`<div class="hub-staff">
     <h3>🔗 Panel de Staff</h3>
     <div class="section-label" style="text-align:left;">📣 Pruebas de Discord</div>
@@ -376,6 +377,7 @@ const ICO_STAFF='<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="
 const MIS_REDES=[["usuarioDiscord","Discord"],["usuarioBandlab","BandLab"],["usuarioInstagram","Instagram"],["usuarioYoutube","YouTube"],["telefono","WhatsApp (con código de país)"]];
 function abrirMiTarjeta_(yo){
   openMemberModal(yo.id);
+  document.getElementById("memberModal").classList.add("como-seccion");
   const caja=document.getElementById("memberModalContent");
   const cabeza=caja.querySelector(".member-modal-header");
   cabeza.classList.add("mi-tarjeta");
@@ -422,6 +424,7 @@ function abrirMenuSesion_(){
   const p=leerPerfil_();
   const yo=p.id!==undefined&&p.id!=="" ? miembroPorId_(p.id) : null;
   if(yo){ abrirMiTarjeta_(yo); return; }
+  document.getElementById("memberModal").classList.add("como-seccion");
   document.getElementById("memberModalContent").innerHTML=`<div style="text-align:center;">
     ${/^https:/i.test(p.avatarUrl||"")?`<img src="${escAttr(p.avatarUrl)}" alt="" referrerpolicy="no-referrer" style="display:block;margin:0 auto;width:96px;height:96px;border-radius:50%;object-fit:cover;">`:""}
     <h3>${escHtml(p.nombre||(staffPin?"Staff":"Mi perfil"))}</h3>

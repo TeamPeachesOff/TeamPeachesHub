@@ -229,3 +229,19 @@ body.modulo-herr #moduloOverlay{top:var(--alto-header,70px);}
 .mi-test b{display:block;font-size:22px;} .mi-test span,.mi-test small{display:block;color:var(--text-dim);font-size:12.5px;}
 /* la barra sigue visible sobre Herramientas */
 body.modulo-herr>#dock:not(.fuera){visibility:visible!important;z-index:9600;}
+
+/* títulos de Miembros: icono propio a cada lado y líneas que se desvanecen */
+#miembrosFijas .section-label.tit{display:flex;align-items:center;justify-content:center;gap:9px;font-size:15px;letter-spacing:.03em;color:var(--c,var(--peach-2));}
+.tit::before,.tit::after{content:"";flex:1;max-width:90px;height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,var(--c,var(--peach-2)));}
+.tit::after{transform:scaleX(-1);}
+.tit i{width:19px;height:19px;flex:none;background:currentColor;-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat;}
+.tit-reinas{--ic:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%3E%3Cpath%20d%3D%27M3%208l4.5%204L12%204l4.5%208L21%208l-2%2010H5zM5%2019.5h14V22H5z%27/%3E%3C/svg%3E");} #miembrosFijas .tit-reinas{--c:var(--gold,#ffc94d);}
+.tit-staff{--ic:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%3E%3Cpath%20d%3D%27M7%203h10l4%205H3zM3.4%209.5h6L11%2019.5zM10.8%209.5h2.4L12%2018zM14.6%209.5h6L13%2019.5z%27/%3E%3C/svg%3E");} #miembrosFijas .tit-staff{--c:#ff8fb1;}
+.tit-miembros{--ic:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%3E%3Cpath%20d%3D%27M11.5%208C8%205%202%207%202.5%2013S8%2022%2012%2022s9-3%209.500-9S16%205%2012.500%208c-.5%202-.5%203.500%200%205.500-1.800-1.500-1.800-3.500-1-5.500zM12%206c0-3%202.500-5%206-4.500C17.500%205%2015%206.500%2012%206z%27/%3E%3C/svg%3E");}
+/* teléfono: perfil y Panel de Staff son una sección, no una ventana */
+@media (max-width:600px){
+  #memberModal.como-seccion{top:var(--alto-header,70px);z-index:40;padding:16px 12px calc(96px + env(safe-area-inset-bottom,0px));align-items:flex-start;background:#180E1D linear-gradient(160deg,#1a1020,#241228 60%,#170b1c);}
+  #memberModal.como-seccion .modal-box{max-width:640px;max-height:none;overflow:visible;margin:0 auto;padding:0;background:none;border:0;border-radius:0;box-shadow:none;animation:none;}
+  #memberModal.como-seccion .modal-close{display:none!important;}
+}
+.sin-juego{display:block;width:100%;height:min(520px,70vh);border:0;border-radius:18px;margin-bottom:10px;}

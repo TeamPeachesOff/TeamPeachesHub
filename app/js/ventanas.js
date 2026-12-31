@@ -188,7 +188,7 @@ function openModal(id){
 }
 function closeModal(id){
   document.getElementById(id).classList.remove("open");
-  if(id==="memberModal"){ document.getElementById(id).classList.remove("sobre-chambeadores"); setTimeout(()=>{ if(!document.getElementById(id).classList.contains("open")) document.getElementById(id).classList.remove("anu-light"); },300); }
+  if(id==="memberModal"){ document.getElementById(id).classList.remove("sobre-chambeadores","como-seccion"); setTimeout(()=>{ if(!document.getElementById(id).classList.contains("open")) document.getElementById(id).classList.remove("anu-light"); },300); }
   if(id==="medallasModal"){ setTimeout(()=>{ const el=document.getElementById(id); if(!el.classList.contains("open")) el.classList.remove("anu-light"); },300); }
   // El carrusel de Minecraft corre timers propios (y puede haber un <video> reproduciéndose con
   // su audio); si no se frena acá, seguiría corriendo en segundo plano con el modal ya cerrado.

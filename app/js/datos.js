@@ -161,7 +161,7 @@ async function cargarDatos(){
       // la pantalla ni interrumpir a la persona.
       toast("No se pudo actualizar ahora, viendo la última versión guardada ⚠️");
     }else{
-      document.getElementById("actividadesFeed").innerHTML=`<div class="empty-state">No se pudo conectar con la base de datos.<br><span style="font-size:11px;opacity:0.6;">${escHtml(err.message||String(err))}</span></div>`;
+      document.getElementById("actividadesFeed").innerHTML=`<iframe class="sin-juego" src="404.html?sin=1" title="Sin conexión: juego del durazno"></iframe><div class="empty-state">No se pudo conectar con la base de datos.<br><span style="font-size:11px;opacity:0.6;">${escHtml(err.message||String(err))}</span></div>`;
     }
   }
 }

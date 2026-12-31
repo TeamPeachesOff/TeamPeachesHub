@@ -8,11 +8,19 @@ p{margin:0;font-weight:700}canvas{width:min(94vw,720px);aspect-ratio:2/1;backgro
 a{padding:12px 24px;border-radius:999px;background:#3f2168;color:#fff;font-weight:800;text-decoration:none}
 body.noche{color:#fff}body.noche a{background:#f0287f}
 </style></head><body>
-<h1>404</h1><p>Esta página se cayó del árbol.</p>
+<h1>404</h1><p id="sub">Esta página se cayó del árbol.</p>
 <canvas width="600" height="300" aria-label="Juego: el durazno salta flores y gira para esquivar notas. Espacio salta, flecha abajo gira"></canvas>
 <p id="m">Toca o espacio para saltar. Desliza hacia abajo o flecha abajo para girar</p>
 <a href="/TeamPeachesHub/">Volver al Hub</a>
 <script>
+/* El mismo juego sirve cuando no hay internet (?sin=1, o lo marca el service worker): cambia solo el texto. */
+if(document.body.dataset.sin||/[?&]sin=1/.test(location.search)){
+  document.title="Sin conexión · Team Peaches";
+  const h=document.querySelector("h1"); h.textContent="Sin internet"; h.style.fontSize="clamp(34px,10vw,72px)";
+  document.getElementById("sub").textContent="No pudimos entrar. Revisa tu conexión; mientras, juega un rato.";
+  const a=document.querySelector("a"); a.textContent="Reintentar"; a.removeAttribute("href"); a.tabIndex=0; a.style.cursor="pointer";
+  a.onclick=()=>{ try{ (parent!==window?parent:window).location.reload(); }catch(e){ location.reload(); } };
+}
 const c=document.querySelector("canvas"),x=c.getContext("2d"),m=document.getElementById("m"),S=250,W=600;
 c.width=W*2; c.height=600; x.scale(2,2); /* nítido en pantallas densas */
 let y=0,vy=0,obs=[],v=6,pts=0,best=0,on=false,t=0,antes=0,fin=0,sig=0,cola=0,serie=0,rola=0,abajo=false,giro=0,aviso=false,oscuro=matchMedia("(prefers-color-scheme: dark)").matches;
