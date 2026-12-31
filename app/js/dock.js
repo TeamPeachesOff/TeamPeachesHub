@@ -79,8 +79,11 @@
   document.addEventListener("load",e=>{
     if(e.target.tagName!=="IFRAME"||!e.target.closest("#moduloOverlay")) return;
     let p=""; try{ p=e.target.contentWindow.location.pathname; }catch(_){}
+    document.body.style.setProperty("--alto-header",document.querySelector("header").offsetHeight+"px");
     document.body.classList.toggle("modulo-herr",/\/herramientas\/(index\.html)?$/.test(p));
   },true);
+  // ☰ o el logo desde Herramientas: primero se cierra su ventana (el regalo abre aparte)
+  document.querySelector("header").addEventListener("click",e=>{ if(document.body.classList.contains("modulo-herr")&&!e.target.closest("#regaloTop")) cerrarModulo(); },true);
   addEventListener("tph:modulo-cerrado",()=>document.body.classList.remove("modulo-herr"));
   pintar();
 })();

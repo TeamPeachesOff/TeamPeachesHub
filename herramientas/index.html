@@ -61,6 +61,7 @@ main{max-width:640px;margin:0 auto;padding:16px 12px calc(96px + env(safe-area-i
   .app{animation:rise .6s cubic-bezier(.22,1,.36,1) backwards;animation-delay:calc(var(--i,0) * 60ms + .12s);}
   .pronto{animation:fade .8s 1s ease backwards;}
 }
+html.en-hub header{display:none;}   /* dentro del Hub manda el encabezado del Hub */
 </style>
 </head>
 <body>
@@ -105,6 +106,7 @@ const SECCIONES = [
 document.getElementById('closeBtn').addEventListener('click', e => {
   try { if (window.parent && window.parent !== window && window.parent.cerrarModulo) { e.preventDefault(); window.parent.cerrarModulo(); } } catch (err) {}
 });
+try { if (window.parent !== window && window.parent.cerrarModulo) document.documentElement.classList.add('en-hub'); } catch (err) {}
 const abrirPiano = () => {
   try { if (window.parent && window.parent !== window && window.parent.abrirPianoVocalDesdeHerramientas) { window.parent.abrirPianoVocalDesdeHerramientas(); return; } } catch (err) {}
   location.href = '../';   // fuera del Hub no hay piano: se vuelve al Hub
