@@ -87,6 +87,7 @@
 <link rel="stylesheet" href="app/styles/rango-piano.css?v=14">
 <link rel="stylesheet" href="app/styles/componentes.css?v=6">
 <link rel="stylesheet" href="app/styles/ui-consistency.css?v=9">
+<link rel="stylesheet" href="app/styles/login.css?v=1">
 <link rel="stylesheet" href="app/styles/torneo-card.css?v=6">
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
@@ -272,10 +273,11 @@
   </section>
 
   <section id="viewGoogleLogin" class="hidden">
+    <div id="loginNube" aria-hidden="true"></div>
     <div class="center-screen">
-      <div style="font-size:40px;">🍑🔒</div>
-      <h3>Inicia sesión con Google</h3>
-      <p style="opacity:.75;font-size:14px;max-width:320px;margin:8px auto 20px;">Usa el correo que le diste al team.</p>
+      <img class="lg-logo" src="media/marca/Logos/PeachesLogoRosa.webp" alt="Team Peaches">
+      <h3>Inicia sesión</h3>
+      <p>Usa el mismo correo con el que entregas actividades para tener acceso a tu perfil.</p>
       <div id="googleSignInBtn" style="display:flex;justify-content:center;margin:0 auto;"></div>
       <div id="googleLoginMsg" style="margin-top:14px;"></div>
     </div>
@@ -998,7 +1000,7 @@
 <script src="app/js/ventanas.js?v=5"></script>
 <script src="app/js/minecraft.js?v=1"></script>
 <script src="app/js/formularios.js?v=6"></script>
-<script src="app/js/navegacion.js?v=14"></script>
+<script src="app/js/navegacion.js?v=15"></script>
 <script src="app/js/contadores.js?v=4"></script>
 <script src="app/js/pendientes.js?v=7"></script>
 <script src="app/js/inicio.js?v=3"></script>
@@ -1205,5 +1207,6 @@
 <script src="app/js/visor-archivos.js?v=17"></script>
 <script src="app/js/resaltar-lineas.js?v=31"></script>
 <script src="app/js/dock.js?v=5"></script>
+<script src="app/js/login.js?v=1"></script>
 </body>
 </html>

@@ -462,7 +462,7 @@ function inicializarGoogleSignIn(clientId){
 function renderizarBotonGoogle(){
   const cont = document.getElementById("googleSignInBtn");
   if (!cont || !googleSignInInicializado || cont.childElementCount) return;
-  google.accounts.id.renderButton(cont, { theme:"filled_black", size:"large", shape:"pill", text:"signin_with", locale:"es" });
+  google.accounts.id.renderButton(cont, { theme:"outline", size:"large", shape:"pill", text:"continue_with", width:300, locale:"es" });
 }
 async function manejarRespuestaGoogle(response){
   // v21: el login de Google ya SOLO puede devolver rol "staff" (ver obtenerRolPorEmail_ en

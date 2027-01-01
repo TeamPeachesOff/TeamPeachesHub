@@ -1,0 +1,15 @@
+/* v7.21: inicio de sesión con el logo del team y las fotos de los miembros alrededor */
+#viewGoogleLogin:not(.hidden){display:flex;align-items:center;justify-content:center;min-height:calc(100vh - var(--alto-header,70px) - 130px);min-height:calc(100dvh - var(--alto-header,70px) - 130px);}
+#viewGoogleLogin .center-screen{position:relative;z-index:1;margin:0 auto;}
+#viewGoogleLogin h3{font-size:28px;font-weight:800;margin:14px 0 0;text-shadow:0 2px 14px #000;}
+#viewGoogleLogin p{opacity:.75;font-size:14px;max-width:300px;margin:10px auto 22px;line-height:1.5;text-shadow:0 2px 10px #000;}
+#googleSignInBtn{min-height:44px;color-scheme:light;}
+.lg-logo{display:block;width:150px;margin:0 auto;filter:drop-shadow(0 0 26px #ff3d8f88);animation:lgLate 3.4s ease-in-out infinite;}
+#loginNube{position:fixed;left:0;right:0;bottom:0;top:var(--alto-header,70px);z-index:0;overflow:hidden;pointer-events:none;background:radial-gradient(circle at 50% 45%,rgba(122,35,110,.35),transparent 60%);}
+#loginNube img{position:absolute;border-radius:50%;object-fit:cover;translate:-50% -50%;box-shadow:0 6px 18px #0007;animation:lgFlota 6s ease-in-out infinite;transition:filter .7s,opacity .7s,scale .7s;}
+#viewGoogleLogin.listo #loginNube img{filter:none!important;opacity:1!important;scale:1.12;}
+#viewGoogleLogin.listo .lg-logo{animation:lgEntra .9s ease infinite alternate;}
+@keyframes lgFlota{50%{transform:translateY(-10px)}}
+@keyframes lgLate{50%{scale:1.05}}
+@keyframes lgEntra{to{scale:1.18;filter:drop-shadow(0 0 40px #ffd98a)}}
+@media (prefers-reduced-motion:reduce){#loginNube img,.lg-logo{animation:none!important;}}
