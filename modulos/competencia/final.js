@@ -1,7 +1,7 @@
 /* Gran final (primera actividad): marco, fondo, avatar, VS, placas, línea de progreso, trofeo y cartas.
    La otra actividad de la final conserva su diseño. */
 (()=>{
-const u=n=>`url(cartas/gf-${n}.webp?v=1)`;
+const u=n=>`url(cartas/gf-${n}.webp?v=2)`;
 const H="html[data-gf] body[data-t][data-t]",R=H+" #fases#fases",ids="#bPart,#ejCro,#ejPr,#bNext,#vsSig,#bStand";
 const B=`${H} :is(${ids})`,F="'Cinzel',Georgia,serif",crema="#ffdfa6",coral="#ff9d86",M=`${H} #matches#matches#matches#matches#matches`;
 const c=document.createElement("style");c.textContent=`
@@ -49,6 +49,7 @@ ${M} .m .vs{display:block!important;flex:none;width:var(--gv)!important;height:c
 @media (max-width:700px){
 ${B}{border-width:0 24px!important;border-image-width:0 24px!important;height:32px!important;min-height:32px;font-size:10.5px!important}
 ${R}{padding:0 4px!important}
+${R} button{flex:1 1 0!important;margin:0!important}
 ${R} button{font-size:8.5px!important;letter-spacing:0!important}
 ${R} button::before{width:18px!important;height:18px!important;margin:11px 0!important}
 ${R} button:not(:last-child)::after{left:calc(50% + 8px);width:calc(100% - 16px);top:7px;height:26px}
@@ -91,7 +92,7 @@ const nombres=d=>d.querySelectorAll(".frente b").forEach(b=>{b.style.fontSize=b.
   while(sobra()&&t>6.5)b.style.fontSize=(t-=.5)+"px";if(sobra())b.style.overflowWrap="anywhere"});
 new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(d=>{
   if(d.id==="rep"&&esGF()&&brCerradas()===S.br.rounds.length-1){d.className="gf";nombres(d);document.fonts&&document.fonts.ready.then(()=>nombres(d))}
-  if(d.id==="rp"&&document.documentElement.hasAttribute("data-gf"))d.querySelectorAll("img.k").forEach(i=>i.src="cartas/gf-a.webp?v=1");
+  if(d.id==="rp"&&document.documentElement.hasAttribute("data-gf"))d.querySelectorAll("img.k").forEach(i=>i.src="cartas/gf-a.webp?v=2");
 }))).observe(document.body,{childList:true});
 if(S)render();
 })();

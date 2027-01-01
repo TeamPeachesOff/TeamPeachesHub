@@ -344,4 +344,4 @@ html body[data-t=t3] #esc::after{display:none!important}`;
   document.head.appendChild(st);
 })();
 
-;{const s=document.createElement("script");s.src="barajas.js?v=707";document.body.appendChild(s)}
+;{const s=document.createElement("script");s.src="barajas.js?v=719";document.body.appendChild(s)}

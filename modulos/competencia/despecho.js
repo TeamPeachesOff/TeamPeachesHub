@@ -86,3 +86,7 @@ window.confetti=window.rvConfetti=function(...a){
   setInterval(revisar,300);revisar();
 })();
 })();
+/* v7.19: en Octavos las fases bloqueadas se atenúan sin transparencia, para que la línea no atraviese los nodos */
+(()=>{const s=document.createElement("style"),B="html body[data-t=t5] #fases#fases button:disabled";
+s.textContent=`${B}{opacity:1!important;color:#8c6a70!important;-webkit-text-fill-color:#8c6a70!important}${B}::before{filter:brightness(.6) saturate(.6)}`;
+document.head.appendChild(s)})();

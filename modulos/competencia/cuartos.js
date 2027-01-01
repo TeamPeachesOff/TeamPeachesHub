@@ -35,11 +35,14 @@ ${B},${B} *{font-family:${F}!important;font-weight:700!important;color:${oro}!im
 ${H} :is(#bPart,#ejCro,#ejPr,#bNext,#vsSig,#bStand)[hidden]{display:none!important}
 /* línea de progreso y trofeo */
 ${R}{--cqc:58px;padding:0 max(var(--cqc),calc(50% - 300px))!important}
-${R}::before{content:""!important;left:calc(max(var(--cqc),50% - 300px) + 24px)!important;right:calc(var(--cqc) * 0 + max(var(--cqc),50% - 300px) - 8px)!important;top:23px!important;height:7px!important;background:${u("lin")} repeat-x left center/auto 7px!important}
+${R}::before{content:""!important;left:calc(max(var(--cqc),50% - 300px) + (100% - 2 * max(var(--cqc),50% - 300px)) / 12)!important;right:calc(var(--cqc) * 0 + max(var(--cqc),50% - 300px) - 8px)!important;top:23px!important;height:7px!important;background:${u("lin")} repeat-x left center/auto 7px!important}
 ${R}::after{content:"";position:absolute;top:0;right:max(0px,calc(50% - 300px - var(--cqc)));width:var(--cqc);height:var(--cqc);background:${u("copa")} center/contain no-repeat}
 html[data-cua] body[data-t] ${"#fases#fases"} button{font:700 clamp(9px,2.8vw,13px) ${F}!important;color:${oro}!important;-webkit-text-fill-color:${oro}!important;text-transform:uppercase;gap:0!important;justify-content:flex-start}
 html[data-cua] body[data-t] #fases#fases button::before{content:""!important;display:block!important;width:24px!important;height:24px!important;margin:14px 0 8px!important;border:0!important;outline:0!important;border-radius:0!important;box-shadow:none!important;background:${u("nodo")} center/contain no-repeat!important;position:relative}
 html[data-cua] body[data-t] #fases#fases button.on::before{width:40px!important;height:46px!important;margin:-8px 0 8px!important;background-image:${u("nota")}!important;filter:drop-shadow(0 0 8px #ffab3d)}
+${R} button:disabled{opacity:1!important}
+html[data-cua] body[data-t] #fases#fases button:disabled::before{filter:brightness(.6) saturate(.6)}
+html[data-cua] body[data-t] #fases#fases button:disabled{color:#8f8570!important;-webkit-text-fill-color:#8f8570!important}
 /* mesas */
 ${H} #matches .tag{font-family:${F}!important;color:${oro}!important;margin-bottom:22px}
 ${H} #matches .tag svg{fill:#f0907c!important}
@@ -56,7 +59,7 @@ ${H} #matches .vs{display:block!important;flex:none;width:clamp(72px,min(8vw,12.
 ${H} :is(#ttl){padding-inline:8px}
 ${R}{--cqc:40px}
 ${R}{padding:0 var(--cqc) 0 4px!important}
-${R}::before{left:24px!important;right:calc(var(--cqc) - 8px)!important}
+${R}::before{left:calc(4px + (100% - 4px - var(--cqc)) / 12)!important;right:calc(var(--cqc) - 8px)!important}
 ${R}::after{right:0;top:6px}
 html[data-cua] body[data-t] #fases#fases button{font-size:9px!important;letter-spacing:0!important;margin:0!important}
 ${B}{font-size:11px!important;padding:0 8px!important}

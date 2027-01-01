@@ -148,7 +148,7 @@ document.head.appendChild(s);
 })();
 /* v6.55: ronda 5 — «amor»: esquinas, marco, botones y línea de progreso del diseño */
 (()=>{
-const u=n=>`url(cartas/${n}.webp?v=655)`;
+const u=n=>`url(cartas/${n}.webp?v=718)`;
 const esq=[["e5a","left top"],["e5b","right top"],["e5c","left bottom"],["e5d","right bottom"]].map(([n,p])=>`${u(n)} ${p}/clamp(120px,24vw,390px) auto no-repeat`).join(",");
 const R="html body[data-t=tr]",V="html #rv[data-t=tr]",D=R+" #dots",fondo="radial-gradient(ellipse at 50% 40%,#fffaf8,#fdeceb 65%,#fadcdf)";
 const chip=(sel)=>`${sel}{position:relative!important;overflow:visible!important;background:#fff4f1!important;padding:0!important;border:0!important;outline:0!important;box-shadow:none!important;clip-path:none!important;border-radius:50%!important;aspect-ratio:1;filter:none!important}
@@ -432,7 +432,7 @@ html body[data-t=t3] #ttl,html body[data-t=t3] #ttl *,html body[data-t=t3] :is(#
 
 /* v6.91: ronda 2 — marco, VS y línea de progreso de la lámina assets-act2 */
 (()=>{
-const u=n=>`url(cartas/a2-${n}.webp)`,B="html body[data-t=t2]",M=B+" #matches .m",D=B+" #rail#rail #dots";
+const u=n=>`url(cartas/a2-${n}.webp?v=718)`,B="html body[data-t=t2]",M=B+" #matches .m",D=B+" #rail#rail #dots";
 const s=document.createElement("style");s.textContent=`
 ${M} .s .chip{background:none!important;box-shadow:none!important;padding:0!important;margin:calc(var(--u)*5) 0 calc(var(--u)*9)!important}
 ${M} .s.win .chip{filter:drop-shadow(0 0 calc(var(--u)*7) #ff2a85) drop-shadow(0 0 calc(var(--u)*3) #ff2a85)!important}
@@ -457,7 +457,7 @@ document.head.appendChild(s);
 
 /* v6.92: ronda 3 — fondo, marco de pantalla, marco de miembro, VS y línea de progreso (láminas act3) */
 (()=>{
-const u=n=>`url(cartas/a3-${n}.webp)`,B="html body[data-t=t3]",V="html body #rv#rv[data-t=t3]",D=B+" #rail#rail #dots";
+const u=n=>`url(cartas/a3-${n}.webp?v=718)`,B="html body[data-t=t3]",V="html body #rv#rv[data-t=t3]",D=B+" #rail#rail #dots";
 const fondo=`${u("fondo")} right bottom/cover no-repeat #fbe6ee`;
 /* en vertical van las 4 esquinas recortadas (el marco 16:9 estirado se deformaría); apaisado, el marco entero */
 const esq=["left top","right top","left bottom","right bottom"].map((p,i)=>`${u("e"+(i+1))} ${p}/clamp(92px,27vw,230px) auto no-repeat`).join(",");
