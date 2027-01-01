@@ -2,6 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
+<script src="ensayo.js?v=718"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Competencia · Team Peaches Hub </title>
 <meta name="theme-color" content="#180E1D">
@@ -624,7 +625,7 @@ const SUITS=['<path d="M12 3C9 7 4 9.500 4 13.500a4 4 0 0 0 7 2.600L9.500 21h5L1
 const ico=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${IC[n]}</svg>`;
 const suit=i=>`<svg viewBox="0 0 24 24" aria-hidden="true">${SUITS[i%4]}</svg>`;
 /* Analíticas: pasa por trackUI de la app (respeta el modo fantasma) */
-const track=k=>{try{if(ctx().embedded&&window.parent.trackUI)window.parent.trackUI(k)}catch(e){}};
+const track=k=>{try{if(!ENSAYO&&ctx().embedded&&window.parent.trackUI)window.parent.trackUI(k)}catch(e){}};
 /* Ajusta una rejilla para que TODO quepa sin scroll: elige columnas y escala (--u) */
 function fit(el,bw,bh,max){
   const n=el.children.length,W=el.clientWidth,H=el.clientHeight;if(!n||!W||!H)return;
@@ -661,14 +662,14 @@ const role=()=>viewAs||realRole();
 const isStaff=()=>role()==="staff"&&realRole()==="staff";
 
 /* ================= Estado ================= */
-let P=[],S=null,rev=0,creating=false,dev=false,denied=false,loaded=false;
+let P=[],S=null,rev=0,creating=false,dev=window.ENSAYO,denied=false,loaded=false;
 let baseStr="null",polling=false,dlgOpen=false,deniedMsg="acceso",backend="remote",bannerMsg="",dirty=false,saving=false,champId=undefined,membersP=null;
 let enviado="";      /* TOR-001: último estado mandado, por si se pierde la respuesta */
 let sinLeer=false;   /* TOR-001: aún no hay respuesta del servidor ni copia local */
 
 /* ================= Base de datos (Apps Script / Sheets) ================= */
 async function call(payload,ka){
-  if(backend==="local")return localApi(payload);
+  if(backend==="local"&&!(ENSAYO&&payload.action==="proximas"&&payload.op==="listar"))return localApi(payload);
   const c=ctx();let res;
   try{
     const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),30000);
@@ -682,7 +683,7 @@ async function call(payload,ka){
   }catch(e){return{ok:false,network:true,error:"Sin conexión con el servidor"}}
   try{return await res.json()}catch(e){return{ok:false,error:"El servidor respondió con un error (se reintenta)"}}
 }
-const parentPre=()=>{try{const p=window.parent!==window&&window.parent.TPH_PRE;if(p&&Date.now()-p.t<45000){window.parent.TPH_PRE=null;return p.p}}catch(e){}return null};
+const parentPre=()=>{try{const p=!ENSAYO&&window.parent!==window&&window.parent.TPH_PRE;if(p&&Date.now()-p.t<45000){window.parent.TPH_PRE=null;return p.p}}catch(e){}return null};
 function localApi(p){
   try{
     const raw=JSON.parse(localStorage.getItem(LOCAL)||'{"rev":0,"estado":null}');
@@ -1287,6 +1288,7 @@ function openSecretas(){
   showModal(`<h3>Actividades secretas</h3>${filas?`<ul class="sx">${filas}</ul>`:"<p>No hay ninguna todavía.</p>"}<button class="btn btn-primary" onclick="editSecreta(-1)">Nueva actividad secreta</button>`);
 }
 function editSecreta(i){
+  if(ENSAYO){toast("En el ensayo no se editan actividades");return}
   const p=window.parent;
   if(p===window||!p.openActivityForm){toast("Abre Competencia desde la app para usar el formulario");return}
   closeModal();
@@ -1294,6 +1296,7 @@ function editSecreta(i){
 }
 async function accionSecreta(i,op){
   const a=secretas[i];if(!a)return;
+  if(ENSAYO){toast("En el ensayo no se publican ni borran actividades");return}
   const d=a.enviarDiscordAnuncio, conDiscord=d===true||String(d).toUpperCase()==="TRUE";
   const aviso=d===undefined?"Se anunciará en Discord solo si lo activaste al guardarla.":conDiscord?"También se anunciará en Discord.":"No se enviará a Discord.";
   const nombre=esc(a.titulo||"(sin título)");
@@ -1338,6 +1341,7 @@ function openAdmin(){
   ${has?`<label for="admName">Nombre del torneo</label>
   <div style="display:flex;gap:8px"><input class="inp" id="admName" maxlength="48" value="${esc(S.name)}" autocomplete="off"><button class="btn btn-primary" onclick="admRename()">Guardar</button></div>`:""}
   <div class="menu">
+   ${ENSAYO?it("irEnsayo(false)","redo","Salir del ensayo"):it("irEnsayo(true,S&&ser(S))","bolt","Modo ensayo (copia, no guarda)")}
    ${it("backToSetup()","plus","Nuevo torneo")}
    ${it("cargarSecretas().then(openSecretas)","lock","Actividades secretas")}
     ${has?it("openTemas()","mic","Actividades de cada fase"):""}
@@ -1997,7 +2001,7 @@ function irActual(){if(!S||!S.rounds||!S.rounds.length)return;S.view=S.rounds.le
 async function init(){
   pendLoad();
   if(ctx().embedded){$("bClose").style.display="";$("bClose").onclick=()=>{try{window.parent.cerrarModulo()}catch(e){}}}
-  backend=ctx().standalone?"local":"remote";
+  backend=ENSAYO||ctx().standalone?"local":"remote";
   refresh();
   if(realRole()==="publico"){borrarCopia();denied=true;loaded=true;refresh();return}
   setStatus("loading");
@@ -2083,6 +2087,7 @@ function portadaActividad(k){
   const una=async(id,fn)=>{const v=vistas();if(v.includes(id))return;await fn();try{localStorage.setItem(K,JSON.stringify(vistas().concat(id).slice(-60)))}catch(e){}};
   async function auto(){
     if(ocupado||!S||creating||document.querySelector("#rv.on,#wn.on")||(S.br&&S.br.rounds[S.br.rounds.length-1][0]))return;
+    if(!S.br&&S.view!==S.rounds.length-1)return;   // mirar una ronda anterior no la vuelve a presentar
     ocupado=true;
     try{
       if(S.br&&isClosed(S.rounds.length-1)){if(faseActual()!=="g1")return}   // los cruces de la llave los presenta actividad-fases.js
@@ -2139,9 +2144,10 @@ function celebra(){
 <script src="mejoras.js?v=706"></script>
 <script src="actividad-fases.js?v=707"></script>
 <script src="llave.js?v=707"></script>
+<script src="linea.js?v=718"></script>
 <script src="semi.js?v=702"></script>
 <script src="cuartos.js?v=702"></script>
-<script src="despecho.js?v=703"></script>
+<script src="despecho.js?v=718"></script>
 <script src="portada.js?v=707"></script>
 <script src="ajustes.js?v=706"></script>
 <script src="final.js?v=1"></script>

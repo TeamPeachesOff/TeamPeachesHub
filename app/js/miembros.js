@@ -576,23 +576,25 @@ function abrirJustificaciones_(idMiembro,retroceso,sinAnim){
   const lista=justificacionesDe_(m).map(j=>({j,e:justEstado_(j,hoy)})).sort((a,b)=>(peso[a.e]-peso[b.e])||b.j.desde.localeCompare(a.j.desde));
   const items=lista.length ? lista.map(({j,e})=>`<div class="just-item ${e}">
       <div class="ji-main"><span class="just-estado ${e}">${e==="vig"?"Vigente":e==="prog"?"Programada":"Vencida"}</span><div class="ji-rango">${escHtml(rangoJust_(j))}</div>${notaJust_(j)}</div>
-      <button type="button" class="just-del" data-just-del="${escAttr(j.id)}" aria-label="Eliminar justificación"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg></button></div>`).join("")
+      <button type="button" class="just-del" data-just-del="${escAttr(j.id)}" aria-label="Eliminar justificación"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg></button><button type="button" class="just-edit" data-just-edit="${escAttr(j.id)}" aria-label="Editar justificación"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4"/></svg></button></div>`).join("")
     : `<div style="color:var(--text-dim);font-size:13px;text-align:center;padding:8px 0;">Sin justificaciones registradas.</div>`;
   const c=memSecPintar_("🛡️ Justificaciones", m.nombre||"",
     `<div class="just-nota">Mientras una justificación esté vigente, el miembro queda exento de las faltas al pasar lista.</div>
      <button type="button" class="just-nueva" data-just-nueva>+ Nueva</button>${items}`,
     ()=>volverAFichaMiembro_(memSec_.id), retroceso, sinAnim);
   c.querySelector("[data-just-nueva]").onclick=()=>abrirJustificacionNueva_(idMiembro);
+  c.querySelectorAll("[data-just-edit]").forEach(b=>b.onclick=()=>abrirJustificacionNueva_(idMiembro,b.dataset.justEdit));
   c.querySelectorAll("[data-just-del]").forEach(b=>b.onclick=async()=>{
     if(!await confirmarAccion("¿Eliminar esta justificación?")) return;
     const arr=justificacionesDe_(miembroPorId_(idMiembro)).filter(j=>j.id!==b.dataset.justDel);
     if(await guardarJustificaciones_(idMiembro,arr)){ toast("Justificación eliminada"); if(seccionActiva_("just",idMiembro)) abrirJustificaciones_(idMiembro,false,true); }
   });
 }
-function abrirJustificacionNueva_(idMiembro){
+function abrirJustificacionNueva_(idMiembro,idJust){   // con idJust, edita esa justificación
   const m=miembroPorId_(idMiembro); if(!m) return;
+  const previa=idJust?justificacionesDe_(m).find(j=>j.id===idJust):null;
   memSec_.id=String(idMiembro); memSec_.vista="justNueva";
-  const c=memSecPintar_("🛡️ Nueva justificación", m.nombre||"",
+  const c=memSecPintar_(previa?"🛡️ Editar justificación":"🛡️ Nueva justificación", m.nombre||"",
     `<div class="form-group"><label>Desde</label><input autocomplete="off" type="date" id="jn_desde" value="${hoyGMT6_()}"></div>
      <div class="form-group"><label>Hasta</label>
        <div class="jn-hasta-row"><input autocomplete="off" type="date" id="jn_hasta"><button type="button" class="just-indef" id="jn_indef" aria-pressed="false">Indefinido</button></div></div>
@@ -600,6 +602,9 @@ function abrirJustificacionNueva_(idMiembro){
      <button type="button" class="just-nueva" id="jn_guardar" style="margin-top:6px;margin-bottom:0;">Guardar</button>`,
     ()=>abrirJustificaciones_(idMiembro,true), false, false);
   const desde=c.querySelector("#jn_desde"), hasta=c.querySelector("#jn_hasta"), indef=c.querySelector("#jn_indef");
+  const nota=c.querySelector("#jn_nota");
+  if(previa){ desde.value=previa.desde||""; hasta.value=previa.hasta||""; nota.value=previa.nota||"";
+    if(previa.indefinida){ indef.classList.add("on"); indef.setAttribute("aria-pressed","true"); hasta.disabled=true; } }
   indef.onclick=()=>{ const on=!indef.classList.contains("on"); indef.classList.toggle("on",on); indef.setAttribute("aria-pressed",String(on)); hasta.disabled=on; if(on) hasta.value=""; };
   c.querySelector("#jn_guardar").onclick=async()=>{
     const d=desde.value, h=hasta.value, esIndef=indef.classList.contains("on");
@@ -607,11 +612,15 @@ function abrirJustificacionNueva_(idMiembro){
     if(!esIndef && !h){ toast("Elegí hasta cuándo aplica o marcá «Indefinido»."); return; }
     if(!esIndef && h<d){ toast("La fecha final no puede ser antes de la inicial."); return; }
     const arr=justificacionesDe_(miembroPorId_(idMiembro));
-    arr.push({ id:"J"+Date.now().toString(36), desde:d, hasta:esIndef?"":h, indefinida:esIndef, creada:new Date().toISOString(), nota:c.querySelector("#jn_nota").value.trim() });
+    const datos={ desde:d, hasta:esIndef?"":h, indefinida:esIndef, nota:nota.value.trim() };
+    const i=previa?arr.findIndex(j=>j.id===previa.id):-1;
+    if(previa && i<0){ toast("Esa justificación ya no existe."); abrirJustificaciones_(idMiembro,true); return; }
+    if(i>=0) arr[i]={ ...arr[i], ...datos };
+    else arr.push({ id:"J"+Date.now().toString(36), creada:new Date().toISOString(), ...datos });
     const btn=c.querySelector("#jn_guardar"); btn.disabled=true;
     const ok=await guardarJustificaciones_(idMiembro,arr);
     btn.disabled=false;
-    if(ok){ toast("Justificación guardada 🛡️"); if(memSec_.vista==="justNueva" && memSec_.id===String(idMiembro)) abrirJustificaciones_(idMiembro,true); }
+    if(ok){ toast(previa?"Justificación actualizada 🛡️":"Justificación guardada 🛡️"); if(memSec_.vista==="justNueva" && memSec_.id===String(idMiembro)) abrirJustificaciones_(idMiembro,true); }
   };
 }
 async function registrarFalta(idMiembro){

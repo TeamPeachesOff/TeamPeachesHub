@@ -367,6 +367,7 @@
   .just-estado.prog{background:rgba(255,200,87,.16);color:#ffd27a;}
   .just-estado.venc{background:rgba(160,160,170,.18);color:#a0a0aa;}
   .just-del{flex:0 0 auto;width:36px;height:36px;border-radius:10px;background:rgba(255,80,100,.14);font-size:15px;display:grid;place-items:center;}
+  .just-edit{flex:0 0 auto;width:36px;height:36px;border-radius:10px;background:var(--card-bg);color:var(--text);font-size:15px;display:grid;place-items:center;}
   .jn-hasta-row{display:flex;gap:8px;align-items:stretch;}
   .jn-hasta-row input{flex:1;min-width:0;}
   .just-indef{flex:0 0 auto;padding:0 12px;border-radius:12px;font-weight:800;font-size:12.5px;background:rgba(255,255,255,.08);color:var(--text-dim);border:1px solid transparent;transition:background .2s,color .2s;}
