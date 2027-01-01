@@ -213,9 +213,9 @@ button,
   #miembrosList:has(.orden-grupo){display:block;}
   #miembrosList>.empty-state{grid-column:1/-1;}
 }
-/* mismo encabezado y ancho que Actividades en Miembros y Herramientas */
+/* mismo encabezado en todas las secciones (menú y regalo no se mueven); ancho de Actividades en Miembros */
 @media (min-width:900px), (orientation:landscape) and (max-height:600px) and (min-width:560px){
-  body:has(#viewMiembros:not(.hidden)) .header-inner,body.modulo-herr .header-inner{max-width:var(--ancho-escritorio);padding-left:0;padding-right:0;}
+  body:not(.anuario-mode) .header-inner{max-width:var(--ancho-escritorio);padding-left:0;padding-right:0;}
   main:has(> #viewMiembros:not(.hidden)){max-width:var(--ancho-escritorio);padding-left:0;padding-right:0;}
 }
 body.modulo-herr>header:not(#_){visibility:visible!important;z-index:9600;}
