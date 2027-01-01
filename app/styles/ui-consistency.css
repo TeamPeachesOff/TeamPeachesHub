@@ -245,3 +245,24 @@ body.modulo-herr>#dock:not(.fuera){visibility:visible!important;z-index:9600;}
   #memberModal.como-seccion .modal-close{display:none!important;}
 }
 .sin-juego{display:block;width:100%;height:min(520px,70vh);border:0;border-radius:18px;margin-bottom:10px;}
+
+/* v7.14: título centrado en la pantalla, con durazno a ambos lados (el degradado de .logo cubre todo) */
+.header-inner{position:relative;}
+.header-inner #brandLogo{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);max-width:calc(100% - 136px);text-align:center;}
+@media (max-width:340px){ .header-inner #brandLogo{font-size:16px;max-width:calc(100% - 120px);} }
+/* la casita reemplaza al selector Actividades/Anuario: así todo cabe en una fila */
+.header-inner .tabs{display:none !important;}
+#casaBtn{display:none;}
+body.anuario-mode #casaBtn{display:grid;place-items:center;flex:0 0 auto;width:44px;height:44px;padding:0;margin-left:auto;border:0;border-radius:999px;cursor:pointer;pointer-events:auto;background:linear-gradient(135deg,#fff 0%,#fff1f7 100%);box-shadow:0 6px 16px rgba(248,30,142,.2),inset 0 0 0 1.5px rgba(248,30,142,.22);}
+#casaBtn svg{width:24px;height:24px;fill:none;stroke:#e5187f;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;}
+#casaBtn .hm-door{fill:rgba(229,24,127,.18);stroke-width:0;}
+/* Iconos SVG de los botones que antes eran solo un símbolo */
+.ic{width:1em;height:1em;display:inline-block;vertical-align:-.125em;flex:none;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;}
+.ic.ic-f{fill:currentColor;stroke:none;}
+#hamburgerBtn .ic,#chambeadoresTrofeoBtn .ic{width:1em;height:1em;vertical-align:middle;}
+#chambeadoresTrofeoBtn{color:#ffd700;align-items:center;justify-content:center;}
+.year-divider-arrow .ic{display:block;stroke-width:4;width:11px;height:11px;}
+.dv-ph .ic{width:20px;height:20px;}
+/* la confirmación va por encima del editor del anuario (900) */
+#confirmDialog{z-index:950 !important;}
+body.con-secreta #confirmDialog{z-index:9700 !important;}

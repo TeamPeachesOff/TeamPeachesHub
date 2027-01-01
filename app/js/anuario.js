@@ -8,7 +8,7 @@ const anuDestino_=(p,cat)=>p==="mencion"?"mencion":p==="grupal"?"grupal":(cat===
 function anuSongCardHTML_(s,cat,key,pick,done){
   const t=String(s.detalle||"").trim(), u=String(s.nombreUsuario||"").replace(/@/g,"");
   return `<div class="sg-card${pick?" on-"+pick:""}" data-key="${escAttr(key)}"><div><b>${escHtml(t||u||"Entrega")}</b>${t?`<small>${escHtml(u)}</small>`:""}${done?`<span class="sg-done">✓ ya está en el anuario</span>`:""}</div>
-    <div class="sg-btns"><button type="button" data-k="mejor" class="${pick==="mejor"?"on":""}">${anuCatIc_(cat)} Mejor</button><button type="button" data-k="mencion" class="${pick==="mencion"?"on":""}">✨ Mención</button><button type="button" data-k="grupal" class="${pick==="grupal"?"on":""}">👥 Grupal</button></div></div>`;
+    <div class="sg-btns"><button type="button" data-k="mejor" class="${pick==="mejor"?"on":""}">Mejor</button><button type="button" data-k="mencion" class="${pick==="mencion"?"on":""}">Mención</button><button type="button" data-k="grupal" class="${pick==="grupal"?"on":""}">Grupal</button></div></div>`;
 }
 /* Guardado en segundo plano: las canciones que se mandan quedan en una cola (una a la vez, en orden, para que no se pisen)
    y mientras tanto se puede seguir añadiendo. _anuPend recuerda las que van en camino para marcarlas como «ya está». */
@@ -267,7 +267,7 @@ const anuMem_=nm=>{ const k=anuKey_(nm); if(!k) return null; const L=DB.miembros
     ||(k.length>=4?(()=>{ const c=L.filter(m=>{ const n=anuKey_(m.nombre); return n.length>=4&&(n.includes(k)||k.includes(n)); }); return c.length===1?c[0]:null; })():null)||null; };
 function anuRowW_(w,mm){
   const m=mm||anuMem_(w.nombre), nm=String(w.nombre||"").replace(/@/g,"");
-  return `<div class="act-row"><button type="button" class="act-who"${m?` data-miembro="${escAttr(m.id)}"`:""}><img class="anu-fb" src="${escAttr(anuAv_(m))}" alt=""><span><b>${escHtml(nm||"Miembro")}</b><small>${escHtml(w.detalle||"")}</small></span></button>${w.link?`<a class="act-play" href="${escAttr(w.link)}" target="_blank" rel="noopener" aria-label="Escuchar">▶</a>`:""}</div>`;
+  return `<div class="act-row"><button type="button" class="act-who"${m?` data-miembro="${escAttr(m.id)}"`:""}><img class="anu-fb" src="${escAttr(anuAv_(m))}" alt=""><span><b>${escHtml(nm||"Miembro")}</b><small>${escHtml(w.detalle||"")}</small></span></button>${w.link?`<a class="act-play" href="${escAttr(w.link)}" target="_blank" rel="noopener" aria-label="Escuchar"><svg class="ic ic-f" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></a>`:""}</div>`;
 }
 /* Actividades a las que pertenece una tarjeta: se deducen de sus ganadores/menciones (la entrega que coincide en persona y canción)
    y, además, de las actividades que se llaman igual que la tarjeta. Así salen aunque la tarjeta todavía no tenga ganadores. */
@@ -311,13 +311,20 @@ function anuActHTML_(id){
     ${bestOnly.length?`<h3 class="act-sec">Lo mejor de la actividad</h3>${bstHTML(bestOnly)}`:(grupL.length?"":`<p class="md-empty" style="text-align:center">Todavía sin ganadores asignados.</p>`)}
     ${mens.length?`<h3 class="act-sec">Menciones honoríficas</h3><div class="act-menc">${mens.map(w=>anuRowW_(w)).join("")}</div>`:""}
     ${anuEntregasHTML_(e,[...best.map(x=>x.w),...mens])}
-    <div class="act-botones"><div>${best.length||mens.length?`<button type="button" class="act-rep" data-wrapped="${escAttr(e.id)}">${ANU_PLAY_ICON}<span>Presentar</span></button>`:""}<button type="button" class="shr" data-share-anuario="${escAttr(e.id)}">${ANU_SHARE_ICON}<span>Compartir</span></button></div><div class="act-staff"><button type="button" data-edit-anuario="${escAttr(e.id)}">✏️ Editar</button><button type="button" class="del" data-delete-anuario="${escAttr(e.id)}">🗑️ Borrar tarjeta</button></div></div></div>`;
+    <div class="act-botones"><div>${best.length||mens.length?`<button type="button" class="act-rep" data-wrapped="${escAttr(e.id)}">${ANU_PLAY_ICON}<span>Presentar</span></button>`:""}<button type="button" class="shr" data-share-anuario="${escAttr(e.id)}">${ANU_SHARE_ICON}<span>Compartir</span></button></div><div class="act-staff"><button type="button" data-edit-anuario="${escAttr(e.id)}">Editar</button><button type="button" class="del" data-delete-anuario="${escAttr(e.id)}">Borrar tarjeta</button></div></div></div>`;
 }
 function anuOpenAct_(id){ anuS.act=id; anuView_(); $a("anuDet").scrollTop=0; document.body.scrollTo({top:0}); }
 
 /* ---------- Ventana flotante ---------- */
 const mdHide_=()=>{ $a("anuModal").style.display="none"; };
-const anuModal_=html=>{ const bx=$a("anuModalBox"); bx.innerHTML=html; $a("anuModal").style.display="flex"; bx.querySelectorAll("[data-close]").forEach(x=>x.onclick=mdHide_); return bx; };
+let anuSucio_=null, anuPreg_=false; /* el editor de tarjeta indica si hay cambios sin guardar */
+/* cierre pedido por la persona (Escape, «Cerrar» o tocar afuera): avisa antes de descartar */
+async function mdCerrar_(){
+  if($a("anuModal").style.display!=="flex"||anuPreg_) return;
+  if(anuSucio_&&anuSucio_()){ anuPreg_=true; const si=await confirmarAccion("Hay cambios sin guardar. ¿Cerrar y descartarlos?"); anuPreg_=false; if(!si) return; }
+  mdHide_();
+}
+const anuModal_=html=>{ anuSucio_=null; const bx=$a("anuModalBox"); bx.innerHTML=html; $a("anuModal").style.display="flex"; bx.querySelectorAll("[data-close]").forEach(x=>x.onclick=mdCerrar_); return bx; };
 
 /* ---------- Agregar al anuario (solo staff) ----------
    1) Elige UNA o VARIAS actividades del mes (tarjetas con borde resaltado, sin casillas).
@@ -345,7 +352,7 @@ function anuAgregar_(target){
       <div class="md-nav"><button type="button" data-nav="-1" aria-label="Mes anterior">${CH_L}</button><b>${MESES_LARGO[m]} ${y}</b><button type="button" data-nav="1" aria-label="Mes siguiente">${CH_R}</button></div>
       <p class="md-hint">Toca una o varias actividades; después eliges sus canciones.</p>
       <div class="md-list">${L.length?L.map((a,i)=>{ const x=TIPO_[a.categoria]||{t:"Especial",e:"✨"};
-        return `<button type="button" class="md-opt${sel.some(s=>String(s.id)===String(a.id))?" sel":""}" data-a="${i}" aria-pressed="${sel.some(s=>String(s.id)===String(a.id))}">${a.imagenUrl?`<img src="${escAttr(a.imagenUrl)}" alt="">`:""}<span><b>${escHtml(a.titulo||"")}</b><small>${x.e} ${x.t} · enviada ${dm(a.fechaInicio)}${enAnu.has(String(a.id))?" · ya está en el anuario":""}</small></span></button>`; }).join(""):`<p class="md-empty">No hay actividades enviadas en este mes.</p>`}</div>
+        return `<button type="button" class="md-opt${sel.some(s=>String(s.id)===String(a.id))?" sel":""}" data-a="${i}" aria-pressed="${sel.some(s=>String(s.id)===String(a.id))}">${a.imagenUrl?`<img src="${escAttr(a.imagenUrl)}" alt="">`:""}<span><b>${escHtml(a.titulo||"")}</b><small>${x.t} · enviada ${dm(a.fechaInicio)}${enAnu.has(String(a.id))?" · ya está en el anuario":""}</small></span></button>`; }).join(""):`<p class="md-empty">No hay actividades enviadas en este mes.</p>`}</div>
       <div class="md-acts"><button type="button" class="md-sec" data-close>Cerrar</button><button type="button" class="md-pri" id="sgNext" aria-disabled="${sel.length?"false":"true"}">Continuar${sel.length?` (${sel.length})`:""}</button></div></div>`);
     if(target) b.querySelectorAll("[data-close]").forEach(x=>{ x.innerHTML=`<svg class="ico-back" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Volver`; x.onclick=target.volver; });
     b.querySelectorAll("[data-nav]").forEach(x=>x.onclick=()=>{ m+=+x.dataset.nav; if(m<0){m=11;y--;} if(m>11){m=0;y++;} drawActs(); });
@@ -358,7 +365,7 @@ function anuAgregar_(target){
   };
   const drawSongs=()=>{
     const ya=anuYaSet_();
-    const b=anuModal_(`<div class="md-body"><button type="button" class="md-back" id="mdBack">← Actividades de ${MESES_LARGO[m]}</button><h3 class="md-t">Elige las canciones</h3>
+    const b=anuModal_(`<div class="md-body"><button type="button" class="md-back" id="mdBack">Actividades de ${MESES_LARGO[m]}</button><h3 class="md-t">Elige las canciones</h3>
       ${target?`<p class="md-hint">Se agregarán a la tarjeta «${escHtml(target.titulo||"")}».</p>`:`<label class="sg-name-l" for="sgName">Nombre de la tarjeta en el anuario</label><input class="sg-name" id="sgName" type="text" maxlength="120" value="${escAttr(nombre)}" placeholder="${escAttr(sel[0].titulo||"")}">`}
       ${sel.map(a=>{ const es=entregasDe(a), x=TIPO_[a.categoria]||{t:"Especial",e:"✨"};
         return `<section class="sg-grp"><h4 class="sg-gt">${a.imagenUrl?`<img src="${escAttr(a.imagenUrl)}" alt="">`:""}<span>${escHtml(a.titulo||"")}<small>${x.e} ${x.t}</small></span></h4>${es.length?es.map((e,i)=>{ const key=eKey(a,e,i);
@@ -416,10 +423,11 @@ function anuEditarTarjeta_(id){
       <div class="ed-row"><div><label class="sg-name-l" for="edFi">Fecha inicio</label><input class="sg-name" id="edFi" type="date" value="${escAttr(st.fi)}"><button type="button" class="md-sec" id="edFixMonth" style="margin-top:8px">Corregir mes</button><div id="edMonthWrap" class="hidden" style="margin-top:8px"><label class="sg-name-l" for="edMonth">Mes correcto</label><input class="sg-name" id="edMonth" type="month" value="${escAttr(st.fi.slice(0,7))}"></div></div><div><label class="sg-name-l" for="edFf">Fecha fin</label><input class="sg-name" id="edFf" type="date" value="${escAttr(st.ff)}"></div></div>
       <h4 class="sg-gt" style="margin-top:20px"><span>Actividades incluidas (${gs.filter(x=>x.act).length||0})<small>${st.L.length} ${st.L.length===1?"canción":"canciones"} en total</small></span></h4>
       ${gs.length?gs.map(g=>{ const x=g.act?(TIPO_[g.act.categoria]||{t:"Especial",e:"✨"}):null;
-        return `<section class="sg-grp" style="margin-top:12px"><h4 class="sg-gt" style="font-size:20px">${g.act&&g.act.imagenUrl?`<img src="${escAttr(g.act.imagenUrl)}" alt="">`:""}<span>${escHtml(g.act?g.act.titulo||"":"Otras canciones")}<small>${x?x.e+" "+x.t:"No se pudo ligar a una actividad"}</small></span></h4>${g.act?`<div class="ed-grp-btns"><button type="button" data-sep="${escAttr(g.act.id)}">✂️ Separar en su propia tarjeta</button><button type="button" data-quitar="${escAttr(g.act.id)}">Quitar de esta tarjeta</button></div>`:""}${g.items.map(({it,i})=>`<div class="ed-line m-${it.tipo==="mencion"?"mencion":it.tipo==="grupal"?"grupal":"mejor"}"><div><b>${escHtml(String(it.w.nombre||"").replace(/@/g,""))}</b>${it.w.detalle?`<small>${escHtml(it.w.detalle)}</small>`:""}</div><div class="ed-ctl"><button type="button" data-t="mejor" data-i="${i}" class="${it.tipo!=="mencion"&&it.tipo!=="grupal"?"on":""}">👑 Mejor</button><button type="button" data-t="mencion" data-i="${i}" class="${it.tipo==="mencion"?"on":""}">🎖️ Mención</button><button type="button" data-t="grupal" data-i="${i}" class="${it.tipo==="grupal"?"on":""}">👥 Grupal</button><button type="button" class="ed-x" data-x="${i}" aria-label="Quitar">🗑️</button></div></div>`).join("")}</section>`; }).join(""):`<p class="md-empty">Esta tarjeta todavía no tiene canciones.</p>`}
-      <div class="ed-big"><button type="button" id="edAdd">＋ Agregar actividad</button><button type="button" id="edMerge">🔀 Fusionar tarjetas</button><button type="button" id="edSplit" class="${gs.length>=2?"":"off"}" aria-disabled="${gs.length>=2?"false":"true"}">✂️ Dividir tarjeta</button></div>
+        return `<section class="sg-grp" style="margin-top:12px"><h4 class="sg-gt" style="font-size:20px">${g.act&&g.act.imagenUrl?`<img src="${escAttr(g.act.imagenUrl)}" alt="">`:""}<span>${escHtml(g.act?g.act.titulo||"":"Otras canciones")}<small>${x?x.e+" "+x.t:"No se pudo ligar a una actividad"}</small></span></h4>${g.act?`<div class="ed-grp-btns"><button type="button" data-sep="${escAttr(g.act.id)}">Separar en su propia tarjeta</button><button type="button" data-quitar="${escAttr(g.act.id)}">Quitar de esta tarjeta</button></div>`:""}${g.items.map(({it,i})=>`<div class="ed-line m-${it.tipo==="mencion"?"mencion":it.tipo==="grupal"?"grupal":"mejor"}"><div><b>${escHtml(String(it.w.nombre||"").replace(/@/g,""))}</b>${it.w.detalle?`<small>${escHtml(it.w.detalle)}</small>`:""}</div><div class="ed-ctl"><button type="button" data-t="mejor" data-i="${i}" class="${it.tipo!=="mencion"&&it.tipo!=="grupal"?"on":""}">Mejor</button><button type="button" data-t="mencion" data-i="${i}" class="${it.tipo==="mencion"?"on":""}">Mención</button><button type="button" data-t="grupal" data-i="${i}" class="${it.tipo==="grupal"?"on":""}">Grupal</button><button type="button" class="ed-x" data-x="${i}" aria-label="Quitar"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg></button></div></div>`).join("")}</section>`; }).join(""):`<p class="md-empty">Esta tarjeta todavía no tiene canciones.</p>`}
+      <div class="ed-big"><button type="button" id="edAdd">Agregar actividad</button><button type="button" id="edMerge">Fusionar tarjetas</button><button type="button" id="edSplit" class="${gs.length>=2?"":"off"}" aria-disabled="${gs.length>=2?"false":"true"}">Dividir tarjeta</button></div>
       ${gs.length>=2?"":`<p class="md-hint ed-split-hint">Para dividir una tarjeta necesita 2 o más actividades.</p>`}
       <div class="md-acts"><button type="button" class="md-sec" data-close>Cerrar</button><button type="button" class="md-pri" id="edSave">Guardar</button></div></div>`);
+    anuSucio_=()=>st.dirty;
     const val=(sel,f)=>{ const el=b.querySelector(sel); el.oninput=()=>{ f(el.value); st.dirty=true; }; };
     val("#edT",v=>st.titulo=v); val("#edFi",v=>st.fi=v); val("#edFf",v=>st.ff=v);
     b.querySelector("#edFixMonth").onclick=()=>{ const wrap=b.querySelector("#edMonthWrap"); wrap.classList.toggle("hidden"); if(!wrap.classList.contains("hidden")) b.querySelector("#edMonth").focus(); };
@@ -555,10 +563,10 @@ function anuDividir_(id,volver){
     <h3 class="md-t">Dividir tarjeta</h3>
     <p class="md-hint">Toca las actividades que pasarán a una <b>tarjeta nueva</b>. Las demás se quedan en «${escHtml(row.titulo||"esta tarjeta")}». Las canciones se mueven tal cual: no hay que volver a elegirlas.</p>
     <div class="md-list">${gs.map((g,i)=>{ const x=tipoDe(g);
-      return `<button type="button" class="md-opt dv-opt" data-g="${i}" aria-pressed="false">${g.act&&g.act.imagenUrl?`<img src="${escAttr(g.act.imagenUrl)}" alt="">`:`<span class="dv-ph" aria-hidden="true">🎵</span>`}<span class="dv-tx"><i class="dv-tag">Se queda</i><b>${escHtml(g.act?(g.act.titulo||"Actividad"):"Otras canciones")}</b><small>${x.e} ${x.t} · ${plural(g.items.length)}</small></span></button>`; }).join("")}</div>
+      return `<button type="button" class="md-opt dv-opt" data-g="${i}" aria-pressed="false">${g.act&&g.act.imagenUrl?`<img src="${escAttr(g.act.imagenUrl)}" alt="">`:`<span class="dv-ph" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l10-2v13M9 18a3 2.5 0 1 1-6 0 3 2.5 0 0 1 6 0zM19 16a3 2.5 0 1 1-6 0 3 2.5 0 0 1 6 0z"/></svg></span>`}<span class="dv-tx"><i class="dv-tag">Se queda</i><b>${escHtml(g.act?(g.act.titulo||"Actividad"):"Otras canciones")}</b><small>${x.t} · ${plural(g.items.length)}</small></span></button>`; }).join("")}</div>
     <label class="sg-name-l" for="dvName">Nombre de la tarjeta nueva</label><input class="sg-name" id="dvName" type="text" maxlength="120" value="">
     <div class="dv-sum" id="dvSum" role="status"></div>
-    <div class="md-acts"><button type="button" class="md-sec" id="dvNo">Cancelar</button><button type="button" class="md-pri" id="dvGo" aria-disabled="true">✂️ Dividir</button></div></div>`);
+    <div class="md-acts"><button type="button" class="md-sec" id="dvNo">Cancelar</button><button type="button" class="md-pri" id="dvGo" aria-disabled="true">Dividir</button></div></div>`);
   const estado=()=>{ const pasan=gs.filter(g=>sel.has(g.k)), quedan=gs.filter(g=>!sel.has(g.k)), ancla=pasan.find(g=>g.act);
     return {pasan,quedan,ancla,ok:!!(pasan.length&&quedan.length&&ancla)}; };
   const upd=()=>{
@@ -960,13 +968,13 @@ function anuView_(){
   addEventListener("scroll",e=>{ if(t) return; t=true; const v=y(e); requestAnimationFrame(()=>{ t=false; const b=bar(); if(b) b.classList.toggle("sc",v>6); }); },{passive:true,capture:true}); })();
 /* Ancho de las pestañas flotantes (Actividades/Anuario): la barra del libro se aparta justo lo necesario en pantalla ancha. */
 function anuTabsAncho_(){
-  const R=document.documentElement, tb=document.querySelector("header .tabs"), bk=$a("anuBook"), tw=tb&&tb.offsetWidth;
+  const R=document.documentElement, tb=document.getElementById("casaBtn"), bk=$a("anuBook"), tw=tb&&tb.offsetWidth;
   if(tw) R.style.setProperty("--anu-tabs-w",tw+"px");
   if(!bk||!matchMedia("(min-width:900px)").matches) return;
   const r=bk.getBoundingClientRect(); if(!r.width) return;
   /* a la izquierda: el menú flotante ocupa ~62px desde el borde; a la derecha: las pestañas flotantes. Solo se aparta lo que haga falta. */
   R.style.setProperty("--anu-bar-pl",Math.max(0,Math.round(64-r.left))+"px");
-  R.style.setProperty("--anu-bar-pr",Math.max(0,Math.round((tw||230)+36-(R.clientWidth-r.right)))+"px");
+  R.style.setProperty("--anu-bar-pr",Math.max(0,Math.round((tw||44)+36-(R.clientWidth-r.right)))+"px");
   /* el ancho útil cambia después de entrar (aparece la barra de scroll, carga el contenido): se recalcula solo para que las pestañas nunca tapen «Agregar» */
   if(window.ResizeObserver&&_anuRoEl!==bk){ if(_anuRO) _anuRO.disconnect(); _anuRoEl=bk; _anuRO=new ResizeObserver(()=>anuTabsAncho_()); _anuRO.observe(bk); _anuRO.observe(document.documentElement); }
 }
@@ -1034,7 +1042,7 @@ function renderAnuario(){
       <div class="cv25" id="cv25" aria-hidden="true"></div>
       <div class="cv-yr"><button type="button" class="cv-arr" id="yrPrev" aria-label="Año anterior">${CH_L}</button><div class="cv-yv" id="yrVal" aria-live="polite"></div><button type="button" class="cv-arr" id="yrNext" aria-label="Año siguiente">${CH_R}</button></div></div>
       <button type="button" class="cv-go" id="anuGo">Continuar</button></section>
-    <section class="anu-book" id="anuBook"><div class="anu-bar"><button type="button" class="anu-menu" id="anuMenu" aria-label="Abrir menú"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button><button type="button" class="anu-bk" id="anuBack">${CH_L}<span id="anuBackT">Portada</span></button><div class="anu-bt" id="anuBarT"></div><button type="button" class="anu-add" id="anuAdd" aria-label="Agregar al anuario">＋<span class="lbl"> Agregar</span></button><button type="button" class="anu-home" id="anuHome" aria-label="Volver a Actividades" title="Volver a Actividades"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="hm-door" d="M9.5 20v-5.5h5V20z"/><path d="M3.5 11.2 12 4l8.5 7.2"/><path d="M5.8 9.6V19a1 1 0 0 0 1 1h10.4a1 1 0 0 0 1-1V9.6"/><path d="M9.5 20v-5.5h5V20"/></svg></button></div>
+    <section class="anu-book" id="anuBook"><div class="anu-bar"><button type="button" class="anu-menu" id="anuMenu" aria-label="Abrir menú"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button><button type="button" class="anu-bk" id="anuBack">${CH_L}<span id="anuBackT">Portada</span></button><div class="anu-bt" id="anuBarT"></div><button type="button" class="anu-add" id="anuAdd" aria-label="Agregar al anuario"><span class="lbl"> Agregar</span></button><button type="button" class="anu-home" id="anuHome" aria-label="Volver a Actividades" title="Volver a Actividades"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="hm-door" d="M9.5 20v-5.5h5V20z"/><path d="M3.5 11.2 12 4l8.5 7.2"/><path d="M5.8 9.6V19a1 1 0 0 0 1 1h10.4a1 1 0 0 0 1-1V9.6"/><path d="M9.5 20v-5.5h5V20"/></svg></button></div>
       <div class="anu-cols"><aside id="anuIdx" aria-label="Índice por meses"></aside><div id="anuDet" aria-live="polite"></div></div></section></div>`;
   $a("yrPrev").onclick=()=>anuYear_(-1); $a("yrNext").onclick=()=>anuYear_(1);
   $a("anuGo").onclick=anuEnter_; $a("anuBack").onclick=anuBack_; $a("anuAdd").onclick=anuAgregar_;
@@ -1042,8 +1050,8 @@ function renderAnuario(){
   $a("anuHome").onclick=()=>{ const t=document.querySelector('.tab-btn[data-tab="actividades"]'); if(t) t.click(); };
   if(!window.anuInit){ window.anuInit=1;
     matchMedia("(min-width:900px)").addEventListener("change",()=>{ if(anuS.v==="libro"){ if(anuDesk_()&&!anuS.key) anuS.key=anuFirst_(); anuView_(); } });
-    $a("anuModal").addEventListener("click",e=>{ if(e.target===e.currentTarget) mdHide_(); });
-    addEventListener("keydown",e=>{ if(e.key==="Escape") mdHide_(); }); }
+    $a("anuModal").addEventListener("click",e=>{ if(e.target===e.currentTarget) mdCerrar_(); });
+    addEventListener("keydown",e=>{ if(e.key==="Escape"&&!e.defaultPrevented) mdCerrar_(); }); }
   const _p0=anuP_(); if(!(_p0&&anuListo_(_p0.anio))){ $a("anuWrap").classList.add("anu-wait"); document.documentElement.classList.remove("anu-ready"); }
   anuEscena_(); medHeader_(); anuCover_(0); anuView_(); anuS.th=undefined; anuAplicarTema_(true);
   setTimeout(()=>{ const w=$a("anuWrap"); if(w) w.classList.remove("anu-wait"); document.documentElement.classList.add("anu-ready"); },6000); /* red de seguridad: nunca se queda oculta */

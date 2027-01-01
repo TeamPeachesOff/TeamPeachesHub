@@ -52,7 +52,7 @@ function renderDiasSin(){
           <div class="diassin-stat"><b id="dsM">0</b><span>MIN</span></div>
           <div class="diassin-stat"><b id="dsS">0</b><span>SEG</span></div>
         </div>
-        ${esStaff?'<div class="card-actions"><button class="btn-small btn-admin" id="diasSinEditBtn">✏️ Editar</button><button type="button" class="btn-small btn-admin ds-power" id="diasSinOffBtn" title="Apagar contador" aria-label="Apagar contador">'+DS_ICO_POWER_+'</button></div>':""}
+        ${esStaff?'<div class="card-actions"><button class="btn-small btn-admin" id="diasSinEditBtn">Editar</button><button type="button" class="btn-small btn-admin ds-power" id="diasSinOffBtn" title="Apagar contador" aria-label="Apagar contador">'+DS_ICO_POWER_+'</button></div>':""}
       </div>
     </div>
   </div>`;
@@ -270,7 +270,7 @@ function abrirStreamInfoModal(){
        <div class="si-tz">Tu zona horaria · ${escHtml(tz)}</div>
      </div>
      ${n?`<div class="si-sep"><span>${n===1?"Se presenta":"Se presentan"}</span></div><div class="si-portadas n${n>6?"6":n}">${portadas}</div>`:""}
-     ${nivel==="staff"?`<div class="si-acciones"><button type="button" class="btn-small btn-admin" id="streamInfoEditBtn">✏️ Editar</button></div>`:""}`;
+     ${nivel==="staff"?`<div class="si-acciones"><button type="button" class="btn-small btn-admin" id="streamInfoEditBtn">Editar</button></div>`:""}`;
   const eb=document.getElementById("streamInfoEditBtn");
   if(eb) eb.onclick=()=>{ closeModal("streamInfoModal"); abrirStreamAgendaModal(c.inicio); };
   openModal("streamInfoModal");
@@ -323,7 +323,7 @@ function saRenderAgendados_(){
   document.getElementById("sa_agCuenta").textContent=lista.length;
   document.getElementById("sa_agendados").innerHTML=lista.map(st=>{
     const pasado=streamTerminado_(st), n=st.actividades.length;
-    return `<div class="stream-ag-item${pasado?" pasado":""}"><div class="stream-ag-txt"><b>${escHtml(streamFechaLarga_(st.inicio))}</b><span>${escHtml(streamHoraTexto_(st.inicio.slice(11,16)))} · ${n} ${n===1?"actividad":"actividades"}${pasado?" · pasado":""}${st.propias.length?" · incluye stream de actividad":""}</span>${st.nombre?`<span>📺 ${escHtml(st.nombre)}</span>`:""}</div><button type="button" class="btn-small btn-admin" data-sa-edit="${escAttr(st.inicio)}" title="Editar">✏️</button>${st.enAgenda?`<button type="button" class="btn-small btn-danger" data-sa-del="${escAttr(st.inicio)}" title="Quitar">🗑️</button>`:""}</div>`;
+    return `<div class="stream-ag-item${pasado?" pasado":""}"><div class="stream-ag-txt"><b>${escHtml(streamFechaLarga_(st.inicio))}</b><span>${escHtml(streamHoraTexto_(st.inicio.slice(11,16)))} · ${n} ${n===1?"actividad":"actividades"}${pasado?" · pasado":""}${st.propias.length?" · incluye stream de actividad":""}</span>${st.nombre?`<span>📺 ${escHtml(st.nombre)}</span>`:""}</div><button type="button" class="btn-small btn-admin" data-sa-edit="${escAttr(st.inicio)}" title="Editar" aria-label="Editar"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l4-1L19 8a2.1 2.1 0 0 0-3-3L5 16zM14 7l3 3"/></svg></button>${st.enAgenda?`<button type="button" class="btn-small btn-danger" data-sa-del="${escAttr(st.inicio)}" title="Quitar" aria-label="Quitar"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg></button>`:""}</div>`;
   }).join("");
 }
 // Llena el formulario: vacío (stream nuevo) o con los datos de un stream ya agendado (editar).
@@ -397,11 +397,11 @@ document.addEventListener("visibilitychange",()=>{ if(!document.hidden) renderPr
 
 // ============ MIEMBROS: ORDENAR / CONTAR ============
 const ORDEN_OPCIONES=[
-  ["normal","⭐","Orden normal (Reinas, Staff, Miembros)"],
-  ["rango","🎵","Por rango vocal"],
-  ["mes","🎂","Por mes de cumpleaños"],
-  ["categoria","🎤","Por categoría: Canto · Ambos · Doblaje"],
-  ["generacion","🌱","Por generación"]
+  ["normal","Orden normal (Reinas, Staff, Miembros)"],
+  ["rango","Por rango vocal"],
+  ["mes","Por mes de cumpleaños"],
+  ["categoria","Por categoría: Canto · Ambos · Doblaje"],
+  ["generacion","Por generación"]
 ];
 // Texto del rango tal como se ve en la tarjeta: rango + subtipo (columnas separadas en la BD), ej. "Mezzosoprano" + "lírico" -> "Mezzosoprano lírico".
 // Solo se usa para MOSTRAR y buscar; filtros, orden y contadores siguen usando rangoVocal solo.
@@ -493,8 +493,8 @@ function actualizarBotonFiltroMiembros_(){
   document.getElementById("miembrosFiltroBtn").classList.toggle("on",miembrosOrden!=="normal");
 }
 document.getElementById("miembrosFiltroBtn").onclick=()=>{
-  document.getElementById("miembrosOrdenOpciones").innerHTML=ORDEN_OPCIONES.map(([k,ic,t])=>
-    `<button type="button" class="orden-opcion${k===miembrosOrden?" sel":""}" data-orden="${k}"><span>${ic}</span>${t}</button>`).join("");
+  document.getElementById("miembrosOrdenOpciones").innerHTML=ORDEN_OPCIONES.map(([k,t])=>
+    `<button type="button" class="orden-opcion${k===miembrosOrden?" sel":""}" data-orden="${k}">${t}</button>`).join("");
   document.querySelectorAll("#miembrosOrdenOpciones [data-orden]").forEach(b=>b.onclick=()=>{
     miembrosOrden=b.dataset.orden; actualizarBotonFiltroMiembros_(); closeModal("miembrosOrdenModal");
     renderMiembros(document.getElementById("searchMiembros").value);

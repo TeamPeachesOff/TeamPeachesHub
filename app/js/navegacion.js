@@ -189,9 +189,9 @@ function abrirStaffHub(){
     <h3>🔗 Panel de Staff</h3>
     <div class="section-label" style="text-align:left;">📣 Pruebas de Discord</div>
     <div class="hub-discord" style="display:flex;gap:4px;justify-content:center;flex-wrap:nowrap;margin-bottom:16px;">
-      <button class="btn-small btn-cumple" id="hubCumple">🎂 Cumpleaños</button>
-      <button class="btn-small btn-seguridad" id="hubSeguridad">🔒 Seguridad</button>
-      <button class="btn-small btn-bell" id="hubRecordatorio">🔔 Recordatorios</button>
+      <button class="btn-small btn-cumple" id="hubCumple">Cumpleaños</button>
+      <button class="btn-small btn-seguridad" id="hubSeguridad">Seguridad</button>
+      <button class="btn-small btn-bell" id="hubRecordatorio">Recordatorios</button>
     </div>
     <div class="section-label" style="text-align:left;">🗂️ Página Web</div>
     <div style="display:flex;gap:10px;margin-bottom:8px;">
@@ -203,40 +203,40 @@ function abrirStaffHub(){
       </button>
     </div>
     <div class="section-label" style="text-align:left;">📖 Botón principal de Anuario</div>
-    <div class="switch-pill" id="hubAnuModo" style="margin-bottom:8px;"><button type="button" data-val="enlace">🔗 Enlace</button><button type="button" data-val="hub">📖 AnuarioHub</button></div>
-    <div style="display:flex;gap:8px;margin-bottom:8px;"><button class="drawer-nav-btn" id="hubAnuario" style="justify-content:center;flex:1;">📖 Abrir AnuarioHub</button><button class="drawer-nav-btn" id="hubAnuarioCfg" type="button" title="Configurar AnuarioHub" aria-label="Configurar AnuarioHub" style="flex:0 0 auto;width:46px;justify-content:center;"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-2.8 2.8-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21h-4v-.1a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1L4.200 17l.1-.1a1.700 1.700 0 0 0 .3-1.9 1.700 1.700 0 0 0-1.500-1H3v-4h.1a1.700 1.700 0 0 0 1.500-1 1.700 1.700 0 0 0-.3-1.900L4.200 7 7 4.200l.1.1a1.700 1.700 0 0 0 1.900.3 1.700 1.700 0 0 0 1-1.500V3h4v.1a1.700 1.700 0 0 0 1 1.500 1.700 1.700 0 0 0 1.900-.3l.1-.1L19.800 7l-.1.1a1.700 1.700 0 0 0-.3 1.900 1.700 1.700 0 0 0 1.500 1h.1v4h-.1a1.700 1.700 0 0 0-1.500 1z"/></svg></button></div><div id="hubAnuarioAnios" class="hidden" style="margin-bottom:10px;"></div>
+    <div class="switch-pill" id="hubAnuModo" style="margin-bottom:8px;"><button type="button" data-val="enlace">Enlace</button><button type="button" data-val="hub">AnuarioHub</button></div>
+    <div style="display:flex;gap:8px;margin-bottom:8px;"><button class="drawer-nav-btn" id="hubAnuario" style="justify-content:center;flex:1;">Abrir AnuarioHub</button><button class="drawer-nav-btn" id="hubAnuarioCfg" type="button" title="Configurar AnuarioHub" aria-label="Configurar AnuarioHub" style="flex:0 0 auto;width:46px;justify-content:center;"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-2.8 2.8-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21h-4v-.1a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1L4.200 17l.1-.1a1.700 1.700 0 0 0 .3-1.9 1.700 1.700 0 0 0-1.500-1H3v-4h.1a1.700 1.700 0 0 0 1.500-1 1.700 1.700 0 0 0-.3-1.900L4.200 7 7 4.200l.1.1a1.700 1.700 0 0 0 1.900.3 1.700 1.700 0 0 0 1-1.500V3h4v.1a1.700 1.700 0 0 0 1 1.500 1.700 1.700 0 0 0 1.900-.3l.1-.1L19.800 7l-.1.1a1.700 1.700 0 0 0-.3 1.900 1.700 1.700 0 0 0 1.500 1h.1v4h-.1a1.700 1.700 0 0 0-1.500 1z"/></svg></button></div><div id="hubAnuarioAnios" class="hidden" style="margin-bottom:10px;"></div>
     <button class="drawer-nav-btn" id="hubTestsVoz" style="justify-content:center;width:100%;margin-bottom:8px;">${icono_(ICO_VOZ)}Asignar tests de voz</button>
-    <button class="drawer-nav-btn" id="hubDiasSin" style="justify-content:center;width:100%;margin-bottom:16px;">⏱️ Contador "Días sin…"</button>
+    <button class="drawer-nav-btn" id="hubDiasSin" style="justify-content:center;width:100%;margin-bottom:16px;">Contador "Días sin…"</button>
     <div class="section-label" style="text-align:left;">🍑 Entregas</div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px;">
       <div>
         <div class="section-label" style="margin:0 0 8px;">Semanal</div>
         <div style="display:flex;flex-direction:column;gap:8px;">
-          <button class="drawer-nav-btn" id="hubEntregaSemanalCanto" style="justify-content:center;">🎤 Canto</button>
-          <button class="drawer-nav-btn" id="hubEntregaSemanalDoblaje" style="justify-content:center;">🎬 Doblaje</button>
+          <button class="drawer-nav-btn" id="hubEntregaSemanalCanto" style="justify-content:center;">Canto</button>
+          <button class="drawer-nav-btn" id="hubEntregaSemanalDoblaje" style="justify-content:center;">Doblaje</button>
         </div>
       </div>
       <div>
         <div class="section-label" style="margin:0 0 8px;">Oficial</div>
         <div style="display:flex;flex-direction:column;gap:8px;">
-          <button class="drawer-nav-btn" id="hubEntregaOficialCanto" style="justify-content:center;">🎤 Canto</button>
-          <button class="drawer-nav-btn" id="hubEntregaOficialDoblaje" style="justify-content:center;">🎬 Doblaje</button>
+          <button class="drawer-nav-btn" id="hubEntregaOficialCanto" style="justify-content:center;">Canto</button>
+          <button class="drawer-nav-btn" id="hubEntregaOficialDoblaje" style="justify-content:center;">Doblaje</button>
         </div>
       </div>
     </div>
     <div class="section-label" style="text-align:left;">🔗 Accesos</div>
     <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px;">
-      <button class="drawer-nav-btn" id="hubCronograma" style="text-align:left;">🗓️ Cronograma de actividades</button>
-      <button class="drawer-nav-btn" id="hubEditarInfo" style="text-align:left;">🖋️ Editar página de info</button>
-      <button class="drawer-nav-btn" id="hubEditarAnuario" style="text-align:left;">✏️ Editar anuario</button>
-      <button class="drawer-nav-btn" id="hubAnalitica" style="text-align:left;">📊 Ver Analítica de uso</button>
-      <button class="drawer-nav-btn" id="hubAnaliticaStaff" style="text-align:left;">👤 Analítica de Staff</button>
-      <button class="drawer-nav-btn" id="hubIntentosFallidos" style="text-align:left;">🕵️ Ver Intentos Fallidos</button>
-      <button class="btn-small btn-family" id="hubLimpiar">🧹 Limpiar nombres BD (quitar @)</button>
+      <button class="drawer-nav-btn" id="hubCronograma" style="justify-content:center;text-align:center;">Cronograma de actividades</button>
+      <button class="drawer-nav-btn" id="hubEditarInfo" style="justify-content:center;text-align:center;">Editar página de info</button>
+      <button class="drawer-nav-btn" id="hubEditarAnuario" style="justify-content:center;text-align:center;">Editar anuario</button>
+      <button class="drawer-nav-btn" id="hubAnalitica" style="justify-content:center;text-align:center;">Ver Analítica de uso</button>
+      <button class="drawer-nav-btn" id="hubAnaliticaStaff" style="justify-content:center;text-align:center;">Analítica de Staff</button>
+      <button class="drawer-nav-btn" id="hubIntentosFallidos" style="justify-content:center;text-align:center;">Ver Intentos Fallidos</button>
+      <button class="btn-small btn-family" id="hubLimpiar">Limpiar nombres BD (quitar @)</button>
     </div>
     <div class="section-label" style="text-align:left;">🧩 Módulos</div>
     <div id="hubModulos" style="margin-bottom:12px;"><div class="hub-mod-vacio">Buscando módulos…</div></div>
-    <button class="btn-small btn-admin" id="hubEnlaces" style="width:100%;">⚙️ Editar Enlaces</button>
+    <button class="btn-small btn-admin" id="hubEnlaces" style="width:100%;">Editar Enlaces</button>
     <div id="hubVersion" style="text-align:center;margin:16px 0 4px;font-size:12px;font-weight:700;opacity:.6;">Versión …</div></div>`;
   openModal("memberModal");
   document.getElementById("hubTestsVoz").onclick=abrirAsignarTests_;
@@ -476,6 +476,7 @@ async function manejarRespuestaGoogle(response){
     localStorage.setItem("tph_session_rol", rol);
     guardarPerfil_(r.perfil||null);
     if(rol==="miembro") setCookieLarga_("tph_sesion_bak", r.token, 730);
+    else borrarCookie_("tph_sesion_bak"); // que no quede la de un inicio anterior
     if (rol==="miembro") {
       document.getElementById("googleLoginMsg").textContent = "";
       toast("Sesión iniciada 🍑");
@@ -508,15 +509,28 @@ async function manejarRespuestaGoogle(response){
 // Pedir la clave de Miembro a Staff requiere la acción "obtenerClaveMiembro" en el backend (ver asegurarClaveMiembroDeStaff_).
 async function asegurarClaveMiembroDeStaff_(){
   if(memberPin || !sessionToken) return;
+  const tokenPedido = sessionToken;
   try{
     const r = await apiPost({action:"obtenerClaveMiembro"}, null, true);
+    if(sessionToken !== tokenPedido) return; // cerró sesión mientras viajaba: no se guarda la clave
     if(r && r.ok && r.clave) setMemberClave_(r.clave);
     else console.info("[TPH][clave] El servidor no entregó la clave de Miembro a Staff (¿falta la acción obtenerClaveMiembro en Code.gs?).");
   }catch(e){ console.info("[TPH][clave] No se pudo pedir la clave de Miembro:", e); }
 }
+// Borra la copia y el borrador del torneo, salvo que la copia tenga cambios sin subir (no toca tph_comp_local_v1).
+function borrarCopiaTorneo_(){
+  try{
+    if((JSON.parse(localStorage.getItem("tph_comp_cache_v1"))||{}).dirty) return;
+    localStorage.removeItem("tph_comp_cache_v1"); localStorage.removeItem("tph_comp_draft_v1");
+  }catch(e){}
+}
 async function cerrarSesionActual(mensaje, cual){
   cual = cual || "staff";
   const tokenViejo = cual==="staff" ? sessionToken : null;
+  // Invalida la sesión en el servidor ANTES de soltar el token: apiPost lo toma de sessionToken al momento de llamar.
+  if (tokenViejo) apiPost({action:"logout"}, null, true); // sin esperar respuesta (apiPost nunca lanza)
+  window.TPH_PRE = null; // torneo precargado con el acceso anterior
+  borrarCopiaTorneo_();
   if(cual==="staff"){
     sessionToken = null; staffPin = null;
     localStorage.removeItem("tph_session_token"); localStorage.removeItem("tph_session_rol");
@@ -535,7 +549,6 @@ async function cerrarSesionActual(mensaje, cual){
   }
   borrarCacheDatos(); // logout explícito: no dejar teléfonos/links privados cacheados en el navegador
   actualizarVisibilidadBackToTop();
-  if (tokenViejo) apiPost({action:"logout", token:tokenViejo}).catch(()=>{}); // fire-and-forget: invalida la sesión en el servidor
   toast(mensaje);
   cargarDatos(); // vuelve a pedir los datos con lo que quede (Miembro o público)
 }

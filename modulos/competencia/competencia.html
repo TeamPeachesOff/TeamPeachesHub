@@ -833,6 +833,25 @@ function combinar(base,local,remoto){
 }
 
 let champNew=false,flushT=null,lastChange=Date.now(),lastErr="";
+/* Dos pestañas comparten la copia local: cada una adopta lo que guarda la otra. Si no, la segunda pisaba los
+   cambios que la primera aún no había subido, y al cerrarse esta se perdían. */
+window.addEventListener("storage",e=>{
+  if(e.key!==CACHE||!e.newValue||denied||backend!=="remote"||realRole()!=="staff")return;
+  let c,t;try{c=JSON.parse(e.newValue);t=parseT(c.estado)}catch(x){return}
+  if(!t&&c.estado!=="null")return;
+  const igual=c.estado===ser(S);
+  if(!c.dirty&&dirty&&!igual&&c.rev<=rev){cacheSave(true);return}   /* copia vieja: no tapa lo pendiente */
+  if(!igual){
+    if(t&&S){t.view=S.view===S.rounds.length-1?t.rounds.length-1:Math.min(S.view,t.rounds.length-1);t.phase=S.phase==="br"&&t.br?"br":"swiss"}
+    else if(t)t.view=t.rounds.length-1;
+    S=t;lastChange=Date.now();
+  }
+  rev=c.rev;baseStr=c.base;enviado=c.env||enviado;dirty=!!c.dirty;sinLeer=false;
+  clearTimeout(flushT);
+  if(dirty){setStatus("pending");flushT=setTimeout(flush,6000+Math.random()*2000)}   /* respaldo por si la otra pestaña se cierra */
+  else setStatus("saved");
+  if(loaded&&!igual)refresh();
+});
 function markDirty(){
   if(realRole()!=="staff")return;
   dirty=true;lastChange=Date.now();setStatus("pending");cacheSave(true);
@@ -2111,22 +2130,26 @@ function celebra(){
 <script>
 /* el encabezado usa el título de la actividad asignada a la fase */
 (()=>{const r=refresh;refresh=function(){
-  if(S&&!creating){const a=temaDe(faseActual()),t=TEMAS[temaActual()];const n=a?a.titulo:nombreFase(faseActual());if(t)Object.assign(t,{corto:n,title:n})}
+  if(S&&!creating){const a=temaDe(faseActual()),t=TEMAS[temaActual()];const n=a?a.titulo:typeof nombreFase==="function"?nombreFase(faseActual()):"";if(t&&n)Object.assign(t,{corto:n,title:n})}   /* nombreFase llega con actividad-fases.js */
   for(let i=1;S&&i<6;i++){const x=temaDe("r"+i);TEMAS["t"+i].title=x?x.titulo:"Ronda "+i}
   r.apply(this,arguments)};
   $("ejCro").addEventListener("click",()=>refresh(),true);
 })();
 </script>
 <script src="mejoras.js?v=706"></script>
-<script src="actividad-fases.js?v=706"></script>
-<script src="llave.js?v=702"></script>
+<script src="actividad-fases.js?v=707"></script>
+<script src="llave.js?v=707"></script>
 <script src="semi.js?v=702"></script>
 <script src="cuartos.js?v=702"></script>
 <script src="despecho.js?v=703"></script>
-<script src="portada.js?v=702"></script>
+<script src="portada.js?v=707"></script>
 <script src="ajustes.js?v=706"></script>
 <script src="final.js?v=1"></script>
 <script src="ronda1.js?v=692"></script>
+<script>
+/* si el torneo llegó antes de que cargaran todos los scripts, se vuelve a dibujar con todos */
+addEventListener("DOMContentLoaded",()=>{if(loaded)refresh()});
+</script>
 <script>
 /* Sonido de las actividades (R1 a la final) al 50 %: también el acorde que suena si falta el archivo */
 (()=>{const play=AU.play;AU.play=k=>/^actividad-/.test(k)&&!AU.has(k)?SFX.medio(()=>play(k)):play(k)})();

@@ -461,7 +461,7 @@
     if(mover && scroller){
       const kw=overlay.querySelector(".rp-w").getBoundingClientRect().width;
       const centro=16+((inicioU(x.lo)+finU(x.hi))/2)*kw;
-      scroller.scrollTo({left:Math.max(0,centro-scroller.clientWidth/2),behavior:"smooth"});
+      scroller.scrollTo({left:Math.max(0,centro-scroller.clientWidth/2),behavior:(matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth")});
     }
   }
 
@@ -513,7 +513,7 @@
       if(cont.querySelector("[data-rp-abrir]")) return;
       const b=document.createElement("button");
       b.type="button"; b.className="orden-opcion"; b.setAttribute("data-rp-abrir","1");
-      b.innerHTML=`<span>🎹</span>Piano de rangos vocales`;
+      b.innerHTML=`Piano de rangos vocales`;
       b.onclick=()=>{ closeModal("miembrosOrdenModal"); desdeHerr=false; abrir(); };
       const ref=cont.querySelector('[data-orden="rango"]');
       if(ref) ref.insertAdjacentElement("afterend",b); else cont.appendChild(b);

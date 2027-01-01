@@ -111,7 +111,7 @@
   /* Botón del acordeón cuya sección contiene la coincidencia. Se usa ::after (no un hijo) porque el
      JS de los acordeones reescribe el textContent del botón al abrir/cerrar y borraría cualquier hijo. */
   .accordion-toggle.search-hit-toggle{justify-content:flex-start;}
-  .accordion-toggle.search-hit-toggle::after{content:"🔍";flex:none;font-size:14px;line-height:1;margin-left:8px;}
+  .accordion-toggle.search-hit-toggle::after{content:"";flex:none;width:14px;height:14px;margin-left:8px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5'/%3E%3Cpath d='M15.5 15.5L21 21'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5'/%3E%3Cpath d='M15.5 15.5L21 21'/%3E%3C/svg%3E") center/contain no-repeat;}
   /* Fila de categorías del buscador (Actividad/Descripción/Entrega/Fecha): SIEMPRE los 4 en una
      sola línea (sin flex-wrap), mismo ancho entre ellos (flex:1) y misma altura que .search-bar
      de arriba (height:40px en ambas). Cada uno se prende/apaga solo, de forma independiente. */

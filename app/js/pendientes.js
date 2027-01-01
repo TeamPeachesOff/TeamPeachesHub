@@ -245,7 +245,7 @@
     for(let d=1;d<=n;d++){ const k=iso(new Date(y,m,d)), hay=del(k);
       celdas+=`<button type="button" data-dia="${k}" class="${k===hoy?"hoy ":""}${k===diaSel?"sel":""}"><b>${d}</b><span>${hay.slice(0,3).map(t=>`<em style="--pc:${t.color}" class="${dia(t.limite)===k?"":"ini"}">${h(t.titulo)}</em>`).join("")}${hay.length>3?`<small>+${hay.length-3}</small>`:""}</span></button>`; }
     const sel=diaSel?del(diaSel).map(t=>`<button type="button" class="pd-ev" data-ir="${escAttr(t.stream?"":t.id)}" style="--pc:${t.color}"><b>${h(t.titulo)}</b><small>${t.stream?"Stream, "+fmt12Hora(t.ini):dia(t.limite)===diaSel?"Fecha límite":"Inicio"}</small></button>`).join("")||`<p class="pd-vacio">Nada ese día.</p>`:"";
-    return `<div class="pd-mes"><button type="button" data-mes="-1" aria-label="Mes anterior">‹</button><h3>${mes.toLocaleDateString("es",{month:"long",year:"numeric"})}</h3><button type="button" data-mes="1" aria-label="Mes siguiente">›</button></div>
+    return `<div class="pd-mes"><button type="button" data-mes="-1" aria-label="Mes anterior"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h3>${mes.toLocaleDateString("es",{month:"long",year:"numeric"})}</h3><button type="button" data-mes="1" aria-label="Mes siguiente"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
       <div class="pd-cal">${["L","M","M","J","V","S","D"].map(d=>`<small>${d}</small>`).join("")}${celdas}</div>
       <div class="pd-leyenda">${[["Canto",COLOR.canto],["Doblaje",COLOR.doblaje],["Stream",COLOR.stream],["Mis tareas",COLOR.mia]].map(([t,c])=>`<span style="--pc:${c}">${t}</span>`).join("")}</div>${sel}`;
   }
@@ -413,7 +413,7 @@
       else if(d.vista){ vista=d.vista; pintar(); }
       else if(d.mes){ mes=new Date(mes.getFullYear(),mes.getMonth()+Number(d.mes),1); diaSel=""; pintar(); }
       else if(d.dia){ diaSel=d.dia; pintar(); }
-      else if(d.ir!==undefined){ vista="lista"; pintar(); const el=$("pd-"+d.ir)||o.querySelector(".pd-stream"); if(el) el.scrollIntoView({behavior:"smooth",block:"center"}); }
+      else if(d.ir!==undefined){ vista="lista"; pintar(); const el=$("pd-"+d.ir)||o.querySelector(".pd-stream"); if(el) el.scrollIntoView({behavior:(matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"),block:"center"}); }
       else if(d.editar) formulario(t(d.editar));
       else if(d.hacer) guardar(Object.assign({},t(d.hacer),{hecho:!t(d.hacer).hecho}));
       else if(d.borrar&&await confirmarAccion("¿Borrar esta tarea?")) guardar({id:d.borrar},true);

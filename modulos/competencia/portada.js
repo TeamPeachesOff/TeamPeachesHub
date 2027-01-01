@@ -113,8 +113,6 @@ const s=document.createElement("style");s.textContent=`
 /* en su propia franja: sin los desplazamientos que dejaba la llave */
 ${N} #ejBar#ejBar{position:relative!important;top:0!important;margin:0!important;padding:8px 12px 12px!important;justify-content:center!important}
 ${N} #ejCro#ejCro{display:inline-flex;align-items:center;gap:10px;min-height:42px;margin:0!important;padding:0 22px!important;border:1px solid #e6c17a!important;border-radius:99px!important;clip-path:none!important;background:#2a0d16!important;color:#fbeaf2!important;-webkit-text-fill-color:#fbeaf2;box-shadow:0 0 0 3px #160509,0 0 0 4px #e6c17a80!important;font:700 15px PeachesSans,sans-serif!important;letter-spacing:.06em}
-${N} #ejCro#ejCro::before{content:"\\2660";color:#ff8fb1;-webkit-text-fill-color:#ff8fb1}
-${N} #ejCro#ejCro::after{content:"\\2665";color:#ff8fb1;-webkit-text-fill-color:#ff8fb1}
 :is(${C},${D}) ol>li:not(.sep){background:none!important;border:0!important;border-bottom:1px solid #e6c17a45!important;border-radius:0!important;box-shadow:none!important;outline:0!important}
 ${C} .x{background:linear-gradient(90deg,#EF0870,#ff8fb1)!important;color:#fff!important;border:0!important;border-radius:99px!important;font-family:PeachesSans,sans-serif!important}
 ${D} .x{border-style:solid!important;border-width:20px 36px!important;border-image:${u("btn")} 26 44 26 44 stretch!important;border-radius:0!important;background:#2c0b14 padding-box!important;box-shadow:none!important;clip-path:none!important;padding:0 6px!important;min-height:44px;color:#f3c4b8!important}

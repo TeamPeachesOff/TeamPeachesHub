@@ -466,7 +466,7 @@ function pintarExtras(caja,p,n,js,fs){
   const post=(a,titulo,vol,borrar,j,idx)=>{
     if(a.pag!==n) return;
     const d=el("div","rl rl-post"); d.style.left=a.x*100+"%"; d.style.top=a.y*100+"%"; d.style.fontSize=letra+"px"; const tit=el("div",j?"t":"",titulo); if(j) tit.style.setProperty("--hl","22,110,82"); d.append(tit);
-    if(borrar){ const i=el("input"), x=el("button","","✕"); i.value=a.txt; i.maxLength=30; i.placeholder="¿Qué adlib?"; /* con menos de 16px el iPhone hace zoom solo al escribir: el campo va en 16px y se encoge a la medida */
+    if(borrar){ const i=el("input"), x=el("button"); x.innerHTML='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>'; x.setAttribute("aria-label","Quitar adlib"); i.value=a.txt; i.maxLength=30; i.placeholder="¿Qué adlib?"; /* con menos de 16px el iPhone hace zoom solo al escribir: el campo va en 16px y se encoge a la medida */
       const real=Math.max(16,letra), k=letra/real; i.style.fontSize=real+"px"; i.style.transform=`scale(${k})`;
       const ajustar=()=>{ const c=Math.max(11,i.value.length+2); i.style.width=c+"ch"; i.style.margin=`0 calc(${c*(k-1)}ch) ${1.4*real*(k-1)}px 0`; }; ajustar(); i.oninput=()=>{ a.txt=i.value; ajustar(); };
       i.onkeydown=e=>{ if(e.key==="Enter"){ e.preventDefault(); e.stopPropagation(); i.blur(); } }; x.type="button"; x.setAttribute("aria-label","Quitar post-it"); x.onclick=borrar; d.append(i,x); }
@@ -489,8 +489,8 @@ function ir(i){
 }
 function navegador(){
   const d=st.nav, f=st.foco; d.hidden=!f||!!st.sel||!!st.adl; if(d.hidden) return;
-  const b=(t,fn,a)=>{ const e=el("button","",t); e.type="button"; e.setAttribute("aria-label",a); e.onclick=fn; return e; };
-  d.replaceChildren(el("small","","Join "+f.n),b("‹",()=>ir(f.i-1),"Anterior"),el("span","",(f.p[0].id?"Línea ":"Post-it ")+(f.i+1)),b("›",()=>ir(f.i+1),"Siguiente"));
+  const b=(t,fn,a)=>{ const e=el("button"); e.innerHTML=t; e.type="button"; e.setAttribute("aria-label",a); e.onclick=fn; return e; };
+  d.replaceChildren(el("small","","Join "+f.n),b('<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>',()=>ir(f.i-1),"Anterior"),el("span","",(f.p[0].id?"Línea ":"Post-it ")+(f.i+1)),b('<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>',()=>ir(f.i+1),"Siguiente"));
   const r=st.boton.getBoundingClientRect(), o=d.parentElement.getBoundingClientRect(); d.style.left=r.left-o.left+r.width/2+"px";
 }
 function verLineas(j,desde){

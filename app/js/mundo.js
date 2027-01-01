@@ -8,7 +8,7 @@ function cargarLibreriaGlobo(){
   return new Promise((resolve, reject)=>{
     if(globoLibCargada || window.Globe){ globoLibCargada=true; resolve(); return; }
     const s=document.createElement("script");
-    s.src="https://unpkg.com/globe.gl";
+    s.src="https://unpkg.com/globe.gl@2.46.2/dist/globe.gl.min.js";
     s.onload=()=>{ globoLibCargada=true; resolve(); };
     s.onerror=()=>reject(new Error("sin conexión con el CDN"));
     document.head.appendChild(s);

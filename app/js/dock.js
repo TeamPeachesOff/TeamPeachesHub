@@ -11,6 +11,7 @@
     staff:()=>abrirStaffHub(),
     cuenta:()=>$("staffDrawerBtn").click()
   };
+  $("casaBtn").onclick=()=>document.querySelector('.tab-btn[data-tab="actividades"]').click();
   $("actividadesDrawerBtn").onclick=()=>{ closeDrawer(); ir.actividades(); };
   $("anuarioDrawerBtn").onclick=()=>{ closeDrawer(); ir.anuario(); };
 
@@ -42,6 +43,8 @@
   // solo escribe si cambia: reescribir una clase dispara otra vez el observador
   const clase=(el,c,si)=>{ if(el.classList.contains(c)!==si) el.classList.toggle(c,si); };
   let foto="", teclado=false, pendiente=false;
+  // reescribir el mismo valor también dispara el observador (bucle en algunos Chromium): solo si cambió
+  function ponerAlto(){ const v=document.querySelector("header").offsetHeight+"px"; if(document.body.style.getPropertyValue("--alto-header")!==v) document.body.style.setProperty("--alto-header",v); }
   function pintar(){
     pendiente=false;
     const staff=!oculto("addActBtn");   // mismo indicador que usan los botones de Staff
@@ -49,7 +52,7 @@
     const herr=document.body.classList.contains("modulo-herr");
     const tel=matchMedia("(max-width:600px)").matches, panel=$("memberModal");
     const seccion=tel&&panel.classList.contains("open")&&panel.classList.contains("como-seccion");
-    document.body.style.setProperty("--alto-header",document.querySelector("header").offsetHeight+"px");
+    ponerAlto();
     const actual=seccion?(panel.querySelector(".mi-tarjeta")?"cuenta":"staff"):herr?"herramientas":!oculto("viewMiembros")||!oculto("viewMemberPin")?"miembros":!oculto("viewGoogleLogin")?"cuenta":!oculto("viewActividades")?"actividades":"";
     dock.querySelectorAll("[data-ir]").forEach(b=>b.dataset.ir===actual?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"));
     const img=$("staffDrawerBtn").querySelector("img"), src=img?img.src:"";
@@ -83,7 +86,7 @@
   document.addEventListener("load",e=>{
     if(e.target.tagName!=="IFRAME"||!e.target.closest("#moduloOverlay")) return;
     let p=""; try{ p=e.target.contentWindow.location.pathname; }catch(_){}
-    document.body.style.setProperty("--alto-header",document.querySelector("header").offsetHeight+"px");
+    ponerAlto();
     document.body.classList.toggle("modulo-herr",/\/herramientas\/(index\.html)?$/.test(p));
   },true);
   // ☰ o el logo desde Herramientas: primero se cierra su ventana (el regalo abre aparte)

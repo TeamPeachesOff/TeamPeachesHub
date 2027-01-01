@@ -340,7 +340,7 @@ function renderActividades(){
   let html = actuales.map(a=>cardHTML(a, entregasPorActividad.get(String(a.id))||[])).join("");
   porAnio.forEach((lista, anio)=>{
     html += `<button type="button" class="year-divider" data-year-toggle="${anio}">
-      <span class="year-divider-pill"><span class="year-divider-arrow">▼</span><span>${anio}</span><span class="year-divider-count">${lista.length}</span></span>
+      <span class="year-divider-pill"><span class="year-divider-arrow"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span><span>${anio}</span><span class="year-divider-count">${lista.length}</span></span>
     </button>
     <div class="year-group hidden" id="year-group-${anio}"></div>`;
   });
@@ -439,7 +439,7 @@ document.getElementById("backToTopBtn").onclick=()=>{
   // antes en vez de no moverse).
   const candidatas=paradas.filter(y=>y < actual-16);
   const destino=candidatas.length ? Math.max(...candidatas) : 0;
-  document.body.scrollTo({top:destino, behavior:"smooth"});
+  document.body.scrollTo({top:destino, behavior:(matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth")});
 };
 
 
@@ -512,10 +512,10 @@ function cardHTML(a, entregasDeEsta){
         <div class="card-title">${escHtml(a.titulo||"")}</div>
         <div class="card-dates">${fechasTxt}</div>
         ${(a.linkForms||a.linkUnirse||a.linkScript||botonesPersonalizadosDe(a).length)?`<div class="card-actions">
-          ${a.linkForms?`<a class="btn-small btn-primary" target="_blank" rel="noopener noreferrer" onclick="trackUI('irAEntregar')" href="${escUrl(a.linkForms)}">🎙️ Entregar</a>`:""}
-          ${a.linkUnirse?`<a class="btn-small btn-family" target="_blank" rel="noopener noreferrer" onclick="trackUI('irAUnirse')" href="${escUrl(a.linkUnirse)}">🤝 Unirse</a>`:""}
-          ${a.linkScript?`<a class="btn-small btn-family" target="_blank" rel="noopener noreferrer" onclick="trackUI('irAScript')" data-visor="1" data-nombre="Script" data-act="${escAttr(a.titulo||"")}" href="${escUrl(a.linkScript)}">📄 Script</a>`:""}
-          ${botonesPersonalizadosDe(a).map(b=>`<a class="btn-small btn-family" target="_blank" rel="noopener noreferrer" onclick="trackUI('botonPersonalizado')" data-visor="1" data-nombre="${escAttr(b.texto)}" data-act="${escAttr(a.titulo||"")}" href="${escUrl(b.url)}">${escHtml(b.texto)}</a>`).join("")}
+          ${a.linkForms?`<a class="btn-small btn-primary" target="_blank" rel="noopener noreferrer" onclick="trackUI('irAEntregar')" href="${escUrl(a.linkForms)}">Entregar</a>`:""}
+          ${a.linkUnirse?`<a class="btn-small btn-family" target="_blank" rel="noopener noreferrer" onclick="trackUI('irAUnirse')" href="${escUrl(a.linkUnirse)}">Unirse</a>`:""}
+          ${a.linkScript?`<a class="btn-small btn-family" target="_blank" rel="noopener noreferrer" onclick="trackUI('irAScript')" data-visor="1" data-nombre="Script" data-act="${escAttr(a.titulo||"")}" href="${escUrl(a.linkScript)}">Script</a>`:""}
+          ${botonesPersonalizadosDe(a).map(b=>`<a class="btn-small btn-family" target="_blank" rel="noopener noreferrer" onclick="trackUI('botonPersonalizado')" data-visor="1" data-nombre="${escAttr(b.texto)}" data-act="${escAttr(a.titulo||"")}" href="${escUrl(b.url)}">${escHtml(b.texto.replace(/^(?:[\p{Extended_Pictographic}\uFE0F\u200D]+\s*)+(?=.)/u,""))}</a>`).join("")}
         </div>`:""}
         ${staffPin?`<div class="card-actions">
           <button type="button" class="btn-small act-ico btn-bell" data-bell="${escAttr(a.id)}" title="Aviso de prueba" aria-label="Aviso de prueba">${ACT_ICO_.bell}</button>
@@ -527,12 +527,12 @@ function cardHTML(a, entregasDeEsta){
     </div>
     ${(a.descripcion||a.wishlist||a.streamNombre||streamsDeActividad_(a.id).length)?`
     <div class="accordion">
-      <button class="accordion-toggle" data-toggle="info-${a.id}">▼ Más Info & Wishlist</button>
+      <button class="accordion-toggle" data-toggle="info-${a.id}">Más Info & Wishlist</button>
       ${extraerHashtags(a.descripcion).length?`<button type="button" class="btn-small btn-family card-copy-hashtags" data-copy-hashtags="${escAttr(a.id)}" title="Copiar hashtags" aria-label="Copiar hashtags"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2.5"/><path d="M5 15H4.5A2.5 2.5 0 0 1 2 12.5v-8A2.5 2.5 0 0 1 4.5 2h8A2.5 2.5 0 0 1 15 4.5V5"/></svg></button>`:""}
       <div class="accordion-body" id="info-${a.id}"></div>
     </div>`:""}
     <div class="accordion">
-      <button class="accordion-toggle" data-toggle="entregas-${a.id}">▼ Ver Actividades Entregadas (${entregasDeEsta.length})</button>
+      <button class="accordion-toggle" data-toggle="entregas-${a.id}">Ver Actividades Entregadas (${entregasDeEsta.length})</button>
       <div class="accordion-body" id="entregas-${a.id}">
         ${entregasDeEsta.length?`
         <table class="entregas-table" id="tabla-${a.id}">
@@ -542,15 +542,15 @@ function cardHTML(a, entregasDeEsta){
             <td class="td-persona">${avatarEntrega_(e)}<span class="ent-name">${personaEntregaHTML_(e)}</span></td>
             <td class="ent-song">${escHtml(e.detalleEntrega||"")}</td>
             <td class="col-enlace">${playBtnHTML_(e.linkGrabacion)}</td>
-            ${staffPin?`<td class="ent-adm"><div class="ent-adm-in"><button class="anuario-mini-btn" data-anuario-entrega="${escAttr(a.id)}" data-titulo="${escAttr(a.titulo||"")}" data-nombre="${escAttr(e.nombreUsuario||"")}" data-detalle="${escAttr(e.detalleEntrega||"")}" data-link="${escAttr(e.linkGrabacion||"")}">👑</button><button class="anuario-mini-btn" data-edit-entrega="${escAttr(e.id)}" title="Editar entrega">✏️</button></div></td>`:""}
+            ${staffPin?`<td class="ent-adm"><div class="ent-adm-in"><button class="anuario-mini-btn" aria-label="Añadir al Anuario" data-anuario-entrega="${escAttr(a.id)}" data-titulo="${escAttr(a.titulo||"")}" data-nombre="${escAttr(e.nombreUsuario||"")}" data-detalle="${escAttr(e.detalleEntrega||"")}" data-link="${escAttr(e.linkGrabacion||"")}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18h16M4 18L3 7l5 4 4-6 4 6 5-4-1 11"/></svg></button><button class="anuario-mini-btn" data-edit-entrega="${escAttr(e.id)}" title="Editar entrega" aria-label="Editar entrega"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l4-1L19 8a2.1 2.1 0 0 0-3-3L5 16zM14 7l3 3"/></svg></button></div></td>`:""}
           </tr>`).join("")}
         </table>`:`<div style="color:var(--text-dim);">Todavía no hay entregas registradas.</div>`}
         ${staffPin?`
         <div class="entregas-toolbar">
-          <button class="btn-small btn-admin" data-add-entrega="${escAttr(a.id)}">(+) Registrar Entrega</button>
-          <button class="btn-small btn-family" data-import-entregas="${escAttr(a.id)}">📥 Importar Entregas</button>
-          ${entregasDeEsta.length?`<button class="btn-small btn-admin" data-asignar-entregas="${escAttr(a.id)}">👤 Asignar Entregas</button>`:""}
-          ${entregasDeEsta.length?`<button class="btn-small btn-danger" data-toggle-borrar="${escAttr(a.id)}">🗑️ Eliminar</button>`:""}
+          <button class="btn-small btn-admin" data-add-entrega="${escAttr(a.id)}">Registrar Entrega</button>
+          <button class="btn-small btn-family" data-import-entregas="${escAttr(a.id)}">Importar Entregas</button>
+          ${entregasDeEsta.length?`<button class="btn-small btn-admin" data-asignar-entregas="${escAttr(a.id)}">Asignar Entregas</button>`:""}
+          ${entregasDeEsta.length?`<button class="btn-small btn-danger" data-toggle-borrar="${escAttr(a.id)}">Eliminar</button>`:""}
         </div>
         <div class="entregas-toolbar hidden" id="borrar-toolbar-${a.id}">
           <button class="btn-small btn-danger" data-confirm-borrar="${escAttr(a.id)}">Borrar seleccionadas (0)</button>
@@ -567,7 +567,7 @@ function attachCardEvents(){
       const body=document.getElementById(btn.dataset.toggle);
       const opening=!body.classList.contains("open");
       body.classList.toggle("open");
-      btn.textContent=btn.textContent.replace(/^./, body.classList.contains("open")?"▲":"▼");
+      btn.setAttribute("aria-expanded",body.classList.contains("open"));
       if(opening && body.id.startsWith("info-") && !body.dataset.filled){
         const id=body.id.replace("info-","");
         const a=DB.actividades.find(x=>String(x.id)===String(id));

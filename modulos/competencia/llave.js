@@ -96,7 +96,6 @@ html body[data-t] #bracket .col h3.fin{font-size:clamp(12px,1.4vw,21px);box-shad
 #llvGo[hidden]{display:none}
 #llvGo small{display:block;font-size:15px;letter-spacing:.3em;text-transform:uppercase}
 #llvGo b{display:block;font-size:clamp(30px,4vw,46px);line-height:1.15;text-shadow:0 3px 0 #3a0717,0 0 18px #c6ad86}
-#llvGo b::before,#llvGo b::after{content:"✦";font-size:.45em;vertical-align:middle;margin:0 12px}
 @keyframes llvLate{to{box-shadow:0 0 0 4px #3a0717,0 0 0 6px #d5c7b0,0 0 48px #ff4d8acc}}
 @media (prefers-reduced-motion:reduce){#llvGo{animation:none}}`;
 document.head.appendChild(st);
@@ -136,8 +135,6 @@ ${L} #bracket .col h3.fin::before{content:"";position:absolute;left:50%;top:-17p
 #llvGo{display:flex;align-items:center;justify-content:center;gap:.45em;width:max-content;max-width:94vw;padding:0 8px;height:52px;background:none;border-style:solid;border-color:transparent;border-width:0 34px;border-image:${placa("#a3153f")} 0 32 fill/0 34px stretch;border-radius:0;box-shadow:none;animation:none;filter:drop-shadow(0 0 12px #ff4d8a88)}
 #llvGo::before{content:"";position:absolute;left:50%;top:-15px;width:36px;height:22px;transform:translateX(-50%);background:${corona} center/contain no-repeat}
 #llvGo small,#llvGo b{display:inline;font-size:clamp(13px,3.6vw,19px);letter-spacing:.04em;text-transform:uppercase;text-shadow:none}
-#llvGo small::after{content:" ·"}
-#llvGo b::before,#llvGo b::after{content:none}
 @media (max-width:700px){${L} #bracket .bm .s em{display:none}${L} #bracket .col h3{font-size:6.5px!important;border-width:0 4px!important;white-space:normal!important;line-height:1.15;text-align:center;letter-spacing:0!important}${L} #ttl span{font-size:22px!important}}`;document.head.appendChild(c)}
 /* sesión D: PC — con el aviso de arriba (sin conexión) la fila de Cronograma no baja sobre él */
 {const c=document.createElement("style");c.textContent=`@media (min-width:900px){html body.en-llave:has(#banner:not([style*="none"])) #ejBar#ejBar{top:0!important}}`;document.head.appendChild(c)}
@@ -209,7 +206,6 @@ ${B} .col h3.fin::after{content:"";position:absolute;left:50%;bottom:-13px;width
 #llvGo::before{width:200px!important;height:30px!important;top:-24px!important;background:url(corona.png) center top/auto 27px no-repeat,${remate(0)} center bottom/contain no-repeat!important}
 #llvGo::after{content:"";position:absolute;left:50%;bottom:-17px;width:200px;height:20px;transform:translateX(-50%);background:${remate(10,1)} center/contain no-repeat}
 #llvGo small,#llvGo b{font-family:${V}!important;font-weight:400!important}
-#llvGo small::before{content:"✦  "}#llvGo b::after{content:"  ✦"!important;margin:0!important}
 @media (min-width:900px) and (min-height:650px){
 body.en-llave #ttl{margin-top:3.1vh!important}
 body.en-llave #ejBar{margin-top:1vh!important;position:relative;top:.3vh}

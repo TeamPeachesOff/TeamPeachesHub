@@ -40,7 +40,7 @@ function abrir(m,a){
   const antes=rvMode.n;rvMode.n=Math.min(9,1+["r1","r2","r3","r4","r5","ll1","ll2","ll3","g1","g2"].indexOf(claveVs()));let ka=BJ_IMG.a,kb=BJ_IMG.b;rvMode.n=antes;
   /* cartas propias de cuartos y semifinal */
   const n=S.phase==="br"&&vsRonda!==null&&S.br.rounds[vsRonda].length,nueva={4:"c4a",2:"sfa"}[n];if(nueva)ka=kb="cartas/"+nueva+".webp?v=701";
-  d.id="rp";d.dataset.t=t;d.innerHTML=`<div class="m" style="--bg:${c[0]};--c:${c[1]};--t:${c[2]};--f:'${c[3]}'"><img class="k" src="${ka}" alt=""><img class="k" src="${kb}" alt=""><button class="x" aria-label="Cerrar">‹</button>${nueva?`<h2 class="act">${esc(a.titulo||"Actividad")}</h2>`:`<h2>${c[4]}</h2><small>${esc(a.titulo||"Actividad")}</small>`}
+  d.id="rp";d.dataset.t=t;d.innerHTML=`<div class="m" style="--bg:${c[0]};--c:${c[1]};--t:${c[2]};--f:'${c[3]}'"><img class="k" src="${ka}" alt=""><img class="k" src="${kb}" alt=""><button class="x" aria-label="Cerrar"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5L8 12l7 7"/></svg></button>${nueva?`<h2 class="act">${esc(a.titulo||"Actividad")}</h2>`:`<h2>${c[4]}</h2><small>${esc(a.titulo||"Actividad")}</small>`}
   <div class="d">${ps.map((p,i)=>`<button class="p" data-i="${i}">${avatar(p)}<b>${esc(p.n)}</b></button>`).join("<span>VS</span>")}</div></div>`;
   document.body.appendChild(d);
   d.onclick=e=>{const b=e.target.closest(".p");

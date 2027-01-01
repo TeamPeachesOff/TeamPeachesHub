@@ -451,7 +451,7 @@ function winnersGroupHTML(emoji,label,text,tipo,tituloActividad){
     <div class="win-group-title">${emoji} ${label}</div>
     <div class="win-row ${rowClass}">
       <div class="win-row-text"><strong>${escHtml(titulo)}</strong>${entries.map(e=>`<br>${escHtml(String(e.nombre||"").replace(/@/g,""))}`).join("")}</div>
-      ${link?`<a class="win-listen" target="_blank" rel="noopener noreferrer" href="${escUrl(link)}" title="Escuchar">🔗▶️</a>`:""}
+      ${link?`<a class="win-listen" target="_blank" rel="noopener noreferrer" href="${escUrl(link)}" title="Escuchar" aria-label="Escuchar"><svg viewBox="0 0 24 24" width="30" height="14" fill="currentColor" aria-hidden="true" style="vertical-align:middle;"><path d="M7 4l13 8-13 8z"/></svg></a>`:""}
     </div>
   </div>`;
 }

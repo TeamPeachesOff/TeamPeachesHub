@@ -219,6 +219,7 @@ function aplicarDatosCargados_(datos, esCache, sinRepintar){
       enlacesStaff = null;
       localStorage.removeItem("tph_session_token");
       localStorage.removeItem("tph_session_rol");
+      borrarCookie_("tph_sesion_bak"); // si no, restaurarSesion la revive en la próxima visita
       guardarPerfil_(null);
       borrarCacheDatos();
     }
@@ -355,7 +356,7 @@ async function aplicarModulos(){
   // Se precarga solo cuando la persona se acerca/toca el botón del módulo (ver abajo) o lo abre.
   const infos = await Promise.all(activos.map(async id=>Object.assign({id,nombre:id,icono:"🧩",niveles:["staff","miembro"],orden:99}, await infoModulo_(id)||{})));
   const visibles = infos.filter(m=>m.id!=="competencia" && (m.niveles||["staff","miembro"]).includes(nivel)).sort((a,b)=>(a.orden||99)-(b.orden||99));
-  cont.innerHTML = visibles.map(m=>`<button type="button" class="pill-toggle modulo-btn" data-mod="${escAttr(m.id)}"><span>${escAttr(m.icono||"🧩")}</span><span>${escAttr(m.nombre||m.id)}</span></button>`).join("");
+  cont.innerHTML = visibles.map(m=>`<button type="button" class="pill-toggle modulo-btn" data-mod="${escAttr(m.id)}"><span>${escAttr(m.nombre||m.id)}</span></button>`).join("");
   cont.querySelectorAll(".modulo-btn").forEach(b=>{
     b.onclick=()=>abrirModulo(b.dataset.mod);
     const pre=()=>{ if(b.dataset.mod==="competencia") precargarCompetencia_(); };

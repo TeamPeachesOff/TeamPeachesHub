@@ -505,7 +505,7 @@
     cola.forEach((it,i)=>{
       const b=document.createElement("button"); b.type="button"; b.className="pa-qi";
       b.innerHTML=`<span class="pa-qn">${i+1}</span><img alt="" loading="lazy" decoding="async" src="${esc(fotoDe(it.e))}" onerror="this.onerror=null;this.src='${esc(POSTER_DEF())}'"><span class="pa-qt"><b>${esc(it.mem?it.titulo:nombreDe(it.e))}</b><em>${esc(it.e.detalleEntrega||"")}</em></span><span class="pa-st" hidden></span>`;
-      b.onclick=()=>{ dir=i>=idx?1:-1; ir(i,dir); if(window.innerWidth<=860&&root){ try{ root.scrollTo({top:0,behavior:"smooth"}); }catch(_){ root.scrollTop=0; } } };   /* en teléfono la cola queda debajo: se sube para ver el video */
+      b.onclick=()=>{ dir=i>=idx?1:-1; ir(i,dir); if(window.innerWidth<=860&&root){ try{ root.scrollTo({top:0,behavior:(matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth")}); }catch(_){ root.scrollTop=0; } } };   /* en teléfono la cola queda debajo: se sube para ver el video */
       list.appendChild(b); qEls.push(b);
     });
     q(".pa-qc").textContent=cola.length+" entrega"+(cola.length===1?"":"s");
@@ -758,7 +758,7 @@
     q(".pa-song").textContent=e.detalleEntrega||"";
     qEls.forEach((b,j)=>{ b.classList.toggle("now",j===i); b.classList.toggle("done",j<i); b.querySelector(".pa-qn").innerHTML=j===i?IC.qplay:String(j+1); });
     /* solo se desplaza la LISTA de la cola (en escritorio). scrollIntoView movía toda la pantalla y en teléfono dejaba el video recortado/corrido */
-    if(qEls[i]&&window.innerWidth>860){ try{ const L=qEls[i].parentElement; if(L&&L.scrollHeight>L.clientHeight){ const top=qEls[i].offsetTop-(L.clientHeight-qEls[i].offsetHeight)/2; L.scrollTo({top:Math.max(0,top),behavior:"smooth"}); } }catch(_){} }
+    if(qEls[i]&&window.innerWidth>860){ try{ const L=qEls[i].parentElement; if(L&&L.scrollHeight>L.clientHeight){ const top=qEls[i].offsetTop-(L.clientHeight-qEls[i].offsetHeight)/2; L.scrollTo({top:Math.max(0,top),behavior:(matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth")}); } }catch(_){} }
     q(".pa-prev").disabled=i===0; q(".pa-dl").hidden=!puedeDescargar(it);
     const open=q(".pa-open"); open.href=/^https?:/i.test(url)?url:"#";
     const media=q(".pa-media"), note=q(".pa-note"), prog=q(".pa-prog"), time=q(".pa-time");

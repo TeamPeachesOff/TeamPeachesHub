@@ -177,8 +177,8 @@ function renderPasarLista(){
               <div class="pl-entrega-asignados">${nombresAsignados.length?("✅ "+nombresAsignados.map(escHtml).join(", ")):"⚠️ Sin asignar"}</div>
             </div>
             <div class="pl-entrega-btns">
-              ${e.linkGrabacion?`<button type="button" class="btn-small btn-family" data-pl-abrir="${escAttr(e.linkGrabacion)}">🔗 Abrir</button>`:""}
-              <button type="button" class="btn-small btn-admin" data-pl-asignar="${escAttr(e.id)}">👤 Asignar</button>
+              ${e.linkGrabacion?`<button type="button" class="btn-small btn-family" data-pl-abrir="${escAttr(e.linkGrabacion)}">Abrir</button>`:""}
+              <button type="button" class="btn-small btn-admin" data-pl-asignar="${escAttr(e.id)}">Asignar</button>
             </div>
           </div>`;
         }).join("")}
@@ -497,8 +497,8 @@ function renderAsignarActividad_(){
         <div class="pl-entrega-asignados">${nombres.length?("✅ "+nombres.map(escHtml).join(", ")):"⚠️ Sin asignar"}</div>
       </div>
       <div class="pl-entrega-btns">
-        ${e.linkGrabacion?`<button type="button" class="btn-small btn-family" data-aa-abrir="${escAttr(e.linkGrabacion)}">🔗 Abrir</button>`:""}
-        <button type="button" class="btn-small btn-admin" data-aa-asignar="${escAttr(e.id)}">👤 Asignar</button>
+        ${e.linkGrabacion?`<button type="button" class="btn-small btn-family" data-aa-abrir="${escAttr(e.linkGrabacion)}">Abrir</button>`:""}
+        <button type="button" class="btn-small btn-admin" data-aa-asignar="${escAttr(e.id)}">Asignar</button>
       </div>
     </div>`;
   }).join("");

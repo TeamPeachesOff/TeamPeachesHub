@@ -313,7 +313,7 @@ function openMemberModal(id,desdeAnuario){
       ${rolMk?`<div class="mm-frame${rolMk==="f"?" f":""}" style="--pc:${anuFrame_(m,rolMk,anuStaffIdx_(m)).c}">${anuFrame_(m,rolMk,anuStaffIdx_(m)).html}</div>`:vipWrap_(m,`<img id="memberDetailAvatar" class="js-avatar" data-filename="${escAttr((m.nombre||'miembro')+'.jpg')}" src="${escAttr(m.avatarUrl||LOGO_DEFAULT)}">`)}
       <div class="mm-name-row">
         <div style="font-weight:800;font-size:17px;">${escHtml(m.nombre||"")}</div>
-        ${(staffPin&&!enBote)?`<button class="edit-pencil" data-edit-member="${escAttr(m.id)}">✏️</button>`:""}
+        ${(staffPin&&!enBote)?`<button class="edit-pencil" data-edit-member="${escAttr(m.id)}" aria-label="Editar miembro"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l4-1L19 8a2.1 2.1 0 0 0-3-3L5 16zM14 7l3 3"/></svg></button>`:""}
       </div>
       <div class="badges-row" style="justify-content:center;">
         ${(esTrue(m.fundadora)||esTrue(m.fundador))?`<span class="badge badge-reina">👑 ${anuFundEt_(m)}</span>`:""}
@@ -354,8 +354,8 @@ function openMemberModal(id,desdeAnuario){
       <div class="ct-row"><span>⚠️ Strikes</span><strong>${strikes}</strong></div>
       <div class="ct-row"><span>📉 Faltas</span><strong>${faltas}</strong></div>
       ${(staffPin&&!enBote)?`<div class="admin-strike-btns"><button class="btn-falta" data-falta="${escAttr(m.id)}">+ Falta</button><button class="btn-strike" data-strike="${escAttr(m.id)}">+ Strike</button><button class="btn-strike-permanente" data-strike-permanente="${escAttr(m.id)}">+ Permanente</button></div>
-      <div class="castigos-botones"><button class="btn-reset-castigos" data-historial="${escAttr(m.id)}">📜 Historial</button><button class="btn-reset-castigos" data-justificaciones="${escAttr(m.id)}">🛡️ Justificaciones</button></div>`:""}
-      ${!staffPin?`<div class="castigos-botones"><button class="btn-reset-castigos" data-historial="${escAttr(m.id)}">📜 Historial</button></div>`:""}
+      <div class="castigos-botones"><button class="btn-reset-castigos" data-historial="${escAttr(m.id)}">Historial</button><button class="btn-reset-castigos" data-justificaciones="${escAttr(m.id)}">Justificaciones</button></div>`:""}
+      ${!staffPin?`<div class="castigos-botones"><button class="btn-reset-castigos" data-historial="${escAttr(m.id)}">Historial</button></div>`:""}
     </div>`:""}
     ${entregasDelMiembroHTML_(m.id)}`;
   openModal("memberModal"); bindAvatarFallbacks();
@@ -505,7 +505,7 @@ function pintarHistorialSec_(retroceso,sinAnim){
     </div></div>`).join("") : `<div style="color:var(--text-dim);font-size:13px;text-align:center;padding:8px 0;">Sin castigos registrados.</div>`;
   const acciones=(staffPin&&orden.length) ? `<div class="modal-actions" style="display:flex;gap:8px;margin-top:14px;">
       ${borrando?`<button type="button" class="btn-small" data-hc-cancel style="background:var(--card-bg-2);color:var(--text);flex:1;">Cancelar</button>`:""}
-      <button type="button" class="btn-small btn-danger" data-hc-borrar style="flex:1;">${borrando?`Eliminar seleccionados (${memSec_.sel.size})`:"🗑️ Borrar castigos"}</button>
+      <button type="button" class="btn-small btn-danger" data-hc-borrar style="flex:1;">${borrando?`Eliminar seleccionados (${memSec_.sel.size})`:"Borrar castigos"}</button>
     </div>` : "";
   const c=memSecPintar_("📜 Historial", m.nombre||"", `<div class="hc-list">${items}</div>${acciones}`, ()=>volverAFichaMiembro_(memSec_.id), retroceso, sinAnim);
   c.querySelectorAll("[data-hc-sel]").forEach(chk=>chk.onchange=()=>{
@@ -576,7 +576,7 @@ function abrirJustificaciones_(idMiembro,retroceso,sinAnim){
   const lista=justificacionesDe_(m).map(j=>({j,e:justEstado_(j,hoy)})).sort((a,b)=>(peso[a.e]-peso[b.e])||b.j.desde.localeCompare(a.j.desde));
   const items=lista.length ? lista.map(({j,e})=>`<div class="just-item ${e}">
       <div class="ji-main"><span class="just-estado ${e}">${e==="vig"?"Vigente":e==="prog"?"Programada":"Vencida"}</span><div class="ji-rango">${escHtml(rangoJust_(j))}</div>${notaJust_(j)}</div>
-      <button type="button" class="just-del" data-just-del="${escAttr(j.id)}" aria-label="Eliminar justificación">🗑️</button></div>`).join("")
+      <button type="button" class="just-del" data-just-del="${escAttr(j.id)}" aria-label="Eliminar justificación"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg></button></div>`).join("")
     : `<div style="color:var(--text-dim);font-size:13px;text-align:center;padding:8px 0;">Sin justificaciones registradas.</div>`;
   const c=memSecPintar_("🛡️ Justificaciones", m.nombre||"",
     `<div class="just-nota">Mientras una justificación esté vigente, el miembro queda exento de las faltas al pasar lista.</div>
@@ -595,7 +595,7 @@ function abrirJustificacionNueva_(idMiembro){
   const c=memSecPintar_("🛡️ Nueva justificación", m.nombre||"",
     `<div class="form-group"><label>Desde</label><input autocomplete="off" type="date" id="jn_desde" value="${hoyGMT6_()}"></div>
      <div class="form-group"><label>Hasta</label>
-       <div class="jn-hasta-row"><input autocomplete="off" type="date" id="jn_hasta"><button type="button" class="just-indef" id="jn_indef" aria-pressed="false">♾️ Indefinido</button></div></div>
+       <div class="jn-hasta-row"><input autocomplete="off" type="date" id="jn_hasta"><button type="button" class="just-indef" id="jn_indef" aria-pressed="false">Indefinido</button></div></div>
      <div class="form-group"><label for="jn_nota">Nota (por qué se justifica)</label><textarea id="jn_nota" rows="3" maxlength="300" placeholder="Ej.: viaje, exámenes, salud…" style="width:100%;resize:vertical;"></textarea></div>
      <button type="button" class="just-nueva" id="jn_guardar" style="margin-top:6px;margin-bottom:0;">Guardar</button>`,
     ()=>abrirJustificaciones_(idMiembro,true), false, false);
@@ -819,7 +819,7 @@ function medallaItemHTML_(it,def,mostrarEtiqueta){
   const thumb=foto?`<span class="med-thumb"><img src="${escAttr(foto)}" alt="" loading="lazy" decoding="async" onerror="this.onerror=null;this.src=LOGO_DEFAULT"></span>`:"";
   return `<div class="med-item">
     ${mostrarEtiqueta?`<div class="med-chip" style="--mc:${def.color}">${medallaSvg_(def.color,16)}<span>${escHtml(def.nombre)}</span></div>`:""}
-    <div class="med-actrow">${thumb}<span class="med-who"><b>${escHtml((act&&act.titulo)||n.titulo)}</b><small>${escHtml(w.detalle||def.nombre)}</small></span>${link?`<a class="med-play" href="${escUrl(link)}" target="_blank" rel="noopener" aria-label="Reproducir actividad" title="Reproducir actividad">▶</a>`:""}</div>
+    <div class="med-actrow">${thumb}<span class="med-who"><b>${escHtml((act&&act.titulo)||n.titulo)}</b><small>${escHtml(w.detalle||def.nombre)}</small></span>${link?`<a class="med-play" href="${escUrl(link)}" target="_blank" rel="noopener" aria-label="Reproducir actividad" title="Reproducir actividad"><svg class="ic ic-f" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></a>`:""}</div>
   </div>`;
 }
 // Agrupa por mes y año: el encabezado del mes sale UNA vez y debajo van todas las menciones de ese mes.

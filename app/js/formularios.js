@@ -248,22 +248,13 @@ function agregarFilaBotonPersonalizado(datos){
       const r=await apiPost({action:"uploadAdjunto", filename:f.name, base64Data},"Subiendo archivo...");
       if(r.ok){
         url.value=r.url; estado.textContent="Archivo subido ✅ ("+f.name+")";
-        if(!texto.value.trim()) texto.value=cbEmojiArchivo_(f)+" "+f.name.replace(/\.[^.]+$/,"");
+        if(!texto.value.trim()) texto.value=f.name.replace(/\.[^.]+$/,"");
       } else estado.textContent="Error: "+(r.error||"no se pudo subir");
     }catch(err){ estado.textContent="Error al leer el archivo"; }
   });
   fila.append(texto,url,archivo,estado,quitar); contenedor.appendChild(fila);
 }
 const CB_MAX_BYTES_=25*1024*1024; // tope del lado del cliente (el payload viaja en base64 por Apps Script)
-function cbEmojiArchivo_(f){
-  const t=(f.type||"").toLowerCase(), n=(f.name||"").toLowerCase();
-  if(t.startsWith("audio/")||/\.(mp3|wav|m4a|ogg|aac|flac|opus|wma)$/.test(n)) return "🎧";
-  if(t.startsWith("video/")||/\.(mp4|mov|webm|mkv|avi)$/.test(n)) return "🎬";
-  if(t.startsWith("image/")) return "🖼️";
-  if(/\.(zip|rar|7z)$/.test(n)) return "🗜️";
-  if(t==="application/pdf"||/\.pdf$/.test(n)) return "📄";
-  return "📎";
-}
 document.getElementById("af_addCustomBtn").onclick=()=>agregarFilaBotonPersonalizado();
 function leerBotonesPersonalizados(){
   return Array.from(document.querySelectorAll("#af_customButtons .custom-btn-row")).map(fila=>({texto:fila.querySelector(".cb-texto").value.trim(),url:fila.querySelector(".cb-url").value.trim()})).filter(b=>b.texto&&b.url).slice(0,3);
@@ -1015,7 +1006,7 @@ function prepararSecreta_(secreta, existe, esAnuario, alGuardar){
   let box=document.getElementById("af_secretaBox");
   if(!box){
     box=document.createElement("div"); box.id="af_secretaBox"; box.className="form-group";
-    box.innerHTML='<label>🔒 Guardar en secreto</label><div class="switch-pill" id="af_secretaSwitch"><button type="button" data-val="0">🌎 Pública</button><button type="button" data-val="1">🔒 Secreta</button></div><div id="af_fechaBox"><label>¿Cuándo la van a ver todos?</label><div class="switch-pill" id="af_cuandoSwitch"><button type="button" data-val="yo">Cuando yo decida</button><button type="button" data-val="fecha">Un día y hora</button></div><div id="af_programar"><div class="af-fila"><label>Día<input type="date" id="af_pubDia"></label><label>Hora<input type="time" id="af_pubHora"></label></div></div><p id="af_pubResumen" aria-live="polite"></p><input type="hidden" id="af_publicarEn"></div>';
+    box.innerHTML='<label>🔒 Guardar en secreto</label><div class="switch-pill" id="af_secretaSwitch"><button type="button" data-val="0">Pública</button><button type="button" data-val="1">Secreta</button></div><div id="af_fechaBox"><label>¿Cuándo la van a ver todos?</label><div class="switch-pill" id="af_cuandoSwitch"><button type="button" data-val="yo">Cuando yo decida</button><button type="button" data-val="fecha">Un día y hora</button></div><div id="af_programar"><div class="af-fila"><label>Día<input type="date" id="af_pubDia"></label><label>Hora<input type="time" id="af_pubHora"></label></div></div><p id="af_pubResumen" aria-live="polite"></p><input type="hidden" id="af_publicarEn"></div>';
     document.getElementById("af_discordGroup").after(box);
     box.querySelectorAll("#af_secretaSwitch button").forEach(b=>b.onclick=()=>{ setSwitchPill("af_secretaSwitch",b.dataset.val); pintarSecreta_(); });
     box.querySelectorAll("#af_cuandoSwitch button").forEach(b=>b.onclick=()=>{ setSwitchPill("af_cuandoSwitch",b.dataset.val); pintarCuando_(); });

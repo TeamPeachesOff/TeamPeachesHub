@@ -241,7 +241,7 @@ function closeModal(id){
     const centro=document.elementFromPoint(innerWidth/2,innerHeight/2);
     if(centro&&!ov.contains(centro)) return;
     if(e.key==="Escape"){
-      if(ov.id==="anuModal"){ e.preventDefault(); mdHide_(); return; }
+      if(ov.id==="anuModal"){ e.preventDefault(); mdCerrar_(); return; }
       // se usa el mismo botón que la persona: respeta el aviso de «cambios sin guardar» y las promesas de cancelar
       const b=ov.querySelector("#confirmDialogNo, .modal-close, #avisoMiembroNoBtn, #trofeoNavBtn, #iaAhora");
       if(b){ e.preventDefault(); b.click(); }
