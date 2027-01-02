@@ -76,6 +76,22 @@ function mostrarAniosRanking_(){
   });
 }
 const RK_CORONA_='<img class="rk-corona" src="app/img/corona.webp" alt="">';
+/* v7.28: color del podio = el que predomina en la foto (mismo método que el Piano vocal), llevado a un tono vivo.
+   Si la foto es gris o no se puede leer, devuelve null y queda el color del puesto. */
+function rkColores_(url){
+  return anuColorCara_(url).then(c=>{
+    const h=c&&(/hsl\((\d+)/.exec(c)||[])[1]; if(h==null) return null;
+    const tono=l=>`hsl(${h}, 92%, ${l}%)`;
+    const claro=h>40&&h<200; /* amarillos, verdes y celestes se ven más claros: se bajan un poco para que se lea el blanco */
+    return {ring:tono(claro?45:52),c1:tono(claro?52:63),c2:tono(claro?38:48)};
+  });
+}
+function rkPintarPodio_(el){
+  el.querySelectorAll(".podio-col").forEach(col=>{
+    const img=col.querySelector(".pd-av"); if(!img) return;
+    rkColores_(img.getAttribute("src")).then(k=>{ if(!k) return; col.style.setProperty("--mc",k.ring); col.style.setProperty("--mc1",k.c1); col.style.setProperty("--mc2",k.c2); });
+  });
+}
 function abrirRankingAnuario_(anio){
   trofeoVista_("chambeadoresAnuarioRankingView");
   document.getElementById("chambeadoresAnuarioTitulo").textContent=`Anuario ${anio}`;
@@ -110,7 +126,7 @@ function abrirRankingAnuario_(anio){
     items:filas.map(f=>({nombre:f.m?f.m.nombre:f.nombre,avatar:f.m?(f.m.avatarUrl||""):"",total:f.total,
       detalle:[f.mejorCancion?_pl(f.mejorCancion,"canción","canciones"):"",f.mejorDoblaje?_pl(f.mejorDoblaje,"doblaje","doblajes"):"",f.menciones?_pl(f.menciones,"mención","menciones"):""].filter(Boolean).join(" · ")}))};
   shBtn.classList.remove("hidden");
-  const dg=(ic,n,t)=>n?`<span class="dg" title="${t}">${ic==="crown"?RK_CORONA_:TI[ic]}${n}</span>`:"";
+  const dg=(ic,n,t)=>n?`<span class="dg" title="${t}">${TI[ic]}${n}</span>`:"";
   const desg=f=>`<div class="chambeador-desglose">${dg("crown",f.mejorCancion,"Mejor canción")+dg("studio",f.mejorDoblaje,"Mejor doblaje")+dg("ribbon",f.menciones,"Mención honorífica")}</div>`;
   const podioItems=filas.slice(0,3).map(f=>({mid:f.m?f.m.id:"",nombre:f.m?f.m.nombre:f.nombre,avatar:f.m?(f.m.avatarUrl||LOGO_DEFAULT):LOGO_DEFAULT,total:f.total,extra:desg(f)}));
   el.innerHTML=podioHTML_(podioItems)+filas.slice(3).map((f,k)=>{
@@ -122,6 +138,7 @@ function abrirRankingAnuario_(anio){
       <div class="chambeador-total">${f.total}</div>
     </div>`;
   }).join("");
+  rkPintarPodio_(el);
   el.querySelectorAll("[data-chambeador-id]").forEach(fila=>{
     const abrir=()=>{
       openMemberModal(fila.dataset.chambeadorId);
@@ -332,6 +349,7 @@ function renderChambeadores(){
     </div>`;
   }).join("");
   // Tocar a alguien del top abre su perfil ENCIMA de esta ventana (Chambeadores no se cierra).
+  rkPintarPodio_(el);
   el.querySelectorAll("[data-chambeador-id]").forEach(fila=>{
     const abrir=()=>{
       openMemberModal(fila.dataset.chambeadorId);

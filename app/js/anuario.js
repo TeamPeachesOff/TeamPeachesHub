@@ -817,7 +817,8 @@ async function rankCompartirImpl_(o){
   /* podio: 2 · 1 · 3 */
   const COL={1:{ring:"#FF006A",c1:"#FF5C9D",c2:"#FF006A",bh:170,r:112},2:{ring:"#B200FE",c1:"#CF5CFF",c2:"#B200FE",bh:124,r:88},3:{ring:"#00B8FF",c1:"#6ED8FF",c2:"#00A0E0",bh:90,r:88}};
   const colW=(W-150)/3, pos=p=>W/2+(p===2?-1:p===3?1:0)*colW;
-  [2,1,3].forEach(p=>{ const it=top[p-1]; if(!it) return; const k=COL[p], cx=pos(p), bw=colW-14, bt=YB-k.bh;
+  const tintas=await Promise.all(top.map(it=>rkColores_(it.avatar||LOGO_DEFAULT)));
+  [2,1,3].forEach(p=>{ const it=top[p-1]; if(!it) return; const k={...COL[p],...tintas[p-1]}, cx=pos(p), bw=colW-14, bt=YB-k.bh;
     /* bloque */
     const gr=c.createLinearGradient(0,bt,0,YB); gr.addColorStop(0,k.c1); gr.addColorStop(1,k.c2);
     c.fillStyle=gr; c.beginPath(); c.moveTo(cx-bw/2,YB); c.lineTo(cx-bw/2,bt+16); c.arcTo(cx-bw/2,bt,cx-bw/2+16,bt,16); c.lineTo(cx+bw/2-16,bt); c.arcTo(cx+bw/2,bt,cx+bw/2,bt+16,16); c.lineTo(cx+bw/2,YB); c.closePath(); c.fill();
