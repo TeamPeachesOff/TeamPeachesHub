@@ -780,3 +780,8 @@
     transition-duration:.01ms!important;transition-delay:0s!important;scroll-behavior:auto!important;
   }
 }
+/* v7.27: la corona dorada en los rankings */
+.rk-corona{display:inline-block;width:18px;height:auto;vertical-align:middle;}
+.pd-crown .rk-corona{display:block;width:52px;margin:0 auto;}
+#chambeadoresAnuarioRankingView .th-ic.th-corona{background:none!important;box-shadow:none!important;border:0!important;}
+.trofeo-h .th-corona .rk-corona{width:44px;}

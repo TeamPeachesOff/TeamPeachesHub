@@ -75,23 +75,28 @@ function mostrarAniosRanking_(){
     });
   });
 }
+const RK_CORONA_='<img class="rk-corona" src="app/img/corona.webp" alt="">';
 function abrirRankingAnuario_(anio){
   trofeoVista_("chambeadoresAnuarioRankingView");
   document.getElementById("chambeadoresAnuarioTitulo").textContent=`Anuario ${anio}`;
   const cuenta={};
-  const sumar=(texto,tipo)=>{
+  const {porLinea,porActividad}=medIndicesEnt_();
+  /* Cada persona de una línea cuenta por separado («a, b», «a y b», «a & b» o entrega vinculada a varios): misma regla que las medallas. */
+  const sumar=(e,texto,tipo)=>{
     parseWinnerLines(texto).forEach(w=>{
-      String(w.nombre||"").split(/[,،]/).map(x=>x.trim()).filter(Boolean).forEach(nm=>{
-        const m=anuMem_(nm), id=m?"m"+m.id:"n"+anuKey_(nm); if(!id||id==="n") return;
-        const o=cuenta[id]||(cuenta[id]={m,nombre:nm.replace(/@/g,""),mejorCancion:0,mejorDoblaje:0,menciones:0,grupales:0}); o[tipo]++;
+      const miembros=medMiembrosLinea_(e,w,porLinea,porActividad);
+      const quienes=miembros.length?miembros.map(m=>({m,nm:m.nombre})):String(w.nombre||"").split(/[,،]/).map(x=>x.trim()).filter(Boolean).map(nm=>({m:null,nm}));
+      quienes.forEach(({m,nm})=>{
+        const id=m?"m"+m.id:"n"+anuKey_(nm); if(id==="n") return;
+        const o=cuenta[id]||(cuenta[id]={m,nombre:String(nm||"").replace(/@/g,""),mejorCancion:0,mejorDoblaje:0,menciones:0,grupales:0}); o[tipo]++;
       });
     });
   };
   (DB.anuario||[]).forEach(e=>{
     let d=null; try{ d=anuFechaTarjeta_(e); }catch(_){}
     if(!d||isNaN(d)||d.getFullYear()!==anio) return;
-    sumar(e.ganadorCanto,"mejorCancion"); sumar(e.ganadorDoblaje,"mejorDoblaje");
-    sumar(e.mencionesHonorificas,"menciones"); sumar(e.grupales,"grupales");
+    sumar(e,e.ganadorCanto,"mejorCancion"); sumar(e,e.ganadorDoblaje,"mejorDoblaje");
+    sumar(e,e.mencionesHonorificas,"menciones"); sumar(e,e.grupales,"grupales");
   });
   /* «grupales» se cuenta por dentro (o.grupales) pero NO suma al total ni se muestra */
   const filas=Object.values(cuenta).map(o=>({...o,total:o.mejorCancion+o.mejorDoblaje+o.menciones})).filter(o=>o.total>0)
@@ -105,7 +110,7 @@ function abrirRankingAnuario_(anio){
     items:filas.map(f=>({nombre:f.m?f.m.nombre:f.nombre,avatar:f.m?(f.m.avatarUrl||""):"",total:f.total,
       detalle:[f.mejorCancion?_pl(f.mejorCancion,"canción","canciones"):"",f.mejorDoblaje?_pl(f.mejorDoblaje,"doblaje","doblajes"):"",f.menciones?_pl(f.menciones,"mención","menciones"):""].filter(Boolean).join(" · ")}))};
   shBtn.classList.remove("hidden");
-  const dg=(ic,n,t)=>n?`<span class="dg" title="${t}">${TI[ic]}${n}</span>`:"";
+  const dg=(ic,n,t)=>n?`<span class="dg" title="${t}">${ic==="crown"?RK_CORONA_:TI[ic]}${n}</span>`:"";
   const desg=f=>`<div class="chambeador-desglose">${dg("crown",f.mejorCancion,"Mejor canción")+dg("studio",f.mejorDoblaje,"Mejor doblaje")+dg("ribbon",f.menciones,"Mención honorífica")}</div>`;
   const podioItems=filas.slice(0,3).map(f=>({mid:f.m?f.m.id:"",nombre:f.m?f.m.nombre:f.nombre,avatar:f.m?(f.m.avatarUrl||LOGO_DEFAULT):LOGO_DEFAULT,total:f.total,extra:desg(f)}));
   el.innerHTML=podioHTML_(podioItems)+filas.slice(3).map((f,k)=>{
@@ -285,7 +290,7 @@ function podioHTML_(items){
   const cols=orden.map(p=>{ const it=items[p-1];
     if(!it) return `<div class="podio-col p${p} vacio"><div class="pd-bloque"><span>${p}</span></div></div>`;
     return `<div class="podio-col p${p}"${it.mid?` data-chambeador-id="${escAttr(String(it.mid))}" role="button" tabindex="0"`:""}>
-      <div class="pd-who">${p===1?`<span class="pd-crown">${TI.crown}</span>`:""}<img class="pd-av" src="${escAttr(it.avatar)}" alt="" onerror="this.onerror=null;this.src='${LOGO_DEFAULT}';">
+      <div class="pd-who">${p===1?`<span class="pd-crown">${RK_CORONA_}</span>`:""}<img class="pd-av" src="${escAttr(it.avatar)}" alt="" onerror="this.onerror=null;this.src='${LOGO_DEFAULT}';">
         <div class="pd-name">${escHtml(it.nombre)}</div><div class="pd-total">${it.total}</div>${it.extra||""}</div>
       <div class="pd-bloque"><span>${p}</span></div></div>`; }).join("");
   return `<div class="podio">${cols}</div>`;

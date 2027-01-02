@@ -778,11 +778,16 @@ function medMiembrosLinea_(e,w,porLinea,porActividad){
   if(ent) miembrosDeEntrega_(ent).forEach(add);
   return [...ids.values()];
 }
+/* Entregas por línea y por actividad: las usan las medallas y el Ranking de anuario, para que cuenten igual. */
+function medIndicesEnt_(){
+  const porLinea=new Map(), porActividad=new Map();
+  (DB.entregas||[]).forEach(r=>{ const k=anuLinea_(r.nombreUsuario,r.detalleEntrega); if(!porLinea.has(k)) porLinea.set(k,r); const ia=String(r.idActividad); if(!porActividad.has(ia)) porActividad.set(ia,[]); porActividad.get(ia).push(r); });
+  return {porLinea,porActividad};
+}
 function medallasIndice_(){
   const A=DB.anuario||[], M=DB.miembros||[], E=DB.entregas||[];
   if(_medIdx && _medIdxRef && _medIdxRef.a===A && _medIdxRef.m===M && _medIdxRef.en===E && _medIdxRef.n===A.length) return _medIdx;
-  const idx=new Map(), porLinea=new Map(), porActividad=new Map();
-  E.forEach(r=>{ const k=anuLinea_(r.nombreUsuario,r.detalleEntrega); if(!porLinea.has(k)) porLinea.set(k,r); const ia=String(r.idActividad); if(!porActividad.has(ia)) porActividad.set(ia,[]); porActividad.get(ia).push(r); });
+  const idx=new Map(), {porLinea,porActividad}=medIndicesEnt_();
   A.forEach(e=>{
     MEDALLAS_DEF.forEach(d=>{
       parseWinnerLines(e[d.campo]).forEach(w=>{

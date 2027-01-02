@@ -128,13 +128,13 @@ const ANU_COLOR_FAV_=[["alix","#ff1493"],["eryck","#7b3fc4"],["demon","#f472b6"]
   ["cazador","#e0252d"],["cami","#27b0e6",2],["wagner","#7b3fc4"],["krys","#7b3fc4"]]; /* 1 = nombre exacto · 2 = debe empezar así */
 const anuColorFav_=nm=>{ const k=anuKey_(nm); if(!k) return null;
   const h=ANU_COLOR_FAV_.find(([t,,md])=>md===1?k===t:md===2?k.startsWith(t):k.includes(t)); return h?h[1]:null; };
-function anuFrame_(m,rol,i){
+function anuFrame_(m,rol,i,sinVip){
   const c=anuColorFav_(m.nombre)||m.color||(rol==="f"?"#d6277f":ANU_COLORES[i%ANU_COLORES.length]);
   const et=rol==="f"?anuFundEt_(m):"Staff"; /* todos los que no son fundadores son Staff (ya no hay rótulo aparte de Admin) */
-  return {c,et,html:`<span class="anu-av">${rol==="f"?"":anuSprout_()}${anuWreath_(c)}${avatarImgTag(m)}${rol==="f"?ANU_CROWN2+anuArc_("m"+m.id,et.toUpperCase()):anuRol_("m"+m.id,et)}</span>`};
+  return {c,et,html:`<span class="anu-av">${rol==="f"?"":anuSprout_()}${anuWreath_(c)}${avatarImgTag(sinVip?{...m,esVip:false}:m)}${rol==="f"?ANU_CROWN2+anuArc_("m"+m.id,et.toUpperCase()):anuRol_("m"+m.id,et)}</span>`};
 }
 function anuMiembro_(m,rol,i){
-  const {c,et,html}=anuFrame_(m,rol,i);
+  const {c,et,html}=anuFrame_(m,rol,i,true); /* en el anuario no se muestra el VIP (solo en Miembros) */
   return `<button type="button" class="anu-m${rol==="f"?" f":""}" data-miembro="${escAttr(m.id)}" style="--pc:${c};--nl:${Math.max(6,[...String(m.nombre||"")].length)};--i:${Math.min(i,14)}" aria-label="${et}: ${escAttr(m.nombre||"")}">${html}<span class="anu-pn">${escHtml(m.nombre||"")}</span></button>`;
 }
 /* Equipo de la página 00 por año. 2025 se arma con esta lista (ese año no existía el rango de admin); los demás años salen de las marcas de DB.miembros.

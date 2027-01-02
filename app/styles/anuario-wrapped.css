@@ -176,7 +176,8 @@ html.wr-abierto,html.wr-abierto body{overflow:hidden;}
 /* pantalla de carga */
 .wr-cartel{max-width:min(78vw,400px);max-height:34vh;border-radius:26px;box-shadow:0 22px 50px rgba(120,40,120,.3);rotate:-2deg;}
 .wr-elenco{display:flex;justify-content:center;min-height:56px;padding-left:14px;}
-.wr-elenco img{width:56px;height:56px;margin-left:-14px;border-radius:50%;object-fit:cover;border:3px solid #fff;animation:wrPop .6s cubic-bezier(.2,1.6,.4,1) calc(.3s + var(--i)*.18s) both;}
+.wr-elenco img{flex:none;max-width:none;width:56px;height:56px;margin-left:-14px;border-radius:50%;object-fit:cover;border:3px solid #fff;animation:wrPop .6s cubic-bezier(.2,1.6,.4,1) calc(.3s + var(--i)*.18s) both;}
+@media (max-width:380px){.wr-elenco img{width:48px;height:48px;}}
 .wr-carga p{margin:0;font-weight:800;font-size:13px;color:var(--anu-mut,#6b5683);}
 .wr-llena{width:min(70vw,280px);height:10px;border-radius:9px;background:linear-gradient(90deg,var(--wr),#ffb300);animation:wrLlena 3.1s ease-in-out both;}
 @keyframes wrLlena{from{clip-path:inset(0 100% 0 0 round 9px);}to{clip-path:inset(0 0 0 0 round 9px);}}
@@ -237,4 +238,22 @@ html.wr-abierto,html.wr-abierto body{overflow:hidden;}
   .wr-duo .wr-consm{height:clamp(160px,24vh,220px);}
   .wr-duo .wr-audio{height:clamp(250px,33vh,300px);}
   .wr-duo .wr-ver{min-height:44px;}
+}
+
+/* ===== Dúos: dos fotos un poco encimadas, cada una con su corona y su aro ===== */
+.wr-par{display:flex;justify-content:center;max-width:100%;}
+.wr .wr-quien .wr-par .wr-av{flex:none;width:clamp(96px,min(20vh,18vw),200px);}
+.wr .wr-quien .wr-par .wr-av+.wr-av{margin-left:-14px;}
+.wr .wr-quien .wr-par .wr-av+.wr-av,.wr .wr-quien .wr-par .wr-av+.wr-av .anu-crown{animation-delay:.9s;}
+@media (max-width:759px) and (orientation:portrait){ .wr .wr-quien .wr-par .wr-av{width:clamp(84px,13vh,112px);} }
+@media (max-width:759px){ .wr .wr-duo:has(.wr-audio) .wr-par .wr-av{width:clamp(88px,13vh,130px);} }
+.wr-fila button.wr-dos{display:flex;flex:none;width:auto;height:clamp(48px,8vh,66px);aspect-ratio:auto;border-radius:999px;}
+.wr-fila button.wr-dos img{flex:none;max-width:none;width:auto;height:100%;aspect-ratio:1;}
+.wr-fila button.wr-dos img+img{margin-left:-14px;}
+a.wr-ver{text-decoration:none;}
+/* pantallas bajas: el dúo se compacta para deslizar menos */
+@media (max-height:600px){
+  .wr .wr-quien .wr-par .wr-av{margin-top:30px;}
+  .wr .wr-quien .wr-par~h2{font-size:26px;}
+  .wr .wr-quien:has(.wr-par) .wr-premio{font-size:26px;padding:5px 20px 6px;}
 }

@@ -113,6 +113,11 @@
     .anu-arc .t2{fill:#fff;stroke:var(--pc,#f81e8e);stroke-width:8;stroke-linejoin:round;paint-order:stroke;}
     .anu-crown{position:absolute;z-index:2;top:-39%;left:23%;width:54%;aspect-ratio:524/452;background:url(../img/corona.webp) center/contain no-repeat;pointer-events:none;}
     .anu-crown2{position:absolute;z-index:2;top:-66%;left:19%;width:62%;aspect-ratio:524/452;background:url(../img/corona.webp) center/contain no-repeat;transform:rotate(-3deg);pointer-events:none;}
+    /* Destellos animados sobre los dos que ya vienen pintados en corona.webp. Solo pseudo-elementos: no tocan la animación de la corona. */
+    .anu-crown::before,.anu-crown::after,.anu-crown2::before,.anu-crown2::after{content:"";position:absolute;left:71%;top:11%;width:24%;aspect-ratio:1/1;translate:-50% -50%;background:radial-gradient(circle,#fff 0 12%,#ffd23f 32%,#ff9f00);clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%);opacity:0;pointer-events:none;animation:anuDestello 2.6s ease-in-out infinite;}
+    .anu-crown::after,.anu-crown2::after{left:19%;top:22%;width:19%;animation-delay:1.3s;}
+    @keyframes anuDestello{0%,100%{opacity:0;transform:scale(.5);}50%{opacity:1;transform:scale(1.05);}}
+    @media (prefers-reduced-motion:reduce){.anu-crown::before,.anu-crown::after,.anu-crown2::before,.anu-crown2::after{animation:none;}}
     .anu-rol{position:absolute;z-index:4;left:50%;top:-12%;width:70%;overflow:visible;transform:rotate(21deg);pointer-events:none;}
     .anu-rol text{font:400 31px 'Lilita One',var(--f-disp);}
     .anu-rol .t1{fill:#fff;stroke:#fff;stroke-width:13;stroke-linejoin:round;}

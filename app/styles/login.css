@@ -12,4 +12,13 @@
 @keyframes lgFlota{50%{transform:translateY(-10px)}}
 @keyframes lgLate{50%{scale:1.05}}
 @keyframes lgEntra{to{scale:1.18;filter:drop-shadow(0 0 40px #ffd98a)}}
-@media (prefers-reduced-motion:reduce){#loginNube img,.lg-logo{animation:none!important;}}
+/* v7.25: entrada escalonada (logo, textos, botón y fotos) */
+#viewGoogleLogin .center-screen>*{animation:lgSube .65s cubic-bezier(.2,.8,.25,1) backwards;animation-delay:.18s;}
+#viewGoogleLogin .center-screen>h3~*{animation-delay:.3s;}
+#viewGoogleLogin .center-screen>p~*{animation-delay:.44s;}
+#viewGoogleLogin .center-screen>.lg-logo{animation:lgLate 3.4s ease-in-out .8s infinite,lgSube .8s cubic-bezier(.2,1.5,.4,1) backwards;}
+#viewGoogleLogin.listo .center-screen>.lg-logo{animation:lgEntra .9s ease infinite alternate,lgSube .8s cubic-bezier(.2,1.5,.4,1) backwards;}
+#loginNube img{animation:lgFlota 6s ease-in-out infinite,lgFoto .6s cubic-bezier(.2,1.4,.4,1) backwards;}
+@keyframes lgSube{from{opacity:0;translate:0 22px}}
+@keyframes lgFoto{from{opacity:0;scale:.3}}
+@media (prefers-reduced-motion:reduce){#loginNube img,#viewGoogleLogin .center-screen>*,#viewGoogleLogin .center-screen>.lg-logo{animation:none!important;}}

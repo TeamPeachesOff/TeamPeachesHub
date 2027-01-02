@@ -18,7 +18,7 @@
       const e=document.createElement("img");
       e.alt=""; e.decoding="async"; e.referrerPolicy="no-referrer"; e.src=fotos[i];
       e.onerror=()=>e.remove();
-      e.style.cssText=`left:${x}%;top:${y}%;width:${t}px;height:${t}px;filter:blur(${t>58?.4:1.6}px);opacity:${t>58?.92:.62};animation-delay:${-i*.7}s`;
+      e.style.cssText=`left:${x}%;top:${y}%;width:${t}px;height:${t}px;filter:blur(${t>58?.4:1.6}px);opacity:${t>58?.92:.62};animation-delay:${-i*.7}s,${(.35+i*.045).toFixed(2)}s`;
       n.appendChild(e);
     });
   }

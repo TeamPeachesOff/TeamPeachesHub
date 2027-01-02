@@ -21,7 +21,19 @@
     const acts=anuActsDe_(e,[w]);
     return (acts.find(a=>a.imagenUrl)||{}).imagenUrl||"";
   }
-  const nombreDe=w=>limpio(w.nombre).split(/[,،]/).map(n=>n.trim()).filter(Boolean).map(n=>(anuMem_(n)||{}).nombre||n).join(", ")||"Miembro";
+  /* Dúos: devuelve los dos miembros solo si son exactamente dos (coma, «y» o «&») y ambos existen; si no, null.
+     Un nombre que coincide entero con un miembro no se parte. */
+  const exacto=n=>{ const k=anuKey_(n); return !!k&&(DB.miembros||[]).some(m=>["nombre","usuarioSmule","usuarioBandlab","usuarioDiscord"].some(f=>anuKey_(m[f])===k)); };
+  function parDe(w){
+    const t=limpio(w.nombre);
+    if(exacto(t)) return null;
+    const p=t.split(/[,،]|&|\s+y\s+/i).map(n=>n.trim()).filter(Boolean);
+    if(p.length!==2) return null;
+    const a=anuMem_(p[0]), b=anuMem_(p[1]);
+    return a&&b&&a!==b?[a,b]:null;
+  }
+  const genteDe=q=>parDe(q.w)||(q.m?[q.m]:[]);
+  const nombreDe=w=>parDe(w)&&!/[,،]/.test(w.nombre)?limpio(w.nombre):limpio(w.nombre).split(/[,،]/).map(n=>n.trim()).filter(Boolean).map(n=>(anuMem_(n)||{}).nombre||n).join(", ")||"Miembro";
   function armar(e){
     const L=[["grupales","Grupal","canto"],["ganadorCanto","Mejor canción","canto"],["ganadorDoblaje","Mejor doblaje","doblaje"]]
       .flatMap(([k,l,c])=>parseWinnerLines(e[k]).map(w=>({t:"best",l,c,w,m:anuMem_(w.nombre),link:linkDe(w),img:imagenDe(e,w),titulo:e.titulo||"Actividad"})));
@@ -143,7 +155,7 @@
       const bar=document.createElement("div"); bar.className="wr-smule";
       f.src=src; bar.appendChild(f); box.appendChild(bar);
       media=()=>bar.remove();
-      aviso("Dale play abajo de la imagen. ¿No está lista? Toca «Ver actividad» y vuelve en un minuto.");
+      aviso("Dale play abajo de la imagen. ¿No suena? Toca «Abrir en Smule».");
       return;
     }
     if(tipo==="driveaudio"){
@@ -226,9 +238,16 @@
   }
 
   /* ---------- escenas ---------- */
+  const foto=m=>`<img class="anu-fb" src="${escAttr(anuAv_(m))}" alt="">`;
+  const avatar=(m,corona)=>`<span class="wr-av">${corona?ANU_CROWN:""}<span class="wr-aro"></span>${foto(m)}</span>`;
+  const avatares=(s,corona)=>{ const p=parDe(s.w); return p?`<span class="wr-par">${p.map(m=>avatar(m,corona)).join("")}</span>`:avatar(s.m,corona); };
+  /* Smule abre con un enlace de verdad: así en Android entra a la app (ver index.html). Lo demás sigue en el visor. */
+  const botonVer=u=>!u?"":/^https?:\/\/([\w-]+\.)*smule\.com\//i.test(u)
+    ?`<a class="wr-ver" href="${escAttr(u)}" target="_blank" rel="noopener noreferrer">${ICO_PLAY}<span>Abrir en Smule</span></a>`
+    :`<button type="button" class="wr-ver" data-ver>${ICO_PLAY}<span>Ver actividad</span></button>`;
   function escena(s){
     if(s.t==="carga"){
-      const gente=[...new Map(escenas.filter(q=>q.m).map(q=>[q.m.id,q.m])).values()].slice(0,8), img=(escenas.find(q=>q.img)||{}).img;
+      const gente=[...new Map(escenas.filter(q=>q.w).flatMap(genteDe).map(m=>[m.id,m])).values()].slice(0,8), img=(escenas.find(q=>q.img)||{}).img;
       return `<div class="wr-carga">
       ${img?`<img class="wr-cartel" src="${escAttr(img)}" alt="" onerror="this.remove()">`:""}
       <h2>${escHtml(s.titulo)}</h2>
@@ -237,28 +256,28 @@
     }
     if(s.t==="mencion") return `<div class="wr-menciones">
       <h2>Menciones honoríficas</h2>
-      ${s.men.length>1?`<div class="wr-fila">${s.men.map((w,i)=>`<button type="button" class="${i===s.i?"on":""}" style="--i:${Math.min(i,8)}" data-ir="${i}" aria-label="${escAttr(nombreDe(w))}"><img class="anu-fb" src="${escAttr(anuAv_(anuMem_(w.nombre)))}" alt=""></button>`).join("")}</div>`:""}
+      ${s.men.length>1?`<div class="wr-fila">${s.men.map((w,i)=>{ const p=parDe(w); return `<button type="button" class="${[p?"wr-dos":"",i===s.i?"on":""].join(" ").trim()}" style="--i:${Math.min(i,8)}" data-ir="${i}" aria-label="${escAttr(nombreDe(w))}">${(p||[anuMem_(w.nombre)]).map(foto).join("")}</button>`; }).join("")}</div>`:""}
       <div class="wr-quien wr-mq">
-        ${s.men.length>1?"":`<span class="wr-av"><span class="wr-aro"></span><img class="anu-fb" src="${escAttr(anuAv_(s.m))}" alt=""></span>`}
+        ${s.men.length>1?"":avatares(s,false)}
         <b>${escHtml(nombreDe(s.w))}</b>
       </div>
       <div class="wr-obra">
         <div class="wr-frag"></div>
         <h3>${escHtml(s.w.detalle||s.titulo)}</h3>
-        ${s.link?`<button type="button" class="wr-ver" data-ver>${ICO_PLAY}<span>Ver actividad</span></button>`:""}
+        ${botonVer(s.link)}
       </div></div>`;
     const nombre=nombreDe(s.w), varios=nombre.split(/[,،]/).filter(n=>n.trim()).length;
     return `<div class="wr-duo">
       <div class="wr-quien">
         <span class="wr-premio">${s.l}</span>
-        <span class="wr-av">${ANU_CROWN}<span class="wr-aro"></span><img class="anu-fb" src="${escAttr(anuAv_(s.m))}" alt=""></span>
+        ${avatares(s,true)}
         <h2>${varios>3?`${varios} Peachys`:escHtml(nombre)}</h2>
         ${varios>3?`<p class="wr-nombres">${escHtml(nombre)}</p>`:""}
       </div>
       <div class="wr-obra">
         <div class="wr-frag"></div>
         <h3>${escHtml(s.w.detalle||s.titulo)}</h3>
-        ${s.link?`<button type="button" class="wr-ver" data-ver>${ICO_PLAY}<span>Ver actividad</span></button>`:""}
+        ${botonVer(s.link)}
       </div></div>`;
   }
   /* cada foto lleva el borde de su color principal */
@@ -313,13 +332,14 @@
       ov.classList.add("abierto");
       ov.querySelectorAll(".vs-lado").forEach((b,n)=>b.classList.toggle("on",n===i));
       zona.innerHTML=`<div class="wr-obra"><div class="wr-frag"></div><h3>${escHtml(s.nombre)}</h3>
-        ${s.link?`<button type="button" class="wr-ver" data-ver>${ICO_PLAY}<span>Ver actividad</span></button>`:"<p>Todavía no hay entrega.</p>"}</div>`;
+        ${botonVer(s.link)||"<p>Todavía no hay entrega.</p>"}</div>`;
     });
     colorear(zona);
     const box=zona.querySelector(".wr-frag");
     if(!s.link){ box.className="wr-frag wr-rola"; box.innerHTML=portada(s); box.querySelector(".wr-eq").remove(); return; }
     ponerFragmento(box,s);
-    zona.querySelector("[data-ver]").onclick=()=>{
+    const ver_=zona.querySelector("[data-ver]");
+    if(ver_) ver_.onclick=()=>{
       detener(); soltarMedia(); aviso("");
       window.TPHVisor?window.TPHVisor.abrir(s.link,s.nombre,s.titulo):window.open(s.link,"_blank","noopener");
       vigia=setInterval(()=>{ if(!document.getElementById("vaOverlay")) pintar(); },300);
@@ -404,7 +424,7 @@
     ov.setAttribute("role","dialog"); ov.setAttribute("aria-modal","true"); ov.setAttribute("aria-label","Presentación de "+(e.titulo||"la actividad"));
     ov.innerHTML=`<i class="wr-luz a"></i><i class="wr-luz b"></i><div class="wr-barras"></div><div class="wr-escena" aria-live="polite"></div>
       <div class="wr-lluvia" aria-hidden="true"></div><p class="wr-nota"></p><button type="button" class="wr-reinicia" hidden>¿Se trabó? Reiniciar reproductor</button><div class="wr-pie"><button type="button" class="wr-atras" aria-label="Anterior"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><span class="wr-pista">Toca para avanzar</span><button type="button" class="wr-sig">Siguiente</button><button type="button" class="wr-saltar"><span>Saltar</span>${ICO_SKIP}</button></div>`;
-    ov.onclick=ev=>{ if(!ev.target.closest("button,.wr-frag,.wr-ctl")&&paso&&!conPlayer) avanzar(); };
+    ov.onclick=ev=>{ if(!ev.target.closest("a,button,.wr-frag,.wr-ctl")&&paso&&!conPlayer) avanzar(); };
     ov.querySelector(".wr-saltar").onclick=cerrar;
     ov.querySelector(".wr-sig").onclick=avanzar;
     ov.querySelector(".wr-atras").onclick=atras;
