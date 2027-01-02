@@ -213,3 +213,28 @@ html.wr-abierto,html.wr-abierto body{overflow:hidden;}
 .wr-vs.abierto .vs-lado b{font-size:clamp(16px,3.6vw,22px);}
 .wr-vs.abierto .vs-play{display:none;}
 .wr-vs.abierto .vs-x{font-size:clamp(24px,5vw,34px);}
+
+/* ===== Teléfono: Drive limpio ===== */
+.wr-drv .wr-foto img{filter:brightness(.7);}
+.wr-drvb{position:relative;z-index:2;align-self:end;display:flex;flex-wrap:wrap;justify-content:center;gap:8px;padding:0 8px 12px;}
+.wr-drvb button{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 16px;border-radius:999px;background:#fff;color:var(--wr);font-weight:900;font-size:13px;cursor:pointer;}
+.wr-cine{position:absolute;inset:0;z-index:10;display:flex;flex-direction:column;background:#000;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);cursor:default;}
+.wr-cine button{align-self:flex-start;min-height:44px;margin:8px;padding:0 20px;border-radius:999px;background:#fff;color:#2a1745;font-weight:900;cursor:pointer;}
+.wr-cine iframe{flex:1;width:100%;min-height:0;border:0;}
+
+/* ===== Teléfono vertical: la pantalla de ganador cabe sin scroll ===== */
+@media (max-width:759px) and (orientation:portrait){
+  .wr{gap:6px;}
+  .wr .wr-duo{gap:10px;}
+  .wr-duo .wr-quien,.wr-duo .wr-obra{gap:6px;}
+  .wr-duo .wr-premio{font-size:26px;padding:6px 22px 7px;}
+  .wr-duo .wr-av{width:clamp(84px,13vh,112px);margin-top:clamp(32px,5vh,44px);}
+  .wr-duo h2{font-size:clamp(28px,8vw,36px);}
+  .wr-duo h3{font-size:17px;}
+  .wr-duo .wr-nombres{font-size:12.5px;}
+  .wr-duo .wr-169{max-width:min(100%,48vh);}
+  .wr-duo .wr-rola{width:clamp(130px,22vh,200px);}
+  .wr-duo .wr-consm{height:clamp(160px,24vh,220px);}
+  .wr-duo .wr-audio{height:clamp(250px,33vh,300px);}
+  .wr-duo .wr-ver{min-height:44px;}
+}

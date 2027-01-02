@@ -57,6 +57,12 @@
   #staffStatusBadge, #memberStatusBadge, .js-check-entrega, .badges-row .badge{
     -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation;
   }
+  /* Sin resaltado azul al tocar (se hereda a toda la página) ni selección de texto en botones e imágenes.
+     Los campos de texto y el foco de teclado (:focus-visible) quedan igual. */
+  html{-webkit-tap-highlight-color:transparent;}
+  button,[role="button"],summary,img{-webkit-user-select:none;user-select:none;}
+  /* Instrucción de «Añadir al Anuario», pegada a sus botones */
+  #anuarioModal .sg-card .am-help{margin-bottom:-6px;font-size:13px;font-weight:700;opacity:.8;}
   img{max-width:100%;display:block;}
 
   #loadingOverlay{position:fixed;inset:0;background:rgba(15,8,20,0.72);backdrop-filter:blur(3px);z-index:500;display:none;align-items:center;justify-content:center;flex-direction:column;gap:14px;}

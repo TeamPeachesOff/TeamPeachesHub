@@ -71,9 +71,10 @@ function abrirModalAnuario(idActividad,titulo,nombreUsuario,detalle,link){
   const act=(DB.actividades||[]).find(a=>String(a.id)===String(idActividad)), cat=act&&act.categoria;
   const ov=document.getElementById("anuarioModal"), v=document.getElementById("viewAnuario");
   ov.classList.toggle("anu-light",!!v&&!v.classList.contains("hidden"));
-  document.getElementById("anuarioModalInfo").innerHTML=`<span class="am-lbl">Actividad</span><span class="am-act">${escHtml(titulo)}</span><span class="am-help">Elige cómo entra esta entrega al Anuario</span>`;
+  document.getElementById("anuarioModalInfo").innerHTML=`<span class="am-lbl">Actividad</span><span class="am-act">${escHtml(titulo)}</span>`;
   const box=document.getElementById("anuarioModalSong");
   box.innerHTML=anuSongCardHTML_({nombreUsuario,detalle},cat,"x","",anuYaSet_().has(String(nombreUsuario).trim()+"|"+String(detalle).trim()));
+  box.querySelector(".sg-btns").insertAdjacentHTML("beforebegin",'<span class="am-help">Toca un botón para añadirla como:</span>');
   box.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{
     anuEncolar_([{destino:anuDestino_(b.dataset.k,cat),nombreUsuario,detalle,link}],idActividad,""); /* en segundo plano: se cierra y se puede seguir */
     closeModal("anuarioModal");
@@ -88,8 +89,9 @@ const ANU_COLORES=["#f37021","#4a7bf7","#e8363d","#3e2468","#2e9e4f","#d6277f"];
 const TIPO_={canto:{t:"Canto",e:"🎤"},doblaje:{t:"Doblaje",e:"🎙️"}};
 const CH_L='<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const CH_R=CH_L.replace("M15 5l-7 7 7 7","M9 5l7 7-7 7");
-const ANU_CROWN='<svg class="anu-crown" viewBox="-6 -10 92 64" aria-hidden="true"><g stroke="#2a1745" stroke-width="2.6" stroke-linecap="round"><path d="M6 14 0 10M18 6l-3-7M62 6l3-7M74 14l6-4M40 -2v-6" fill="none"/><path d="M14 46 8 18l15 12 17-22 17 22 15-12-6 28Z" fill="#ffd23f" stroke-linejoin="round"/><circle cx="8" cy="16" r="4" fill="#ffd23f"/><circle cx="40" cy="6" r="4" fill="#ffd23f"/><circle cx="72" cy="16" r="4" fill="#ffd23f"/></g></svg>';
-const ANU_CROWN2='<svg class="anu-crown2" viewBox="-25 -8 145 70" aria-hidden="true"><g fill="none" stroke="#2a1745" stroke-width="2" stroke-linecap="round"><path d="M-10 8l9 5M-21 32l14 2M29 -2l2 9M66 -4l1 8M94 4l8 4M106 24l9 1M105 40l6 1"/></g><g stroke="#2a1745" stroke-width="1.8" stroke-linejoin="round"><path d="M14 54L7.5 22 31 39 52 17 73 39 91 22 84 55Z" fill="#ffd23f"/><g fill="#ffe45c"><circle cx="7.5" cy="21" r="4.6"/><circle cx="52" cy="16" r="4.6"/><circle cx="91" cy="21" r="4.6"/></g></g><g fill="#fff6b0"><circle cx="6.2" cy="19.6" r="1.2"/><circle cx="50.7" cy="14.6" r="1.2"/><circle cx="89.7" cy="19.6" r="1.2"/></g></svg>';
+const ANU_CORONA="app/img/corona.webp";
+const ANU_CROWN='<i class="anu-crown" aria-hidden="true"></i>';
+const ANU_CROWN2='<i class="anu-crown2" aria-hidden="true"></i>';
 const anuRol_=(id,t)=>`<svg class="anu-rol" viewBox="0 0 100 50" aria-hidden="true"><path id="rol${escAttr(id)}" d="M5 34Q50 22 95 34" fill="none"/><text class="t1"><textPath href="#rol${escAttr(id)}" startOffset="50%" text-anchor="middle">${t}</textPath></text><text class="t2"><textPath href="#rol${escAttr(id)}" startOffset="50%" text-anchor="middle">${t}</textPath></text></svg>`;
 const ANU_DEFS='<svg width="0" height="0" style="position:absolute" aria-hidden="true"><linearGradient id="anuLg" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#78bb50"/><stop offset="1" stop-color="#b9de8a"/></linearGradient><symbol id="anuLeaf" viewBox="0 0 60 60"><path d="M4 46C2 26 16 12 34 12c0 20-12 34-30 34Z" fill="#a5d36a" stroke="#2a1745" stroke-width="1.6"/><path d="M24 32C24 16 34 6 50 6c0 16-10 26-26 26Z" fill="#7fbf5a" stroke="#2a1745" stroke-width="1.6"/></symbol></svg>';
 const anuS={pi:0,key:null,act:null,v:"portada",per:[]};
@@ -199,7 +201,8 @@ function anuBuild_(){
     it.push({n,mensual:anuEsMensual_(n.e),anio:d.getFullYear(),mes:d.getMonth(),dia:d.getDate(),sem:["dom","lun","mar","mié","jue","vie","sáb"][d.getDay()],t:d.getTime()}); });
   const anios=[...new Set([2025,...it.map(x=>x.anio)])]; if(!it.length&&!anios.includes(new Date().getFullYear())) anios.push(new Date().getFullYear()); anios.sort((x,y)=>x-y);
   anuS.per=anios.filter(y=>anuAnioVisible_(y)).map(y=>{
-    const ms=y===2026?[...new Set([7,8,9,10,11,...it.filter(x=>x.anio===y).map(x=>x.mes)])].sort((a,b)=>a-b):Array.from({length:12},(_,i)=>i);
+    const hoy=new Date(); /* salen todos los meses que ya empezaron (los vacíos, bloqueados); uno futuro solo si ya tiene tarjetas */
+    const ms=Array.from({length:12},(_,i)=>i).filter(m=>y<hoy.getFullYear()||(y===hoy.getFullYear()&&m<=hoy.getMonth())||it.some(x=>x.anio===y&&x.mes===m));
     const p={anio:y,titulo:String(y),tema:y===2026?"p":"o",admin:y===2025||y===2026};
     p.cuenta=ms.map(m=>({m,items:it.filter(x=>x.anio===y&&x.mes===m).sort((a,b)=>(b.mensual-a.mensual)||a.t-b.t||rankCategoria(a.n.e.categoria)-rankCategoria(b.n.e.categoria))})); p.n=p.cuenta.reduce((s,c)=>s+c.items.length,0); return p; });
 }
@@ -278,6 +281,7 @@ function anuActsDe_(e,lineas){
   const tk=anuKey_(e.titulo); if(tk) (DB.actividades||[]).forEach(a=>{ if(anuKey_(a.titulo)===tk) ids.add(String(a.id)); });
   return (DB.actividades||[]).filter(a=>ids.has(String(a.id))).sort((a,b)=>(anuFecha_(a.fechaInicio)-anuFecha_(b.fechaInicio))||0);
 }
+const anuFilaEnt_=r=>{ let m=null; try{ m=(typeof miembrosDeEntrega_==="function"&&miembrosDeEntrega_(r)||[])[0]||null; }catch(_){} return anuRowW_({nombre:r.nombreUsuario,detalle:r.detalleEntrega,link:r.linkGrabacion},m); };
 /* «Actividades entregadas»: TODAS las entregas de la(s) actividad(es) de la tarjeta, menos las que ya salen arriba (mejores y menciones).
    Con más de una actividad se separan por actividad; con una sola no hace falta encabezado. */
 function anuEntregasHTML_(e,lineas){
@@ -286,9 +290,8 @@ function anuEntregasHTML_(e,lineas){
   const grupos=acts.map(a=>({a,es:(DB.entregas||[]).filter(r=>String(r.idActividad)===String(a.id)&&!ya.has(anuLinea_(r.nombreUsuario,r.detalleEntrega)))})).filter(g=>g.es.length);
   if(!grupos.length) return "";
   const total=grupos.reduce((n,g)=>n+g.es.length,0), varias=acts.length>1;
-  const fila=r=>{ let m=null; try{ m=(typeof miembrosDeEntrega_==="function"&&miembrosDeEntrega_(r)||[])[0]||null; }catch(_){} return anuRowW_({nombre:r.nombreUsuario,detalle:r.detalleEntrega,link:r.linkGrabacion},m); };
   return `<details class="act-ent"><summary class="act-sec act-tg"><span>Actividades entregadas</span><i class="act-chev" aria-hidden="true"></i></summary>`+grupos.map(g=>{ const x=TIPO_[g.a.categoria]||{t:"Especial",e:"✨"};
-    return `${varias?`<h4 class="act-sub"><span>${escHtml(g.a.titulo||"Actividad")}</span><small>${x.t}</small></h4>`:""}<div class="act-list">${g.es.map(fila).join("")}</div>`; }).join("")+`</details>`;
+    return `${varias?`<h4 class="act-sub"><span>${escHtml(g.a.titulo||"Actividad")}</span><small>${x.t}</small></h4>`:""}<div class="act-list">${g.es.map(anuFilaEnt_).join("")}</div>`; }).join("")+`</details>`;
 }
 const ANU_PLAY_ICON='<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M7 5.5v13a1 1 0 0 0 1.5.85l10.4-6.5a1 1 0 0 0 0-1.7L8.5 4.65A1 1 0 0 0 7 5.5z"/></svg>';
 /* etiqueta de categoría de la página de la actividad: ícono de línea, sin emoji ni fondo */
@@ -308,7 +311,7 @@ function anuActHTML_(id){
   const fechaTxt=isNaN(f)?"":`${f.getDate()} de ${MESES_LARGO[f.getMonth()].toLowerCase()} ${f.getFullYear()}`;
   return `<div class="act-pg"><div class="act-h"><div><h2>${escHtml(n.titulo)}</h2><div class="md-meta"><span>${fechaTxt}</span>${n.tipos.map(anuTagPg_).join("")}</div></div></div>
     ${grupL.length?`<h3 class="act-sec">Grupales</h3>${bstHTML(grupL)}`:""}
-    ${bestOnly.length?`<h3 class="act-sec">Lo mejor de la actividad</h3>${bstHTML(bestOnly)}`:(grupL.length?"":`<p class="md-empty" style="text-align:center">Todavía sin ganadores asignados.</p>`)}
+    ${bestOnly.length?`<h3 class="act-sec act-sec-best">Lo mejor de la actividad</h3>${bstHTML(bestOnly)}`:(grupL.length?"":`<p class="md-empty" style="text-align:center">Todavía sin ganadores asignados.</p>`)}
     ${mens.length?`<h3 class="act-sec">Menciones honoríficas</h3><div class="act-menc">${mens.map(w=>anuRowW_(w)).join("")}</div>`:""}
     ${anuEntregasHTML_(e,[...best.map(x=>x.w),...mens])}
     <div class="act-botones"><div>${best.length||mens.length?`<button type="button" class="act-rep" data-wrapped="${escAttr(e.id)}">${ANU_PLAY_ICON}<span>Presentar</span></button>`:""}<button type="button" class="shr" data-share-anuario="${escAttr(e.id)}">${ANU_SHARE_ICON}<span>Compartir</span></button></div><div class="act-staff"><button type="button" data-edit-anuario="${escAttr(e.id)}">Editar</button><button type="button" class="del" data-delete-anuario="${escAttr(e.id)}">Borrar tarjeta</button></div></div></div>`;
@@ -649,6 +652,24 @@ function anuColorPortada_(im){
     return [best*10+5, Math.round(Math.min(85,Math.max(45,100*bin[best][1]/(bin[best][0]||1))))];
   }catch(_){ return [44,95]; }
 }
+/* Corona en los lienzos: centrada en cx, con la base en «base» y ancho w */
+function anuPonCorona_(c,im,cx,base,w){ if(!im) return; const h=w*im.height/im.width; c.drawImage(im,cx-w/2,base-h,w,h); }
+/* Fondo del Anuario de un año, listo para un lienzo: el de sus páginas (piezas de «mes» o «fondos» de tema.json; si no tiene, el de siempre) */
+async function anuFondoAnio_(anio){
+  const t=await anuTema_(anio), m=t&&t.mes;
+  if(m){
+    const B=t._b+(m.carpeta||"fondo/");
+    const [puntos,...pz]=await Promise.all([m.puntos?anuLoadImg_(B+m.puntos):null,...(m.piezas||[]).map(n=>anuLoadImg_(B+n+".svg"))]);
+    return (c,W,H)=>{ c.fillStyle=m.papel||"#f6f2db"; c.fillRect(0,0,W,H);
+      if(puntos){ const d=200, dh=d*puntos.height/puntos.width; for(let y=0;y<H;y+=dh) for(let x=0;x<W;x+=d) c.drawImage(puntos,x,y,d,dh); }
+      const u=W*1.45, pos={morado:[.345,w=>[W-w,0]],azul:[.22,()=>[0,H*.21]],verde:[.407,(w,h)=>[W-w,H-h]]}; /* mismas medidas y anclas que .sm-* en anuario.css */
+      (m.piezas||[]).forEach((n,i)=>{ const im=pz[i], q=pos[n]; if(!im||!q) return; const w=u*q[0], h=w*im.height/im.width, [x,y]=q[1](w,h); c.drawImage(im,x,y,w,h); }); };
+  }
+  const a=t&&t.fondos&&t.fondos.vertical, propio=Array.isArray(a)&&a.length?t._b+a[anio%a.length]:null;
+  const bg=(propio&&await anuLoadImg_(propio))||await anuLoadImg_(ANU_BG);
+  return (c,W,H)=>{ const g=c.createLinearGradient(0,0,W,H); g.addColorStop(0,"#fff1e6"); g.addColorStop(1,"#ffd9ec"); c.fillStyle=g; c.fillRect(0,0,W,H);
+    if(bg){ const r=Math.max(W/bg.width,H/bg.height), sw=W/r, sh=H/r; c.drawImage(bg,(bg.width-sw)/2,(bg.height-sh)/2,sw,sh,0,0,W,H); } };
+}
 async function anuCompartirImpl_(id){
   const e=(DB.anuario||[]).find(x=>String(x.id)===String(id)); if(!e) return;
   const n=anuNorm_(e), f=anuFecha_(n.f), mens=parseWinnerLines(e.mencionesHonorificas);
@@ -666,7 +687,8 @@ async function anuCompartirImpl_(id){
   const clean=s=>String(s||"").replace(/@/g,"").trim();
   const people=[...best.map(b=>b.w),...mens].map(w=>anuMem_(w.nombre));
   const urlsAv=people.map(m=>m&&m.avatarUrl), cache=new Map(); const ld=u=>{ if(!u) return Promise.resolve(null); if(!cache.has(u)) cache.set(u,anuLoadImg_(u)); return cache.get(u); };
-  const [bg,show,logo,...av]=await Promise.all([ld(ANU_BG),ld(ANU_SHOW),ld(ANU_LOGO),...urlsAv.map(ld)]);
+  const fa=anuFechaTarjeta_(e);
+  const [fondoAnio,show,logo,...av]=await Promise.all([anuFondoAnio_((fa||new Date()).getFullYear()),ld(ANU_SHOW),ld(ANU_LOGO),...urlsAv.map(ld)]);
   const colores=await Promise.all(urlsAv.map(anuColorCara_));
   const cv=document.createElement("canvas"); cv.width=W; cv.height=H; const c=cv.getContext("2d");
   const cover=(im,x,y,w,h)=>{ const r=Math.max(w/im.width,h/im.height), sw=w/r, sh=h/r; c.drawImage(im,(im.width-sw)/2,(im.height-sh)/2,sw,sh,x,y,w,h); };
@@ -674,19 +696,12 @@ async function anuCompartirImpl_(id){
   const fit=(t,maxW,size,font,wt)=>{ let s=size; for(;s>18;s-=2){ c.font=`${wt} ${s}px ${font}`; if(c.measureText(t).width<=maxW) break; } c.font=`${wt} ${s}px ${font}`; return s; };
   const ell=(t,maxW)=>{ t=String(t); if(c.measureText(t).width<=maxW) return t; while(t.length>1&&c.measureText(t+"…").width>maxW) t=t.slice(0,-1); return t+"…"; };
   const txt=(t,x,y,col,al="center")=>{ c.fillStyle=col; c.textAlign=al; c.textBaseline="alphabetic"; c.fillText(t,x,y); };
-  /* fondo */
-  const g=c.createLinearGradient(0,0,W,H); g.addColorStop(0,"#fff1e6"); g.addColorStop(1,"#ffd9ec"); c.fillStyle=g; c.fillRect(0,0,W,H);
-  if(bg){ cover(bg,0,0,W,H); c.fillStyle="rgba(255,248,242,.38)"; c.fillRect(0,0,W,H); }
-  c.save(); c.shadowColor="rgba(63,33,104,.22)"; c.shadowBlur=40; c.shadowOffsetY=14; c.fillStyle="rgba(255,255,255,.8)"; rr(44,44,W-88,H-88,64); c.fill(); c.restore();
+  /* fondo: el que tiene el Anuario de ese año (para reconocerlo) */
+  fondoAnio(c,W,H);
   /* v3.77: color de la portada (el que predomina sin contar rosa; si no hay, dorado) */
   const [hu,sa]=portada?anuColorPortada_(portada):[44,95];
   const tono=(l,al=1,s=sa)=>`hsla(${hu},${s}%,${l}%,${al})`;
-  /* desenfoque por reducción: ctx.filter no existe en Safari */
-  const borroso=(x,y,w,h,al)=>{ const t=document.createElement("canvas"); t.width=t.height=20; t.getContext("2d").drawImage(portada,0,0,20,20); c.save(); c.globalAlpha=al; c.imageSmoothingQuality="high"; c.drawImage(t,x,y,w,h); c.restore(); };
-  if(portada){ c.fillStyle="#fff"; c.fillRect(0,0,W,H); borroso(-60,-60,W+120,H+120,1); c.fillStyle=tono(60,.28); c.fillRect(0,0,W,H);
-    c.save(); c.shadowColor="rgba(30,15,50,.35)"; c.shadowBlur=40; c.shadowOffsetY=14; c.fillStyle=tono(97); rr(44,44,W-88,H-88,64); c.fill(); c.restore();
-    c.save(); rr(44,44,W-88,H-88,64); c.clip(); borroso(0,44+ch-100,W,H-ch,.3);
-    const v=c.createLinearGradient(0,44+ch,0,H); v.addColorStop(0,tono(97,.9)); v.addColorStop(.5,tono(95,.45)); v.addColorStop(1,tono(82,.75)); c.fillStyle=v; c.fillRect(0,44+ch-1,W,H-ch); c.restore(); }
+  c.save(); c.shadowColor=portada?"rgba(30,15,50,.35)":"rgba(63,33,104,.22)"; c.shadowBlur=40; c.shadowOffsetY=14; c.fillStyle=portada?tono(97,.82):"rgba(255,255,255,.8)"; rr(44,44,W-88,H-88,64); c.fill(); c.restore();
   if(!portada){ c.strokeStyle="rgba(255,210,63,.9)"; c.lineWidth=5; rr(60,60,W-120,H-120,50); c.stroke(); }
   /* con portada: entera y protagonista (ya trae nombre y fecha); sin ella, título y fecha en texto */
   const yr=isNaN(f)?"":f.getFullYear();
@@ -694,18 +709,17 @@ async function anuCompartirImpl_(id){
   if(portada){
     const x=44, w=W-88;
     c.save(); rr(x,44,w,H-88,64); c.clip();
-    /* portada siempre entera: si es muy alta se centra, con ella misma difuminada a los lados */
+    /* portada siempre entera: si es muy alta se centra y a los lados se ve el fondo del año */
     const pw=Math.min(w,ch*portada.width/portada.height);
-    if(pw<w-1){ c.save(); c.beginPath(); c.rect(x,44,w,ch); c.clip(); borroso(x,44,w,ch,1); c.restore(); }
     c.drawImage(portada,x+(w-pw)/2,44,pw,ch);
-    const gd=c.createLinearGradient(0,44+ch-60,0,44+ch); gd.addColorStop(0,tono(97,0)); gd.addColorStop(1,tono(97)); c.fillStyle=gd; c.fillRect(x,44+ch-60,w,61); c.restore();
+    const gd=c.createLinearGradient(0,44+ch-60,0,44+ch); gd.addColorStop(0,tono(97,0)); gd.addColorStop(1,tono(97)); c.fillStyle=gd; c.fillRect(x+(w-pw)/2,44+ch-60,pw,61); c.restore();
     y=44+ch+18;
   }else{
     c.font=`400 ${tall?120:100}px ${FD}`; txt(ell(clean(n.titulo),W-200),W/2,230,"#3f2168");
     if(!isNaN(f)){ c.font=`800 34px ${FB}`; txt(`${f.getDate()} de ${MESES_LARGO[f.getMonth()].toLowerCase()} ${f.getFullYear()}`,W/2,290,"#8a5fb8"); }
     y=340;
   }
-  const corona=await anuLoadImg_("data:image/svg+xml;charset=utf-8,"+encodeURIComponent(ANU_CROWN.replace("<svg ",'<svg xmlns="http://www.w3.org/2000/svg" width="368" height="256" ')));
+  const corona=await anuLoadImg_(ANU_CORONA);
   const quien=w=>clean(w.nombre).split(/[,،]/).map(x=>x.trim()).filter(Boolean).map(x=>(anuMem_(x)||{}).nombre||x).join(", ")||"Miembro";
   const lineas=(t,maxW)=>{ const out=[""]; String(t).split(/\s+/).forEach(p=>{ const u=out[out.length-1], v=u?u+" "+p:p; if(u&&c.measureText(v).width>maxW) out.push(p); else out[out.length-1]=v; }); return out.length>2?[out[0],ell(out.slice(1).join(" "),maxW)]:out.map(l=>ell(l,maxW)); };
   /* ganadores */
@@ -718,8 +732,6 @@ async function anuCompartirImpl_(id){
   let sz=portada?szP:cols===1?420:cols===2?350:230;
   while(!portada&&sz>110&&rowsB*bH(sz)>availAll-mH()) sz-=10;
   if(!portada) y+=Math.max(0,Math.min(110,(availAll-(rowsB*bH(sz)+mH()))/2));
-  const crown=(cx,cy,w)=>{ const h=w*.7; c.save(); c.translate(cx-w/2,cy); c.fillStyle="#ffc928"; c.strokeStyle="#c98a00"; c.lineWidth=4; c.lineJoin="round";
-    c.beginPath(); c.moveTo(0,h); c.lineTo(0,h*.28); c.lineTo(w*.25,h*.62); c.lineTo(w*.5,0); c.lineTo(w*.75,h*.62); c.lineTo(w,h*.28); c.lineTo(w,h); c.closePath(); c.fill(); c.stroke(); c.restore(); };
   const face=(img,cx,cy,r,ring,rw,nm)=>{ c.save(); c.shadowColor="rgba(0,0,0,.2)"; c.shadowBlur=22; c.shadowOffsetY=8; c.fillStyle="#fff"; c.beginPath(); c.arc(cx,cy,r+rw,0,7); c.fill(); c.restore();
     c.save(); c.beginPath(); c.arc(cx,cy,r,0,7); c.clip(); const im=img||show;
     if(im) cover(im,cx-r,cy-r,2*r,2*r); else { c.fillStyle="#ffb48a"; c.fillRect(cx-r,cy-r,2*r,2*r); c.font=`800 ${r}px ${FB}`; txt((nm||"?").charAt(0).toUpperCase(),cx,cy+r*.34,"#fff"); } c.restore();
@@ -729,7 +741,7 @@ async function anuCompartirImpl_(id){
     const cy=top+62+sz*.36+sz/2, nm=quien(b.w);
     c.save(); c.shadowColor=colores[i]||"rgba(240,40,127,.3)"; c.shadowBlur=34; c.shadowOffsetY=12; c.fillStyle=colores[i]||"rgba(248,30,142,.3)"; c.beginPath(); c.arc(cx,cy,sz/2+18,0,7); c.fill(); c.restore();
     face(av[i],cx,cy,sz/2,colores[i]||"#ffb300",14,nm);
-    if(corona){ const cw=sz*.62, ch=cw*64/92; c.drawImage(corona,cx-cw/2,cy-sz/2-ch+sz*.09,cw,ch); }
+    anuPonCorona_(c,corona,cx,cy-sz/2+sz*.11,sz*.54);
     fit(nm,colW-30,56,FB,"800"); txt(ell(nm,colW-30),cx,cy+sz/2+64,"#2a1745");
     if(b.w.detalle){ c.font=`600 30px ${FB}`; lineas(clean(b.w.detalle),colW-40).forEach((l,q)=>txt(l,cx,cy+sz/2+104+q*32,"#6b5683")); } });
   /* menciones honoríficas */
@@ -779,7 +791,7 @@ async function rankCompartirImpl_(o){
   const W=1080, FD='"Caveat Brush","Segoe Script","Brush Script MT",cursive', FB=(getComputedStyle(document.body).fontFamily||"system-ui")+',system-ui,sans-serif';
   const clean=s=>String(s||"").replace(/@/g,"").trim();
   const cache=new Map(), ld=u=>{ if(!u) return Promise.resolve(null); if(!cache.has(u)) cache.set(u,anuLoadImg_(u)); return cache.get(u); };
-  const [bg,show,logo,...av]=await Promise.all([ld(ANU_BG),ld(ANU_SHOW),ld(ANU_LOGO),...items.map(it=>ld(it.avatar))]);
+  const [bg,show,logo,corona,...av]=await Promise.all([ld(ANU_BG),ld(ANU_SHOW),ld(ANU_LOGO),ld(ANU_CORONA),...items.map(it=>ld(it.avatar))]);
   const top=items.slice(0,3), rest=items.slice(3);
   const HDR=370, YB=HDR+640, ROWH=118, ROWG=14, restH=rest.length?rest.length*(ROWH+ROWG)+30:0, LOGOH=92;
   const H=Math.max(1350,YB+70+restH+LOGOH+120);
@@ -793,8 +805,6 @@ async function rankCompartirImpl_(o){
     c.save(); c.beginPath(); c.arc(cx,cy,r,0,7); c.clip(); const im=img||show;
     if(im) cover(im,cx-r,cy-r,2*r,2*r); else { c.fillStyle="#ffb48a"; c.fillRect(cx-r,cy-r,2*r,2*r); c.font=`800 ${r}px ${FB}`; txt((nm||"?").charAt(0).toUpperCase(),cx,cy+r*.34,"#fff"); } c.restore();
     c.strokeStyle=ring; c.lineWidth=rw; c.beginPath(); c.arc(cx,cy,r+rw/2,0,7); c.stroke(); };
-  const crown=(cx,cy,w)=>{ const h=w*.7; c.save(); c.translate(cx-w/2,cy); c.fillStyle="#ffc928"; c.strokeStyle="#c98a00"; c.lineWidth=4; c.lineJoin="round";
-    c.beginPath(); c.moveTo(0,h); c.lineTo(0,h*.28); c.lineTo(w*.25,h*.62); c.lineTo(w*.5,0); c.lineTo(w*.75,h*.62); c.lineTo(w,h*.28); c.lineTo(w,h); c.closePath(); c.fill(); c.stroke(); c.restore(); };
   /* fondo y tarjeta */
   const g=c.createLinearGradient(0,0,W,H); g.addColorStop(0,"#fff1e6"); g.addColorStop(1,"#ffd9ec"); c.fillStyle=g; c.fillRect(0,0,W,H);
   if(bg){ cover(bg,0,0,W,H); c.fillStyle="rgba(255,248,242,.38)"; c.fillRect(0,0,W,H); }
@@ -824,7 +834,7 @@ async function rankCompartirImpl_(o){
       yy-=8; }
     const nm=clean(it.nombre)||"Miembro"; fit(nm,colW-26,p===1?40:36,FB,"800"); txt(ell(nm,colW-26),cx,yy,"#2a1745"); yy-=38;
     const cy=yy-k.r-10; face(av[p-1],cx,cy,k.r,k.ring,10,nm);
-    if(p===1) crown(cx,cy-k.r-62,88);
+    if(p===1) anuPonCorona_(c,corona,cx,cy-k.r+8,108);
   });
   /* resto (4.º en adelante) */
   rest.forEach((it,i)=>{ const yy=YB+70+i*(ROWH+ROWG), px=120, pw=W-240, cyy=yy+ROWH/2, idx=3+i;
@@ -845,7 +855,7 @@ async function rankCompartirImpl_(o){
   await anuEntregarPng_(cv,slug+".png",clean(o.titulo)+(o.sub?" · "+clean(o.sub):""));
 }
 function anuVistaPng_(u){
-  const bx=anuModal_(`<div class="md-body" style="text-align:center"><h3 class="md-t">Tu imagen</h3><p class="md-hint">Si no se descargó sola, mantén presionada la imagen y guárdala.</p><img src="${u}" alt="Imagen del anuario" style="max-width:100%;max-height:60vh;border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.2)"><div class="md-acts"><button type="button" class="md-pri" data-close>Listo</button></div></div>`);
+  const bx=anuModal_(`<div class="md-body" style="text-align:center"><h3 class="md-t">Tu imagen</h3><p class="md-hint">Si no se descargó sola, mantén presionada la imagen y guárdala.</p><img src="${u}" alt="Imagen del anuario" style="display:block;margin:0 auto;max-width:100%;max-height:60vh;border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.2)"><div class="md-acts"><button type="button" class="md-pri" data-close>Listo</button></div></div>`);
 }
 
 /* ---------- Vista Miembro / Staff (interruptor temporal al final de la página) ---------- */
@@ -858,7 +868,8 @@ function anuIdx_(){
   const p=anuP_(), rows=anuRows_(p), el=$a("anuIdx");
   el.className=`anu-idx t-${p.tema}`;
   el.innerHTML=`<div class="idx-h"><img class="idx-peach" src="${ANU_DURAZNO}" alt=""><h3>Índice ${p.titulo}</h3></div>${p.n||p.admin?"":`<p class="anu-help">Aún no hay actividades en este año.</p>`}
-    <ol class="anu-il">${rows.map(r=>`<li><button type="button" class="anu-row${r.k===anuS.key?" on":""}" data-k="${r.k}"${r.n?"":" disabled"}${r.k===anuS.key?' aria-current="true"':""}><b>${r.b}</b><i></i><span>${r.t}</span></button></li>`).join("")}</ol>`;
+    <ol class="anu-il">${rows.map(r=>`<li><button type="button" class="anu-row${r.k===anuS.key?" on":""}" data-k="${r.k}"${r.n?"":" disabled"}${r.k===anuS.key?' aria-current="true"':""}><b>${r.b}</b><i></i><span>${r.t}</span></button></li>`).join("")}</ol>
+    <button type="button" class="idx-todo${anuS.key==="todo"?" on":""}" data-k="todo"${anuS.key==="todo"?' aria-current="true"':""}>Ver todo</button>`;
   el.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>anuPick_(b.dataset.k));
 }
 /* ---------- Tamaño de las portadas del mes ----------
@@ -914,6 +925,16 @@ addEventListener("resize",()=>{ clearTimeout(anuRz_); anuRz_=setTimeout(()=>{
   anuS.fit=null; g.style.removeProperty("--cw"); g.style.removeProperty("--zo"); delete g.dataset.cols; delete g.dataset.zig; delete g.dataset.zz;
   g.classList.add("fitting"); anuFit_(g,anuS.key+"|"+[...g.children].map(c=>c.dataset.anuario).join(",")+"|"+innerWidth+"x"+innerHeight);
 },150); });
+/* «Ver todo»: todas las actividades del año con entregas (estén o no en el Anuario), con todas sus entregas. */
+function anuTodoHTML_(anio){
+  const t=a=>anuFecha_(a.fechaInicio);
+  const grupos=(DB.actividades||[]).filter(a=>t(a).getFullYear()===anio).sort((a,b)=>t(a)-t(b)||rankCategoria(a.categoria)-rankCategoria(b.categoria))
+    .map(a=>({a,es:(DB.entregas||[]).filter(r=>String(r.idActividad)===String(a.id))})).filter(g=>g.es.length);
+  const n=grupos.length;
+  return `<div class="det-h"><h2>Todo <small>${anio}</small></h2><span class="anu-n">${n} ${n===1?"actividad":"actividades"}</span></div>`
+    +(n?grupos.map(g=>`<h4 class="act-sub"><span>${escHtml(g.a.titulo||"Actividad")}</span><small>${(TIPO_[g.a.categoria]||{t:"Especial"}).t}</small></h4><div class="act-list">${g.es.map(anuFilaEnt_).join("")}</div>`).join("")
+      :`<p class="anu-help">Aún no hay entregas en este año.</p>`);
+}
 function anuDet_(){
   const p=anuP_(), d=$a("anuDet"); let h="";
   /* «enter» solo se pone cuando se ENTRA a una página distinta (un mes, Administradores, una actividad, otro año): ahí los elementos aparecen con animación.
@@ -922,6 +943,7 @@ function anuDet_(){
     d.className=`anu-detail t-${p.tema}${entra?" enter":""}`; }
   if(anuS.act) h=anuActHTML_(anuS.act);
   else if(anuS.key==="admin") h=anuAdminHTML_();
+  else if(anuS.key==="todo") h=anuTodoHTML_(p.anio);
   else if(anuS.key){ const [y,m]=anuS.key.split("-").map(Number), c=p.cuenta.find(c=>c.m===m), n=c.items.length;
     h=`<div class="det-h"><h2>${MESES_LARGO[m]} <small>${y}</small></h2><span class="anu-n">${n} ${n===1?"actividad":"actividades"}</span></div><div class="anu-grid">${c.items.map((x,i)=>anuarioBlockHTML(x,i)).join("")}</div>`; }
   else h=`<div class="anu-hint"><img src="${ANU_DURAZNO}" alt=""><p>${p.n?"Elige un mes del índice.":"Aquí aparecerán las actividades."}</p></div>`;
@@ -959,7 +981,7 @@ function anuView_(){
   const p=anuP_(), inDet=!anuDesk_()&&anuS.key;
   $a("anuWrap").dataset.v=anuS.v; $a("anuBook").dataset.s=anuS.key?"det":"idx";
   $a("anuBackT").textContent=anuS.act?MESES_LARGO[+anuS.key.split("-")[1]]:inDet?"Índice":"Portada";
-  $a("anuBarT").textContent=anuS.act?"Actividad":inDet?(anuS.key==="admin"?"Administración":MESES_LARGO[+anuS.key.split("-")[1]]):"Anuario "+p.titulo;
+  $a("anuBarT").textContent=anuS.act?"Actividad":inDet?(anuS.key==="admin"?"Administración":anuS.key==="todo"?"Ver todo":MESES_LARGO[+anuS.key.split("-")[1]]):"Anuario "+p.titulo;
   anuIdx_(); anuDet_(); anuTabsAncho_();
 }
 /* Barra superior del libro (teléfono): cuando el contenido pasa por debajo, se le pone fondo para que no se solape con el título. */

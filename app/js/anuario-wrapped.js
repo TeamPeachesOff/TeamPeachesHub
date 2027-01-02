@@ -97,9 +97,40 @@
     media=()=>{ c.remove(); el.pause(); el.removeAttribute("src"); el.load(); };
   }
   /* Reproductor de la plataforma: se toca play dentro. La escena no avanza sola para que se pueda escuchar entero. */
+  /* Teléfono: el reproductor de Drive es de otro dominio y en un recuadro chico se encima. Aquí solo va la portada con
+     dos botones; el reproductor se abre a pantalla completa, donde sus controles sí caben. */
+  const esTelefono=()=>matchMedia("(max-width:759px),(max-height:560px) and (pointer:coarse)").matches;
+  function driveTelefono(box,src,miniatura){
+    box.querySelector(".wr-eq")?.remove();
+    box.classList.add("wr-drv");
+    if(miniatura){
+      const im=new Image(); im.alt=""; im.referrerPolicy="no-referrer"; im.className="wr-mini";
+      im.onload=()=>box.querySelector(".wr-foto")?.replaceChildren(im); im.src=miniatura;
+    }
+    box.insertAdjacentHTML("beforeend",`<div class="wr-drvb"><button type="button" data-m="play">${ICO_PLAY}<span>Reproducir</span></button><button type="button" data-m="full">Pantalla completa</button></div>`);
+    let capa=null;
+    const salir=()=>{
+      if(!capa) return;
+      if(document.fullscreenElement===capa) document.exitFullscreen().catch(()=>{});
+      try{ screen.orientation?.unlock?.(); }catch(_){}
+      capa.remove(); capa=null;
+    };
+    const entrar=completa=>{
+      salir();
+      capa=document.createElement("div"); capa.className="wr-cine";
+      capa.innerHTML=`<button type="button">Cerrar</button><iframe title="Reproductor" allow="autoplay; encrypted-media; fullscreen" allowfullscreen src="${escAttr(src)}"></iframe>`;
+      capa.firstChild.onclick=ev=>{ ev.stopPropagation(); salir(); };
+      ov.appendChild(capa);
+      /* en iPhone no hay pantalla completa para esto: queda la capa, que ya ocupa toda la página */
+      if(completa) capa.requestFullscreen?.().then(()=>screen.orientation?.lock?.("landscape")).catch(()=>{});
+    };
+    box.querySelectorAll(".wr-drvb button").forEach(b=>b.onclick=ev=>{ ev.stopPropagation(); entrar(b.dataset.m==="full"); });
+    media=()=>{ salir(); box.querySelector(".wr-drvb")?.remove(); };
+  }
   function incrustar(box,tipo,src,miniatura){
     clearTimeout(timer);
     ov.classList.add("wr-manual");
+    if(tipo==="drive"&&esTelefono()) return driveTelefono(box,src,miniatura);
     const f=document.createElement("iframe"), escenaActual=escenas[paso], yo=paso;
     /* si el reproductor ni siquiera carga, se reinicia solo una vez (lo que pasa dentro de él no se puede leer) */
     let cargo=false; f.addEventListener("load",()=>{ cargo=true; });

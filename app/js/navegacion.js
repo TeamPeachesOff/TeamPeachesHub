@@ -390,10 +390,13 @@ function abrirMiTarjeta_(yo){
     ${staffPin?tile("button",'type="button" id="menuPanelStaff"',ICO_STAFF,"Panel de Staff"):""}
   </div>
   <div id="miForm" class="hidden">${MIS_REDES.map(([k,t])=>`<div class="form-group"><label>${t}</label><input type="text" autocomplete="off" data-red="${k}" value="${escAttr(yo[k]||"")}"></div>`).join("")}
-    <button type="button" class="btn-primary mi-boton" id="miGuardar">Guardar mis redes</button></div>`);
+    <button type="button" class="btn-primary mi-boton" id="miGuardar">Guardar mis redes</button>
+    <div class="form-group" style="margin-top:18px;"><label>Tus correos</label><div id="miCorreos" style="overflow-wrap:anywhere;"></div></div>
+    <button type="button" class="btn-primary mi-boton" id="miCambiarCorreo">Cambiar correo</button></div>`);
   caja.insertAdjacentHTML("beforeend",misJustificacionesHTML_(yo));
   caja.insertAdjacentHTML("beforeend",'<button type="button" class="mi-salir" id="menuCerrarSesion">Cerrar sesión</button>');
-  document.getElementById("miEditar").onclick=e=>{ const oculto=document.getElementById("miForm").classList.toggle("hidden"); e.currentTarget.setAttribute("aria-expanded",String(!oculto)); };
+  document.getElementById("miEditar").onclick=e=>{ const oculto=document.getElementById("miForm").classList.toggle("hidden"); e.currentTarget.setAttribute("aria-expanded",String(!oculto)); if(!oculto) pintarMisCorreos_(); };
+  document.getElementById("miCambiarCorreo").onclick=()=>abrirCambioCorreo_(yo);
   document.getElementById("miGuardar").onclick=async()=>{
     const data={}; caja.querySelectorAll("[data-red]").forEach(i=>data[i.dataset.red]=i.value.trim());
     const r=await apiPost({action:"editarMisRedes",data},"Guardando...");
@@ -404,6 +407,36 @@ function abrirMiTarjeta_(yo){
   document.getElementById("miPend").onclick=window.abrirPendientes_;
   document.getElementById("miVoz").onclick=()=>abrirMisTests_(yo);
   enlazarMenuSesion_();
+}
+// Los correos se piden al servidor cada vez y solo viven en pantalla: nunca van a DB, caché ni localStorage.
+async function pintarMisCorreos_(){
+  const el=document.getElementById("miCorreos"); if(!el) return;
+  el.textContent="Cargando...";
+  const r=await apiPost({action:"misCorreos"},"",true);
+  if(!el.isConnected) return;
+  el.innerHTML=r.ok ? ((r.correos||[]).map(c=>`<div>${escHtml(c)}</div>`).join("")||"No tienes correos asociados.") : escHtml(r.error||"No se pudieron cargar");
+}
+// Pedido de cambio: solo texto. Quién lo manda lo decide el servidor por la sesión.
+function abrirCambioCorreo_(yo){
+  const caja=document.getElementById("memberModalContent");
+  caja.innerHTML=`<h3>Cambiar correo</h3>
+    <div class="form-group"><label for="cc_texto">Tu solicitud</label><textarea autocomplete="off" id="cc_texto" rows="4" maxlength="500" placeholder="Hola, quiero reemplazar el correo tal por tal. / Quiero eliminar el correo tal."></textarea></div>
+    <p style="font-size:12.5px;color:var(--text-dim);">Si el correo no es tuyo o no tienes acceso, no podrás iniciar sesión.</p>
+    <button type="button" class="btn-primary mi-boton" id="cc_enviar">Enviar</button>
+    <button type="button" class="mi-salir" id="cc_cancelar">Cancelar</button>`;
+  const volver=()=>abrirMiTarjeta_(yo), enviar=document.getElementById("cc_enviar");
+  document.getElementById("cc_cancelar").onclick=volver;
+  enviar.onclick=async()=>{
+    const campo=document.getElementById("cc_texto"), texto=campo.value.trim();
+    if(!texto){ toast("Escribe tu solicitud"); return; }
+    enviar.disabled=true;
+    const r=await apiPost({action:"solicitudCorreo",data:{texto}},"Enviando...");
+    enviar.disabled=false;
+    if(!r.ok){ toast(r.error||"No se pudo enviar"); return; }
+    if(!campo.isConnected) return;
+    caja.innerHTML=`<h3>Solicitud enviada</h3><p>El staff la revisará.</p><button type="button" class="btn-primary mi-boton" id="cc_listo">Listo</button>`;
+    document.getElementById("cc_listo").onclick=volver;
+  };
 }
 // Ventana con los tests ya hechos; al tocar uno se abre ese resultado en Rango vocal.
 async function abrirMisTests_(yo){
