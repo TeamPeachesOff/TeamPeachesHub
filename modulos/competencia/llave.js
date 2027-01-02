@@ -8,6 +8,7 @@ window.actFinal=()=>{const a=temaDe("g1"),b=temaDe("g2");if(finalElegida&&temaDe
   return b&&(!a||ini&&ini<=hoy)?"g2":"g1"};
 /* actividad del versus que se está viendo (no la de la fase en juego) */
 window.claveVs=()=>S.phase==="br"&&vsRonda!==null?(vsRonda===S.br.rounds.length-1?actFinal():claveCruce(vsRonda)):faseActual();
+let faseSel=null;   // fase elegida en la línea; null = la que se está jugando
 let sonada=null;
 let suiza=false,clave="";
 const dots=$("dots"),rail=$("rail"),barra=document.createElement("div"),sig=document.createElement("button");
@@ -19,12 +20,12 @@ window.brCerradas=()=>{const b=S.br;if(b.closed==null){let i=0;while(i<b.rounds.
 const turno=()=>brCerradas()<S.br.rounds.length?brCerradas():-1;
 const COPA='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10v2h4v2a4 4 0 0 1-4.3 4A5 5 0 0 1 13 14.900V18h3v3H8v-3h3v-3.100A5 5 0 0 1 7.300 11 4 4 0 0 1 3 7V5h4zM5 7a2 2 0 0 0 2 2V7zm12 0v2a2 2 0 0 0 2-2z"/></svg>';
 const puede=()=>{const c=brCerradas();return isStaff()&&c<S.br.rounds.length&&S.br.rounds[c].every(Boolean)};
-function cerrar(){if(!puede())return;const r=brCerradas();S.br.closed=r+1;vsRonda=null;$("bracket")._br=null;markDirty();render();if(r<S.br.rounds.length-1)window.avanzar(r)}
-function reabrir(){const b=S.br;b.closed=brCerradas()-1;$("bracket")._br=null;markDirty();render()}
+function cerrar(){if(!puede())return;const r=brCerradas();S.br.closed=r+1;vsRonda=null;faseSel=null;$("bracket")._br=null;markDirty();render();if(r<S.br.rounds.length-1)window.avanzar(r)}
+function reabrir(){faseSel=null;const b=S.br;b.closed=brCerradas()-1;$("bracket")._br=null;markDirty();render()}
 const suizaNext=window.onNext;window.onNext=()=>S&&S.br&&S.phase==="br"?cerrar():suizaNext();
 function pintar(){
   const en=!!(S&&!creating&&S.br&&S.phase==="br");
-  if(!en){vsRonda=null;suiza=false}
+  if(!en){vsRonda=null;suiza=false;faseSel=null}
   if(vsRonda!==null&&vsRonda!==sonada&&!AU.play("versus"))SFX.impact();
   sonada=vsRonda;
   document.body.classList.toggle("en-llave",en&&vsRonda===null);
@@ -36,13 +37,14 @@ function pintar(){
   sig.hidden=true;
   const lineaSuiza=()=>setHTML(barra,S.rounds.map((x,i)=>`<button type="button" data-a="r${i}" class="${!en&&S.view===i?"on":""}">R${i+1}</button>`).join("")+`<button type="button" data-a="fin" class="${en?"on":""}">Final</button>`);
   if(!en){vsPares=[];if(ls)lineaSuiza();return}
-  const R=S.br.rounds,t=turno();
-  setHTML(barra,`<button type="button" data-a="suiza">Suiza</button><button type="button" data-a="llave" class="${vsRonda===null?"on":""}">Llave</button>`+
-    R.map((x,i)=>`<button type="button" data-a="${i}" class="${vsRonda===i?"on":""}" ${t>=0&&i>t?"disabled":""}>${corto(x.length)}</button>`).join(""));
+  const R=S.br.rounds,sel=faseElegida();
+  setHTML(barra,`<button type="button" data-a="suiza">Suiza</button><button type="button" data-a="llave">Llave</button>`+
+    R.map((x,i)=>`<button type="button" data-a="${i}" class="${sel===i?"on":""}">${corto(x.length)}</button>`).join(""));
   if(ls)lineaSuiza();
   const cur=brCerradas();
   if(puede()&&(vsRonda===null||vsRonda===cur)){$("bNext").className="";setHTML($("bNext"),`${ico("check")}<span>Cerrar ronda</span>`)}
-  const cs=$("bracket").children;[...cs].forEach((c,k)=>c.querySelector("h3")?.classList.toggle("act",Math.min(k,cs.length-1-k)===cur));
+  const cs=$("bracket").children;[...cs].forEach((c,k)=>c.querySelector("h3")?.classList.toggle("act",Math.min(k,cs.length-1-k)===sel));
+  window.pintarVersus?.();
   if(vsRonda===null){vsPares=[];return}
   const r=vsRonda,staff=isStaff()&&r===brCerradas();
   vsPares=R[r].map((w,i)=>({i,a:brP(r,i,0),b:brP(r,i,1),w})).filter(m=>m.a&&m.b);
@@ -70,17 +72,23 @@ const vest=vestir;vestir=function(){
   const R=S.br.rounds,a=vsRonda===null?null:temaDe(claveVs());
   setHTML($("ttl"),`<span>${esc(vsRonda===null?"Llave final":a&&a.titulo||rname(R[vsRonda].length))}</span><small>${esc(S.name)}</small>`);
 };
-window.verVs=r=>{vsRonda=r;suiza=false;clave="";render()};
+window.verVs=r=>{vsRonda=r;faseSel=r;suiza=false;clave="";render()};
+window.faseElegida=()=>vsRonda??faseSel??Math.min(brCerradas(),S.br.rounds.length-1);
+/* entrar a una fase siempre empieza en la llave, con su título resaltado */
+window.irFase=r=>{vsRonda=null;faseSel=r;suiza=false;clave="";$("bracket")._br=null;render();
+  requestAnimationFrame(()=>{const el=$("bracket"),h=el.querySelector("h3.act");if(!h||el.scrollWidth<=el.clientWidth)return;
+    const a=h.getBoundingClientRect(),b=el.getBoundingClientRect();el.scrollLeft+=a.left+a.width/2-b.left-b.width/2})};
 barra.onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled)return;
   const a=b.dataset.a;finalElegida=null;
   if(a[0]==="r"){goRound(+a.slice(1));return}
-  if(a==="fin"){suiza=false;$("bFinal").click();if(S.br&&S.phase==="br")render();return}
-  if(a==="suiza"){suiza=true;render();return}   /* solo cambian etiquetas y orden: la vista y su diseño se quedan */
-  vsRonda=a==="llave"?null:+a;clave="";$("bracket")._br=null;render()};
+  if(a==="fin"){suiza=false;faseSel=null;$("bFinal").click();if(S.br&&S.phase==="br")render();return}
+  if(a==="suiza"){faseSel=null;goRound(S.rounds.length-1);return}   /* llega aquí tras la portada (portada.js) */
+  if(a==="llave"){irFase(Math.min(brCerradas(),S.br.rounds.length-1));return}
+  irFase(+a)};
 /* el trofeo de la línea de rondas vuelve a la llave general */
 addEventListener("click",e=>{if(vsRonda===null||!e.target.closest("#bStand")||!document.body.classList.contains("en-vs"))return;
   e.stopPropagation();e.preventDefault();vsRonda=null;suiza=false;clave="";$("bracket")._br=null;render()},true);
-$("bFinal").addEventListener("click",()=>{vsRonda=null;suiza=false;$("bracket")._br=null},true);
+$("bFinal").addEventListener("click",()=>{vsRonda=null;faseSel=null;suiza=false;$("bracket")._br=null},true);
 const st=document.createElement("style");st.textContent=`
 #fases{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;flex:1 1 100%;order:-1}
 #fases[hidden],#vsSig[hidden]{display:none}
@@ -138,6 +146,22 @@ ${L} #bracket .col h3.fin::before{content:"";position:absolute;left:50%;top:-17p
 @media (max-width:700px){${L} #bracket .bm .s em{display:none}${L} #bracket .col h3{font-size:6.5px!important;border-width:0 4px!important;white-space:normal!important;line-height:1.15;text-align:center;letter-spacing:0!important}${L} #ttl span{font-size:22px!important}}`;document.head.appendChild(c)}
 /* sesión D: PC — con el aviso de arriba (sin conexión) la fila de Cronograma no baja sobre él */
 {const c=document.createElement("style");c.textContent=`@media (min-width:900px){html body.en-llave:has(#banner:not([style*="none"])) #ejBar#ejBar{top:0!important}}`;document.head.appendChild(c)}
+/* Cronograma y Ver presentación nunca quedan debajo de otra capa (la llave en PC los tapaba).
+   La franja no recibe toques: solo sus botones, así no tapa a «Participantes» ni «Cerrar ronda». */
+{const c=document.createElement("style");c.textContent=`html body #ejBar#ejBar{position:relative;z-index:3;pointer-events:none}
+html body #ejBar#ejBar>*{pointer-events:auto}
+html body:is(.en-llave,.en-vs) #rail #bPart{position:relative;z-index:2}
+/* «Ver versus» dentro del versus: va en la fila de abajo, sin flotar sobre otros botones */
+html body #mains #llvGo#llvGo{position:relative!important;left:auto!important;bottom:auto!important;transform:none!important;translate:none!important;flex:none;margin:22px 8px 18px!important}
+html body.en-vs #mains{flex-wrap:wrap;justify-content:center;align-items:center}
+html body #mains #llvGo#llvGo::before,html body #mains #llvGo#llvGo::after{pointer-events:none}
+/* teléfono: los dos en la misma fila y compactos, sin quitarle alto a las mesas */
+@media (max-width:700px){html body.en-vs #mains#mains{flex-wrap:nowrap;gap:6px}
+html body.en-vs #mains #bStand#bStand{flex:0 1 auto!important;width:auto!important;min-width:0;margin:0!important}
+html body #mains #llvGo#llvGo{height:44px!important;border-width:0 20px!important;margin:0 0 18px!important;padding:0 8px!important}
+html body.en-vs #mains #bStand#bStand{margin-bottom:18px!important}
+html body #mains #llvGo#llvGo::before,html body #mains #llvGo#llvGo::after{display:none!important}
+html body #mains #llvGo#llvGo :is(small,b){font-size:12px!important;letter-spacing:0!important}}`;document.head.appendChild(c)}
 if(S)render();
 })();
 

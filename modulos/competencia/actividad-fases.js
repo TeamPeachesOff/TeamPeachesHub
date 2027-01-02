@@ -95,6 +95,8 @@ const indicacion=a=>{const m=String(a&&a.descripcion||"").match(/Indicaci[oó]n(
         li.querySelector("h3").textContent="Ronda "+(i+1);
         li.querySelector(".fch").innerHTML=f&&(f[0]||f[1])?`Inicio ${fechaCorta(f[0])}<br>Final ${fechaCorta(f[1])}`:"";
         li.querySelector(".ins").textContent="Actividad sin publicar";
+        li.querySelector(".art").innerHTML='<img src="cartas/default-dorso.webp" alt="">';
+        li.querySelectorAll(".mas").forEach(e=>e.remove());
         return;
       }
       li.querySelector("h3").textContent=a.titulo||"Actividad";
@@ -219,15 +221,25 @@ const indicacion=a=>{const m=String(a&&a.descripcion||"").match(/Indicaci[oó]n(
     setHTML($("wnGo"),`<span>Ver la llave</span>${ico("next")}`);
     $("wn").classList.add("on");document.documentElement.style.overflow="hidden";fitAll();confetti();
   };
-  async function comenzar(){
-    ronda=turno();if(ronda<0)return;
-    const k=[S.id,"cartas",ronda].join("|");
-    if(!vistas().includes(k)){marcar(k);await repartir(ronda)}
-    verVs(ronda);
+  /* «Ver versus» es un interruptor: llave -> versus de la fase elegida -> llave */
+  async function alternar(){
+    if(!S||!S.br||S.phase!=="br")return;
+    if(window.vsRonda!=null){irFase(vsRonda);return}
+    const r=faseElegida();
+    if(!parejas(r).some(m=>m.a&&m.b)){toast("Todavía no hay versus en esta fase");return}
+    window.finalElegida=null;
+    const k=[S.id,"cartas",r].join("|");
+    if(r===turno()&&!vistas().includes(k)){marcar(k);await repartir(r)}
+    verVs(r);
   }
-  const ir=document.createElement("button");ir.id="llvGo";ir.onclick=comenzar;document.body.appendChild(ir);
-  setInterval(()=>{const el=$("bracket"),r=turno();ir.hidden=!(S&&S.br&&S.phase==="br"&&r>=0&&el&&el.offsetParent)||!!document.querySelector("#rv.on,#wn.on,#pz.on,#cro.on,#llave,#llv.on,#rep");
-    if(!ir.hidden){const n=S.br.rounds[r].length;setHTML(ir,`<small>Ver Versus</small><b>${n===4?"Cuartos":n===8?"Octavos":rname(n)}</b>`)}},500);
+  const ir=document.createElement("button");ir.type="button";ir.id="llvGo";ir.hidden=true;ir.onclick=alternar;document.body.appendChild(ir);
+  window.pintarVersus=()=>{
+    const en=!!(S&&!creating&&S.br&&S.phase==="br"&&window.faseElegida),vs=en&&window.vsRonda!=null,el=$("bracket");
+    ir.hidden=!(en&&(vs||el&&el.offsetParent))||!!document.querySelector("#rv.on,#wn.on,#pz.on,#cro.on,#llave,#llv.on,#rep");
+    const sitio=vs?$("mains"):document.body;if(ir.parentNode!==sitio)sitio.appendChild(ir);
+    if(!ir.hidden){const n=S.br.rounds[faseElegida()].length;setHTML(ir,`<small>${vs?"Ver llave":"Ver versus"}</small><b>${n===4?"Cuartos":n===8?"Octavos":rname(n)}</b>`)}
+  };
+  setInterval(pintarVersus,500);
   const css=document.createElement("style");css.textContent=`
 body[data-t=t1] #esc>*{display:none!important}
 body[data-t=t1] #esc::before{content:"";position:fixed;inset:0;pointer-events:none;background:linear-gradient(#1e0d18bd,#1e0d18bd),url(cartas/fondo-r1.webp) center/cover no-repeat #1e0d18}
@@ -274,7 +286,7 @@ html body[data-t=t3] #esc::before{inset:0!important;width:auto!important;height:
 html body[data-t=t3] #esc::after{display:none!important}`;
   document.head.appendChild(css);
   async function revisar(){
-    if(ocupado||!S||creating||!S.br||S.phase!=="br"||!isClosed(S.rounds.length-1)||!libre())return;
+    if(ocupado||!window.entradaHecha||!S||creating||!S.br||S.phase!=="br"||!isClosed(S.rounds.length-1)||!libre())return;
     const kS=S.id+"|sorteo";
     if(cruceActual()!==0||vistas().includes(kS))return;
     ocupado=true;
@@ -290,7 +302,7 @@ html body[data-t=t3] #esc::after{display:none!important}`;
     if(!["t5","llave","final"].includes(pz.dataset.t)||!S||!S.br||S.phase!=="br"||!pz.querySelector(".go")||pz.querySelector(".vsb"))return;
     const b=document.createElement("button");b.type="button";b.className="go vsb";b.textContent="Versus";
     const i=Math.max(0,cruceVisto??cruceActual());
-    b.onclick=()=>{pz.querySelector(".go").click();setTimeout(async()=>{$("cro").classList.remove("on");await repartir(i);verVs(i)},0)};
+    b.onclick=()=>{pz.querySelector(".go").click();setTimeout(async()=>{$("cro").classList.remove("on");await repartir(i);irFase(i)},0)};
     pz.appendChild(b);
   }).observe(pz,{childList:true});
 

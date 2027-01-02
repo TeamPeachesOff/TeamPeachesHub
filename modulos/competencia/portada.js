@@ -138,7 +138,7 @@ if(pz)new MutationObserver(()=>{
   const b=pz.querySelector(".vsb");
   if(!b||b.dataset.final||!S||!S.br||cruceVisto!=null||cruceActual()>=0||!["acapella","doblaje","final"].includes(pz.dataset.t))return;
   b.dataset.final=1;
-  b.onclick=()=>{sinG2=pz.classList.contains("aca");const k=sinG2?"g1":pz.dataset.t==="final"?null:"g2";pz.querySelector(".go:not(.vsb)").click();setTimeout(()=>{$("cro").classList.remove("on");finalElegida=k;v(ultima())},0)};
+  b.onclick=()=>{sinG2=pz.classList.contains("aca");const k=sinG2?"g1":pz.dataset.t==="final"?null:"g2";pz.querySelector(".go:not(.vsb)").click();setTimeout(()=>{$("cro").classList.remove("on");finalElegida=k;irFase(ultima())},0)};
 }).observe(pz,{childList:true,subtree:true});
 })();
 
@@ -162,4 +162,43 @@ const m=mostrar;mostrar=function(k){const p=m(k),v=document.querySelector("#pz s
   if(v){const c=fuegoVivo();v.replaceWith(c);
     c.animate([{transform:"translateY(100%)"},{transform:"translateY(-22%)",offset:.45},{transform:"translateY(-135%)"}],{duration:2000,easing:"cubic-bezier(.4,.15,.6,.85)",fill:"both"}).onfinish=()=>c.remove()}
   return p};
+})();
+
+/* v7.29: portada de la fase. Sale cada vez que se entra al torneo y al tocar «Suiza» o «Llave». Va en silencio. */
+(()=>{
+const LL="tph_comp_llave_vista";
+window.entradaHecha=false;   // hasta entonces no salen las portadas automáticas (actividad-fases, ajustes, competencia.html)
+const enLlave=()=>!!(S.br&&isClosed(S.rounds.length-1));
+function portadaLlave(){
+  try{const v=JSON.parse(localStorage.getItem(LL))||[],k=S.id+"|sorteo";if(!v.includes(k))localStorage.setItem(LL,JSON.stringify(v.concat(k).slice(-60)))}catch(e){}
+  return presentar("llave");
+}
+const seguir=()=>window.autoPortada?.();
+function entrar(){
+  if(window.entradaHecha||!loaded)return;
+  window.entradaHecha=true;
+  if(!S||creating||!S.rounds.length)return;
+  (enLlave()?portadaLlave():portadaSuiza()).then(seguir);
+}
+const r0=refresh;refresh=function(){r0.apply(this,arguments);if(document.readyState!=="loading")entrar()};
+addEventListener("DOMContentLoaded",entrar);
+
+/* «Suiza», «Llave», «Final»: primero la portada; «Continuar» repite el toque y lleva a por donde va el torneo */
+let pasa=false,abriendo=false;
+addEventListener("click",e=>{
+  const b=e.target.closest("#fases button,#bFinal");
+  if(!b||pasa||b.disabled||!S||creating)return;
+  const a=b.id==="bFinal"?"fin":b.dataset.a;
+  const fase=a==="suiza"?"suiza":a==="llave"||a==="fin"&&S.phase!=="br"?"llave":null;
+  if(!fase)return;
+  e.stopImmediatePropagation();e.preventDefault();
+  if(abriendo&&document.querySelector(".fsz,#llave,#pz.on"))return;
+  abriendo=true;
+  (fase==="suiza"?portadaSuiza():portadaLlave()).then(()=>{
+    abriendo=false;
+    const otra=b.id==="bFinal"?$("bFinal"):document.querySelector(`#fases button[data-a="${a}"]`);
+    if(otra){pasa=true;otra.click();pasa=false}
+    seguir();
+  });
+},true);
 })();

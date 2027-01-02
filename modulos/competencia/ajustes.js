@@ -30,9 +30,6 @@ ${W} .rv-head p::before,${W} .rv-head p::after{background-image:radial-gradient(
 /* ---- reparto: la leyenda ya no se encima con «Ronda N» ---- */
 css(`html body #rv#rv .rv-cap{bottom:calc(env(safe-area-inset-bottom,0px) + 150px)!important}`);
 
-/* ---- en los versus no flota «Ver versus» (tapaba «Ver llave final») ---- */
-css(`html body.en-vs #llvGo{display:none!important}`);
-
 /* ---- abrazo: la baraja de la ronda 3 se abre y se cierra en un abrazo ---- */
 css(`.abz.a3 .b{position:absolute;left:50%;top:50%;height:min(48%,400px);translate:-50% -50%;transform-origin:50% 125%;border-radius:14px;box-shadow:0 6px 14px #8a4a3a33;animation:a3f 2.3s .1s cubic-bezier(.45,0,.25,1) both}
 .abz.a3 .b:last-of-type{animation-name:a3f,a3h;animation-duration:2.3s,.7s;animation-delay:.1s,2.1s}
@@ -180,7 +177,7 @@ document.addEventListener("visibilitychange",()=>{if(document.hidden)quita()});
 addEventListener("pagehide",quita);
 })();
 
-/* v6.92: fase final — «Torneo final» > Continuar > llave; la actividad se presenta cada vez que se toca «Ver versus», y nunca sola */
+/* v6.92: fase final — «Torneo final» > Continuar > llave; «Ver versus» va directo al versus */
 (()=>{
 const lee=K=>{try{return JSON.parse(localStorage.getItem(K))||[]}catch(e){return[]}};
 const pon=(K,id,n)=>{const v=lee(K);if(!v.includes(id))try{localStorage.setItem(K,JSON.stringify(v.concat(id).slice(-n)))}catch(e){}};
@@ -194,7 +191,7 @@ function preparar(){
   if(a)pon(LL,[S.id,i,a.id].join("|"),40);
   if(faseActual()==="g1")for(const [k,x] of actividadesDe(S.br.rounds.length-1))pon(PO,[S.id,k,x.id,x.titulo].join("|"),60);
   /* quien no cerró la ronda: la portada sale en el mismo instante que la llave, no después */
-  if(S.phase==="br"&&i===0&&isClosed(S.rounds.length-1)&&!lee(LL).includes(S.id+"|sorteo")&&!document.querySelector("#wn.on,#rv.on,#pz.on,#cro.on,#gana,#llave,#pf,#tf,#telon,.fs")){
+  if(window.entradaHecha&&S.phase==="br"&&i===0&&isClosed(S.rounds.length-1)&&!lee(LL).includes(S.id+"|sorteo")&&!document.querySelector("#wn.on,#rv.on,#pz.on,#cro.on,#gana,#llave,#pf,#tf,#telon,.fs")){
     pon(LL,S.id+"|sorteo",40);presentar("llave")}
 }
 const r0=render;render=function(){const x=r0.apply(this,arguments);preparar();return x};
@@ -208,26 +205,6 @@ document.head.appendChild(s);
 
 /* disenos.js presentaba la gran final sola al marcar un ganador */
 visto.final=1;
-
-const ir=document.getElementById("llvGo");if(!ir)return;
-const seguir=ir.onclick;let anunciando=false,volvio=false;
-ir.onclick=async function(){
-  if(anunciando||!S||!S.br)return;
-  const r=brCerradas();anunciando=true;volvio=false;finalElegida=null;
-  try{
-    for(const [k] of actividadesDe(r)){
-      await(esFinal(r)?portadaActividad(k):presentar("t5"));
-      if(volvio)return;
-    }
-  }finally{anunciando=false}
-  return seguir.call(this);
-};
-addEventListener("click",e=>{
-  if(!anunciando)return;
-  if(e.target.closest("#pz>.atras"))volvio=true;
-  /* «Versus» aquí repetiría el reparto que ya viene al continuar */
-  else if(e.target.closest("#pz .vsb")){e.stopPropagation();document.querySelector("#pz .go:not(.vsb)").click()}
-},true);
 })();
 
 /* v6.92: tarjeta de la actividad — fotos y nombres a la misma altura aunque un nombre ocupe dos líneas */

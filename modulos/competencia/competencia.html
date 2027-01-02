@@ -1274,10 +1274,13 @@ const actividades=()=>{try{if(window.parent!==window)return window.parent.eval("
 const faseActual=()=>{if(S.phase!=="br"||!S.br)return "r"+(S.view+1);
   const R=S.br.rounds,n=R.length;let i=0;while(i<n-1&&R[i].every(Boolean))i++;return i>=n-1?"g1":"ll"+Math.min(i+1,3)};
 let secretas=[];
-const temaDe=k=>{const id=S&&S.temas&&S.temas[k];if(!id)return null;
-  const act=actividades().concat(isStaff()?secretas:[]).find(a=>String(a.id)===String(id));
-  if(act||!isStaff())return act||null;
-  return null};
+/* Anti-spoilers (v7.29): solo cuentan las actividades PUBLICADAS, también para el staff (la pantalla se transmite).
+   Las secretas se ven únicamente en los menús de administración. En la llave, además, el cruce tiene que haber empezado. */
+const empezada=k=>{if(!/^(ll|g)/.test(k))return true;   // las rondas se presentan justo antes de crearse
+  if(!S.br||!isClosed(S.rounds.length-1))return false;
+  const c=window.brCerradas?brCerradas():0,f=S.br.rounds.length-1;return k[0]==="g"?c>=f:+k.slice(2)-1<=Math.min(c,f-1)};
+const temaDe=k=>{const id=S&&S.temas&&S.temas[k];if(!id||!empezada(k))return null;
+  return actividades().find(a=>String(a.id)===String(id))||null};
 async function prox(op,extra){const r=await call(Object.assign({action:"proximas",op},extra));if(!r.ok)toast(r.error||"No se pudo completar",5000);return r}
 async function cargarSecretas(){const r=await prox("listar");if(r.ok)secretas=r.items;return r.ok}
 function openSecretas(){
@@ -2088,7 +2091,7 @@ function portadaActividad(k){
   const vistas=()=>{try{return JSON.parse(localStorage.getItem(K))||[]}catch(e){return[]}};
   const una=async(id,fn)=>{const v=vistas();if(v.includes(id))return;await fn();try{localStorage.setItem(K,JSON.stringify(vistas().concat(id).slice(-60)))}catch(e){}};
   async function auto(){
-    if(ocupado||!S||creating||document.querySelector("#rv.on,#wn.on")||(S.br&&S.br.rounds[S.br.rounds.length-1][0]))return;
+    if(ocupado||!S||creating||!window.entradaHecha||document.querySelector("#rv.on,#wn.on,.fsz,#llave")||(S.br&&S.br.rounds[S.br.rounds.length-1][0]))return;
     if(!S.br&&S.view!==S.rounds.length-1)return;   // mirar una ronda anterior no la vuelve a presentar
     ocupado=true;
     try{
@@ -2100,6 +2103,7 @@ function portadaActividad(k){
   }
   const r0=refresh;refresh=function(){r0.apply(this,arguments);auto()};
   addEventListener("load",()=>auto());
+  window.autoPortada=auto;   // portada.js la llama al cerrar la portada de la fase
 })();
 </script>
 <style>
@@ -2143,17 +2147,17 @@ function celebra(){
   $("ejCro").addEventListener("click",()=>refresh(),true);
 })();
 </script>
-<script src="mejoras.js?v=706"></script>
-<script src="actividad-fases.js?v=719"></script>
-<script src="llave.js?v=707"></script>
+<script src="mejoras.js?v=730"></script>
+<script src="actividad-fases.js?v=729"></script>
+<script src="llave.js?v=730"></script>
 <script src="linea.js?v=718"></script>
 <script src="semi.js?v=702"></script>
 <script src="cuartos.js?v=719"></script>
 <script src="despecho.js?v=719"></script>
-<script src="portada.js?v=707"></script>
-<script src="ajustes.js?v=706"></script>
+<script src="portada.js?v=729"></script>
+<script src="ajustes.js?v=729"></script>
 <script src="final.js?v=719"></script>
-<script src="ronda1.js?v=692"></script>
+<script src="ronda1.js?v=730"></script>
 <script src="retoques.js?v=726"></script>
 <script>
 /* si el torneo llegó antes de que cargaran todos los scripts, se vuelve a dibujar con todos */

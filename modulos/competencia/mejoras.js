@@ -66,17 +66,26 @@ const play=AU.play.bind(AU);
 AU.play=k=>{const ok=play(k);if(!ok&&/^(portada|actividad)-/.test(k)&&SFX.on){SFX.chime();SFX.chord()}return ok};
 
 /* fase suiza: portada propia, antes de la primera actividad */
-const suiza=()=>new Promise(ok=>{
+/* Una carta de la portada muestra su diseño solo cuando esa actividad ya se reveló (ronda o cruce empezado y publicada) */
+const revelada=i=>!!(S&&!creating&&(i<5?S.rounds.length>i&&temaDe("r"+(i+1)):i<8?temaDe("ll"+(i-4)):temaDe("g1")||temaDe("g2")));
+const suiza=(boton="Repartan las cartas",nueva=true)=>new Promise(ok=>{
   if(document.querySelector(".fsz"))return;
   const d=document.createElement("div");d.className="fs fsz";d.setAttribute("role","dialog");
-  d.innerHTML="<small>Team Peaches</small><h1>Fase suiza</h1><p>Cinco rondas contra rivales con tu mismo récord. Con 3 victorias clasificas; con 3 derrotas quedas fuera.</p><button type=\"button\">Repartan las cartas</button>";
+  d.innerHTML="<small>Team Peaches</small><h1>Fase suiza</h1><p>Cinco rondas contra rivales con tu mismo récord. Con 3 victorias clasificas; con 3 derrotas quedas fuera.</p><button type=\"button\"></button>";
+  d.querySelector("button").textContent=boton;
   /* las 9 cartas del torneo */
-  for(let i=0;i<9;i++){const c=document.createElement("i");c.style.cssText=`--x:${(i-4)*10}vw;--g:${(i-4)*9}deg;--d:${.5+i*.08}s`;c.style.backgroundImage=`url(cartas/${i<6?`r${i+1}a.webp?v=701`:["c4a.webp","sfa.webp","gf-a.webp"][i-6]+"?v=706"})`;d.appendChild(c)}
+  for(let i=0;i<9;i++){const c=document.createElement("i");c.style.cssText=`--x:${(i-4)*10}vw;--g:${(i-4)*9}deg;--d:${.5+i*.08}s`;d.appendChild(c)}
+  /* con sorteo nuevo todas van con dorso; si no, se van destapando aunque la portada siga abierta */
+  const pintar=()=>d.querySelectorAll(":scope>i").forEach((c,i)=>{
+    const u=!nueva&&revelada(i)?i<6?`cartas/r${i+1}a.webp?v=701`:`cartas/${["c4a","sfa","gf-a"][i-6]}.webp?v=706`:"cartas/default-dorso.webp";
+    if(c.dataset.u!==u){c.dataset.u=u;c.style.backgroundImage=`url(${u})`}});
+  pintar();const reloj=setInterval(()=>d.isConnected?pintar():clearInterval(reloj),800);
   d.querySelector("button").onclick=()=>{SFX.unlock();AU.play("portada-fase-suiza");d.remove();ok()};
   document.body.appendChild(d);
 });
 const port=portada;portada=(t,i,s)=>s==="portada-fase-suiza"?Promise.resolve():port(t,i,s)   /* solo sale antes del sorteo (openReveal) */;
 const rev=openReveal;openReveal=function(...a){suiza().then(()=>rev.apply(this,a))};
+window.portadaSuiza=()=>suiza("Continuar",false);
 
 /* color más vivo de la foto del campeón */
 const vivo=(src,el)=>{const im=new Image();im.crossOrigin="anonymous";im.onload=()=>{try{
@@ -185,7 +194,7 @@ document.getElementById("matches").addEventListener("click",ev=>{
   const vs=ev.target.closest(".vs");if(!vs||!S)return;
   const i=[...document.querySelectorAll("#matches .m")].indexOf(vs.closest(".m")),m=S.rounds[S.view]?.matches[i];if(!m)return;
   const a=temaDe(faseActual());
-  if(!a)return toast("Esta ronda todavía no tiene actividad asignada");
+  if(!a)return toast("La actividad de esta ronda todavía no está publicada");
   const w=window.parent.TPHWrapped;
   if(!w?.versus)return toast("Abre el torneo desde el Hub y recarga con Ctrl + F5");
   w.versus(a.titulo||"Actividad",[m.a,m.b].map(p=>({nombre:p.n,link:entregaDe(p,a.id),categoria:a.categoria,imagen:a.imagenUrl})));
@@ -355,7 +364,8 @@ const poner=()=>document.querySelectorAll(".fs,#pz.on,#gana,#llave,#trag,#wn.on"
   b.onclick=e=>{e.stopPropagation();
     if(el.id==="pz"){salir=true;el.querySelector(".go")?.click()}
     else if(el.id==="wn")closeWinners();
-    else el.remove()};
+    else el.remove();
+    if(el.id!=="wn")window.pzSorteo=false};
   el.appendChild(b)});
 new MutationObserver(poner).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:["class"]});
 })();
