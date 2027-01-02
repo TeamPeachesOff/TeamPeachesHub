@@ -19,6 +19,7 @@ const momento=k=>k.startsWith("actividad-")?k+"|"+(document.querySelector("#pz h
   k==="versus"?k+"|"+window.vsRonda:k;
 AU.play=k=>{
   if(!M.test(k))return play(k);
+  if(window.portadaMuda&&k.startsWith("portada-"))return true;   // portada de fase: silencio
   const m=momento(k),id=(S&&S.id||"")+"|"+m,show=sorteo();
   if(!show&&!window.pzMusica&&(oidos().includes(id)||delSorteo.has(m)))return true;   // ya sonó: tampoco el reemplazo sintetizado
   const r=play(k);

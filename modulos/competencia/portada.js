@@ -174,11 +174,20 @@ function portadaLlave(){
   return presentar("llave");
 }
 const seguir=()=>window.autoPortada?.();
+/* Las portadas de fase salen en silencio, también la primera vez (ronda1.js mira esta marca) */
+const muda=abre=>{window.portadaMuda=true;const p=abre();p.finally(()=>{window.portadaMuda=false});return p};
+/* teléfono acostado: la portada suiza se compacta para que «Continuar» no quede cortado */
+{const s=document.createElement("style");s.textContent=`@media (max-height:520px){html body .fs.fsz.fsz{gap:4px!important;padding-top:6px!important;padding-bottom:6px!important;justify-content:center!important}
+html body .fs.fsz.fsz::before{width:64px!important;height:64px!important;min-height:0!important;margin:0!important;flex:none!important;background-size:contain!important}
+html body .fs.fsz.fsz>h1{font-size:34px!important;margin:0!important}
+html body .fs.fsz.fsz>small,html body .fs.fsz.fsz>p{margin:0!important}
+html body .fs.fsz.fsz>p{font-size:12px!important;line-height:1.3!important;max-width:46ch!important}
+html body .fs.fsz.fsz>button{margin:4px 0 0!important;flex:none}}`;document.head.appendChild(s)}
 function entrar(){
   if(window.entradaHecha||!loaded)return;
   window.entradaHecha=true;
   if(!S||creating||!S.rounds.length)return;
-  (enLlave()?portadaLlave():portadaSuiza()).then(seguir);
+  muda(enLlave()?portadaLlave:portadaSuiza).then(seguir);
 }
 const r0=refresh;refresh=function(){r0.apply(this,arguments);if(document.readyState!=="loading")entrar()};
 addEventListener("DOMContentLoaded",entrar);
@@ -194,7 +203,7 @@ addEventListener("click",e=>{
   e.stopImmediatePropagation();e.preventDefault();
   if(abriendo&&document.querySelector(".fsz,#llave,#pz.on"))return;
   abriendo=true;
-  (fase==="suiza"?portadaSuiza():portadaLlave()).then(()=>{
+  muda(fase==="suiza"?portadaSuiza:portadaLlave).then(()=>{
     abriendo=false;
     const otra=b.id==="bFinal"?$("bFinal"):document.querySelector(`#fases button[data-a="${a}"]`);
     if(otra){pasa=true;otra.click();pasa=false}
