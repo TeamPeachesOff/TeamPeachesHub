@@ -1,0 +1,14 @@
+/* Tarea D: sello y tapa. Prefijo tpf-d- */
+/* El sobre cerrado se arma desde el principio con fondo + frente + tapa (las mismas capas que al abrir), así nada salta.
+   sobre-cerrado.webp trae otra sombra y se oculta. El filtro va en la imagen, no en .tpf-tapa (aplanaría el 3D). */
+.tpf-sobre>.tpf-cerrado{visibility:hidden}
+.tpf-sobre>.tpf-fondo,.tpf-sobre>.tpf-frente,.tpf-sobre>.tpf-tapa{visibility:visible}
+.tpf-sobre .tpf-tapa-fuera{filter:drop-shadow(0 6px 7px rgba(0,0,0,.55))}
+.tpf-d-capa{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;user-select:none;-webkit-user-drag:none;opacity:0}
+.tpf-d-capa.tpf-d-visible{opacity:1}
+.tpf-d-brillo{position:absolute;left:48%;top:44%;width:70%;aspect-ratio:1;translate:-50% -50%;border-radius:50%;pointer-events:none;mix-blend-mode:screen;opacity:0;scale:.4;transition:opacity .3s,scale .3s;
+  background:radial-gradient(circle,rgba(255,255,255,.95) 0,rgba(255,150,205,.8) 14%,rgba(255,45,140,.4) 36%,rgba(255,45,140,0) 68%)}
+.tpf-d-boton{position:absolute;left:13%;top:9%;width:72%;height:72%;border:0;padding:0;border-radius:50%;background:transparent;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.tpf-d-boton:focus{outline:none}
+.tpf-d-boton.tpf-d-foco:focus{outline:3px solid #ff8bc8;outline-offset:3px}
+.tpf-d-lienzo{position:absolute;inset:0;width:100%;height:100%;z-index:30;pointer-events:none}

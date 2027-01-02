@@ -1,0 +1,21 @@
+/* Tarea E — carta y nombre del ganador. Prefijo: tpfc- */
+.tpfc-capa{position:absolute;inset:0;z-index:10;pointer-events:none;perspective:1600px}
+.tpfc-carta{position:absolute;aspect-ratio:640/948}
+.tpfc-carta.tpfc-dentro{left:50%}
+.tpfc-giro{position:absolute;inset:0;transform-style:preserve-3d}
+.tpfc-cara{position:absolute;inset:0;overflow:hidden;border-radius:3% / 2%;background:#2a0613;
+  box-shadow:0 10px 34px rgba(0,0,0,.55);backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.tpfc-frente{transform:rotateY(180deg)}
+.tpfc-llena{position:absolute;inset:0;width:100%;height:100%;user-select:none;-webkit-user-drag:none}
+/* hueco del marco (640×921): x 72–568, y 89–833, con 2 px de solape bajo el borde */
+.tpfc-hueco{position:absolute;left:10.9%;top:9.4%;width:78.2%;height:81.3%;overflow:hidden;background:#2a0613}
+.tpfc-foto{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;user-select:none;-webkit-user-drag:none}
+.tpfc-sin-foto{background:radial-gradient(circle at 50% 45%,#8a1c46,#2a0613 75%)}
+.tpfc-emblema{position:absolute;left:0;top:50%;width:100%;transform:translateY(-50%)}
+.tpfc-destello{position:absolute;translate:-50% -50%;border-radius:50%;opacity:0;
+  background:radial-gradient(circle,rgba(255,255,255,.75) 0,rgba(255,215,120,.45) 22%,rgba(255,95,162,.25) 45%,transparent 68%)}
+.tpfc-confeti{position:absolute;inset:0;width:100%;height:100%;z-index:15;pointer-events:none}
+.tpfc-nombre{padding:0 12px;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-weight:900;line-height:1.15;
+  color:#ff5fa2;text-shadow:0 .045em 0 #fff,0 .095em 0 #8c1246,0 0 .4em rgba(255,95,162,.75),0 .12em .3em rgba(0,0,0,.8)}
+.tpfc-palabra{display:inline-block;white-space:nowrap}
+.tpfc-letra{display:inline-block;opacity:0}

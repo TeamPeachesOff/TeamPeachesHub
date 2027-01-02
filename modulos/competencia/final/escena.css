@@ -1,0 +1,18 @@
+/* Geometría medida sobre las imágenes (cuerpo 1082×844). No cambiar sin avisar. */
+.tpf-escena{position:absolute;inset:0;overflow:hidden;display:grid;place-items:center;perspective:1600px}
+.tpf-sobre{--w:min(82vw,620px,calc(100vh * .58));width:var(--w);aspect-ratio:1082/844;position:relative;top:6%;transform-style:preserve-3d}
+.tpf-sobre>img,.tpf-tarjeta{position:absolute;inset:0;width:100%;height:100%;user-select:none;-webkit-user-drag:none}
+.tpf-fondo{z-index:1;visibility:hidden}
+.tpf-tarjeta{z-index:3;pointer-events:none}
+.tpf-frente{z-index:4;visibility:hidden}
+.tpf-cerrado{z-index:4}
+.tpf-sobre.abierto .tpf-cerrado{visibility:hidden}
+.tpf-sobre.abierto .tpf-fondo,.tpf-sobre.abierto .tpf-frente{visibility:visible}
+/* tapa: bisagra en el borde superior. tapa-fuera 1082×542, tapa-dentro 1082×519 */
+.tpf-tapa{position:absolute;left:0;top:0;width:100%;height:calc(100% * 542 / 844);transform-origin:50% 0;transform-style:preserve-3d;z-index:5;visibility:hidden}
+.tpf-sobre.abierto .tpf-tapa{visibility:visible}
+.tpf-tapa img{position:absolute;left:0;top:0;width:100%;display:block;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.tpf-tapa-dentro{transform:rotateX(180deg)}
+/* sello: lienzo cuadrado; centro en (49.4 %, 57.5 %) del sobre */
+.tpf-sello{position:absolute;z-index:6;width:37.8%;aspect-ratio:1;left:49.4%;top:57.5%;translate:-50% -50%}
+.tpf-pie{position:absolute;left:0;right:0;bottom:max(16px,env(safe-area-inset-bottom));text-align:center;z-index:20;pointer-events:none}

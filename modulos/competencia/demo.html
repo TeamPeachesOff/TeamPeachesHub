@@ -1,0 +1,17 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Demo Final</title>
+<style>html,body{margin:0;height:100%;background:#1a0b14;color:#fff;font-family:system-ui,sans-serif;--bg:#1a1020;--gold:#ffd700;--text-dim:#c9a8bb}#lienzo{position:fixed;inset:0}</style>
+<link rel="stylesheet" href="final/escena.css">
+<!-- agrega aquí tu CSS: <link rel="stylesheet" href="final/TU.css"> -->
+<div id="lienzo"></div>
+<script src="final/escena.js"></script>
+<!-- agrega aquí tu JS: <script src="final/TU.js"></script> -->
+<script>
+const FINALISTAS=[{id:"a1",nombre:"Ana",img:"final/carta-dorso.webp"},{id:"b2",nombre:"Bruno y Carla",img:"final/carta-sobre.webp"}];
+const TORNEO={id:"demo01",nombre:"Torneo de prueba"};
+const lienzo=document.getElementById("lienzo");
+// A:  TPFinal.revelar.abrir({finalistas:FINALISTAS,torneo:TORNEO})
+// C:  TPFinal.notas.abrir({finalistas:FINALISTAS,torneo:TORNEO})
+// D:  const e=TPFinal.escena.crear(lienzo); TPFinal.sello.abrir(e).then(()=>console.log("abierto"))
+// E:  const e=TPFinal.escena.crear(lienzo); e.sobre.classList.add("abierto"); e.capas.tapa.style.transform="rotateX(180deg)"; e.capas.tapa.style.zIndex=2; TPFinal.carta.revelar(e,FINALISTAS[0])
+</script>
